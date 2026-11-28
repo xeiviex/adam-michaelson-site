@@ -114,9 +114,19 @@ function counts(el) {
     }, (+n.dataset.at || 0) * 1000));
   });
 }
-function play(el) {
+/* TEMPORARY, for recording the video: each slide arrives with only its title and subtitle and waits for a forward
+   key, tap or swipe before building the rest. Set HOLD to false (or delete what uses it) to remove. */
+const HOLD = true;
+let held = false;
+function hold(el) {
   timers.forEach(clearTimeout); timers = [];
-  slides.forEach((s) => s.classList.remove('on'));
+  slides.forEach((s) => s.classList.remove('on', 'held'));
+  el.classList.add('held'); held = true;
+}
+function play(el) {
+  held = false; el.classList.remove('held');
+  timers.forEach(clearTimeout); timers = [];
+  slides.forEach((s) => s.classList.remove('on', 'held'));
   void el.offsetWidth; // restart the CSS builds
   el.classList.add('on');
   counts(el);
@@ -134,10 +144,11 @@ function show(i, announce = true) {
   dots.querySelectorAll('a').forEach((d, k) => { if (k === idx) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current'); d.classList.toggle('done', k < idx); });
   if (hadFocus && old !== idx) slides[idx].querySelector('h2').focus({ preventScroll: true });
   if (announce && ready && old !== idx) say(`Slide ${idx + 1} of ${SLIDES.length}: ${SLIDES[idx].name}`);
-  play(slides[idx]);
+  if (HOLD && !still) hold(slides[idx]); else play(slides[idx]);
 }
 let mine = false;
 function go(i) {
+  if (held && i === idx + 1) return play(slides[idx]); /* the first step forward builds the slide; the next one moves on */
   if (i < 0 || i >= SLIDES.length || i === idx) return;
   show(i);
   if (location.hash !== '#' + ids[i]) { mine = true; location.hash = ids[i]; }

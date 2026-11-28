@@ -397,3 +397,7 @@ dialog.dlg:has(.db table) .db p, dialog.dlg:has(.db table) .db ul, dialog.dlg:ha
 @media (max-width: 760px) { .cl .inv { margin-top: 1.2em; padding-top: 1.4em; } }
 /* this slide carries the most text in the deck: slightly smaller type and tighter gaps so it fits a laptop screen */
 @media (min-width: 761px) { .gs-take .sb { gap: clamp(10px, 2vh, 26px); } .gs-take .vis { font-size: 1em; justify-content: flex-start; } .gs-take .tk { gap: 2.2em; } .gs-take .tk + .ly-f { margin-top: .5em; gap: .1em; } }
+
+/* TEMPORARY, for recording: a held slide shows only its title and subtitle until the next step forward (see HOLD in app.js) */
+.slide.held .vis, .slide.held .rail { visibility: hidden; }
+.slide.held .sh { animation: gs-fade .6s both; }
