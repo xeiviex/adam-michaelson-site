@@ -13,8 +13,8 @@ const VT_B = '/lendingtree/visiontypes/assistant/';
 const VT_C = '/lendingtree/visiontypes/embedded/';
 
 /* ------------------------------------------------------------------ 1 open */
-/* Each pillar is drawn as a miniature of its own slide later in the deck: the core line held above plan (slide 4),
-   bets that stop or add up (slide 5), and pods cycling over a research track that reaches its gate (slide 6). */
+/* Each pillar is drawn as a miniature of its own slide later in the deck: the core line held above plan (slide 2),
+   bets that stop or add up (slide 3), and pods cycling over a research track that reaches its gate (slide 4). */
 const dm = (x, y, cls) => `<path class="dia ${cls}" d="M${x} ${y - 7}l7 7-7 7-7-7z"/>`;
 const g1 = (d) => `<svg viewBox="0 0 300 124" aria-hidden="true">
   <path class="ln plan" ${A(d)} pathLength="1" d="M10 82 290 62"/>
@@ -656,17 +656,17 @@ const ECON_TOPICS = {
 };
 const RAW = [
   { id: 'thesis', name: 'My first year', title: 'My first year at LendingTree', sub: 'How I will get started, what I will deliver in year one, and where it could go', draw: open },
-  { id: 'integration', name: 'Integration', title: 'Integration', sub: 'Two weeks of stakeholder interviews, then a readout', draw: integration, details: D.integration },
-  { id: 'team', name: 'Team leadership', title: 'Team leadership', sub: 'A clear chain of command, and a team that keeps getting stronger', draw: team, details: D.team, links: [['/product/', 'How I do product']] },
   { id: 'core', name: 'Protecting the core', title: 'Protecting the core', sub: 'Safe with me, and growing', draw: core, details: D.core },
   { id: 'impact', name: 'Immediate impact', title: 'Immediate impact', sub: 'New profit in year one, from bets that earn their place', draw: impact, details: D.impact, links: [['/lendingtree/choice/', 'The Power of Choice'], ['/lendingtree/companion/', 'A Companion'], ['/lendingtree/outcomes/', 'Aligned Outcomes']] },
   { id: 'disruption', name: 'Disruption', title: 'Disruption', sub: 'Put LendingTree out of business: three pods and the next chapter', draw: disruption, details: D.disruption },
-  { id: 'visiontypes', name: 'Visiontypes', title: 'Visiontypes', sub: 'Where this could go, across the whole customer lifecycle', draw: visiontypes, links: VTS.map((v) => [v.url, v.title]) },
-  { id: 'take', name: 'What this will take', title: 'What this will take', sub: 'A lot, in two parts: the technology, and taking it to market', draw: take, details: D.take },
-  { id: 'economics', name: 'The economics', title: 'The economics', sub: 'Selling leads against being paid on outcomes', draw: econ, details: D.economics, topics: ECON_TOPICS, links: [[MODEL, 'Open the model', 'pri']] },
-  { id: 'time', name: 'My time', title: 'My time', sub: 'Balance carefully, delegate everything I can', draw: time, details: D.time },
-  { id: 'outcomes', name: 'Year-one outcomes', title: 'Year-one outcomes', sub: 'My commitments', draw: outcomes, details: D.outcomes },
   { id: 'plan', name: 'Year-one plan', title: 'Year-one plan', sub: 'Assumes a January 1 start', draw: plan, details: D.outcomes },
+  { id: 'integration', name: 'Calibrate this plan', title: 'Calibrate this plan', sub: 'Two weeks of stakeholder interviews, then a readout', draw: integration, details: D.integration },
+  { id: 'team', name: 'Team leadership', title: 'Team leadership', sub: 'A clear chain of command, and a team that keeps getting stronger', draw: team, details: D.team, links: [['/product/', 'How I do product']] },
+  { id: 'time', name: 'My time', title: 'My time', sub: 'Balance carefully, delegate everything I can', draw: time, details: D.time },
+  { id: 'visiontypes', name: 'Visiontypes', title: 'Visiontypes', sub: 'Where this could go, across the whole customer lifecycle', draw: visiontypes, links: VTS.map((v) => [v.url, v.title]) },
+  { id: 'economics', name: 'The economics', title: 'The economics', sub: 'Selling leads against being paid on outcomes', draw: econ, details: D.economics, topics: ECON_TOPICS, links: [[MODEL, 'Open the model', 'pri']] },
+  { id: 'take', name: 'What this will take', title: 'What this will take', sub: 'A lot, in two parts: the technology, and taking it to market', draw: take, details: D.take },
+  { id: 'outcomes', name: 'Year-one outcomes', title: 'Year-one outcomes', sub: 'My commitments', draw: outcomes, details: D.outcomes },
   { id: 'close', name: 'Recap', title: '2027 will be huge, for all of us', sub: 'LendingTree’s next chapter is transformative', draw: close },
 ];
 export const SLIDES = RAW.map((x) => ({ ...x, draw: fold(x.draw) }));
