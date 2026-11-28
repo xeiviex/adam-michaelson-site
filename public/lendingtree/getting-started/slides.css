@@ -395,3 +395,5 @@ dialog.dlg:has(.db table) .db p, dialog.dlg:has(.db table) .db ul, dialog.dlg:ha
 /* closing slide: the visiontypes sit apart from the commitments, under their own rule */
 .cl .inv { margin-top: 2.4em; padding-top: 2.2em; border-top: 1px solid var(--rule); }
 @media (max-width: 760px) { .cl .inv { margin-top: 1.2em; padding-top: 1.4em; } }
+/* this slide carries the most text in the deck: slightly smaller type and tighter gaps so it fits a laptop screen */
+@media (min-width: 761px) { .gs-take .sb { gap: clamp(10px, 2vh, 26px); } .gs-take .vis { font-size: .96em; justify-content: flex-start; } .gs-take .tk { gap: 2.2em; } .gs-take .tk + .ly-f { margin-top: .5em; gap: .1em; } }

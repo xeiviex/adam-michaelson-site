@@ -356,8 +356,9 @@ const visiontypes = `
 const TAKE = [
   { title: 'Technology', tag: 'To build or acquire', groups: [
     ['Where the customer meets us', ['LendingTree website and app', 'Apps inside AI assistants', 'An embedded SDK for partners']],
-    ['The platform', ['The LendingTree agent (MCP and API)', 'Identity, consent and audit trail', 'Underwriting, funding and binding rails', 'One chosen partner per request', 'Servicing for loans and policies']],
-    ['Third-party integrations', ['Bank and income data (Plaid, Finicity)', 'Property, vehicle and credit data', 'Lender and carrier APIs', 'E-signature and payments']],
+    ['The platform', ['The LendingTree agent (MCP and API)', 'Identity, consent and audit trail', 'Underwriting, funding and binding rails', 'One chosen partner per request', 'Servicing for loans and policies', 'Policy data model and logic', 'Human in the loop flows', 'AI platform / infrastructure']],
+    ['Third-party integrations', ['Bank and income data (Plaid, Finicity)', 'Property, vehicle and credit data', 'Lender and carrier APIs', 'E-signature and payments', 'Fraud detection / prevention', 'Customer outcomes models (probability of default, etc.)']],
+    ['Leveling up the team', ['Agentic product design / development', 'Velocity tracking / improvement', 'New design capabilities', 'New approaches to QA']],
   ] },
   { title: 'Go-to-market', tag: 'To forge, launch and run', groups: [
     ['Partnerships', ['AI assistant platforms, OpenAI first', 'Alpha lenders and carriers', 'A first embedded partner', 'Data providers', 'A partnerships team for embedded']],
@@ -527,7 +528,11 @@ const D = {
       ['Underwriting, funding and binding rails', 'Everything needed to finish the transaction with the customer, not hand it off: the lender’s or carrier’s underwriting decision, disclosures and signature, funding, and binding the policy.'],
       ['One chosen partner per request', 'The shopper picks who contacts them. The request is not sold to several partners, and the flood of calls, texts and emails stops.'],
       ['Servicing for loans and policies', 'LendingTree does not service loans or policies today. This is what the servicing income in the economics depends on.'],
-      ['Third-party integrations', 'Bank, income and asset data through aggregators such as Plaid and Finicity; property, vehicle and credit data; lender and carrier APIs that return firm offers and bindable quotes; e-signature and payments. All by consent.'],
+      ['Policy data model and logic', 'How loans and policies are represented, and the rules that act on them.'],
+      ['Human in the loop flows', 'Where a person steps in, on our side or the lender’s or carrier’s, and how the handoff works.'],
+      ['AI platform / infrastructure', 'What the agent and the assistants run on.'],
+      ['Third-party integrations', 'Bank, income and asset data through aggregators such as Plaid and Finicity; property, vehicle and credit data; lender and carrier APIs that return firm offers and bindable quotes; e-signature and payments; fraud detection and prevention; and customer outcomes models, such as probability of default. All by consent.'],
+      ['Leveling up the team', 'Agentic product design and development, velocity tracking and improvement, new design capabilities, and new approaches to QA.'],
     ])}
     <h4>Go-to-market, to forge, launch and run</h4>
     ${tbl(['What', 'In short'], [
