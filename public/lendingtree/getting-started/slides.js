@@ -661,6 +661,6 @@ const RAW = [
   { id: 'time', name: 'My time', title: 'My time', sub: 'Balance carefully, delegate everything I can', draw: time, details: D.time },
   { id: 'outcomes', name: 'Year-one outcomes', title: 'Year-one outcomes', sub: 'My commitments', draw: outcomes, details: D.outcomes },
   { id: 'plan', name: 'Year-one plan', title: 'Year-one plan', sub: 'Assumes a January 1 start', draw: plan, details: D.outcomes },
-  { id: 'close', name: 'Recap', title: 'The year, in three lines', sub: 'And a look at where it could go', draw: close },
+  { id: 'close', name: 'Recap', title: '2027 will be huge, for all of us', sub: 'LendingTree’s next chapter is transformative', draw: close },
 ];
 export const SLIDES = RAW.map((x) => ({ ...x, draw: fold(x.draw) }));
