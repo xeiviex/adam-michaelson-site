@@ -657,7 +657,7 @@ const ECON_TOPICS = {
 const RAW = [
   { id: 'thesis', name: 'My first year', title: 'My first year at LendingTree', sub: 'How I will get started, what I will deliver in year one, and where it could go', draw: open },
   { id: 'core', name: 'Protecting the core', title: 'Protecting the core', sub: 'Safe with me, and growing', draw: core, details: D.core },
-  { id: 'impact', name: 'Immediate impact', title: 'Immediate impact', sub: 'New profit in year one, from bets that earn their place', draw: impact, details: D.impact, links: [['/lendingtree/choice/', 'The Power of Choice'], ['/lendingtree/companion/', 'A Companion'], ['/lendingtree/outcomes/', 'Aligned Outcomes']] },
+  { id: 'impact', name: 'Immediate impact', title: 'Immediate impact', sub: 'New profit in year one, from bets that earn their place', draw: impact, details: D.impact },
   { id: 'disruption', name: 'Disruption', title: 'Disruption', sub: 'Put LendingTree out of business: three pods and the next chapter', draw: disruption, details: D.disruption },
   { id: 'plan', name: 'Year-one plan', title: 'Year-one plan', sub: 'Assumes a January 1 start', draw: plan, details: D.outcomes },
   { id: 'integration', name: 'Calibrate this plan', title: 'Calibrate this plan', sub: 'Two weeks of stakeholder interviews, then a readout', draw: integration, details: D.integration },
