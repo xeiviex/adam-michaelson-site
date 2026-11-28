@@ -370,7 +370,7 @@ const take = `
 <div class="tk">
   ${TAKE.map((c, k) => { const d0 = 0.2 + k * 1.7; return `<section class="tk-c${k ? '' : ' tech'}">
     <header ${A(d0, 'fade')}><h3>${c.title}</h3><p>${c.tag}</p></header>
-    ${c.groups.map((g, j) => { const d = d0 + 0.3 + j * 0.3; return `<div class="tk-g"><h4 ${A(d.toFixed(2), 'fade')}>${g[0]}</h4><ul>${g[1].map((t, i) => `<li ${A((d + 0.1 + i * 0.05).toFixed(2), 'fade')}>${t}</li>`).join('')}</ul></div>`; }).join('')}
+    ${c.groups.map((g, j) => { const d = d0 + 0.3 + j * 0.3; return `<div class="tk-g"><h4 ${A(d.toFixed(2), 'fade')}>${g[0]}</h4><ul>${g[1].map((t, i) => `<li ${A((d + 0.1 + i * 0.05).toFixed(2), 'fade')}>${t}</li>`).join('')}<li ${A((d + 0.1 + g[1].length * 0.05).toFixed(2), 'fade')} class="more">Etc.</li></ul></div>`; }).join('')}
   </section>`; }).join('\n  ')}
 </div>
 <div class="ly-f">
