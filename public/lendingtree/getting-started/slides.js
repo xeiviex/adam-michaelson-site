@@ -494,6 +494,7 @@ const plan = `
 const close = `
 <div class="cl">
   <div class="th">
+    <p class="cl-h a fade" style="--d:.4">My commitments</p>
     <div class="th3">
       <div><b ${A(0.8)}>Protect the core</b><small class="fg a" style="--d:.9">≥ Plan</small></div>
       <div><b ${A(1.2)}>Deliver new profit</b><small class="fg a" style="--d:1.3">$1M+</small></div>
