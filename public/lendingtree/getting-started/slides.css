@@ -387,3 +387,5 @@ svg .a.gy { transform-origin: center bottom; }
 @media (max-width: 760px) { .tk { grid-template-columns: minmax(0, 1fr); gap: 1.8em; } .tk-c > header { flex-wrap: wrap; gap: .1em .7em; } .tk-c > header h3 { font-size: 1.5em; } }
 /* each list ends by saying there is more */
 .tk-g li.more { background: none; box-shadow: inset 0 0 0 1px var(--rule); color: var(--muted); font-style: italic; }
+/* in a sheet that holds a table, the text under it runs to the same right edge as the table */
+dialog.dlg:has(.db table) .db p, dialog.dlg:has(.db table) .db ul, dialog.dlg:has(.db table) .db .dl { max-width: none; }

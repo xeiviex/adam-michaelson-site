@@ -7,7 +7,7 @@
 const A = (d, cls = '') => `class="a ${cls}" style="--d:${d}"`;
 /* A is LendingTree's own website and app; B is the same journey inside an assistant. */
 /* The financial model behind the economics slide (a Google Sheet; it must be shared for viewers to open it). */
-const MODEL = 'https://docs.google.com/spreadsheets/d/13UOO3RkM92AWusyT-RWzQTHCGSHKVmu94czdFtAy_EQ/edit';
+const MODEL = 'https://docs.google.com/spreadsheets/d/1l701Tj-H2E852HwRMWdZQL8WeYJ-kmu2R-kf_AXhow8/edit';
 const VT_A = '/lendingtree/visiontypes/lifecycle/';
 const VT_B = '/lendingtree/visiontypes/assistant/';
 const VT_C = '/lendingtree/visiontypes/embedded/';
@@ -545,8 +545,8 @@ const D = {
       ['Paid on outcomes, low case', '$232', '$41'],
       ['Break-even', 'A 1.4% funded rate per shopper, below today’s assumed 2.7% per lead', 'A 7.1% bind rate per shopper, below today’s assumed 8% per lead'],
     ])}
-    <h4>A year of revenue, all eight products</h4>
-    <p>On the model’s volumes, a year with every shopper on outcomes earns about $2.6B in the high case, against about $1.0B selling leads. In the low case it earns about $0.9B, which is below today. Auto insurance is about three quarters of the gain. Home equity only matches leads, and personal loans earn less than they do today.</p>
+    <h4>A year of revenue, all products</h4>
+    <p>On the model’s volumes, a year with every shopper on outcomes earns about $2.8B in the high case, against about $1.1B selling leads. In the low case it earns about $1.0B, which is below today. Auto insurance is about 70% of the gain. Home equity and debt relief only match leads, and personal loans and life insurance earn less than they do today.</p>
     <h4>Embedded: per financed used-car purchase</h4>
     ${tbl(['', 'Revenue', 'After the partner fee and cost to serve'], [
       ['Loan only', '$803 ($541 at close, $261 from servicing)', '$323'],
@@ -624,22 +624,29 @@ const fold = (h) => h
 /* The economics slide: every product, behind "All loan products" and "All insurance products". Figures from the model. */
 const ECON_HEAD = ['Product', 'Fee at close or bind', 'Per shopper: selling leads', 'Per shopper: high case', 'Per shopper: low case', 'A year: leads', 'A year: high case'];
 const ECON_TOPICS = {
-  loans: { title: 'Loans: all products', body: `
+  loans: { title: 'Loans and other consumer products', body: `
     ${tbl(ECON_HEAD, [
       ['Mortgage', '1.25% ($5,291)', '$120', '$697', '$232', '$42M', '$244M'],
       ['Small business loans', '6% ($3,000)', '$150', '$401', '$134', '$90M', '$240M'],
       ['Home equity', '1.5% of the draw ($920)', '$120', '$120', '$40', '$110M', '$110M'],
       ['Auto loans', '2% ($541)', '$45', '$96', '$32', '$15M', '$32M'],
+      ['Student loans', '2% ($700)', '$45', '$122', '$41', '$7M', '$18M'],
       ['Personal loans', '3% ($201)', '$60', '$23', '$8', '$114M', '$44M'],
+      ['Reverse mortgage', '1.25% ($2,250)', '$120', '$135', '$45', 'Not reported', 'Not shown'],
       ['Credit cards', '$200 per approved card', '$8', '$10', '$10', '$14M', '$17M'],
+      ['Deposit accounts', '$100 per funded account', '$5', '$10', '$10', '$7M', '$14M'],
+      ['Debt relief', '$500 per enrolment', '$50', '$50', '$25', '$7M', '$7M'],
     ])}
-    <p>Fees are set by product, roughly in line with what each market pays to close. Both cases count the fee at close and servicing. The high case assumes one chosen partner closes as many shoppers as three lead buyers do today. The low case assumes it closes only as many as one does. Lead prices and close rates are my assumptions.</p>` },
+    <p>These are the loan and consumer products LendingTree lists today. Fees are set by product, roughly in line with what each market pays to close. Both cases count the fee at close and servicing. The high case assumes one chosen partner closes as many shoppers as three lead buyers do today. The low case assumes it closes only as many as one does. Lead prices and close rates are my assumptions. LendingTree does not report student loans, deposit accounts or debt relief separately, so their yearly figures are my split of what is left of the segment, and it does not report reverse mortgages at all.</p>` },
   insurance: { title: 'Insurance: all products', body: `
     ${tbl(ECON_HEAD, [
       ['Auto insurance', '$450 per policy', '$36', '$122', '$41', '$498M', '$1,694M'],
       ['Home insurance', '12.5% of premium ($303)', '$36', '$67', '$22', '$135M', '$252M'],
+      ['Health insurance', '$250 per enrolment', '$30', '$53', '$18', '$78M', '$139M'],
+      ['Life insurance', '60% of first-year premium ($360)', '$60', '$46', '$16', 'Not reported', 'Not shown'],
+      ['Renters insurance', '$40 per policy', '$9', '$15', '$5', 'Not reported', 'Not shown'],
     ])}
-    <p>Both cases count the fee at bind and a monthly servicing fee per policy. The high case assumes one chosen partner binds as many shoppers as three lead buyers do today. The low case assumes it binds only as many as one does. Health insurance is not modelled. Lead prices and bind rates are my assumptions.</p>` },
+    <p>These are the insurance products LendingTree lists today. Both cases count the fee at bind and a monthly servicing fee per policy. The high case assumes one chosen partner binds as many shoppers as three lead buyers do today. The low case assumes it binds only as many as one does. Lead prices and bind rates are my assumptions. LendingTree does not report life or renters insurance separately, so no yearly figure is shown for them, and health is what is left of the segment after auto and home.</p>` },
 };
 const RAW = [
   { id: 'thesis', name: 'My first year', title: 'My first year at LendingTree', sub: 'How I will get started, what I will deliver in year one, and where it could go', draw: open },
