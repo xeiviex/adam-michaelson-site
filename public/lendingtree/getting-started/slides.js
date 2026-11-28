@@ -199,20 +199,22 @@ ${corePhone}
 /* Six unlabelled bets. Each has a decision at its own distance; three stop there, three carry on and add up. */
 const BETS = [{ y: 50, x: 300, live: true }, { y: 110, x: 470 }, { y: 170, x: 240 }, { y: 230, x: 590, live: true }, { y: 290, x: 380 }, { y: 350, x: 520, live: true }];
 const dia = (x, y, cls) => `<path class="dia ${cls}" d="M${x} ${y - 9}l9 9-9 9-9-9z"/>`;
-/* The same drawing for phones: bets run a shorter distance, the three that pay join one line down the right to the result. */
+/* The same drawing for phones: bets run a shorter distance, and the three that pay join one line up the right to the
+   result, which sits at the top right as it does on a wide screen. */
 const BX = (b) => Math.round(b.x * 0.42);
-const impactPhone = `<svg class="m" viewBox="0 0 360 436" role="img" aria-label="Six bets. Each reaches a decision at its own date. Three stop and three continue, adding up to more than one million dollars of profit in year one">
-    <text class="lb acc" ${A(0.8)} x="4" y="18" text-anchor="start">Kill rule and decision date, written first</text>
-    ${BETS.map((b, i) => { const x = BX(b); return `<rect ${A((0.9 + i * 0.06).toFixed(2), 'pop')} class="st0" x="4" y="${b.y - 6}" width="12" height="12" rx="2"/>
-    <path class="ln bet" ${A((1.2 + i * 0.05).toFixed(2))} pathLength="1" d="M16 ${b.y}H${x - 9}"/>
-    <g ${A((1.9 + b.x / 500).toFixed(2), 'pop')}>${dia(x, b.y, b.live ? 'go' : 'no')}</g>
-    ${b.live ? `<path class="ln win" ${A((2.2 + b.x / 500).toFixed(2))} pathLength="1" d="M${x + 9} ${b.y}C${x + 70} ${b.y} 312 ${b.y} 312 ${b.y + 30}"/>` : `<path ${A((2.1 + b.x / 500).toFixed(2), 'fade')} class="x" d="M${x + 20} ${b.y - 6}l12 12m0-12-12 12"/>`}`; }).join('')}
-    <path class="ln flow" ${A(3.7)} pathLength="1" d="M312 80V380"/>
-    <circle ${A(4.3, 'pop')} class="goal" cx="312" cy="394" r="11"/>
-    <text ${A(4.45, 'land')} class="big" x="290" y="408" text-anchor="end">$1M+</text>
-    <text ${A(4.75, 'fade')} class="lb" x="290" y="430" text-anchor="end">profit, year one</text>
-    <text ${A(2.6)} class="lb sm" x="${BX(BETS[3])}" y="${BETS[3].y + 28}">Decision</text>
-    <text ${A(2.5)} class="lb sm" x="${BX(BETS[2]) + 44}" y="${BETS[2].y + 5}" text-anchor="start">Stopped</text>
+const BY = (b) => b.y + 82;
+const impactPhone = `<svg class="m" viewBox="0 0 360 450" role="img" aria-label="Six bets. Each reaches a decision at its own date. Three stop and three continue, adding up to more than one million dollars of profit in year one">
+    <text class="lb acc" ${A(0.8)} x="4" y="106" text-anchor="start">Kill rule and decision date, written first</text>
+    ${BETS.map((b, i) => { const x = BX(b), y = BY(b); return `<rect ${A((0.9 + i * 0.06).toFixed(2), 'pop')} class="st0" x="4" y="${y - 6}" width="12" height="12" rx="2"/>
+    <path class="ln bet" ${A((1.2 + i * 0.05).toFixed(2))} pathLength="1" d="M16 ${y}H${x - 9}"/>
+    <g ${A((1.9 + b.x / 500).toFixed(2), 'pop')}>${dia(x, y, b.live ? 'go' : 'no')}</g>
+    ${b.live ? `<path class="ln win" ${A((2.2 + b.x / 500).toFixed(2))} pathLength="1" d="M${x + 9} ${y}C${x + 70} ${y} 312 ${y} 312 ${y - 30}"/>` : `<path ${A((2.1 + b.x / 500).toFixed(2), 'fade')} class="x" d="M${x + 20} ${y - 6}l12 12m0-12-12 12"/>`}`; }).join('')}
+    <path class="ln flow" ${A(3.7)} pathLength="1" d="M312 ${BY(BETS[5]) - 30}V48"/>
+    <circle ${A(4.3, 'pop')} class="goal" cx="312" cy="34" r="11"/>
+    <text ${A(4.45, 'land')} class="big" x="290" y="46" text-anchor="end">$1M+</text>
+    <text ${A(4.75, 'fade')} class="lb" x="290" y="68" text-anchor="end">profit, year one</text>
+    <text ${A(2.6)} class="lb sm" x="${BX(BETS[3])}" y="${BY(BETS[3]) + 28}">Decision</text>
+    <text ${A(2.5)} class="lb sm" x="${BX(BETS[2]) + 44}" y="${BY(BETS[2]) + 5}" text-anchor="start">Stopped</text>
   </svg>`;
 const impact = `
 <div class="bets">
