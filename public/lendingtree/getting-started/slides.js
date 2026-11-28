@@ -450,7 +450,7 @@ const time = `${timeChart()}
 const card = (d, part, fig, line, by, cls = '') => `<article ${A(d)}><h3>${part}</h3><b class="fig ${cls}">${fig}</b><p>${line}</p><em>${by}</em></article>`;
 const outcomes = `
 <div class="cards6">
-  ${card(0.2, 'Integration', 'Within 2 weeks', 'I will have completed ~30 interviews and delivered a synthesis with an updated plan', 'January 15', 'wd')}
+  ${card(0.2, 'Direction', 'Adaptability', 'Continual calibration of the plan starting with my first two weeks, then updating monthly', 'From January 15', 'wd')}
   ${card(0.5, 'Level up the team', 'Auditability', 'I’ll set expectations, train, measure, assess, and make changes as needed', 'Day 90', 'wd')}
   ${card(0.8, 'Protect the core', '≥ Plan', 'I’ll deliver on the company’s planned targets and/or get alignment on adjustments', 'Every quarter')}
   ${card(1.1, 'Immediate impact', '$1M+', 'Profit booked through rapidly deployed / graduated experiments', 'Within year one')}
