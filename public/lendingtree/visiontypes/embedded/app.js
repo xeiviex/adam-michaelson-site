@@ -962,7 +962,8 @@ async function submitAsk(text) {
   dock.classList.add('open'); threadShow(true); frame();
   ASK.msgs.push({ role: 'user', content: text });
   const path = askPath(), ctx = askContext();
-  const req = { surface: 'embedded', path, stage: ctx.stage, step: ctx.step.slice(0, 300), selected: path === 'loan' ? S.fin.offer : S.ins.quote, held: path === 'loan' ? S.fin.approved : !!S.ins.result, messages: ASK.msgs.slice(-11) }; /* odd, so it opens on a question */
+  const req = { surface: 'embedded', path, stage: ctx.stage, step: ctx.step.slice(0, 300), selected: path === 'loan' ? S.fin.offer : S.ins.quote, held: path === 'loan' ? S.fin.approved : !!S.ins.result,
+    shown: path === 'loan' ? !!(S.fin.offer || S.fin.approved || ['offers', 'stips', 'sign', 'approved'].includes(S.fin.stage)) : !!(S.ins.quote || ['quotes', 'confirm', 'binding', 'bound'].includes(S.ins.stage)), messages: ASK.msgs.slice(-11) }; /* odd, so it opens on a question */
   ASK.last = req;
   const [out] = await Promise.all([MOCK ? mockAsk(req) : ask(req), pause(900)]);
   if (my !== ASK.gen) return;

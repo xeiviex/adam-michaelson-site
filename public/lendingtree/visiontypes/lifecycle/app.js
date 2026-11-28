@@ -3,7 +3,7 @@
    the visitor chooses to ask the guide (../shared/agent.js), which falls back to an offline answer when it cannot connect.
    URL params: ?path=loan|insurance  ?stage=shop|home|servicing  ?auto=0|1  ?embed=1  ?speed=N  ?mock=1 (test aid) */
 import { PERSON, BRAND, BANKS, LOANS, POLICIES, AUTO_CURRENT, HELOC_ESTIMATE, LIFECYCLE, money, lenderIcon } from '../shared/data.js';
-import { PROTO, SHELL, LANDING, PATHS, HOME, FLOWS, NOW, parseFund } from './content.js?v=8';
+import { PROTO, SHELL, LANDING, PATHS, HOME, FLOWS, NOW, parseFund } from './content.js?v=9';
 import { ask } from '../shared/agent.js';
 import { away, watchAttention, attentionReset } from '../shared/attention.js?v=2';
 
@@ -183,7 +183,7 @@ function go(view) {
 }
 /* The journey itself moving to a tab. A viewer wandering to another tab uses go(), and is offered the way back. */
 function flowGo(view) { S.flow = view; go(view); }
-const now = (c) => { S.ctx = c; };
+const now = (c) => { S.ctx = c; if (c.stage === 'landing') S.seen = false; else if (c.stage === 'offers') S.seen = true; };
 const setCp = (c) => { S.cp = c; };
 function setStation(i, force) { if (S.lock && !force) return; if (i !== S.station) S.done.add(S.station); S.station = i; S.done.delete(i); paintLife(); }
 function paintLife() {
@@ -1046,7 +1046,9 @@ function askContext() {
   const t = $('.sheet-in h3', sheet);
   if (!sheet.hidden && t && !S.ctx.sheet) step += NOW.panel(t.textContent);
   else if (sheet.hidden && S.view !== S.flow) step += NOW.elsewhere(SHELL.tabs.find((x) => x.id === S.view).label);
-  return { stage, step: step.slice(0, 300) };
+  /* the agent is told about offers only once the flow has shown them */
+  const shown = !!(S.seen || S.held || !['landing', 'questions', 'details on file', 'gathering offers', 'paused'].includes(stage));
+  return { stage, step: step.slice(0, 300), shown };
 }
 async function submitAsk(text) {
   if (S.auto) setAuto(false);

@@ -77,7 +77,7 @@ export const LANDING = {
   sub: 'Say it in your own words. I will take it from there.',
   placeholder: 'I want to…',
   choices: [
-    { label: 'Build a backyard deck', path: 'loan', text: 'I want to build a deck in my back yard' },
+    { label: 'Pay for a home project', path: 'loan', text: 'I want to pay for a home project: a deck in my back yard' },
     { label: 'Find better car insurance', path: 'insurance', text: 'I’m not happy with Progressive' },
     { label: 'Something else', focus: true },
   ],

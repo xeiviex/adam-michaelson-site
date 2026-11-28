@@ -469,7 +469,7 @@ async function aside(text, p) {
     const note = contextFor(p);
     const req = {
       surface: 'assistant', path: cfg.path, stage: note.stage, step: note.step.slice(0, 300),
-      selected: S.mainSel || (!S.list && S.sel) || (S.held ? DEFAULT_SEL[cfg.path] : undefined), held: !!S.held,
+      selected: S.mainSel || (!S.list && S.sel) || (S.held ? DEFAULT_SEL[cfg.path] : undefined), held: !!S.held, shown: !!(S.offersShown || S.held || cfg.stage === 'servicing'),
       messages: S.log.slice(-12),
     };
     const reply = cfg.mock ? mockAsk(req, note.back) : ask(req);
