@@ -2,7 +2,7 @@
    Each slide: a title, a one-line subtitle, one drawing, optional rail links and a Details sheet.
    Motion: anything with class "a" builds in when the slide is shown, after --d seconds. Variants: gx (grows from the left),
    gy (grows from the bottom), drop (lands from above), fade, and SVG paths with class "ln" (drawn along their length).
-   Assumes a January 1, 2027 start. Roles are used in place of names, except Sarah's. */
+   Assumes a January 1, 2027 start. Roles are used in place of names on the slides. Sarah is named only in the Details sheets. */
 
 const A = (d, cls = '') => `class="a ${cls}" style="--d:${d}"`;
 /* A is LendingTree's own website and app; B is the same journey inside an assistant. */
@@ -40,7 +40,7 @@ const base = (d) => `<div class="base a fade" style="--d:${d}">${['Raise the bar
 const open = `
 <div class="th">
   <div class="th3">
-    <div>${g1(0.9)}<b ${A(0.9)}>Protect the core</b><small ${A(1.0)}>Core targets, partner with Sarah</small></div>
+    <div>${g1(0.9)}<b ${A(0.9)}>Protect the core</b><small ${A(1.0)}>Core targets, smooth transition</small></div>
     <div>${g2(2.0)}<b ${A(2.0)}>Deliver new profit</b><small ${A(2.1)}>$1M+ in year one</small></div>
     <div>${g3(3.4)}<b ${A(3.4)}>Disrupt ourselves</b><small ${A(3.5)}>Three pods + the next chapter</small></div>
   </div>
@@ -162,7 +162,7 @@ const PQ = [20, 100, 180, 260, 340];
 const corePhone = `
 <svg class="corec m" viewBox="0 0 360 232" role="img" aria-label="Core KPIs tracking the company plan through four quarterly reviews and finishing above it">
   <rect ${A(0.3, 'fade')} class="band" x="20" y="26" width="80" height="164"/>
-  <text class="pl acc" ${A(0.5)} x="60" y="44"><tspan x="60">Transition</tspan><tspan class="thin" x="60" dy="13">with Sarah</tspan></text>
+  <text class="pl acc" ${A(0.5)} x="60" y="44"><tspan x="60">Transition</tspan><tspan class="thin" x="60" dy="13">of product vision</tspan><tspan class="thin" x="60" dy="13">and strategy</tspan></text>
   <path class="axis" d="M20 190H340"/>
   ${PQ.slice(1).map((x) => `<path class="tick" d="M${x} 190V26"/>`).join('')}
   ${['Q1', 'Q2', 'Q3', 'Q4'].map((q, i) => `<text class="pl" x="${PQ[i] + 40}" y="206">${q}</text>`).join('')}
@@ -177,7 +177,7 @@ const corePhone = `
 const core = `
 <svg class="corec" viewBox="0 0 1200 330" role="img" aria-label="Core KPIs tracking the company plan through four quarterly reviews and finishing above it">
   <rect ${A(0.3, 'fade')} class="band" x="80" y="40" width="270" height="230"/>
-  <text class="lb acc" ${A(0.5)} x="215" y="70"><tspan x="215">Transition</tspan><tspan class="thin" x="215" dy="20">in partnership with Sarah</tspan></text>
+  <text class="lb acc" ${A(0.5)} x="215" y="70"><tspan x="215">Transition</tspan><tspan class="thin" x="215" dy="20">of product vision and strategy</tspan></text>
   <path class="axis" d="M80 270H1160"/>
   ${QX.slice(1).map((x) => `<path class="tick" d="M${x} 270V40"/>`).join('')}
   ${['Q1', 'Q2', 'Q3', 'Q4'].map((q, i) => `<text class="lb" x="${QX[i] + 135}" y="296">${q}</text>`).join('')}
