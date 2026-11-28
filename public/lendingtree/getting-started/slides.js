@@ -7,7 +7,7 @@
 const A = (d, cls = '') => `class="a ${cls}" style="--d:${d}"`;
 /* A is LendingTree's own website and app; B is the same journey inside an assistant. */
 /* The financial model behind the economics slide (a Google Sheet; it must be shared for viewers to open it). */
-const MODEL = 'https://docs.google.com/spreadsheets/d/1ZNICgz-Fl4ehNqrGEjh2WeMkJAzekxib6-NE0aAu0ag/edit';
+const MODEL = 'https://docs.google.com/spreadsheets/d/13UOO3RkM92AWusyT-RWzQTHCGSHKVmu94czdFtAy_EQ/edit';
 const VT_A = '/lendingtree/visiontypes/lifecycle/';
 const VT_B = '/lendingtree/visiontypes/assistant/';
 const VT_C = '/lendingtree/visiontypes/embedded/';
@@ -391,8 +391,8 @@ const econ = `
     <h3 ${A(d)}>${e.name} <span>${e.eg}</span></h3>
     <p class="ec-u a fade" style="--d:${(d + 0.1).toFixed(2)}">Revenue per shopper</p>
     <div class="ec-row a" style="--d:${(d + 0.15).toFixed(2)}"><span>Today, selling leads</span><div class="ec-b"><i class="lead a gx" style="--d:${(d + 0.25).toFixed(2)};width:${w(e.today)}%"></i><b>${e.fmt(e.today)}</b></div></div>
-    <div class="ec-row a" style="--d:${(d + 0.5).toFixed(2)}"><span>Paid on outcomes</span><div class="ec-b"><i class="close a gx" style="--d:${(d + 0.6).toFixed(2)};width:${w(e.close)}%"><em>At close</em></i><i class="serv a gx" style="--d:${(d + 0.9).toFixed(2)};width:${w(e.serv)}%"${e.serv / max < 0.24 ? ' title="Servicing"' : ''}>${e.serv / max < 0.24 ? '' : '<em>Servicing</em>'}</i><b>${e.fmt(e.tot || e.close + e.serv)}</b></div></div>
-    <div class="ec-row a" style="--d:${(d + 1.0).toFixed(2)}"><span>Outcomes, with no lift in conversion</span><div class="ec-b"><i class="flat a gx" style="--d:${(d + 1.1).toFixed(2)};width:${w(e.flat)}%"></i><b>${e.fmt(e.flat)}</b></div></div>
+    <div class="ec-row a" style="--d:${(d + 0.5).toFixed(2)}"><span>Paid on outcomes, high case</span><div class="ec-b"><i class="close a gx" style="--d:${(d + 0.6).toFixed(2)};width:${w(e.close)}%"><em>At close</em></i><i class="serv a gx" style="--d:${(d + 0.9).toFixed(2)};width:${w(e.serv)}%"${e.serv / max < 0.24 ? ' title="Servicing"' : ''}>${e.serv / max < 0.24 ? '' : '<em>Servicing</em>'}</i><b>${e.fmt(e.tot || e.close + e.serv)}</b></div></div>
+    <div class="ec-row a" style="--d:${(d + 1.0).toFixed(2)}"><span>Paid on outcomes, low case</span><div class="ec-b"><i class="flat a gx" style="--d:${(d + 1.1).toFixed(2)};width:${w(e.flat)}%"></i><b>${e.fmt(e.flat)}</b></div></div>
     <button type="button" class="ec-all a fade" style="--d:${(d + 1.3).toFixed(2)}" data-topic="economics:${e.key}" aria-haspopup="dialog">${e.all}<i aria-hidden="true"></i></button>
   </section>`; }).join('')}
   <section class="ec-p">
@@ -541,12 +541,12 @@ const D = {
     <h4>Per shopper, at the model’s default inputs</h4>
     ${tbl(['', 'Mortgage', 'Auto insurance'], [
       ['Today, selling leads', '$120 (three leads at $40)', '$36 (three leads at $12)'],
-      ['Paid on outcomes', '$697 ($429 at close, $269 from servicing)', '$122 ($108 at bind, $14 from servicing)'],
-      ['Outcomes, with no lift in conversion', '$232', '$41'],
+      ['Paid on outcomes, high case', '$697 ($429 at close, $269 from servicing)', '$122 ($108 at bind, $14 from servicing)'],
+      ['Paid on outcomes, low case', '$232', '$41'],
       ['Break-even', 'A 1.4% funded rate per shopper, below today’s assumed 2.7% per lead', 'A 7.1% bind rate per shopper, below today’s assumed 8% per lead'],
     ])}
     <h4>A year of revenue, all eight products</h4>
-    <p>On the model’s volumes, a year with every shopper on outcomes earns about $2.6B, against about $1.0B selling leads. With no lift in conversion it earns about $0.9B, which is below today. Auto insurance is about three quarters of the gain. Home equity only matches leads, and personal loans earn less than they do today.</p>
+    <p>On the model’s volumes, a year with every shopper on outcomes earns about $2.6B in the high case, against about $1.0B selling leads. In the low case it earns about $0.9B, which is below today. Auto insurance is about three quarters of the gain. Home equity only matches leads, and personal loans earn less than they do today.</p>
     <h4>Embedded: per financed used-car purchase</h4>
     ${tbl(['', 'Revenue', 'After the partner fee and cost to serve'], [
       ['Loan only', '$803 ($541 at close, $261 from servicing)', '$323'],
@@ -554,7 +554,7 @@ const D = {
     ])}
     <p>LendingTree charges the lender the same as for an auto loan on its own site: 2% of the loan at close and a share of interest while it services the loan. The partner is paid 40% of LendingTree’s fee at close or bind, about $217 on the loan, in place of marketing spend. The 40% is my assumption. With three partners in 2027, ten in 2028 and twenty in 2029, and an assumed 500 financed purchases per partner each month, the purchases made in those three years are worth about $122M of revenue over their life, and about $41M after partner fees, cost to serve, building the technology and onboarding partners.</p>
     <h4>What is assumed</h4>
-    ${ul(['Price per lead, leads sold per shopper, and funded and bind rates are assumptions, taken from published ranges. LendingTree does not publish them, and every comparison moves with them. The fee on small business loans reflects my experience at Lendio.', 'The default outcome case assumes one chosen partner closes as many shoppers as three lead buyers do today. The no-lift row shows the case where it does not.', 'Sending each request to one partner gives up two thirds of today’s lead revenue per shopper.', 'The fees are starting points for a negotiation, not agreed terms.'])}
+    ${ul(['Price per lead, leads sold per shopper, and funded and bind rates are assumptions, taken from published ranges. LendingTree does not publish them, and every comparison moves with them. The fee on small business loans reflects my experience at Lendio.', 'The high case assumes one chosen partner closes as many shoppers as three lead buyers do today. The low case assumes it closes only as many as one does. The truth could fall outside either.', 'Sending each request to one partner gives up two thirds of today’s lead revenue per shopper.', 'The fees are starting points for a negotiation, not agreed terms.'])}
     <h4>How much we service</h4>
     <p>Servicing revenue is counted on 70% of funded loans and bound policies from the start, because some lenders and carriers will keep servicing and some customers will go straight to them. Of those we service, 10% a year are assumed to move to the lender or carrier, at which point our servicing fee stops. Both figures are assumptions and are inputs in the model. Cost to serve is counted on the same share.</p>
     <h4>Why $450 for insurance</h4>
@@ -622,7 +622,7 @@ const fold = (h) => h
   .replace(/class="a ([^"]*)" (style="[^"]*") class="([^"]*)"/g, 'class="$3 a $1" $2');
 
 /* The economics slide: every product, behind "All loan products" and "All insurance products". Figures from the model. */
-const ECON_HEAD = ['Product', 'Fee at close or bind', 'Per shopper: selling leads', 'Per shopper: on outcomes', 'Per shopper: no lift', 'A year: leads', 'A year: outcomes'];
+const ECON_HEAD = ['Product', 'Fee at close or bind', 'Per shopper: selling leads', 'Per shopper: high case', 'Per shopper: low case', 'A year: leads', 'A year: high case'];
 const ECON_TOPICS = {
   loans: { title: 'Loans: all products', body: `
     ${tbl(ECON_HEAD, [
@@ -633,13 +633,13 @@ const ECON_TOPICS = {
       ['Personal loans', '3% ($201)', '$60', '$23', '$8', '$114M', '$44M'],
       ['Credit cards', '$200 per approved card', '$8', '$10', '$10', '$14M', '$17M'],
     ])}
-    <p>Fees are set by product, roughly in line with what each market pays to close. “On outcomes” counts the fee at close and servicing, and assumes one chosen partner closes as many shoppers as three lead buyers do today. “No lift” assumes it closes only as many as one does. Lead prices and close rates are my assumptions.</p>` },
+    <p>Fees are set by product, roughly in line with what each market pays to close. Both cases count the fee at close and servicing. The high case assumes one chosen partner closes as many shoppers as three lead buyers do today. The low case assumes it closes only as many as one does. Lead prices and close rates are my assumptions.</p>` },
   insurance: { title: 'Insurance: all products', body: `
     ${tbl(ECON_HEAD, [
       ['Auto insurance', '$450 per policy', '$36', '$122', '$41', '$498M', '$1,694M'],
       ['Home insurance', '12.5% of premium ($303)', '$36', '$67', '$22', '$135M', '$252M'],
     ])}
-    <p>“On outcomes” counts the fee at bind and a monthly servicing fee per policy, and assumes one chosen partner binds as many shoppers as three lead buyers do today. “No lift” assumes it binds only as many as one does. Health insurance is not modelled. Lead prices and bind rates are my assumptions.</p>` },
+    <p>Both cases count the fee at bind and a monthly servicing fee per policy. The high case assumes one chosen partner binds as many shoppers as three lead buyers do today. The low case assumes it binds only as many as one does. Health insurance is not modelled. Lead prices and bind rates are my assumptions.</p>` },
 };
 const RAW = [
   { id: 'thesis', name: 'My first year', title: 'My first year at LendingTree', sub: 'How I will get started, what I will deliver in year one, and where it could go', draw: open },
