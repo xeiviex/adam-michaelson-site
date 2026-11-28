@@ -78,7 +78,7 @@ export const LANDING = {
   placeholder: 'I want to…',
   choices: [
     { label: 'Pay for a home project', path: 'loan', text: 'I want to pay for a home project: a deck in my back yard' },
-    { label: 'Find better car insurance', path: 'insurance', text: 'I’m not happy with Progressive' },
+    { label: 'Review my coverage', path: 'insurance', text: 'I want to review my car insurance coverage' },
     { label: 'Something else', focus: true },
   ],
   typed: { loan: 'I want to build a deck in my back yard', insurance: 'I’m not happy with Progressive' },
