@@ -110,7 +110,23 @@ function keyFocus(tok) {
    control flashes once afterwards if it is still there (a choice that stays selected). Before any of that the control is
    brought into view, only if it is not already comfortably in view, and the page is allowed to come to rest. */
 const cue = document.createElement('div'); cue.className = 'cue'; cue.setAttribute('aria-hidden', 'true'); cue.innerHTML = '<i></i><b></b>'; document.body.append(cue);
-const cueAt = (node) => { const r = node.getBoundingClientRect(); cue.style.left = `${r.left + Math.min(r.width / 2, Math.max(28, r.width - 34))}px`; cue.style.top = `${r.top + r.height / 2}px`; };
+/* The tap cue sits on the centre of what is being tapped. It measures where it actually landed and corrects itself
+   (some phone browsers place fixed elements and report positions from slightly different origins), and it keeps
+   following its target while it shows, so it stays centred if the page or the target is still moving. */
+let cueOn = null, cueX = null, cueLoop = 0;
+function cuePlace() {
+  const node = cueOn; if (!node || !node.isConnected) return;
+  const r = node.getBoundingClientRect();
+  const cx = cueX == null ? r.left + Math.min(r.width / 2, Math.max(28, r.width - 34)) : cueX, cy = r.top + r.height / 2;
+  const a = cue.getBoundingClientRect(), dx = cx - a.left, dy = cy - a.top;
+  if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) { cue.style.left = `${(parseFloat(cue.style.left) || 0) + dx}px`; cue.style.top = `${(parseFloat(cue.style.top) || 0) + dy}px`; }
+}
+const cueAt = (node, x) => {
+  cueOn = node; cueX = x == null ? null : x; cuePlace(); cuePlace();
+  const my = ++cueLoop, until = performance.now() + 1600;
+  const follow = () => { if (my !== cueLoop || performance.now() > until) return; if (cue.classList.contains('show')) cuePlace(); requestAnimationFrame(follow); };
+  requestAnimationFrame(follow);
+};
 /* The app shell never scrolls, whatever asks it to (a focused field, a control brought into view). */
 const pin = (n) => { if (n.scrollTop || n.scrollLeft) { n.scrollTop = 0; n.scrollLeft = 0; } };
 $('#lt').addEventListener('scroll', (e) => { if (e.target === e.currentTarget) pin(e.target); });
@@ -205,6 +221,9 @@ function setStation(i, force) {
 }
 function navStep(i) { S.step = i; S.nav = true; paintLife(); }
 function navOff() { S.nav = false; paintLife(); }
+/* The path's arrival is the only thing moving while it happens: whatever comes next waits for it to finish.
+   The wait is in real time (the arrival is a CSS animation, which does not speed up with the prototype). */
+async function navArrive() { if ($('#life').classList.contains('arrive') && !reduced()) await sleep(1850 * SPEED); }
 /* Until they create an account the visitor is anonymous: no name in the header, and no Loans or Insurance to look at. */
 function paintAuth() {
   $('#lt').classList.toggle('anon', !S.signed);
@@ -234,7 +253,7 @@ function paintLife() {
   } else life.classList.remove('open');
   /* when it leaves, what it last showed stays in place while it slides away */
   /* the arrival highlight plays once, when the path first shows, and not again as the steps change */
-  if (on && !life.classList.contains('on')) { life.classList.add('arrive'); clearTimeout(life._arr); life._arr = setTimeout(() => life.classList.remove('arrive'), 2800); }
+  if (on && !life.classList.contains('on')) { life.classList.add('arrive'); clearTimeout(life._arr); life._arr = setTimeout(() => life.classList.remove('arrive'), 1750); }
   life.classList.toggle('on', on); $('#lt').classList.toggle('has-path', on);
 }
 /* On a phone the first touch also pauses auto-play, and its notice lands over the strip: open on the press itself. */
@@ -336,8 +355,10 @@ async function choose(options, autoIdx) {
   const i = await wait((fin) => box.addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (b) fin(Number(b.dataset.i)); }), autoIdx == null ? null : [{ tap: () => box.children[autoIdx], read: 1500 }], { hint: () => box });
   /* 1. the tap finishes on the choice. 2. the choice travels to the right and becomes the reply. 3. only then does anything scroll. */
   const chip = box.children[i];
-  $$('.chip', box).forEach((c) => { c.disabled = true; c.classList.add(c === chip ? 'on' : 'gone'); });
-  await sleep(reduced() ? 0 : 360);
+  $$('.chip', box).forEach((c) => { c.disabled = true; }); chip.classList.add('on');
+  await sleep(reduced() ? 0 : 300);                                                  /* the tap, on the choice */
+  $$('.chip', box).forEach((c) => { if (c !== chip) c.classList.add('gone'); });
+  await sleep(reduced() ? 0 : 420);                                                  /* the others fade away */
   const from = chip.getBoundingClientRect(), h = box.offsetHeight;
   const m = el('<div class="msg me"><span></span></div>'); m.firstChild.textContent = options[i];
   m.style.minHeight = `${h}px`; box.replaceWith(m); heldMsg = m;
@@ -619,13 +640,14 @@ async function qualify(P, from, back) {
   if (!S.signed) {
     now(NOW.ready);
     for (const line of P.ready) await say(line);
-    navStep(0); now(NOW.signup(P.signup)); /* the path arrives with the first thing asked of them */
+    navStep(0); now(NOW.signup(P.signup)); /* the path arrives first, by itself; then the first thing asked of them */
+    await navArrive();
     await formCard(P.signup);
     S.signed = true; paintAuth();
     await say(P.signup.after);
   }
   if (S.details !== S.path) {
-    setStation(1); now(NOW.details(P.about));
+    setStation(1); now(NOW.details(P.about)); await navArrive();
     await formCard(P.about);
     await say(P.onfile.intro);
     now(NOW.onfile(P.onfile));
@@ -1004,8 +1026,9 @@ async function renewal(cp = {}) {
     now(NOW.nudge('renewal', R.gist, R.shop, R.no));
     r = await nudge({ text: fn(R.nudge, pol), yes: R.shop, alt: fn(R.direct, pol), no: R.no });
     if (r === 'no') { now(NOW.end); navOff(); return; }
-    setStation(8); S.lock = true; navStep(3); /* another loan or policy: the path comes back, with the first stage already done */
+    setStation(8); S.lock = true;
     flowGo('guide'); stream.innerHTML = '';
+    navStep(3); await navArrive(); /* another loan or policy: the path comes back, with the first stage already done */
     now(NOW.renewalQ(R.question));
     me(r === 'yes' ? R.shop : fn(R.direct, pol)); await sleep(400);
     await say(R.opening);

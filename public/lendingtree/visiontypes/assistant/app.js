@@ -210,7 +210,23 @@ async function tool(step) {
 const cue = h('div', { class: 'cue', 'aria-hidden': 'true' }, h('i'), h('b'));
 document.body.append(cue);
 let cueN = 0;
-const cueAt = (node, x) => { const r = node.getBoundingClientRect(); cue.style.left = (x == null ? r.left + Math.min(r.width / 2, Math.max(28, r.width - 34)) : x) + 'px'; cue.style.top = r.top + r.height / 2 + 'px'; };
+/* The tap cue sits on the centre of what is being tapped. It measures where it actually landed and corrects itself
+   (some phone browsers place fixed elements and report positions from slightly different origins), and it keeps
+   following its target while it shows, so it stays centred if the page or the target is still moving. */
+let cueOn = null, cueX = null, cueLoop = 0;
+function cuePlace() {
+  const node = cueOn; if (!node || !node.isConnected) return;
+  const r = node.getBoundingClientRect();
+  const cx = cueX == null ? r.left + Math.min(r.width / 2, Math.max(28, r.width - 34)) : cueX, cy = r.top + r.height / 2;
+  const a = cue.getBoundingClientRect(), dx = cx - a.left, dy = cy - a.top;
+  if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) { cue.style.left = `${(parseFloat(cue.style.left) || 0) + dx}px`; cue.style.top = `${(parseFloat(cue.style.top) || 0) + dy}px`; }
+}
+const cueAt = (node, x) => {
+  cueOn = node; cueX = x == null ? null : x; cuePlace(); cuePlace();
+  const my = ++cueLoop, until = performance.now() + 1600;
+  const follow = () => { if (my !== cueLoop || performance.now() > until) return; if (cue.classList.contains('show')) cuePlace(); requestAnimationFrame(follow); };
+  requestAnimationFrame(follow);
+};
 const cueShow = () => { cueN++; cue.className = 'cue show'; };
 const cueRing = () => { const n = ++cueN; cue.className = 'cue show ring'; setTimeout(() => { if (n === cueN) cue.className = 'cue'; }, 560); };
 function cueOff() { cueN++; cue.className = 'cue'; $$('.tap').forEach((n) => n.classList.remove('tap')); }

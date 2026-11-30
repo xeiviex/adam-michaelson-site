@@ -181,7 +181,23 @@ function autoSteps() {
    control flashes once afterwards if it is still there; one that has just become the chosen one pulses. Before any of that
    the control is brought into view, only if it is not already comfortably in view, and the page is allowed to come to rest. */
 const cue = document.createElement('div'); cue.className = 'cue'; cue.setAttribute('aria-hidden', 'true'); cue.innerHTML = '<i></i><b></b>'; document.body.append(cue);
-const cueAt = (node) => { const r = node.getBoundingClientRect(); cue.style.left = `${r.left + Math.min(r.width / 2, Math.max(28, r.width - 34))}px`; cue.style.top = `${r.top + r.height / 2}px`; };
+/* The tap cue sits on the centre of what is being tapped. It measures where it actually landed and corrects itself
+   (some phone browsers place fixed elements and report positions from slightly different origins), and it keeps
+   following its target while it shows, so it stays centred if the page or the target is still moving. */
+let cueOn = null, cueX = null, cueLoop = 0;
+function cuePlace() {
+  const node = cueOn; if (!node || !node.isConnected) return;
+  const r = node.getBoundingClientRect();
+  const cx = cueX == null ? r.left + Math.min(r.width / 2, Math.max(28, r.width - 34)) : cueX, cy = r.top + r.height / 2;
+  const a = cue.getBoundingClientRect(), dx = cx - a.left, dy = cy - a.top;
+  if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) { cue.style.left = `${(parseFloat(cue.style.left) || 0) + dx}px`; cue.style.top = `${(parseFloat(cue.style.top) || 0) + dy}px`; }
+}
+const cueAt = (node, x) => {
+  cueOn = node; cueX = x == null ? null : x; cuePlace(); cuePlace();
+  const my = ++cueLoop, until = performance.now() + 1600;
+  const follow = () => { if (my !== cueLoop || performance.now() > until) return; if (cue.classList.contains('show')) cuePlace(); requestAnimationFrame(follow); };
+  requestAnimationFrame(follow);
+};
 const cueWait = (ms, live) => tick(Math.max(ms, 80 * SPEED), live); /* scales with ?speed, but never too brief to see */
 async function bringIn(node, live) {
   if (main.contains(node)) {
