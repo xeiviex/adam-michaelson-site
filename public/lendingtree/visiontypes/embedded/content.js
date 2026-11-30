@@ -258,7 +258,7 @@ export const FIN = {
     cta: 'Review and sign',
   },
   sign: {
-    title: 'Your loan agreement, in plain language', sub: (o) => `${o.lender} auto loan, arranged by ${LT}`,
+    title: 'Your loan agreement, in plain English', sub: (o) => `${o.lender} auto loan, arranged by ${LT}`,
     terms: (o, n, car, down) => [
       ['What you borrow', `${money(n.financed)} to buy the ${car.year} ${car.make} ${car.model} ${car.trim}, after your ${money(down)} down payment.`],
       ['What it costs', `${pct(o.apr)} APR, fixed. ${o.term} payments of ${money(n.payment)} a month. Over the whole loan you pay ${money(n.interest)} in interest.`],
@@ -266,7 +266,7 @@ export const FIN = {
       ['When you pay', `Your first payment is due ${o.firstPayment} days after delivery. ${o.perk}.`],
       ['What secures it', `The truck. ${o.lender} holds the title until the loan is paid. If you return the truck within ${DELIVERY.returnDays} days, the loan is cancelled.`],
     ],
-    fullLabel: 'Read the full agreement', full: 'The complete retail installment contract would open here, with each section linked to the plain-language summary above.',
+    fullLabel: 'Read the full agreement', full: 'The complete retail installment contract would open here, with each section linked to the plain-English summary above.',
     nameLabel: 'Type your full name to sign', cta: 'Sign and apply to my purchase', signing: 'Sending to your lender…',
   },
   approved: {
@@ -402,7 +402,7 @@ export const NOW = {
     checking: { stage: 'gathering offers', step: 'Checking with lenders. Next: offers appear in a moment.' },
     offers: (names, rec) => ({ stage: 'offers', step: `Comparing auto loan offers from ${names.join(', ')}. The advisor recommends ${rec}. Next: press "Choose" on one.` }),
     stips: (o) => ({ stage: 'final items', step: `Final items for the ${o.lender} loan: identity, income verification, and proof of insurance (the next purchase step). Next: finish the items, then press "Review and sign".` }),
-    sign: (o) => ({ stage: 'signing', step: `The plain-language agreement for the ${o.lender} auto loan is on screen. Nothing is final yet. Next: type their full name and press "Sign and apply to my purchase".` }),
+    sign: (o) => ({ stage: 'signing', step: `The plain-English agreement for the ${o.lender} auto loan is on screen. Nothing is final yet. Next: type their full name and press "Sign and apply to my purchase".` }),
     approved: (o) => ({ stage: 'closed', step: `The ${o.lender} loan is signed and applied to the purchase. Next: press "Continue to insurance".` }),
     saved: { stage: 'paused', step: 'They paused the financing application. It is saved and nothing is submitted. Next: press "Pick up where I left off", or choose another way to pay.' },
   },

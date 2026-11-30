@@ -231,7 +231,7 @@ function loanScenes() {
       { t: 'goto', scene: 'sign' },
     ],
     sign: [
-      { t: 'bot', text: 'You’re approved. The ' + BRAND.agent + ' sent your agreement and asked me to walk you through it before you sign. Here it is in plain language:' },
+      { t: 'bot', text: 'You’re approved. The ' + BRAND.agent + ' sent your agreement and asked me to walk you through it before you sign. Here it is in plain English:' },
       { t: 'contract', context: 'Your agreement', title: (S) => 'Home equity line with ' + lenderName(S), sections: (S) => {
         const o = S.offer.raw;
         return [
@@ -399,7 +399,7 @@ function insuranceScenes() {
       { t: 'goto', scene: 'sign' },
     ],
     sign: [
-      { t: 'bot', text: 'You’re approved. The ' + BRAND.agent + ' sent your policy and asked me to walk you through it before you sign. Here it is in plain language:' },
+      { t: 'bot', text: 'You’re approved. The ' + BRAND.agent + ' sent your policy and asked me to walk you through it before you sign. Here it is in plain English:' },
       { t: 'contract', context: 'Your policy', credit: QW, title: (S) => 'Auto policy with ' + carrier(S), sections: (S) => [
         { h: 'What is covered', v: q(S).liability, p: 'Liability for injuries and damage you cause, plus collision and comprehensive for your ' + PERSON.vehicle + '.' },
         { h: 'Your deductible', v: money(q(S).deductible), p: 'What you pay toward a repair before the policy pays. It is ' + money(AUTO_CURRENT.deductible) + ' today.' },
@@ -618,7 +618,7 @@ function describe(s, S, val) {
     case 'form': return 'the form ' + q(val(s.title)) + ' (' + s.fields.map((f) => val(f.label)).join('; ') + '), sent with the ' + q(s.submit) + ' button';
     case 'review': return 'the pre-filled application to check, confirmed with the ' + q(s.cta) + ' button';
     case 'checklist': return 'the ' + q(val(s.title)) + ' card (' + s.items.map((i) => i.title).join(', ') + '), approved with the ' + q(s.cta) + ' button';
-    case 'contract': return 'the plain-language summary of the agreement. To sign: tick the box, type their name, press ' + q(s.cta);
+    case 'contract': return 'the plain-English summary of the agreement. To sign: tick the box, type their name, press ' + q(s.cta);
     case 'payoff': return 'the extra payments card: pick an amount, then press ' + q(s.cta);
     case 'offers': return 'three options on the ' + q(val(s.context)) + ' card, each with a Choose button';
     case 'celebrate': return 'confirmation that it is done';

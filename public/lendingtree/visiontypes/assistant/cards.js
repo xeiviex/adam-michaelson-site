@@ -166,7 +166,7 @@ export function checklist(step, ctx) {
   return { el, wait, auto: async (A) => { await A.pause(1700); await A.tap(btn); } };
 }
 
-/* ---------- the agreement, in plain language, then the signature ---------- */
+/* ---------- the agreement, in plain English, then the signature ---------- */
 export function contract(step, ctx) {
   let go;
   const wait = new Promise((r) => { go = r; });

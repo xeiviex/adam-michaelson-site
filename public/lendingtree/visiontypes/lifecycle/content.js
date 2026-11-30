@@ -116,7 +116,7 @@ export const NOW = {
   rested: (resume) => ({ stage: 'paused', step: `They paused. Everything is saved and nothing is submitted. Next: press "${resume}" when they are ready.` }),
   picked: (name) => ({ stage: 'application', step: `They chose ${name}. Next: a short application that LendingTree mostly fills in.` }),
   app: (title, s, i, n) => ({ stage: 'application', step: `"${title}", step ${i} of ${n}: ${s.title}. Next: ${s.cta ? `press "${s.cta}"` : s.questions ? 'answer the question on the card' : 'this step finishes by itself'}.` }),
-  sign: (sub, cta) => ({ stage: 'signing', step: `The plain-language agreement for the ${sub} is on screen. Nothing is final yet. Next: type their full name and press "${cta}".` }),
+  sign: (sub, cta) => ({ stage: 'signing', step: `The plain-English agreement for the ${sub} is on screen. Nothing is final yet. Next: type their full name and press "${cta}".` }),
   done: (d) => ({ stage: 'closed', step: `It is signed. The confirmation reads "${d.title}". Next: press "${d.cta}".` }),
   tour: (title) => ({ stage: 'home base', step: `The "${title}" home base shows everything they hold, including the new one. Next: tap anything to look closer. Servicing comes next.` }),
   nudge: (stage, gist, yes, no) => ({ stage, step: `On the home base, the guide suggests ${gist}. Next: press "${yes}" or "${no}".` }),
@@ -206,7 +206,7 @@ export const PATHS = {
       finished: (o) => `${o.lender} has approved everything. All that is left is your signature.`,
     },
     sign: {
-      title: 'Your agreement, in plain language',
+      title: 'Your agreement, in plain English',
       sub: (o) => `${o.lender} home equity line`,
       terms: (o) => [
         ['What you get', `A credit line of ${money(o.limit)}. You draw only what you need, starting with ${money(HELOC_ESTIMATE.deckBudget)}.`],
@@ -214,7 +214,7 @@ export const PATHS = {
         ['Fees', `${o.fee}. No penalty for paying it off early.`],
         ['What secures it', `Your home at ${PERSON.address.split(',')[0]}. You have three business days to change your mind.`],
       ],
-      fullLabel: 'Read the full agreement', full: 'The complete 14-page agreement would open here, with each section linked to the plain-language summary above.',
+      fullLabel: 'Read the full agreement', full: 'The complete 14-page agreement would open here, with each section linked to the plain-English summary above.',
       nameLabel: 'Type your full name to sign', cta: 'Sign and finish',
     },
     done: {
@@ -328,7 +328,7 @@ export const PATHS = {
       finished: (q) => `${q.carrier} has confirmed your final price. All that is left is your signature.`,
     },
     sign: {
-      title: 'Your policy, in plain language',
+      title: 'Your policy, in plain English',
       sub: (q) => `${q.carrier} auto policy`,
       terms: (q) => [
         ['What is covered', `Your ${PERSON.vehicle}, and you as the driver, anywhere in the US and Canada.`],
@@ -336,7 +336,7 @@ export const PATHS = {
         ['If your car is damaged', `You pay the first ${money(q.deductible)}. ${q.carrier} pays the rest.`],
         ['What it costs', `${money(q.premium)} a year, or ${money(Math.round(q.premium / 12))} a month. Cancel any time.`],
       ],
-      fullLabel: 'Read the full policy', full: 'The complete policy document would open here, with each section linked to the plain-language summary above.',
+      fullLabel: 'Read the full policy', full: 'The complete policy document would open here, with each section linked to the plain-English summary above.',
       nameLabel: 'Type your full name to sign', cta: 'Sign and start my policy',
     },
     done: {
