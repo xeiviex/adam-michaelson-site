@@ -555,3 +555,9 @@ input.ready { animation: readyline 1.2s ease-in-out 2; }
 
 /* On a phone the header carries the LendingTree wordmark throughout; the tab bar at the bottom says which section this is. */
 @media (max-width: 760px) { .lt .logo-full { display: block; height: 30px; width: auto; } .lt .logo-leaf, .lt .hd-title { display: none; } .lt .me { margin-left: auto; } }
+
+/* ---------- while the phone keyboard is up (see shared/keyboard.js): the ask field sits on top of the keys ---------- */
+@media (max-width: 760px) {
+  html.kb .tabbar { display: none; }
+  html.kb .lt .dock, html.kb .lt:has(.sheet:not([hidden])) .dock { bottom: 8px; }
+}

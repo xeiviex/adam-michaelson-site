@@ -592,3 +592,6 @@ html.embed .ltm-f .link { display: none; }
   .spin, .work-l li.cur i { animation-duration: 1.6s !important; }
   .dots i, .lt-dots i { animation: none; opacity: .7; } .tw-cur > .tw-on::after { display: none; }
 }
+
+/* ---------- while the phone keyboard is up (see shared/keyboard.js): the ask field sits on top of the keys ---------- */
+@media (max-width: 760px) { html.kb .dock { bottom: 8px; } }
