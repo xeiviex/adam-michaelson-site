@@ -552,5 +552,5 @@ input.ready { animation: readyline 1.2s ease-in-out 2; }
 .form.settled .form-sub, .form.settled .agree, .form.settled .promise { display: none; }
 .form.settled .fields { margin-bottom: 16px; }
 
-/* On a phone the header names the section once there are sections. Before sign-up there are none, so it carries the LendingTree wordmark. */
-@media (max-width: 760px) { .lt.anon .logo-full { display: block; height: 30px; width: auto; } .lt.anon .logo-leaf, .lt.anon .hd-title { display: none; } .lt.anon .me { margin-left: auto; } }
+/* On a phone the header carries the LendingTree wordmark throughout; the tab bar at the bottom says which section this is. */
+@media (max-width: 760px) { .lt .logo-full { display: block; height: 30px; width: auto; } .lt .logo-leaf, .lt .hd-title { display: none; } .lt .me { margin-left: auto; } }
