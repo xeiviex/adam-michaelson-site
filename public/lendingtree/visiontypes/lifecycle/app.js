@@ -110,10 +110,16 @@ function keyFocus(tok) {
    brought into view, only if it is not already comfortably in view, and the page is allowed to come to rest. */
 const cue = document.createElement('div'); cue.className = 'cue'; cue.setAttribute('aria-hidden', 'true'); cue.innerHTML = '<i></i><b></b>'; document.body.append(cue);
 const cueAt = (node) => { const r = node.getBoundingClientRect(); cue.style.left = `${r.left + Math.min(r.width / 2, Math.max(28, r.width - 34))}px`; cue.style.top = `${r.top + r.height / 2}px`; };
+/* The app shell never scrolls, whatever asks it to (a focused field, a control brought into view). */
+$('#lt').addEventListener('scroll', (e) => { if (e.target === e.currentTarget && (e.target.scrollTop || e.target.scrollLeft)) { e.target.scrollTop = 0; e.target.scrollLeft = 0; } });
 async function bringIn(node, live) {
   const box = (node.closest('.sheet') || main).getBoundingClientRect(), r = node.getBoundingClientRect();
   const top = Math.max(box.top, 0) + 24, bottom = Math.min(box.bottom, innerHeight) - 96;
-  if (r.top < top || r.bottom > bottom) node.scrollIntoView({ block: 'center', behavior: reduced() ? 'auto' : 'smooth' });
+  if (r.top < top || r.bottom > bottom) {
+    /* scroll only the journey itself: scrollIntoView also moves the app shell, which pushes the header off the top */
+    if (!node.closest('.sheet') && main.contains(node)) main.scrollBy({ top: r.top + r.height / 2 - (box.top + box.height / 2), behavior: reduced() ? 'auto' : 'smooth' });
+    else node.scrollIntoView({ block: 'center', behavior: reduced() ? 'auto' : 'smooth' });
+  }
   let last = null, still = 0;
   for (let i = 0; i < 24 && still < 2; i++) { await tick(70 * SPEED, live); const y = node.getBoundingClientRect().top; still = last != null && Math.abs(y - last) < 0.5 ? still + 1 : 0; last = y; }
 }
