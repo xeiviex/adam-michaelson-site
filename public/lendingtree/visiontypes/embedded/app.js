@@ -910,6 +910,9 @@ function buildDock() {
   input.addEventListener('blur', () => setTimeout(() => { if (!input.value && document.activeElement !== input && !dock.classList.contains('has-thread')) dock.classList.remove('open'); }, 0));
   $('#dockForm').addEventListener('submit', (e) => { e.preventDefault(); e.stopPropagation(); const t = input.value.trim(); if (t.length >= 2 && !ASK.busy) submitAsk(t); });
   $('#dockPill').addEventListener('click', dockOpen);
+  /* On a phone the same touch also pauses auto-play and raises its notice, and the browser can then drop the click
+     that should follow. So a touch opens the field as the finger lifts, without waiting for a click. */
+  $('#dockPill').addEventListener('touchend', (e) => { if (e.cancelable) e.preventDefault(); dockOpen(); });
   $('#dockHide').addEventListener('click', () => threadShow(false));
   dock.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; e.stopPropagation(); threadShow(false); input.blur(); });
 }

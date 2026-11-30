@@ -199,7 +199,8 @@ html.embed .pstrip, html.embed .dev { display: none; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { border: 1px solid var(--line-d); background: #fff; border-radius: 999px; padding: 9px 16px; font-weight: 500; font-size: 14.5px; color: var(--ink); transition: border-color .15s, background .15s, transform .15s, box-shadow .15s; }
 .chip:hover { border-color: var(--blue); background: var(--blue-t); }
-.chip.on { border-color: var(--blue); background: var(--blue-t); color: var(--blue-d); font-weight: 600; }
+.chip.on { border-color: var(--blue); background: var(--blue-t); color: var(--blue-d); }
+.chip.gone { opacity: 0; transition: opacity .25s; pointer-events: none; }
 
 /* ---------- the guide ---------- */
 .stream { max-width: 800px; margin: 0 auto; padding: 36px 20px 120px; display: flex; flex-direction: column; gap: 14px; transition: opacity .25s; }

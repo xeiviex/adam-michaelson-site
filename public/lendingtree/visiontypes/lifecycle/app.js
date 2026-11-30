@@ -132,10 +132,12 @@ async function press(node, live) {
   cueAt(node); cue.className = 'cue show'; await tick(240 * SPEED, live);
   node.classList.add('pressing'); cue.classList.add('down'); await tick(300 * SPEED, live);
   node.classList.remove('pressing'); cueAt(node); cue.className = 'cue show ring';
-  setTimeout(() => { cue.className = 'cue'; }, 560);
-  if (!live()) return false;
+  node.classList.add('tapped');
+  setTimeout(() => { cue.className = 'cue'; node.classList.remove('tapped'); }, 900);
+  /* the tap plays out where it happened before the tap takes effect, so nothing moves under it */
+  await tick(reduced() ? 0 : 460, live);
+  if (!live() || !node.isConnected) return false;
   node.click();
-  requestAnimationFrame(() => { if (!node.isConnected) return; node.classList.add('tapped'); setTimeout(() => node.classList.remove('tapped'), 900); });
   return true;
 }
 function kick() {
@@ -258,7 +260,15 @@ function reveal(node, top) {
     main.scrollTo({ top: top || r.height > m.height - 48 ? main.scrollTop + r.top - m.top - 20 : main.scrollHeight, behavior: smooth() });
   });
 }
-function add(node, top) { stream.append(node); reveal(node, top); return node; }
+/* A chosen reply keeps the room its choices took until the next thing arrives, so nothing jumps when they go. */
+let heldMsg = null;
+/* The spare room is handed back only as fast as what follows fills it, so the page never gets shorter and never jumps up. */
+function giveBack(px) {
+  if (!heldMsg || !heldMsg.isConnected) { heldMsg = null; return; }
+  const own = heldMsg.firstChild.offsetHeight, spare = heldMsg.offsetHeight - own - Math.max(0, px);
+  if (spare > 1) heldMsg.style.minHeight = `${own + spare}px`; else { heldMsg.style.minHeight = ''; heldMsg = null; }
+}
+function add(node, top) { stream.append(node); giveBack(node.offsetHeight + 12); reveal(node, top); return node; }
 async function scene() { stream.classList.add('out'); await sleep(260); stream.innerHTML = ''; stream.classList.remove('out'); main.scrollTop = 0; }
 /* Type text into an element, quickly, the way a chat reply arrives. The whole text is laid out from the first frame
    (the part not yet typed is there but invisible), so lines never re-wrap and nothing below it moves while it types.
@@ -283,7 +293,7 @@ async function say(text, sub) {
   const m = add(el(`<div class="msg g"><img class="g-av" src="${LEAF}" alt=""><div class="g-t"><span class="dots" aria-label="${SHELL.guideName} is typing"><i></i><i></i><i></i></span></div></div>`));
   await sleep(900);
   $('.g-t', m).innerHTML = `<p></p>${sub ? `<small class="late">${esc(sub)}</small>` : ''}`;
-  const p = $('p', m); p.textContent = text; reveal(m); /* laid out in full first, so the scroll happens once */
+  const p = $('p', m), was = m.offsetHeight; p.textContent = text; giveBack(m.offsetHeight - was); reveal(m); /* laid out in full first, so the scroll happens once */
   await typeInto(p, text);
   if (sub) $('small', m).classList.add('in');
   await sleep(Math.min(1400, 260 + text.length * 8));
@@ -293,7 +303,22 @@ function me(text) { const m = el('<div class="msg me"><span></span></div>'); m.f
 async function choose(options, autoIdx) {
   const box = add(el(`<div class="chips" role="group">${options.map((o, i) => `<button type="button" class="chip" data-i="${i}">${esc(o)}</button>`).join('')}</div>`));
   const i = await wait((fin) => box.addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (b) fin(Number(b.dataset.i)); }), autoIdx == null ? null : [{ tap: () => box.children[autoIdx], read: 1500 }], { hint: () => box });
-  box.remove(); me(options[i]); await sleep(350);
+  /* 1. the tap finishes on the choice. 2. the choice travels to the right and becomes the reply. 3. only then does anything scroll. */
+  const chip = box.children[i];
+  $$('.chip', box).forEach((c) => { c.disabled = true; c.classList.add(c === chip ? 'on' : 'gone'); });
+  await sleep(reduced() ? 0 : 360);
+  const from = chip.getBoundingClientRect(), h = box.offsetHeight;
+  const m = el('<div class="msg me"><span></span></div>'); m.firstChild.textContent = options[i];
+  m.style.minHeight = `${h}px`; box.replaceWith(m); heldMsg = m;
+  if (!reduced()) {
+    const to = m.firstChild.getBoundingClientRect();
+    const fly = m.firstChild.animate([
+      { transform: `translate(${from.left - to.left}px, ${from.top - to.top}px)`, background: '#f2f7ff', color: '#0848cc', borderRadius: '999px', boxShadow: '0 0 0 1px #0b5cff inset' },
+      { transform: 'none', boxShadow: '0 0 0 1px rgba(11,92,255,0) inset' },
+    ], { duration: 460, easing: 'cubic-bezier(.3,.7,.2,1)' });
+    await Promise.race([fly.finished.catch(() => {}), sleep(700)]);
+  }
+  await sleep(220);
   return options[i];
 }
 
@@ -1112,6 +1137,9 @@ function buildDock() {
   input.addEventListener('blur', () => setTimeout(() => { if (!input.value && document.activeElement !== input && !dock.classList.contains('has-thread')) dock.classList.remove('open'); }, 0));
   $('#dockForm').addEventListener('submit', (e) => { e.preventDefault(); const t = input.value.trim(); if (t.length >= 2 && !ASK.busy) submitAsk(t); });
   $('#dockPill').addEventListener('click', dockOpen);
+  /* On a phone the same touch also pauses auto-play and raises its notice, and the browser can then drop the click
+     that should follow. So a touch opens the field as the finger lifts, without waiting for a click. */
+  $('#dockPill').addEventListener('touchend', (e) => { if (e.cancelable) e.preventDefault(); dockOpen(); });
   $('#dockHide').addEventListener('click', () => threadShow(false));
   $('#dockBack').addEventListener('click', () => { go(S.flow); requestAnimationFrame(markReady); });
   dock.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; e.stopPropagation(); threadShow(false); input.blur(); });
