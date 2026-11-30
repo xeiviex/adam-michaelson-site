@@ -233,6 +233,8 @@ function paintLife() {
     if (html !== life._html) { life.innerHTML = html; life._html = html; } /* left alone when nothing changed, so a tap on it is never lost */
   } else life.classList.remove('open');
   /* when it leaves, what it last showed stays in place while it slides away */
+  /* the arrival highlight plays once, when the path first shows, and not again as the steps change */
+  if (on && !life.classList.contains('on')) { life.classList.add('arrive'); clearTimeout(life._arr); life._arr = setTimeout(() => life.classList.remove('arrive'), 2800); }
   life.classList.toggle('on', on); $('#lt').classList.toggle('has-path', on);
 }
 /* On a phone the first touch also pauses auto-play, and its notice lands over the strip: open on the press itself. */

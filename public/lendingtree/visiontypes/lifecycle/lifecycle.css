@@ -140,6 +140,11 @@ html.embed .pstrip, html.embed .dev { display: none; }
   .life.on { grid-template-rows: 1fr; border-bottom-color: var(--line); }
   .life-strip { min-height: 0; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 12px; width: 100%; padding: 0 clamp(16px, 3vw, 40px); border: 0; background: none; text-align: left; color: var(--ink); }
   .ls-bar { grid-column: 1 / -1; margin-top: 9px; }
+  /* as the strip arrives, it warms briefly and a light runs once along its lower edge, left to right */
+  .life-strip { position: relative; }
+  .life.arrive .life-strip { animation: strip-in 1.9s .3s ease-out both; }
+  .life-strip::after { content: ''; position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; opacity: 0; pointer-events: none; background: linear-gradient(to right, rgba(11,92,255,0), var(--blue) 40%, var(--leaf) 60%, rgba(8,193,119,0)) no-repeat -70% 0 / 42% 100%; }
+  .life.arrive .life-strip::after { animation: strip-edge 1.6s .55s cubic-bezier(.45,0,.25,1) both; }
   .ls-l { display: flex; align-items: baseline; gap: 8px; min-width: 0; padding: 7px 0 9px; font-size: 12.5px; }
   .ls-l b { flex: none; font-weight: 500; color: var(--mut); } .ls-l span { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ls-r { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 600; color: var(--blue); }
@@ -152,8 +157,10 @@ html.embed .pstrip, html.embed .dev { display: none; }
   .lr-x { display: grid; place-items: center; position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #eef2f6; color: var(--ink); font-size: 22px; line-height: 1; }
   .life-road li:not(.cur) .lr-t em { display: block; }
 }
+@keyframes strip-in { 0% { background-color: rgba(11,92,255,0); } 25% { background-color: rgba(11,92,255,.1); } 100% { background-color: rgba(11,92,255,0); } }
+@keyframes strip-edge { 0% { opacity: 0; background-position: -70% 0; } 12%, 86% { opacity: 1; } 100% { opacity: 0; background-position: 170% 0; } }
 @keyframes life-edge { 0% { opacity: 0; background-position: 0 -70%; } 12%, 86% { opacity: 1; } 100% { opacity: 0; background-position: 0 170%; } }
-@media (prefers-reduced-motion: reduce) { .life, .life-road, .lr-bar i, .ls-bar i, .lt .dock { transition: none !important; } .lt > .life.on::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .life, .life-road, .lr-bar i, .ls-bar i, .lt .dock { transition: none !important; } .lt > .life.on::after, .life.arrive .life-strip, .life.arrive .life-strip::after { animation: none; } }
 #main { overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; outline: none; scrollbar-gutter: stable both-edges; }
 .view { min-height: 100%; }
 .toast { position: absolute; z-index: 30; left: 50%; bottom: 28px; transform: translate(-50%, 12px); max-width: min(420px, calc(100% - 32px)); padding: 11px 18px; border-radius: 12px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 500; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; text-align: center; }
