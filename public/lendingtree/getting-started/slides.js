@@ -203,7 +203,7 @@ const dia = (x, y, cls) => `<path class="dia ${cls}" d="M${x} ${y - 9}l9 9-9 9-9
    result, which sits at the top right as it does on a wide screen. */
 const BX = (b) => Math.round(b.x * 0.42);
 const BY = (b) => b.y + 82;
-const impactPhone = `<svg class="m" viewBox="0 0 360 450" role="img" aria-label="Six bets. Each reaches a decision at its own date. Three stop and three continue, adding up to more than one million dollars of profit in year one">
+const impactPhone = `<svg class="m" viewBox="0 0 360 492" role="img" aria-label="Six bets. Each reaches a decision at its own date. Three stop and three continue, adding up to more than one million dollars of net profit in year one, after the cost of all six bets">
     <text class="lb acc" ${A(0.8)} x="4" y="106" text-anchor="start">Kill rule and decision date, written first</text>
     ${BETS.map((b, i) => { const x = BX(b), y = BY(b); return `<rect ${A((0.9 + i * 0.06).toFixed(2), 'pop')} class="st0" x="4" y="${y - 6}" width="12" height="12" rx="2"/>
     <path class="ln bet" ${A((1.2 + i * 0.05).toFixed(2))} pathLength="1" d="M16 ${y}H${x - 9}"/>
@@ -212,7 +212,8 @@ const impactPhone = `<svg class="m" viewBox="0 0 360 450" role="img" aria-label=
     <path class="ln flow" ${A(3.7)} pathLength="1" d="M312 ${BY(BETS[5]) - 30}V48"/>
     <circle ${A(4.3, 'pop')} class="goal" cx="312" cy="34" r="11"/>
     <text ${A(4.45, 'land')} class="big" x="290" y="46" text-anchor="end">$1M+</text>
-    <text ${A(4.75, 'fade')} class="lb" x="290" y="68" text-anchor="end">profit, year one</text>
+    <text ${A(4.75, 'fade')} class="lb" x="290" y="68" text-anchor="end">net profit, year one</text>
+    <text ${A(5.2, 'fade')} class="lb sm" x="4" y="466" text-anchor="start"><tspan x="4">Net of what all six bets cost,</tspan><tspan x="4" dy="18">including the three we stop.</tspan></text>
     <text ${A(2.6)} class="lb sm" x="${BX(BETS[3])}" y="${BY(BETS[3]) + 28}">Decision</text>
     <text ${A(2.5)} class="lb sm" x="${BX(BETS[2]) + 44}" y="${BY(BETS[2]) + 5}" text-anchor="start">Stopped</text>
   </svg>`;
@@ -227,7 +228,7 @@ const impact = `
       <li ${A(0.8)} class="a more">Other in-flight work, ideas from the team, other ideas of mine, etc.</li>
     </ul>
   </div>
-  <svg class="dk" viewBox="0 0 940 400" role="img" aria-label="Six bets. Each reaches a decision at its own date. Three stop and three continue, adding up to more than one million dollars of profit in year one">
+  <svg class="dk" viewBox="0 0 940 400" role="img" aria-label="Six bets. Each reaches a decision at its own date. Three stop and three continue, adding up to more than one million dollars of net profit in year one, after the cost of all six bets">
     <text class="lb acc" ${A(0.8)} x="6" y="18" text-anchor="start">Kill rule and decision date, written first</text>
     ${BETS.map((b, i) => `<rect ${A((0.9 + i * 0.06).toFixed(2), 'pop')} class="st0" x="4" y="${b.y - 6}" width="12" height="12" rx="2"/>
     <path class="ln bet" ${A((1.2 + i * 0.05).toFixed(2))} pathLength="1" d="M16 ${b.y}H${b.x - 9}"/>
@@ -236,7 +237,8 @@ const impact = `
     <path class="ln flow" ${A(3.7)} pathLength="1" d="M686 226C740 222 760 150 800 112"/>
     <circle ${A(4.3, 'pop')} class="goal" cx="806" cy="106" r="11"/>
     <text ${A(4.45, 'land')} class="big" x="828" y="96" text-anchor="start">$1M+</text>
-    <text ${A(4.75, 'fade')} class="lb" x="829" y="122" text-anchor="start">profit, year one</text>
+    <text ${A(4.75, 'fade')} class="lb" x="829" y="122" text-anchor="start"><tspan x="829">net profit,</tspan><tspan x="829" dy="20">year one</tspan></text>
+    <text ${A(5.2, 'fade')} class="lb sm" x="6" y="394" text-anchor="start">Net of what all six bets cost, including the three we stop.</text>
     <text ${A(2.6)} class="lb sm" x="${BETS[3].x}" y="${BETS[3].y + 28}">Decision</text>
     <text ${A(2.5)} class="lb sm" x="${BETS[2].x + 44}" y="${BETS[2].y + 5}" text-anchor="start">Stopped</text>
   </svg>
