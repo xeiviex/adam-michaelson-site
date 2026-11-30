@@ -6,7 +6,7 @@ import { PERSON, BRAND, BANKS, LOANS, POLICIES, AUTO_CURRENT, HELOC_ESTIMATE, mo
 import { PROTO, SHELL, LANDING, PATHS, HOME, FLOWS, NOW, parseFund, PATHNAV } from './content.js?v=16';
 import { ask } from '../shared/agent.js';
 import { away, watchAttention, attentionReset } from '../shared/attention.js?v=2';
-import { fitKeyboard } from '../shared/keyboard.js?v=2';
+import { fitKeyboard } from '../shared/keyboard.js?v=3';
 
 /* ---------- small helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
