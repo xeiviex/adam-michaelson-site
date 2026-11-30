@@ -411,8 +411,7 @@ async function onfile(O) {
     card.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('input')) fin(); });
   }, [{ tap: () => $('[data-a=ok]', card), read: 3000 }]);
   $$('input', card).forEach((i) => { i.parentNode.textContent = i.value; });
-  $('.btns', card).remove(); card.classList.add('settled');
-  card.append(el(`<p class="settled-line">${ic('check', 16, 2.4)} Confirmed</p>`));
+  await settleCard(card, () => $('.btns', card).remove(), 'Confirmed');
 }
 async function checking(K) {
   const c = add(el(`<div class="checking"><span class="spin" aria-hidden="true"></span><p>${esc(K.text)}</p><ul>${K.names.map((n) => `<li>${esc(n)}</li>`).join('')}</ul></div>`));
@@ -607,6 +606,24 @@ async function intro(switched) {
   setCp({ at: 'qualify', i: 0 }); now(NOW.opening);
   for (const line of lines) await say(line);
 }
+/* A card that is finished settles where it stands: its top does not move, it eases to its new height, and the room
+   it gives up goes to the end of the conversation, so the page is no shorter and nothing jumps. */
+async function settleCard(card, change, line) {
+  const h0 = card.offsetHeight;
+  change();
+  card.classList.add('settled');
+  const done = el(`<p class="settled-line">${ic('check', 16, 2.4)} ${esc(line)}</p>`);
+  card.append(done);
+  const h1 = card.offsetHeight;
+  if (h0 > h1) setTail(tail + (h0 - h1));
+  if (!reduced() && Math.abs(h0 - h1) > 2) {
+    const a = card.animate([{ height: `${h0}px` }, { height: `${h1}px` }], { duration: 480, easing: 'cubic-bezier(.3,.7,.2,1)' });
+    card.style.overflow = 'hidden';
+    done.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: 160, fill: 'backwards', easing: 'ease-out' });
+    await Promise.race([a.finished.catch(() => {}), sleep(700)]);
+    card.style.overflow = '';
+  }
+}
 /* A short form the visitor fills in: sign-up, their details, the credit check. Auto-play types it. */
 async function formCard(F) {
   const card = add(el(`<form class="card form" autocomplete="off" novalidate><h3>${esc(F.title)}</h3>${F.sub ? `<p class="form-sub">${esc(F.sub)}</p>` : ''}
@@ -625,9 +642,8 @@ async function formCard(F) {
   ], { hint: () => inputs.find((i) => !i.value) || (box && !box.checked ? $('.agree', card) : go_) });
   inputs.forEach((i) => { i.readOnly = true; }); if (box) box.disabled = true; go_.disabled = true;
   if (F.working) { go_.classList.add('busy'); go_.innerHTML = `<span class="spin" aria-hidden="true"></span>${esc(F.working)}`; await sleep(1700); }
-  $('.btns', card).remove(); card.classList.add('settled');
-  card.append(el(`<p class="settled-line">${ic('check', 16, 2.4)} ${esc(F.done)}</p>`));
-  await sleep(500);
+  await settleCard(card, () => $('.btns', card).remove(), F.done);
+  await sleep(350);
 }
 /* Early questions with no sign-up; then, once there are options: an account, a short application and a soft credit
    check, in that order, and only then offers. Each part is skipped when it is already done (after a rest, or a switch of path). */
