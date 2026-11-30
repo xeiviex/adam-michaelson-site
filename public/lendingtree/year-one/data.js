@@ -60,7 +60,7 @@ export const TRACKS = [
   },
   {
     id: 'impact', name: 'Immediate impact', sub: 'New profit, proven by experiment',
-    card: { value: '$1M+', unit: 'in profit booked through rapidly deployed, graduated experiments', by: 'Within year one', status: 'draft',
+    card: { value: '$1M+', unit: 'in net profit booked through rapidly deployed, graduated experiments', by: 'Within year one', status: 'draft',
       points: ['Every bet has a written kill rule and a decision date', 'After day 90 an owner runs each bet, or we stop it'] },
     bars: [
       { s: 1, e: 12, row: 1, label: 'First bets: choose, test, decide' },
@@ -69,7 +69,7 @@ export const TRACKS = [
     ms: [
       { w: 4, t: 'First bets chosen', ev: 'Each with a hypothesis, a kill rule and a decision date' },
       { w: 12, t: 'Each surviving bet has an owner', ev: 'The rest are stopped' },
-      { w: 48, t: '$1M+ in new profit', ev: 'Booked, and as a run rate; reconciled by Finance' },
+      { w: 48, t: '$1M+ in new net profit', ev: 'Booked, and as a run rate; reconciled by Finance' },
     ],
   },
   {

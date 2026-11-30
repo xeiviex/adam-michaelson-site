@@ -458,7 +458,7 @@ const outcomes = `
   ${card(0.2, 'Direction', 'Adaptability', 'Continual calibration of the plan starting with my first two weeks, then updating monthly', 'From January 15', 'wd')}
   ${card(0.5, 'Level up the team', 'Auditability', 'I’ll set expectations, train, measure, assess, and make changes as needed', 'Day 90', 'wd')}
   ${card(0.8, 'Protect the core', '≥ Plan', 'I’ll deliver on the company’s planned targets and/or get alignment on adjustments', 'Every quarter')}
-  ${card(1.1, 'Immediate impact', '$1M+', 'Profit booked through rapidly deployed / graduated experiments', 'Within year one')}
+  ${card(1.1, 'Immediate impact', '$1M+', 'Net profit booked through rapidly deployed / graduated experiments', 'Within year one')}
   ${card(1.4, 'Disruption: pods', '3 contenders', '3 pods of principals with viable disruptions online and producing', 'Within year one', 'wd')}
   ${card(1.7, 'Disruption: next chapter', 'Alpha in market', 'Deep research complete, concept validated and in active iteration', 'Month 12', 'wd')}
 </div>`;
@@ -502,7 +502,7 @@ const close = `
     <p class="cl-h a fade" style="--d:.4">My focus</p>
     <div class="th3">
       <div><b ${A(0.8)}>Protect the core</b><small class="fg a" style="--d:.9">≥ Plan</small></div>
-      <div><b ${A(1.2)}>Deliver new profit</b><small class="fg a" style="--d:1.3">$1M+</small></div>
+      <div><b ${A(1.2)}>Deliver new profit</b><small class="fg a" style="--d:1.3">$1M+ net</small></div>
       <div><b ${A(1.6)}>Disrupt ourselves</b><small class="fg a" style="--d:1.7">3 pods · M9 gate · M12 alpha</small></div>
     </div>
     ${base(2.0)}
@@ -601,7 +601,7 @@ const D = {
     <h4>The rule for every bet</h4>
     ${ul(['A written kill rule and a decision date before it starts.', 'The date fits the bet. Some can be decided quickly. Others need time to reach certainty.', 'Who does the work is decided per bet: an existing team, a small dedicated team, or me building the first version.', 'After day 90 an owner runs each surviving bet, or we stop it.'])}
     <h4>The target</h4>
-    <p>$1M+ in profit booked in year one, and the new work running at $1M+ a year. Profit is net of what it costs to build and run.</p>
+    <p>$1M+ in net profit booked in year one, and the new work running at $1M+ a year. Net means after what all of the bets cost to build and run, including the ones we stop.</p>
     <h4>Candidates, not commitments</h4>
     <p>The three named bets are starting points. Other in-flight work, ideas from the team and more of my own compete for the same capacity.</p>
     ${lnk([['/lendingtree/choice/', 'The Power of Choice', 'prototype'], ['/lendingtree/companion/', 'A Companion', 'prototype'], ['/lendingtree/outcomes/', 'Aligned Outcomes', 'prototype: partner API and dashboard'], ['/lendingtree1/', 'The thinking behind them']])}`,

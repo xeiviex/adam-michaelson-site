@@ -1,4 +1,4 @@
-import { META, WEEKS, CHECKPOINTS, TRACKS, PHASES, ALLOC, MONTHS, milestones, when } from './data.js';
+import { META, WEEKS, CHECKPOINTS, TRACKS, PHASES, ALLOC, MONTHS, milestones, when } from './data.js?v=8';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
