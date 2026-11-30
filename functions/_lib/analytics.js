@@ -25,6 +25,7 @@ export const ANALYTICS_STATEMENTS = [
   `CREATE INDEX IF NOT EXISTS idx_pv_visitor ON page_views (visitor_id)`,
   `CREATE INDEX IF NOT EXISTS idx_pv_date_path ON page_views (date, path)`,
   `CREATE INDEX IF NOT EXISTS idx_pv_owner ON page_views (is_owner)`,
+  `CREATE INDEX IF NOT EXISTS idx_pv_created_at ON page_views (created_at)`,
   `CREATE TABLE IF NOT EXISTS site_visitors (
      visitor_id TEXT PRIMARY KEY,
      first_seen_at TEXT NOT NULL,
@@ -217,12 +218,7 @@ export async function getStats(db, { days = 30, hours = null, path = null, inclu
   if (!db) return { error: "No database" };
   await ensureAnalyticsSchema(db);
 
-  let sinceDate = null;
-  const numDays = days === "all" ? 0 : Math.max(1, parseInt(days, 10) || 30);
-  if (days !== "all") {
-    sinceDate = new Date(Date.now() - (numDays - 1) * 86400000).toISOString().slice(0, 10);
-  }
-
+  const numHours = hours !== null && hours !== undefined ? parseInt(hours, 10) : null;
   const normPath = path ? normalizePath(path) : null;
   const maxBot = includeBots ? 1 : 0;
 
@@ -232,6 +228,89 @@ export async function getStats(db, { days = 30, hours = null, path = null, inclu
   // "all": no owner filter (is_owner >= 0)
   const minOwner = filter === "owner_only" ? 1 : 0;
   const maxOwner = filter === "visitors_only" ? 0 : 1;
+
+  // FAST PATH: If querying recent visitor window (e.g. hourly monitor ?hours=2),
+  // execute ONLY the recent visitors query to avoid scanning the entire database
+  // and exceeding Cloudflare D1 free-tier read limits.
+  if (numHours && numHours > 0) {
+    const recentRows = (await db.prepare(
+      `SELECT
+         visitor_id,
+         city,
+         country,
+         device,
+         COUNT(*) as pageviews,
+         MIN(created_at) as first_seen,
+         MAX(created_at) as last_seen,
+         GROUP_CONCAT(path, ' -> ') as journey,
+         GROUP_CONCAT(DISTINCT path) as unique_paths,
+         GROUP_CONCAT(DISTINCT referrer) as referrers,
+         GROUP_CONCAT(DISTINCT referrer_source) as referrer_sources,
+         MAX(is_returning) as is_returning
+       FROM page_views
+       WHERE is_bot <= ?2
+         AND is_owner >= ?3 AND is_owner <= ?4
+         AND created_at >= datetime('now', '-' || ?1 || ' hours')
+       GROUP BY visitor_id
+       ORDER BY last_seen DESC
+       LIMIT 50`
+    ).bind(numHours, maxBot, minOwner, maxOwner).all()).results || [];
+
+    const recentVisitors = recentRows.map(r => ({
+      visitor_id: r.visitor_id,
+      city: r.city || "Unknown",
+      country: r.country || "Unknown",
+      device: r.device || "desktop",
+      pageviews: Number(r.pageviews || 0),
+      first_seen: r.first_seen,
+      last_seen: r.last_seen,
+      journey: r.journey || "",
+      paths: (r.unique_paths || "").split(",").filter(Boolean),
+      referrers: (r.referrers || "").split(",").filter(Boolean),
+      referrer_sources: (r.referrer_sources || "").split(",").filter(Boolean),
+      is_returning: Number(r.is_returning || 0) === 1
+    }));
+
+    const totalViews = recentVisitors.reduce((sum, v) => sum + v.pageviews, 0);
+    const uniqueVisitors = recentVisitors.length;
+    const returningVisitors = recentVisitors.filter(v => v.is_returning).length;
+
+    return {
+      query: {
+        days: null,
+        hours: numHours,
+        since_date: null,
+        path: normPath,
+        include_bots: includeBots,
+        filter
+      },
+      recent_visitors: recentVisitors,
+      totals: {
+        total_views: totalViews,
+        unique_page_views: totalViews,
+        unique_visitors: uniqueVisitors,
+        returning_visitors: returningVisitors,
+        return_rate_pct: uniqueVisitors > 0 ? Math.round((returningVisitors / uniqueVisitors) * 1000) / 10 : 0
+      },
+      page_rank: [],
+      daily_trends: [],
+      return_users_per_page: [],
+      top_referrers: [],
+      devices: [],
+      top_countries: [],
+      owner_activity: {
+        total_views: 0,
+        unique_devices: 0,
+        devices: []
+      }
+    };
+  }
+
+  let sinceDate = null;
+  const numDays = days === "all" ? 0 : Math.max(1, parseInt(days, 10) || 30);
+  if (days !== "all") {
+    sinceDate = new Date(Date.now() - (numDays - 1) * 86400000).toISOString().slice(0, 10);
+  }
 
   // 1. Overall totals
   const totalsRow = await db.prepare(
@@ -374,59 +453,16 @@ export async function getStats(db, { days = 30, hours = null, path = null, inclu
      ORDER BY views DESC`
   ).bind(sinceDate).all()).results || [];
 
-  // 9. Recent individual visitor sessions (if hours > 0)
-  let recentVisitors = null;
-  const numHours = hours !== null && hours !== undefined ? parseInt(hours, 10) : null;
-  if (numHours && numHours > 0) {
-    const recentRows = (await db.prepare(
-      `SELECT
-         visitor_id,
-         city,
-         country,
-         device,
-         COUNT(*) as pageviews,
-         MIN(created_at) as first_seen,
-         MAX(created_at) as last_seen,
-         GROUP_CONCAT(path, ' -> ') as journey,
-         GROUP_CONCAT(DISTINCT path) as unique_paths,
-         GROUP_CONCAT(DISTINCT referrer) as referrers,
-         GROUP_CONCAT(DISTINCT referrer_source) as referrer_sources,
-         MAX(is_returning) as is_returning
-       FROM page_views
-       WHERE is_bot <= ?2
-         AND is_owner >= ?3 AND is_owner <= ?4
-         AND created_at >= datetime('now', '-' || ?1 || ' hours')
-       GROUP BY visitor_id
-       ORDER BY last_seen DESC
-       LIMIT 50`
-    ).bind(numHours, maxBot, minOwner, maxOwner).all()).results || [];
-
-    recentVisitors = recentRows.map(r => ({
-      visitor_id: r.visitor_id,
-      city: r.city || "Unknown",
-      country: r.country || "Unknown",
-      device: r.device || "desktop",
-      pageviews: Number(r.pageviews || 0),
-      first_seen: r.first_seen,
-      last_seen: r.last_seen,
-      journey: r.journey || "",
-      paths: (r.unique_paths || "").split(",").filter(Boolean),
-      referrers: (r.referrers || "").split(",").filter(Boolean),
-      referrer_sources: (r.referrer_sources || "").split(",").filter(Boolean),
-      is_returning: Number(r.is_returning || 0) === 1
-    }));
-  }
-
   return {
     query: {
       days: days === "all" ? "all" : numDays,
-      hours: numHours,
+      hours: null,
       since_date: sinceDate,
       path: normPath,
       include_bots: includeBots,
       filter
     },
-    ...(recentVisitors !== null ? { recent_visitors: recentVisitors } : {}),
+    
     totals: {
       total_views: totalViews,
       unique_page_views: uniquePageViews,
