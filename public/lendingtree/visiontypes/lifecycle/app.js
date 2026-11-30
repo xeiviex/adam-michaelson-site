@@ -111,7 +111,9 @@ function keyFocus(tok) {
 const cue = document.createElement('div'); cue.className = 'cue'; cue.setAttribute('aria-hidden', 'true'); cue.innerHTML = '<i></i><b></b>'; document.body.append(cue);
 const cueAt = (node) => { const r = node.getBoundingClientRect(); cue.style.left = `${r.left + Math.min(r.width / 2, Math.max(28, r.width - 34))}px`; cue.style.top = `${r.top + r.height / 2}px`; };
 /* The app shell never scrolls, whatever asks it to (a focused field, a control brought into view). */
-$('#lt').addEventListener('scroll', (e) => { if (e.target === e.currentTarget && (e.target.scrollTop || e.target.scrollLeft)) { e.target.scrollTop = 0; e.target.scrollLeft = 0; } });
+const pin = (n) => { if (n.scrollTop || n.scrollLeft) { n.scrollTop = 0; n.scrollLeft = 0; } };
+$('#lt').addEventListener('scroll', (e) => { if (e.target === e.currentTarget) pin(e.target); });
+addEventListener('scroll', () => { pin(document.documentElement); pin(document.body); }, { passive: true });
 async function bringIn(node, live) {
   const box = (node.closest('.sheet') || main).getBoundingClientRect(), r = node.getBoundingClientRect();
   const top = Math.max(box.top, 0) + 24, bottom = Math.min(box.bottom, innerHeight) - 96;
