@@ -6,6 +6,7 @@ import { PERSON, BRAND, BANKS, LOANS, POLICIES, AUTO_CURRENT, HELOC_ESTIMATE, mo
 import { PROTO, SHELL, LANDING, PATHS, HOME, FLOWS, NOW, parseFund, PATHNAV } from './content.js?v=14';
 import { ask } from '../shared/agent.js';
 import { away, watchAttention, attentionReset } from '../shared/attention.js?v=2';
+import { fitKeyboard } from '../shared/keyboard.js?v=1';
 
 /* ---------- small helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -1267,3 +1268,6 @@ start(START_STAGE);
 
 /* Auto-play stands still while the viewer is away (another tab, another window) and says so; it picks up when they are back. */
 watchAttention({ active: () => S.auto, embed: EMBED });
+
+/* On a phone, the keyboard must not cover the field being typed into. */
+fitKeyboard();

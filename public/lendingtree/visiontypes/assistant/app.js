@@ -14,6 +14,7 @@ import { getScenes, findOffer, routeOpener, matchChoice, matchOpener, noteFor, h
 import { PERSON, BRAND } from '../shared/data.js';
 import { ask } from '../shared/agent.js';
 import { away, watchAttention, attentionReset } from '../shared/attention.js?v=2';
+import { fitKeyboard } from '../shared/keyboard.js?v=1';
 
 /* ---------- settings ---------- */
 const Q = new URLSearchParams(location.search);
@@ -670,3 +671,6 @@ if (!cfg.embed && matchMedia('(min-width: 900px)').matches && !cfg.auto) input.f
 
 /* Auto-play stands still while the viewer is away (another tab, another window) and says so; it picks up when they are back. */
 watchAttention({ active: () => cfg.auto, embed: cfg.embed });
+
+/* On a phone, the keyboard must not cover the field being typed into. */
+fitKeyboard();
