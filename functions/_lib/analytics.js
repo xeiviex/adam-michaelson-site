@@ -40,38 +40,12 @@ export const ANALYTICS_STATEMENTS = [
 let schemaReady = false;
 
 export async function ensureAnalyticsSchema(db) {
-  if (!db) return;
-  if (!schemaReady) {
-    for (const sql of ANALYTICS_STATEMENTS) {
-      try {
-        await db.prepare(sql).run();
-      } catch {}
-    }
+  if (!db || schemaReady) return;
+  for (const sql of ANALYTICS_STATEMENTS) {
+    try {
+      await db.prepare(sql).run();
+    } catch {}
   }
-
-  try {
-    const pvCols = ((await db.prepare("PRAGMA table_info(page_views)").all()).results || []).map((c) => c.name);
-    if (pvCols.length > 0 && !pvCols.includes("is_owner")) {
-      await db.prepare("ALTER TABLE page_views ADD COLUMN is_owner INTEGER NOT NULL DEFAULT 0").run();
-    }
-  } catch (err) {
-    console.error("pv migration error:", err);
-  }
-
-  try {
-    const svCols = ((await db.prepare("PRAGMA table_info(site_visitors)").all()).results || []).map((c) => c.name);
-    if (svCols.length > 0) {
-      if (!svCols.includes("is_owner")) {
-        await db.prepare("ALTER TABLE site_visitors ADD COLUMN is_owner INTEGER NOT NULL DEFAULT 0").run();
-      }
-      if (!svCols.includes("device_label")) {
-        await db.prepare("ALTER TABLE site_visitors ADD COLUMN device_label TEXT").run();
-      }
-    }
-  } catch (err) {
-    console.error("sv migration error:", err);
-  }
-
   schemaReady = true;
 }
 

@@ -35,6 +35,16 @@ test('skips api, admin, clever mockups, non-GET and non-HTML', async () => {
   assert.equal((await onRequest(ctx('/home.js', js))).__rewritten, undefined);
 });
 
+test('rejects exploit probes immediately with 404 text', async () => {
+  fakeRewriter();
+  for (const p of ['/.env', '/wp-admin/install.php', '/phpinfo.php', '/test.php', '/app/.env', '/.git/config']) {
+    const res = await onRequest(ctx(p, html()));
+    assert.equal(res.status, 404);
+    assert.equal(await res.text(), 'Not Found');
+    assert.equal(res.__rewritten, undefined);
+  }
+});
+
 test('passes through untouched when HTMLRewriter is unavailable', async () => {
   delete globalThis.HTMLRewriter;
   const res = html();

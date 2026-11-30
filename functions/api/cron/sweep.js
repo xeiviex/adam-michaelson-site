@@ -11,5 +11,11 @@ export async function onRequest({ request, env }) {
   for (let i = 0; i < Math.min(given.length, want.length); i++) diff |= given.charCodeAt(i) ^ want.charCodeAt(i);
   if (!want || diff !== 0) return new Response("Not found", { status: 404 });
   if (!env.SMS_OPTIN_DB) return new Response("Not configured", { status: 503 });
-  return new Response(JSON.stringify(await sweepIdleSessions({ db: env.SMS_OPTIN_DB, env, force: true })), { headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
+  try {
+    const result = await sweepIdleSessions({ db: env.SMS_OPTIN_DB, env, force: true });
+    return new Response(JSON.stringify(result), { headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
+  } catch (err) {
+    console.error("Cron sweep error:", err);
+    return new Response(JSON.stringify({ error: err.message, checked: 0, sent: 0 }), { status: 200, headers: { "Content-Type": "application/json" } });
+  }
 }
