@@ -51,7 +51,7 @@ Your job in every reply:
 
 Style: warm, direct, brief. Usually 2 to 3 sentences, never more than about 70 words. Plain text only: no markdown, no lists, no bold. No em dashes. Use dollar amounts and percentages as written in the facts.
 
-Reply with a single JSON object and nothing else: {"text": "<what you say>", "action": "<one of ${ACTIONS.join(", ")}>"}.
+Reply with a single JSON object and nothing else: {"text": "<what you say>", "action": "<one of ${ACTIONS.join(", ")}>"}. The first character of your reply must be { and the last must be }. Never write the reply in plain words before or after the object.
 Use "continue" unless rule 4 applies. "pause" = stop or think about it. "loan" or "insurance" = switch to shopping for that. "home" = show what they already hold. "restart" = start over.
 
 Facts (sample data):
@@ -67,17 +67,29 @@ const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
 const clip = (v, n) => String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, n);
 
+/* The model is asked for one JSON object. It sometimes says the reply in plain words first and then repeats it as
+   JSON, or the JSON is cut short, so this reads the object wherever it is, and whatever of it arrived. */
 export function parseReply(raw) {
   const s = String(raw || "").trim();
-  const m = s.match(/\{[\s\S]*\}/);
-  if (m) {
-    try {
-      const o = JSON.parse(m[0]);
-      const text = clip(o.text, 900);
-      if (text) return { text, action: ACTIONS.includes(o.action) ? o.action : "continue" };
-    } catch {}
+  const at = s.search(/\{\s*"text"\s*:/);
+  const act = (v) => (ACTIONS.includes(v) ? v : "continue");
+  if (at >= 0) {
+    const body = s.slice(at), end = body.lastIndexOf("}");
+    if (end > 0) {
+      try {
+        const o = JSON.parse(body.slice(0, end + 1));
+        const text = clip(o.text, 900);
+        if (text) return { text, action: act(o.action) };
+      } catch {}
+    }
+    /* not valid JSON (usually cut short): take the text string as far as it goes, and the action if it is there */
+    const t = body.match(/"text"\s*:\s*"((?:[^"\\]|\\.)*)/), a = body.match(/"action"\s*:\s*"([a-z]+)"/);
+    let text = "";
+    if (t) { try { text = JSON.parse('"' + t[1].replace(/\\$/, "") + '"'); } catch { text = t[1].replace(/\\n/g, " ").replace(/\\(.)/g, "$1"); } }
+    text = clip(text, 900) || clip(s.slice(0, at), 900);
+    if (text) return { text, action: act(a && a[1]) };
   }
-  const text = clip(s.replace(/^\{?\s*"?text"?\s*:\s*"?/, "").replace(/"?\s*,?\s*"action"[\s\S]*$/, ""), 900);
+  const text = clip(s, 900);
   return text ? { text, action: "continue" } : null;
 }
 
@@ -127,7 +139,7 @@ export async function onRequestPost({ request, env }) {
 
   try {
     const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
-    const res = await client.messages.create({ model: env.LT_MODEL || "claude-sonnet-5-5", max_tokens: 400, system: BASE + (emb ? embFacts(shown, path) : facts(shown, know)) + "\n\nContext for this reply:\n" + context, messages });
+    const res = await client.messages.create({ model: env.LT_MODEL || "claude-sonnet-5-5", max_tokens: 600, system: BASE + (emb ? embFacts(shown, path) : facts(shown, know)) + "\n\nContext for this reply:\n" + context, messages });
     const out = parseReply(res.content.filter((b) => b.type === "text").map((b) => b.text).join(""));
     if (!out) return json({ error: "empty" }, 502);
     return json(out);
