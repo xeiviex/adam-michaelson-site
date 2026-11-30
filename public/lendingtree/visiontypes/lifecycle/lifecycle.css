@@ -212,9 +212,14 @@ html.embed .pstrip, html.embed .dev { display: none; }
 .chip:hover { border-color: var(--blue); background: var(--blue-t); }
 .chip.on { border-color: var(--blue); background: var(--blue-t); color: var(--blue-d); }
 .chip.gone { opacity: 0; transition: opacity .25s; pointer-events: none; }
+/* choices arrive one after another into room that is already there */
+.stream > .chips .chip { animation: chip-in .42s cubic-bezier(.2,.8,.3,1) both; animation-delay: calc(var(--i, 0) * 70ms); }
+.stream > .chips .chip.on { animation: chosen .7s cubic-bezier(.2,.8,.3,1); }
+@keyframes chip-in { from { opacity: 0; transform: translateY(10px) scale(.96); } }
+@media (prefers-reduced-motion: reduce) { .stream > .chips .chip { animation: none; } }
 
 /* ---------- the guide ---------- */
-.stream { max-width: 800px; margin: 0 auto; padding: 36px 20px 280px; display: flex; flex-direction: column; gap: 14px; transition: opacity .25s; }
+.stream { max-width: 800px; margin: 0 auto; padding: 36px 20px calc(280px + var(--tail, 0px)); display: flex; flex-direction: column; gap: 14px; transition: opacity .25s; }
 .stream.out { opacity: 0; }
 .stream > * { animation: rise .35s ease both; }
 .msg.g { display: flex; gap: 12px; align-items: flex-start; max-width: 620px; }
@@ -445,7 +450,7 @@ html.embed .pstrip, html.embed .dev { display: none; }
   .tabbar { display: flex; background: rgba(255,255,255,.96); border-top: 1px solid var(--line); padding: 6px 8px calc(8px + env(safe-area-inset-bottom)); }
   .tabbar button { flex: 1; border: 0; background: none; display: grid; justify-items: center; gap: 2px; padding: 5px 0 3px; font-size: 11px; font-weight: 500; color: #8a94a3; border-radius: 10px; }
   .tabbar button.on { color: var(--blue); font-weight: 600; }
-  .stream { padding: 22px 16px 260px; gap: 12px; }
+  .stream { padding: 22px 16px calc(260px + var(--tail, 0px)); gap: 12px; }
   .g-t { font-size: 15.5px; } .msg.g { gap: 10px; }
   .stream > .chips { padding-left: 38px; }
   .stream > .card, .stream > .offers, .stream > .chart, .stream > .checking, .stream > .think { margin-left: 0; }

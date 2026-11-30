@@ -286,14 +286,18 @@ function reveal(node, top, ahead = 0) {
 }
 /* A chosen reply keeps the room its choices took until the next thing arrives, so nothing jumps when they go. */
 let heldMsg = null;
-/* The spare room is handed back only as fast as what follows fills it, so the page never gets shorter and never jumps up. */
-function giveBack(px) {
-  if (!heldMsg || !heldMsg.isConnected) { heldMsg = null; return; }
-  const own = heldMsg.firstChild.offsetHeight, spare = heldMsg.offsetHeight - own - Math.max(0, px);
-  if (spare > 1) heldMsg.style.minHeight = `${own + spare}px`; else { heldMsg.style.minHeight = ''; heldMsg = null; }
+/* When the next thing arrives, the reply lets go of that room and it moves to the very end of the conversation,
+   where it is used up as things are added. Room at the end can shrink without moving anything above it, so a
+   question never shifts when its choices appear, and the page never gets shorter. */
+let tail = 0;
+const setTail = (px) => { tail = Math.max(0, Math.round(px)); stream.style.setProperty('--tail', `${tail}px`); };
+function add(node, top, ahead) {
+  let spare = tail;
+  if (heldMsg) { if (heldMsg.isConnected) spare += heldMsg.offsetHeight - heldMsg.firstChild.offsetHeight; heldMsg.style.minHeight = ''; heldMsg = null; }
+  stream.append(node); setTail(spare - node.offsetHeight - 12);
+  reveal(node, top, ahead); return node;
 }
-function add(node, top, ahead) { stream.append(node); giveBack(node.offsetHeight + 12); reveal(node, top, ahead); return node; }
-async function scene() { stream.classList.add('out'); await sleep(260); stream.innerHTML = ''; stream.classList.remove('out'); main.scrollTop = 0; }
+async function scene() { stream.classList.add('out'); await sleep(260); stream.innerHTML = ''; heldMsg = null; setTail(0); stream.classList.remove('out'); main.scrollTop = 0; }
 /* Type text into an element, quickly, the way a chat reply arrives. The whole text is laid out from the first frame
    (the part not yet typed is there but invisible), so lines never re-wrap and nothing below it moves while it types.
    `wait` is the pause to use between characters and `alive` says whether to carry on. */
@@ -328,7 +332,7 @@ async function say(text, sub) {
 }
 function me(text) { const m = el('<div class="msg me"><span></span></div>'); m.firstChild.textContent = text; return add(m); }
 async function choose(options, autoIdx) {
-  const box = add(el(`<div class="chips" role="group">${options.map((o, i) => `<button type="button" class="chip" data-i="${i}">${esc(o)}</button>`).join('')}</div>`));
+  const box = add(el(`<div class="chips" role="group">${options.map((o, i) => `<button type="button" class="chip" data-i="${i}" style="--i:${i}">${esc(o)}</button>`).join('')}</div>`));
   const i = await wait((fin) => box.addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (b) fin(Number(b.dataset.i)); }), autoIdx == null ? null : [{ tap: () => box.children[autoIdx], read: 1500 }], { hint: () => box });
   /* 1. the tap finishes on the choice. 2. the choice travels to the right and becomes the reply. 3. only then does anything scroll. */
   const chip = box.children[i];
