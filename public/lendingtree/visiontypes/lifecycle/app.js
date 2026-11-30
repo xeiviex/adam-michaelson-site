@@ -256,10 +256,32 @@ async function timeSkip(text) {
 
 /* ---------- the guide stream ---------- */
 const smooth = () => (reduced() ? 'auto' : 'smooth');
-function reveal(node, top) {
+/* Bring something new into view with one smooth scroll, and only as far as needed. `ahead` asks for spare room
+   under it, so what follows (the choices under a question) can arrive without the page moving again. */
+/* An eased glide of the journey to a scroll position, the same on every browser. A new glide takes over from one in flight. */
+let glideId = 0;
+function glide(to) {
+  to = Math.max(0, Math.min(to, main.scrollHeight - main.clientHeight));
+  const from = main.scrollTop, dist = to - from, my = ++glideId;
+  if (reduced() || Math.abs(dist) < 2) { main.scrollTop = to; return; }
+  const dur = Math.min(650, 380 + Math.abs(dist) * 0.9), t0 = performance.now();
+  const step = (t) => {
+    if (my !== glideId) return;
+    const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    main.scrollTop = from + dist * e;
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+/* the viewer's own scrolling always wins */
+for (const t of ['touchstart', 'wheel']) main.addEventListener(t, () => { glideId++; }, { passive: true });
+function reveal(node, top, ahead = 0) {
   requestAnimationFrame(() => {
+    if (!node.isConnected) return;
     const r = node.getBoundingClientRect(), m = main.getBoundingClientRect();
-    main.scrollTo({ top: top || r.height > m.height - 48 ? main.scrollTop + r.top - m.top - 20 : main.scrollHeight, behavior: smooth() });
+    if (top || r.height > m.height - 48) return glide(main.scrollTop + r.top - m.top - 20);
+    const over = r.bottom + ahead - (m.bottom - 96); /* clear of the Ask button */
+    if (over > 8) glide(main.scrollTop + over);
   });
 }
 /* A chosen reply keeps the room its choices took until the next thing arrives, so nothing jumps when they go. */
@@ -270,7 +292,7 @@ function giveBack(px) {
   const own = heldMsg.firstChild.offsetHeight, spare = heldMsg.offsetHeight - own - Math.max(0, px);
   if (spare > 1) heldMsg.style.minHeight = `${own + spare}px`; else { heldMsg.style.minHeight = ''; heldMsg = null; }
 }
-function add(node, top) { stream.append(node); giveBack(node.offsetHeight + 12); reveal(node, top); return node; }
+function add(node, top, ahead) { stream.append(node); giveBack(node.offsetHeight + 12); reveal(node, top, ahead); return node; }
 async function scene() { stream.classList.add('out'); await sleep(260); stream.innerHTML = ''; stream.classList.remove('out'); main.scrollTop = 0; }
 /* Type text into an element, quickly, the way a chat reply arrives. The whole text is laid out from the first frame
    (the part not yet typed is there but invisible), so lines never re-wrap and nothing below it moves while it types.
@@ -292,10 +314,13 @@ async function typeInto(node, text, wait = sleep, alive = () => true) {
 }
 /* The guide speaks: dots while it "thinks", then the line types in, then any small print fades in under it. */
 async function say(text, sub) {
-  const m = add(el(`<div class="msg g"><img class="g-av" src="${LEAF}" alt=""><div class="g-t"><span class="dots" aria-label="${SHELL.guideName} is typing"><i></i><i></i><i></i></span></div></div>`));
+  /* The whole line is laid out from the start, unseen, with the dots over it: the message has its final height at
+     once, so the page scrolls for it a single time. */
+  const m = el(`<div class="msg g"><img class="g-av" src="${LEAF}" alt=""><div class="g-t thinking"><span class="dots" aria-label="${SHELL.guideName} is typing"><i></i><i></i><i></i></span><p></p>${sub ? `<small class="late">${esc(sub)}</small>` : ''}</div></div>`);
+  const p = $('p', m); p.textContent = text;
+  add(m, false, 170);
   await sleep(900);
-  $('.g-t', m).innerHTML = `<p></p>${sub ? `<small class="late">${esc(sub)}</small>` : ''}`;
-  const p = $('p', m), was = m.offsetHeight; p.textContent = text; giveBack(m.offsetHeight - was); reveal(m); /* laid out in full first, so the scroll happens once */
+  $('.dots', m).hidden = true; $('.g-t', m).classList.remove('thinking');
   await typeInto(p, text);
   if (sub) $('small', m).classList.add('in');
   await sleep(Math.min(1400, 260 + text.length * 8));
