@@ -33,7 +33,15 @@ export const PROTO = {
 /* ---------- product shell ---------- */
 export const SHELL = {
   tabs: [{ id: 'guide', label: 'Guide' }, { id: 'loans', label: 'Loans' }, { id: 'insurance', label: 'Insurance' }],
-  guideName: 'LendingTree guide',
+  guideName: 'LendingTree guide', signIn: 'Sign in',
+  /* asked in the chat once the path is under way, when someone brings up the other kind of product */
+  switchAsk: {
+    insurance: { q: 'Would you like to switch to insurance? We would start that one from the top.', yes: 'Switch to insurance', no: 'Keep going with my loan' },
+    loan: { q: 'Would you like to switch to a loan? We would start that one from the top.', yes: 'Switch to a loan', no: 'Keep going with my insurance' },
+    both: 'I want to do both',
+    bothReply: 'OK. Let’s keep going on this track, and we can do the other one separately.',
+    keepReply: 'OK. Carrying on where we were.',
+  },
   /* a question at any point, answered by the guide */
   ask: { placeholder: 'Ask a question', short: 'Ask', label: 'Ask the LendingTree guide a question', send: 'Send', hide: 'Hide the answer', thinking: 'LendingTree guide is thinking', back: 'Pick up where you left off' },
   /* a calm stopping point when someone wants to think it over */
@@ -47,12 +55,59 @@ export const SHELL = {
   },
 };
 
+/* ---------- the path: the steps from a goal to money in hand, or to being covered. Shown until servicing begins. ---------- */
+/* Each stage covers the journey's steps from..to: 0 sign-up, 1 their details, 2 soft credit check, 3 compare,
+   4 choose, 5 the lender's or carrier's checklist and the signature, 6 signed. */
+export const PATHNAV = {
+  step: (i, n) => `Step ${i} of ${n}`, open: 'Your path', close: 'Close',
+  loan: {
+    title: 'Your path to funding',
+    stages: [
+      { t: 'Application', d: 'A few details, then a soft credit check', from: 0, to: 2, subs: ['Create your account', 'Your home', 'Soft credit check'] },
+      { t: 'Offers', d: 'Real offers, side by side', from: 3, to: 4, subs: ['Compare', 'Choose'] },
+      { t: 'Closing', d: 'Finish with your lender, then sign', from: 5, to: 5 },
+      { t: 'Funding', d: 'Your money is on the way', from: 6, to: 6 },
+    ],
+  },
+  insurance: {
+    title: 'Your path to coverage',
+    stages: [
+      { t: 'About you', d: 'A few details, then a soft credit check', from: 0, to: 2, subs: ['Create your account', 'You and your car', 'Soft credit check'] },
+      { t: 'Quotes', d: 'Real quotes, next to what you pay now', from: 3, to: 3 },
+      { t: 'Your choice', d: 'Pick the policy that fits you', from: 4, to: 4 },
+      { t: 'Final setup', d: 'Switch over, pick a start date and sign', from: 5, to: 5 },
+      { t: 'Covered', d: 'Your new policy is in place', from: 6, to: 6 },
+    ],
+  },
+};
+
+/* Sign-up and the soft credit check are the same on both paths, apart from what the check is used for. */
+const SIGNUP = {
+  id: 'signup', title: 'Create your account', sub: 'This saves your application and your offers, and tells us how to reach you.',
+  fields: [
+    { id: 'name', label: 'Full name', value: `${PERSON.first} ${PERSON.last}` },
+    { id: 'email', label: 'Email', value: 'alex.rivera@example.com', mode: 'email' },
+    { id: 'phone', label: 'Mobile phone', value: '(630) 555-0142', mode: 'tel' },
+  ],
+  agree: 'I agree to LendingTree’s Terms of Use and Privacy Policy, and to LendingTree contacting me about this request by call, text or email.',
+  promise: 'Only LendingTree will reach out. No one else. Your details go to a lender or carrier only when you choose one.',
+  cta: 'Create my account', working: 'Creating your account…', done: 'Account created',
+};
+const CREDIT_FIELDS = [
+  { id: 'dob', label: 'Date of birth', value: '04/12/1987', mode: 'numeric' },
+  { id: 'ssn', label: 'Social Security number', value: '123456789', mode: 'numeric', secret: true },
+];
+
 /* ---------- what the live agent is told about the screen (sent with a question, never shown) ---------- */
 export const NOW = {
   landing: { stage: 'landing', step: 'The opening screen asks "What are you trying to do?". Next: say what they want in the field, or pick a suggestion.' },
-  opening: { stage: 'questions', step: 'The guide is introducing what it can do. Next: three quick questions.' },
+  opening: { stage: 'questions', step: 'The guide is introducing what it can do. The visitor has not signed up and nothing is known about them yet. Next: a few quick questions.' },
+  ready: { stage: 'options', step: 'The guide said there are options and what happens next: an application, shopping it around, offers, then help choosing, all before anyone reaches out. Next: create an account.' },
+  signup: (f) => ({ stage: 'sign up', step: `A "${f.title}" form asks for name, email and mobile phone, with a box to accept the terms. Only LendingTree will contact them, no one else. Next: fill it in, tick the box and press "${f.cta}".` }),
+  details: (f) => ({ stage: 'your details', step: `A "${f.title}" form asks for ${f.fields.map((x) => x.label.toLowerCase()).join(' and ')}. Next: fill it in and press "${f.cta}".` }),
+  credit: (f) => ({ stage: 'credit check', step: `A soft credit check form asks for date of birth and Social Security number, with a box to authorize a soft inquiry that does not affect their credit score. Offers come only after it. Next: fill it in, tick the box and press "${f.cta}".` }),
   qualify: (q, i, n) => ({ stage: 'questions', step: `Question ${i} of ${n}: "${q.q}" Choices: ${q.options.join('; ')}. Next: pick one of the choices.` }),
-  onfile: (o) => ({ stage: 'details on file', step: `A card titled "${o.title}" shows what LendingTree already has on file. Next: press "${o.ok}", or "${o.edit}".` }),
+  onfile: (o) => ({ stage: 'details on file', step: `A card titled "${o.title}" shows the application, filled in from their answers and a records lookup. Next: press "${o.ok}", or "${o.edit}".` }),
   checking: { stage: 'gathering offers', step: 'LendingTree is checking with providers. Next: the offers appear in a moment.' },
   offers: (names, rec, think) => ({ stage: 'offers', step: `Comparing ${names.join(', ')}, with a chart. The guide recommends ${rec}. Next: press "Choose" on one, open its details, or press "${think}".` }),
   watch: { stage: 'thinking it over', step: 'They want to think about it, and the guide asked whether to keep watching for a better deal. Next: answer yes or no, then come back to the offers whenever they like.' },
@@ -72,7 +127,7 @@ export const NOW = {
 };
 
 export const LANDING = {
-  hello: `Hi ${PERSON.first}.`,
+  hello: 'Welcome to LendingTree.',
   q: 'What are you trying to do?',
   sub: 'Say it in your own words. I will take it from there.',
   placeholder: 'I want to…',
@@ -92,23 +147,43 @@ export const PATHS = {
     offers: HELOC_OFFERS, recommend: 'figure',
     opening: [
       'A deck is a great project.',
-      `You have a lot of equity in ${PERSON.address.split(',')[0]}, so a home equity line is likely your lowest-cost way to pay for it. You could borrow up to about ${money(HELOC_ESTIMATE.max)}. Three quick questions and I will show you real offers.`,
+      'If you own your home, a home equity line is often the lowest-cost way to pay for one. A few quick questions and I can tell you what is possible. No sign-up yet.',
     ],
     /* the opening when someone switches here by asking, rather than from the first screen */
     switched: [
       'Happy to. Let us look at paying for that backyard deck.',
-      `You have a lot of equity in ${PERSON.address.split(',')[0]}, so a home equity line is likely your lowest-cost way to do it. You could borrow up to about ${money(HELOC_ESTIMATE.max)}. Three quick questions and I will show you real offers.`,
+      'If you own your home, a home equity line is often the lowest-cost way to do it. A few quick questions and I can tell you what is possible.',
     ],
     qualify: [
       { id: 'amount', q: 'Roughly what do you expect the deck to cost?', options: ['Under $25,000', `About ${money(HELOC_ESTIMATE.deckBudget)}`, '$60,000 or more', 'Not sure yet'], auto: 1 },
-      { id: 'when', q: 'How soon would you like to start?', options: ['As soon as I can', 'In a month or two', 'Just exploring'], auto: 0 },
+      { id: 'credit', q: 'What do you think your credit score is?', sub: 'A guess is fine. Nothing is checked yet.', options: ['Excellent, 740 or higher', 'Good, 670 to 739', 'Fair, 580 to 669', 'Not sure'], auto: 1 },
+      { id: 'income', q: 'What is your estimated annual income?', sub: 'Your household, before taxes.', options: ['Under $75,000', '$75,000 to $150,000', 'More than $150,000'], auto: 1 },
       { id: 'priority', q: 'What matters most to you?', options: ['The lowest rate', 'Getting funds quickly', 'No closing costs'], auto: 1 },
     ],
+    ready: [
+      'We have some options for you!',
+      'Let’s put together an application and shop this around, get you some offers, and then we’ll help you choose, all before anyone reaches out. You are in the driver’s seat.',
+    ],
+    signup: { ...SIGNUP, after: `Nice to meet you, ${PERSON.first}. Now your application. It is short.` },
+    about: {
+      id: 'about', title: 'Your home', sub: 'I will look up the rest in public records, so there is nothing else to type.',
+      fields: [{ id: 'address', label: 'Home address', value: PERSON.address }],
+      cta: 'Look up my home', working: 'Looking up public records…', done: 'Found your home',
+    },
     onfile: {
-      intro: 'That is all I need to ask. Everything else is already on file, so there is nothing to type.',
-      title: 'Your application, filled in',
-      rows: [['Name', `${PERSON.first} ${PERSON.last}`], ['Home', PERSON.address], ['Estimated value', money(PERSON.homeValue)], ['Mortgage balance', money(PERSON.mortgageBalance)], ['Household income', money(PERSON.income)], ['Credit score', String(PERSON.creditScore)]],
+      intro: 'I found your home, and filled in the rest from what you told me.',
+      title: 'Your application',
+      rows: (a) => [['Name', `${PERSON.first} ${PERSON.last}`], ['Home', PERSON.address], ['Estimated value', money(PERSON.homeValue)], ['Borrowing for', `A deck, ${String(a.amount || 'amount to be decided').toLowerCase()}`], ['Household income', `${a.income || 'Not given'} (your estimate)`], ['Credit score', `${String(a.credit || 'Not sure').split(',')[0]} (your estimate)`]],
       ok: 'Looks right', edit: 'Update something',
+    },
+    credit: {
+      id: 'credit', intro: 'One last step before your offers: a soft credit check. It does not affect your score.',
+      title: 'Soft credit check', sub: 'This confirms your score and what you owe on your home, so the offers you see are real ones and not estimates.',
+      fields: CREDIT_FIELDS,
+      agree: 'I authorize LendingTree to obtain my credit report through a soft inquiry and to use it to match me with lenders. This will not affect my credit score. A lender makes a hard inquiry only if I choose an offer and apply.',
+      promise: 'Encrypted, and seen by a lender only when you choose one.',
+      cta: 'Check my credit', working: 'Checking your credit…', done: 'Soft check complete. Your score is not affected',
+      result: (a) => `Your score is ${PERSON.creditScore}${/^Excellent/.test(a.credit || '') ? ', just as you thought' : ', better than you guessed'}. I can also see your mortgage, so I know your equity: you could borrow up to about ${money(HELOC_ESTIMATE.max)}. Let me shop this around.`,
     },
     checking: { text: 'Checking with lenders. This does not affect your credit.', names: ['Figure', 'Rocket Mortgage', 'Bank of America', 'and 9 more'] },
     offersIntro: (n) => `${n} lenders came back with a line that covers your deck. Here is how they compare.`,
@@ -120,11 +195,11 @@ export const PATHS = {
     app: {
       title: (o) => `Finish your application with ${o.lender}`,
       steps: [
-        { id: 'bank', title: 'Share bank statements', bodyFor: (o) => `${o.lender} needs two months of statements. Your ${chase.bank} account is already linked, so one tap shares them.`, cta: `Share from ${chase.bank} ••${chase.last4}`, working: `Connecting to ${chase.bank}…`, done: 'Two months of statements shared' },
+        { id: 'bank', title: 'Share bank statements', bodyFor: (o) => `${o.lender} needs two months of statements. Connect your bank and I will share them for you. No downloading or uploading.`, cta: `Connect ${chase.bank}`, working: `Connecting to ${chase.bank}…`, done: 'Two months of statements shared' },
         { id: 'income', title: 'Verify your income', body: 'I can confirm it directly with your employer’s payroll. No pay stubs to find.', cta: 'Verify with payroll', working: 'Checking with payroll…', done: `${money(PERSON.income)} a year, verified` },
         { id: 'property', title: 'Confirm your property', body: 'Pulling public records, an automated valuation and a title check.', working: 'Looking up your property…', done: `Valued at ${money(PERSON.homeValue)}, clear title` },
         { id: 'questions', title: 'Two last questions', questions: [{ q: 'Is this your primary home?', options: ['Yes', 'No'], auto: 0 }, { q: 'How much would you like to draw at closing?', options: ['$25,000', money(HELOC_ESTIMATE.deckBudget), 'The full line'], auto: 1 }], done: (a) => `Primary home: ${a[0]}. First draw: ${a[1]}` },
-        { id: 'stips', title: 'Final items', body: `The lender asks for proof of homeowners insurance and a photo ID. Your ${home.carrier} policy is already here, and your ID is on file.`, cta: 'Send both', working: 'Sending…', done: 'Insurance and ID sent' },
+        { id: 'stips', title: 'Final items', body: `The lender asks for proof of homeowners insurance and a photo ID. I can request the proof from ${home.carrier}, and confirm your identity from the credit check.`, cta: 'Send both', working: 'Sending…', done: 'Insurance and ID sent' },
       ],
       finished: (o) => `${o.lender} has approved everything. All that is left is your signature.`,
     },
@@ -195,22 +270,42 @@ export const PATHS = {
     offers: AUTO_QUOTES, recommend: 'geico',
     opening: [
       'Sorry to hear that. Let us see if someone can do better.',
-      `I can see your ${AUTO_CURRENT.carrier} policy on the ${PERSON.vehicle}: ${money(AUTO_CURRENT.premium)} a year with a ${money(AUTO_CURRENT.deductible)} deductible. Three quick questions and I will bring back real quotes.`,
+      'A few quick questions and I can tell you what is possible. No sign-up yet.',
     ],
     switched: [
       'Happy to. Let us see if someone can do better on your car insurance.',
-      `I can see your ${AUTO_CURRENT.carrier} policy on the ${PERSON.vehicle}: ${money(AUTO_CURRENT.premium)} a year with a ${money(AUTO_CURRENT.deductible)} deductible. Three quick questions and I will bring back real quotes.`,
+      'A few quick questions and I can tell you what is possible.',
     ],
     qualify: [
       { id: 'why', q: 'What is bothering you most?', options: ['The price keeps climbing', 'Slow service', 'The coverage does not fit', 'All of it'], auto: 0 },
-      { id: 'deductible', q: 'What deductible feels comfortable?', sub: `You carry ${money(AUTO_CURRENT.deductible)} today.`, options: ['$250', '$500', '$1,000', 'Show me a mix'], auto: 1 },
-      { id: 'coverage', q: 'Keep your coverage the same, or look at stronger protection too?', options: ['Keep it the same', 'Show stronger options too'], auto: 1 },
+      { id: 'credit', q: 'What do you think your credit score is?', sub: 'Most insurers use it to set a price. A guess is fine, and nothing is checked yet.', options: ['Excellent, 740 or higher', 'Good, 670 to 739', 'Fair, 580 to 669', 'Not sure'], auto: 1 },
+      { id: 'record', q: 'How is your driving record?', options: ['Clean', 'One ticket or accident', 'More than one'], auto: 0 },
+      { id: 'deductible', q: 'What deductible feels comfortable?', options: ['$250', '$500', '$1,000', 'Show me a mix'], auto: 1 },
     ],
+    ready: [
+      'We have some options for you!',
+      'Let’s put together your details and shop this around, get you some quotes, and then we’ll help you choose, all before anyone reaches out. You are in the driver’s seat.',
+    ],
+    signup: { ...SIGNUP, after: `Nice to meet you, ${PERSON.first}. Now a couple of details. It is short.` },
+    about: {
+      id: 'about', title: 'You and your car', sub: 'I will look up your vehicle and the coverage you have today, so there is nothing else to type.',
+      fields: [{ id: 'address', label: 'Home address', value: PERSON.address }, { id: 'vehicle', label: 'Vehicle', value: PERSON.vehicle }],
+      cta: 'Find my current policy', working: 'Looking up your vehicle and coverage…', done: 'Found your vehicle and current policy',
+    },
     onfile: {
-      intro: 'That is all I need to ask. Everything else is already on file, so there is nothing to type.',
-      title: 'Your details, filled in',
+      intro: `I found your vehicle and your ${AUTO_CURRENT.carrier} policy, so there is nothing else to type.`,
+      title: 'Your details',
       rows: [['Driver', `${PERSON.first} ${PERSON.last}`], ['Vehicle', PERSON.vehicle], ['Garaged at', PERSON.address], ['Current policy', `${AUTO_CURRENT.carrier}, ${money(AUTO_CURRENT.premium)} a year`], ['Liability', AUTO_CURRENT.liability], ['Deductible', money(AUTO_CURRENT.deductible)]],
       ok: 'Looks right', edit: 'Update something',
+    },
+    credit: {
+      id: 'credit', intro: 'One last step before your quotes: a soft credit check. It does not affect your score.',
+      title: 'Soft credit check', sub: 'Most carriers price a policy partly on credit, so this makes the quotes you see real ones and not estimates.',
+      fields: CREDIT_FIELDS,
+      agree: 'I authorize LendingTree to obtain my credit-based insurance score through a soft inquiry and to use it to gather quotes from carriers. This will not affect my credit score.',
+      promise: 'Encrypted, and seen by a carrier only when you choose one.',
+      cta: 'Check my credit', working: 'Checking your credit…', done: 'Soft check complete. Your score is not affected',
+      result: () => 'Your credit is strong, which earns you the better price tier with most carriers. Let me shop this around.',
     },
     checking: { text: 'Gathering quotes from carriers. This does not affect your credit.', names: ['GEICO', 'State Farm', 'Liberty Mutual', 'and 14 more'] },
     offersIntro: (n) => `${n} carriers beat what you pay today. Here they are next to your ${AUTO_CURRENT.carrier} policy.`,
@@ -226,7 +321,7 @@ export const PATHS = {
         { id: 'import', title: 'Bring over your current policy', body: `I will import your coverage, vehicle and VIN from ${AUTO_CURRENT.carrier} so nothing gets missed.`, cta: `Import from ${AUTO_CURRENT.carrier}`, working: `Connecting to ${AUTO_CURRENT.carrier}…`, done: 'Coverage, vehicle and VIN imported' },
         { id: 'questions', title: 'Two last questions', questions: [{ q: 'About how many miles do you drive in a year?', options: ['Under 8,000', '8,000 to 12,000', 'More than 12,000'], auto: 1 }, { q: 'Who else drives the Highlander?', options: ['Just me', 'My partner too'], auto: 0 }], done: (a) => `${a[0]} miles a year. Drivers: ${a[1].toLowerCase()}` },
         { id: 'start', title: 'Pick a start date', body: `I suggest ${day(6)}. I will cancel ${AUTO_CURRENT.carrier} the same day so there is no gap, and request your refund for the unused months.`, cta: `Start on ${day(6)}`, working: 'Scheduling the switch…', done: `Starts ${day(6)}. ${AUTO_CURRENT.carrier} cancels the same day` },
-        { id: 'pay', title: 'Choose how to pay', questions: [{ q: `Pay from your ${acct(chase)}?`, options: ['Monthly', 'Once a year, save 5%'], auto: 0 }], done: (a) => `${a[0]}, from ${chase.bank} ••${chase.last4}` },
+        { id: 'pay', title: 'Choose how to pay', questions: [{ q: 'How would you like to pay?', options: ['Monthly', 'Once a year, save 5%'], auto: 0 }], done: (a) => `${a[0]}, from your bank account` },
       ],
       finished: (q) => `${q.carrier} has confirmed your final price. All that is left is your signature.`,
     },

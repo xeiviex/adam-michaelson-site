@@ -1,5 +1,5 @@
 /* LendingTree visiontypes: the live agent behind both prototypes, so a visitor can play with them and ask anything.
-   POST { surface, path, stage, step, selected, held, shown, messages: [{role, content}] } -> { text, action }
+   POST { surface, path, stage, step, selected, held, shown, know, messages: [{role, content}] } -> { text, action }
      surface  "lifecycle" (LendingTree website and app), "assistant" (inside ChatGPT) or "embedded" (inside a car marketplace's purchase flow)
      path     "loan" or "insurance"
      stage    where the person is in the journey (a short label the prototype sends, such as "offers" or "servicing")
@@ -22,7 +22,7 @@ import * as EMB from "../../public/lendingtree/visiontypes/embedded/data.js";
 
 const ACTIONS = ["continue", "pause", "loan", "insurance", "home", "restart"];
 
-const facts = (shown) => JSON.stringify({
+const facts = (shown, know = 2) => JSON.stringify(know < 2 ? { ...(know ? { person: { first: PERSON.first, last: PERSON.last } } : {}), lifecycle: LIFECYCLE } : {
   person: PERSON, bank_accounts: BANKS, loans_already_held: LOANS.filter((l) => !l.isNew), policies_held: POLICIES,
   ...(shown ? { home_equity_offers: HELOC_OFFERS, home_equity_estimate: HELOC_ESTIMATE, auto_insurance_quotes: AUTO_QUOTES } : { home_equity_estimate: { max: HELOC_ESTIMATE.max } }),
   current_auto_policy: AUTO_CURRENT, lifecycle: LIFECYCLE,
@@ -46,7 +46,8 @@ Your job in every reply:
 2. Then guide them back to the step they were on, in one short sentence, so the journey keeps moving. The current step is described in the context at the end.
 3. Act as an advisor who works for the person, not for any lender or carrier. Be even-handed. Never pressure.
 4. If they clearly want out of the current flow, respect it and do not steer them back: wanting to stop or think it over, wanting to shop for the other kind of product, wanting to see what they already have, or wanting to start again. Choose the matching action.
-5. If they ask about something unrelated to their money, loans or insurance, answer in a sentence if it is harmless, then bring them back.
+5. If they say they want both a loan and insurance, tell them you will keep going on the one in front of them and do the other separately afterwards, and use "continue".
+6. If they ask about something unrelated to their money, loans or insurance, answer in a sentence if it is harmless, then bring them back.
 
 Style: warm, direct, brief. Usually 2 to 3 sentences, never more than about 70 words. Plain text only: no markdown, no lists, no bold. No em dashes. Use dollar amounts and percentages as written in the facts.
 
@@ -107,6 +108,8 @@ export async function onRequestPost({ request, env }) {
   const path = body.path === "insurance" ? "insurance" : "loan";
   const picks = emb ? (path === "loan" ? EMB.AUTO_LOAN_OFFERS : EMB.TWO_CAR_QUOTES) : path === "loan" ? HELOC_OFFERS : AUTO_QUOTES;
   const shown = body.shown !== false;
+  /* the website visiontype starts with an anonymous visitor: 0 = nothing known, 1 = signed up (name only), 2 = credit checked (everything) */
+  const know = surface === "lifecycle" && (body.know === 0 || body.know === 1) ? body.know : 2;
   const chosen = shown ? picks.find((o) => o.id === body.selected) : null;
   const context = [
     SURFACE[surface],
@@ -118,12 +121,13 @@ export async function onRequestPost({ request, env }) {
     !shown
       ? `No ${path === "loan" ? "offers" : "quotes"} have been gathered or shown yet, and you do not have any. You know only what the person has told you and been shown so far in this conversation, plus what is already on file for them. You do not yet know which ${path === "loan" ? "lenders" : "carriers"} will respond, how many, or on what terms, so never name one, give a count, or quote a rate, price or payment for an offer. If asked, say honestly that you will check with the ${path === "loan" ? "lenders" : "carriers"} that fit once you have the answers you still need, and that they will see the results side by side. Do not refer to steps the flow has not reached.`
       : chosen ? `They have chosen ${chosen.lender || chosen.carrier}.` : "They have not chosen an offer yet.",
+    know === 0 ? "The person is an anonymous visitor who has not created an account. You do not know their name, home, income, credit, accounts, loans or policies, only what they have said in this conversation. Do not address them by name or state facts about them. Nothing has been checked and no one will contact them." : know === 1 ? "The person has just created an account, so you know their name. No credit check has been run and you do not yet know their credit, income, home value, loans or policies beyond what they have said. Only LendingTree will contact them." : "",
     body.held ? `They have already closed or bound in this session, so that ${path === "loan" ? (emb ? "auto loan" : "home equity line") : "auto policy"} is now something they hold.` : "",
   ].filter(Boolean).join("\n");
 
   try {
     const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
-    const res = await client.messages.create({ model: env.LT_MODEL || "claude-sonnet-5-5", max_tokens: 400, system: BASE + (emb ? embFacts(shown, path) : facts(shown)) + "\n\nContext for this reply:\n" + context, messages });
+    const res = await client.messages.create({ model: env.LT_MODEL || "claude-sonnet-5-5", max_tokens: 400, system: BASE + (emb ? embFacts(shown, path) : facts(shown, know)) + "\n\nContext for this reply:\n" + context, messages });
     const out = parseReply(res.content.filter((b) => b.type === "text").map((b) => b.text).join(""));
     if (!out) return json({ error: "empty" }, 502);
     return json(out);

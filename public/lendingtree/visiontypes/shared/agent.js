@@ -11,6 +11,7 @@ export function offline(q, path) {
   const t = String(q || '').toLowerCase();
   if (/\b(start over|restart|begin again|from the (top|start))\b/.test(t)) return { text: 'No problem. Let’s start again from the top.', action: 'restart' };
   if (/\b(stop|not now|not right now|later|think about it|think it over|never ?mind|cancel|no thanks|i’m done|im done|i'm done)\b/.test(t)) return { text: 'Of course. Nothing is submitted, and I’ll keep what we have so you can pick it up whenever you like.', action: 'pause' };
+  if (/\bboth\b/.test(t)) return { text: 'OK. Let’s keep going on this track, and we can do the other one separately.', action: 'continue' };
   if (path !== 'insurance' && /\b(insurance|policy|premium|deductible|progressive|geico|coverage)\b/.test(t) && /\b(instead|switch|rather|shop|look at|help me with)\b/.test(t)) return { text: 'Sure. Let’s look at your insurance instead.', action: 'insurance' };
   if (path !== 'loan' && /\b(loan|heloc|home equity|borrow|mortgage|deck)\b/.test(t) && /\b(instead|switch|rather|shop|look at|help me with)\b/.test(t)) return { text: 'Sure. Let’s look at borrowing instead.', action: 'loan' };
   if (/\b(my (loans|accounts|policies|insurance)|what (do )?i (have|owe|hold)|show me (my|what))\b/.test(t)) return { text: 'Here is everything you hold, in one place.', action: 'home' };

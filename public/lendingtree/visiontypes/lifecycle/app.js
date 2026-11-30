@@ -2,8 +2,8 @@
    Copy and step definitions live in content.js; sample data in ../shared/data.js. The only network call is a question
    the visitor chooses to ask the guide (../shared/agent.js), which falls back to an offline answer when it cannot connect.
    URL params: ?path=loan|insurance  ?stage=shop|home|servicing  ?auto=0|1  ?embed=1  ?speed=N  ?mock=1 (test aid) */
-import { PERSON, BRAND, BANKS, LOANS, POLICIES, AUTO_CURRENT, HELOC_ESTIMATE, LIFECYCLE, money, lenderIcon } from '../shared/data.js';
-import { PROTO, SHELL, LANDING, PATHS, HOME, FLOWS, NOW, parseFund } from './content.js?v=10';
+import { PERSON, BRAND, BANKS, LOANS, POLICIES, AUTO_CURRENT, HELOC_ESTIMATE, money, lenderIcon } from '../shared/data.js';
+import { PROTO, SHELL, LANDING, PATHS, HOME, FLOWS, NOW, parseFund, PATHNAV } from './content.js?v=14';
 import { ask } from '../shared/agent.js';
 import { away, watchAttention, attentionReset } from '../shared/attention.js?v=2';
 
@@ -53,7 +53,7 @@ function resetState() {
   Object.assign(S, {
     view: 'guide', station: 0, lock: false, done: new Set(), open: { loans: null, insurance: null, acct: null }, nudge: null, nudgeCb: null,
     /* flow: the tab the journey is waiting on. cp: where a rest would resume. sel/held/ctx: what the guide is told with a question. */
-    flow: 'guide', cp: null, sel: null, held: false, resting: false, landing: false, ctx: NOW.landing,
+    flow: 'guide', cp: null, sel: null, held: false, resting: false, landing: false, ctx: NOW.landing, step: 0, nav: false, signed: false, details: null, credit: false, answers: {},
     loans: LOANS.filter((l) => !l.isNew).map((l) => ({ ...l })), banks: BANKS.map((b) => ({ ...b })),
     policies: POLICIES.map((p) => ({ ...p, ...(p.id === 'auto' ? { deductible: AUTO_CURRENT.deductible, liability: AUTO_CURRENT.liability } : {}) })),
     watch: Object.fromEntries(POLICIES.map((p) => [p.id, !/Employer/.test(p.carrier)])), extra: {}, claims: {},
@@ -185,11 +185,53 @@ function go(view) {
 function flowGo(view) { S.flow = view; go(view); }
 const now = (c) => { S.ctx = c; if (c.stage === 'landing') S.seen = false; else if (c.stage === 'offers') S.seen = true; };
 const setCp = (c) => { S.cp = c; };
-function setStation(i, force) { if (S.lock && !force) return; if (i !== S.station) S.done.add(S.station); S.station = i; S.done.delete(i); paintLife(); }
-function paintLife() {
-  $('#life').innerHTML = `<div class="life-in"><ol>${LIFECYCLE.map((n, i) => `<li class="${i === S.station ? 'cur' : S.done.has(i) ? 'done' : ''}"><i></i><span>${n}</span></li>`).join('')}</ol>
-    <p class="life-m"><b>${S.station + 1} of ${LIFECYCLE.length}</b><span>${LIFECYCLE[S.station]}</span></p></div>`;
+/* The path nav covers stations 0 to 5 (goal to funding or coverage). It leaves at servicing, and comes back when
+   the person starts on another loan or policy (the renewal), which runs the same steps again. */
+function setStation(i, force) {
+  if (i <= 5) { S.step = i; S.nav = true; } else if (!S.lock || force) { S.nav = false; $('#life').classList.remove('open'); }
+  if (S.lock && !force) return paintLife();
+  if (i !== S.station) S.done.add(S.station); S.station = i; S.done.delete(i); paintLife();
 }
+function navStep(i) { S.step = i; S.nav = true; paintLife(); }
+function navOff() { S.nav = false; paintLife(); }
+/* Until they create an account the visitor is anonymous: no name in the header, and no Loans or Insurance to look at. */
+function paintAuth() {
+  $('#lt').classList.toggle('anon', !S.signed);
+  $('.me').innerHTML = S.signed ? `<span class="me-n">${esc(PERSON.first)}</span><span class="av" aria-hidden="true">${esc(PERSON.first[0] + PERSON.last[0])}</span>` : `<span class="signin">${esc(SHELL.signIn)}</span>`;
+  $('.me').setAttribute('aria-label', S.signed ? `Signed in as ${PERSON.first} ${PERSON.last}` : SHELL.signIn);
+}
+function paintLife() {
+  const life = $('#life'), N = PATHNAV[S.path], n = N.stages.length, step = S.step || 0;
+  const on = !!S.nav && !S.landing;
+  if (on) {
+    const at = Math.max(0, N.stages.findIndex((g) => step >= g.from && step <= g.to)), cur = N.stages[at];
+    const within = cur.subs ? (step - cur.from) / cur.subs.length : 0;
+    const pct = Math.round(((at + within) / n) * 100);
+    const check = '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 6.2 5 8.6l4.5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const subs = (g) => (g.subs ? `<ul class="lr-subs">${g.subs.map((t, i) => `<li class="${step > g.from + i ? 'done' : step === g.from + i ? 'cur' : ''}">${esc(t)}</li>`).join('')}</ul>` : '');
+    const html = `<button type="button" class="life-strip" data-a="path" aria-haspopup="dialog">
+      <span class="ls-bar"><i style="width:${Math.max(pct, 5)}%"></i></span>
+      <span class="ls-l"><b>${esc(PATHNAV.step(at + 1, n))}</b><span>${esc(cur.t)}</span></span>
+      <span class="ls-r">${esc(PATHNAV.open)}<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </button>
+    <aside class="life-road" aria-label="${esc(N.title)}">
+      <div class="lr-head"><button type="button" class="lr-x" data-a="path-x" aria-label="${esc(PATHNAV.close)}">&times;</button>
+        <h2>${esc(N.title)}</h2><p>${esc(PATHNAV.step(at + 1, n))}</p><span class="lr-bar"><i style="width:${Math.max(pct, 4)}%"></i></span></div>
+      <ol>${N.stages.map((g, i) => `<li class="${i === at ? 'cur' : i < at ? 'done' : ''}"${i === at ? ' aria-current="step"' : ''}><span class="lr-dot">${i < at ? check : i + 1}</span><span class="lr-t"><b>${esc(g.t)}</b><em>${esc(g.d)}</em>${i === at ? subs(g) : ''}</span></li>`).join('')}</ol>
+    </aside>`;
+    if (html !== life._html) { life.innerHTML = html; life._html = html; } /* left alone when nothing changed, so a tap on it is never lost */
+  } else life.classList.remove('open');
+  /* when it leaves, what it last showed stays in place while it slides away */
+  life.classList.toggle('on', on); $('#lt').classList.toggle('has-path', on);
+}
+/* On a phone the first touch also pauses auto-play, and its notice lands over the strip: open on the press itself. */
+let pathAt = 0;
+$('#life').addEventListener('pointerdown', (e) => { if (e.target.closest('[data-a=path]')) { $('#life').classList.add('open'); pathAt = Date.now(); } });
+$('#life').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-a]'), life = $('#life');
+  if (b && b.dataset.a === 'path') life.classList.add('open');
+  else if ((b && b.dataset.a === 'path-x') || (e.target === life && Date.now() - pathAt > 500)) life.classList.remove('open'); /* the press that opened it also lands on the backdrop */
+});
 function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2600); }
 let skipTimer = 0;
 async function timeSkip(text) {
@@ -462,13 +504,14 @@ function closeDeal(path, o) {
 const newPolicy = () => S.policies.find((p) => p.id === 'auto');
 /* landing, or the opening after someone switched here by asking */
 async function intro(switched) {
-  flowGo('guide'); stream.innerHTML = ''; setStation(0);
+  flowGo('guide'); stream.innerHTML = ''; S.station = 0; navOff();
   let lines = PATHS[S.path].switched;
   if (!switched) {
-    S.landing = true; paintDock(); now(NOW.landing);
+    S.landing = true; paintDock(); paintLife(); now(NOW.landing);
     const goal = await landing();
     S.landing = false; paintDock();
     if (goal.path !== S.path) { S.path = goal.path; paintDev(); }
+    paintLife();
     add(el(`<div class="msg g"><img class="g-av" src="${LEAF}" alt=""><div class="g-t"><p>${esc(LANDING.q)}</p></div></div>`));
     me(goal.text); await sleep(500);
     lines = PATHS[S.path].opening;
@@ -476,18 +519,61 @@ async function intro(switched) {
   setCp({ at: 'qualify', i: 0 }); now(NOW.opening);
   for (const line of lines) await say(line);
 }
+/* A short form the visitor fills in: sign-up, their details, the credit check. Auto-play types it. */
+async function formCard(F) {
+  const card = add(el(`<form class="card form" autocomplete="off" novalidate><h3>${esc(F.title)}</h3>${F.sub ? `<p class="form-sub">${esc(F.sub)}</p>` : ''}
+    <div class="fields">${F.fields.map((f) => `<label class="field"><span>${esc(f.label)}</span><input data-f="${f.id}" type="${f.secret ? 'password' : 'text'}" inputmode="${f.mode || 'text'}" maxlength="80" autocomplete="off"></label>`).join('')}</div>
+    ${F.agree ? `<label class="agree"><input type="checkbox"><span>${esc(F.agree)}</span></label>` : ''}
+    ${F.promise ? `<p class="promise">${ic('lock', 16, 2)}<span>${esc(F.promise)}</span></p>` : ''}
+    <div class="btns"><button type="submit" class="btn" disabled>${esc(F.cta)}</button></div></form>`), true);
+  const inputs = $$('.field input', card), box = $('.agree input', card), go_ = $('button[type=submit]', card);
+  const ok = () => inputs.every((i) => i.value.trim().length >= 2) && (!box || box.checked);
+  const sync = () => { go_.disabled = !ok(); };
+  card.addEventListener('input', sync); card.addEventListener('change', sync);
+  await wait((fin) => card.addEventListener('submit', (e) => { e.preventDefault(); if (ok()) fin(); }), [
+    ...F.fields.map((f) => ({ type: () => $(`[data-f="${f.id}"]`, card), text: f.value, read: 500 })),
+    ...(box ? [{ tap: () => (box.checked ? null : $('.agree', card)), read: 900 }] : []),
+    { tap: () => go_, read: 800 },
+  ], { hint: () => inputs.find((i) => !i.value) || (box && !box.checked ? $('.agree', card) : go_) });
+  inputs.forEach((i) => { i.readOnly = true; }); if (box) box.disabled = true; go_.disabled = true;
+  if (F.working) { go_.classList.add('busy'); go_.innerHTML = `<span class="spin" aria-hidden="true"></span>${esc(F.working)}`; await sleep(1700); }
+  $('.btns', card).remove(); card.classList.add('settled');
+  card.append(el(`<p class="settled-line">${ic('check', 16, 2.4)} ${esc(F.done)}</p>`));
+  await sleep(500);
+}
+/* Early questions with no sign-up; then, once there are options: an account, a short application and a soft credit
+   check, in that order, and only then offers. Each part is skipped when it is already done (after a rest, or a switch of path). */
 async function qualify(P, from, back) {
   if (back) await say(SHELL.rest.back);
-  setStation(1);
   for (let i = from; i < P.qualify.length; i++) {
     const q = P.qualify[i];
     setCp({ at: 'qualify', i }); now(NOW.qualify(q, i + 1, P.qualify.length));
-    await say(q.q, q.sub); await choose(q.options, q.auto);
+    await say(q.q, q.sub); S.answers[q.id] = await choose(q.options, q.auto);
   }
-  setCp({ at: 'qualify', i: P.qualify.length }); now(NOW.onfile(P.onfile));
-  await say(P.onfile.intro);
-  setStation(2);
-  await onfile(P.onfile);
+  setCp({ at: 'qualify', i: P.qualify.length });
+  if (!S.signed) {
+    now(NOW.ready);
+    for (const line of P.ready) await say(line);
+    navStep(0); now(NOW.signup(P.signup)); /* the path arrives with the first thing asked of them */
+    await formCard(P.signup);
+    S.signed = true; paintAuth();
+    await say(P.signup.after);
+  }
+  if (S.details !== S.path) {
+    setStation(1); now(NOW.details(P.about));
+    await formCard(P.about);
+    await say(P.onfile.intro);
+    now(NOW.onfile(P.onfile));
+    await onfile({ ...P.onfile, rows: fn(P.onfile.rows, S.answers) });
+    S.details = S.path;
+  }
+  if (!S.credit) {
+    setStation(2);
+    await say(P.credit.intro); now(NOW.credit(P.credit));
+    await formCard(P.credit);
+    S.credit = true;
+    await say(fn(P.credit.result, S.answers));
+  } else setStation(2);
   now(NOW.checking);
   await checking(P.checking);
   await scene();
@@ -512,6 +598,7 @@ async function finish(P, o, A, terms, Dn, quiet, base, prog, onSigned) {
   }
   setStation(5); now(NOW.sign(P.sign.sub(o), P.sign.cta));
   await signing(P.sign, terms, o, () => { setCp({ at: 'held' }); S.held = true; onSigned(); });
+  navStep(6); /* signed: the last stage */
   await scene();
   now(NOW.done(Dn));
   await celebrate(Dn, o, P.homeView);
@@ -851,15 +938,15 @@ async function renewal(cp = {}) {
     await sleep(700);
     now(NOW.nudge('renewal', R.gist, R.shop, R.no));
     r = await nudge({ text: fn(R.nudge, pol), yes: R.shop, alt: fn(R.direct, pol), no: R.no });
-    if (r === 'no') { now(NOW.end); return; }
-    setStation(8); S.lock = true;
+    if (r === 'no') { now(NOW.end); navOff(); return; }
+    setStation(8); S.lock = true; navStep(3); /* another loan or policy: the path comes back, with the first stage already done */
     flowGo('guide'); stream.innerHTML = '';
     now(NOW.renewalQ(R.question));
     me(r === 'yes' ? R.shop : fn(R.direct, pol)); await sleep(400);
     await say(R.opening);
     if (r === 'yes') { await say(R.question.q); await choose(R.question.options, R.question.auto); }
   }
-  if (r !== 'yes') o = o || list.find((x) => x.id === (R.directId || R.recommend));
+  if (r !== 'yes') { o = o || list.find((x) => x.id === (R.directId || R.recommend)); navStep(4); }
   else if (!o) {
     setCp({ at: 'renewal', sub: 'offers', r });
     o = await offersScene(P, { offers: list, recommend: R.recommend, offersIntro: R.offersIntro, chart: R.chart, advisor: R.advisor, current: R.current, offerDetails: R.offerDetails, watchAsk: R.watchAsk });
@@ -868,7 +955,7 @@ async function renewal(cp = {}) {
     if (S.path === 'loan') { S.loans.forEach((l) => { l.isNew = false; }); S.loans.push(R.newLoan(o)); } else { S.policies = S.policies.map((p) => (p.id === 'home' ? { ...p, carrier: o.carrier, icon: o.icon, premium: o.premium, isNew: true } : { ...p, isNew: false })); }
     S.open[P.homeView] = null;
   });
-  now(NOW.end);
+  now(NOW.end); navOff();
   flowGo(P.homeView);
   await sleep(3200);
 }
@@ -912,7 +999,11 @@ async function launch(fn_) {
 }
 function start(stage, cp) {
   return launch(async () => {
-    resetState(); paintDev(); paintLife();
+    const was = { signed: S.signed, credit: S.credit };
+    resetState();
+    if (cp && cp.switched) Object.assign(S, was); /* switching what they are shopping for keeps their account and the credit check */
+    if (stage !== 'shop') { S.signed = true; S.credit = true; S.details = S.path; }
+    paintAuth(); paintDev(); paintLife();
     if (stage !== 'shop') {
       const d = PATHS[S.path], o = d.offers.find((x) => x.id === d.recommend);
       closeDeal(S.path, o); S.sel = o.id; S.held = true; S.done = new Set([0, 1, 2, 3, 4, 5]); flowGo(d.homeView);
@@ -1047,8 +1138,9 @@ function askContext() {
   if (!sheet.hidden && t && !S.ctx.sheet) step += NOW.panel(t.textContent);
   else if (sheet.hidden && S.view !== S.flow) step += NOW.elsewhere(SHELL.tabs.find((x) => x.id === S.view).label);
   /* the agent is told about offers only once the flow has shown them */
-  const shown = !!(S.seen || S.held || !['landing', 'questions', 'details on file', 'gathering offers', 'paused'].includes(stage));
-  return { stage, step: step.slice(0, 300), shown };
+  const shown = !!(S.seen || S.held || !['landing', 'questions', 'options', 'sign up', 'your details', 'details on file', 'credit check', 'gathering offers', 'paused'].includes(stage));
+  /* and about the person only what they have given: nothing before sign-up, their name after it, the rest after the credit check */
+  return { stage, step: step.slice(0, 300), shown, know: S.credit ? 2 : S.signed ? 1 : 0 };
 }
 async function submitAsk(text) {
   if (S.auto) setAuto(false);
@@ -1062,8 +1154,11 @@ async function submitAsk(text) {
   ASK.msgs.push({ role: 'user', content: text });
   const req = { surface: 'lifecycle', path: S.path, ...askContext(), selected: S.sel, held: S.held, messages: ASK.msgs.slice(-11) }; /* odd, so it opens on a question */
   ASK.last = req;
-  const [out] = await Promise.all([MOCK ? mockAsk(req) : ask(req), pause(700)]);
+  let [out] = await Promise.all([MOCK ? mockAsk(req) : ask(req), pause(700)]);
   if (my !== ASK.gen) return;
+  /* Early on, bringing up the other kind of product simply switches. Once the path is drawn, the guide asks first. */
+  const other = (out.action === 'loan' || out.action === 'insurance') && out.action !== S.path && S.nav && !S.held ? out.action : null;
+  if (other) out = { text: SHELL.switchAsk[other].q, action: 'continue' };
   ASK.msgs.push({ role: 'assistant', content: out.text });
   $('.g-t', a).innerHTML = '<p></p>'; $('p', a).textContent = out.text;
   frame();
@@ -1072,6 +1167,19 @@ async function submitAsk(text) {
   await pause(out.action === 'continue' ? 350 : 1100); /* long enough to read the reply before the screen changes */
   if (my !== ASK.gen) return;
   ASK.busy = false; paintAsk();
+  if (other) {
+    const W = SHELL.switchAsk, box = el(`<div class="chips" role="group"><button type="button" class="chip" data-v="yes">${esc(W[other].yes)}</button><button type="button" class="chip" data-v="no">${esc(W[other].no)}</button><button type="button" class="chip" data-v="both">${esc(W.both)}</button></div>`);
+    $('.g-t', a).append(box); frame();
+    box.addEventListener('click', (e) => {
+      const b = e.target.closest('.chip'); if (!b || my !== ASK.gen) return;
+      const v = b.dataset.v; box.remove();
+      if (v === 'yes') { S.path = other; return void start('shop', { at: 'shop', switched: true }); }
+      const line = v === 'both' ? W.bothReply : W.keepReply;
+      ASK.msgs.push({ role: 'user', content: b.textContent }, { role: 'assistant', content: line });
+      $('p', a).textContent = line; frame(); requestAnimationFrame(markReady);
+    });
+    return;
+  }
   act(out.action);
 }
 /* What each reply does to the journey. The words are the agent's; this only moves the product to match them. */
