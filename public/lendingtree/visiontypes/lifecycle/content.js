@@ -34,6 +34,8 @@ export const PROTO = {
 export const SHELL = {
   tabs: [{ id: 'guide', label: 'Guide' }, { id: 'loans', label: 'Loans' }, { id: 'insurance', label: 'Insurance' }],
   guideName: 'LendingTree guide', signIn: 'Sign in',
+  /* the small label on a notification, by tone */
+  pop: { good: 'Good news', alert: 'Needs your attention', info: 'From your guide' },
   /* asked in the chat once the path is under way, when someone brings up the other kind of product */
   switchAsk: {
     insurance: { q: 'Would you like to switch to insurance? We would start that one from the top.', yes: 'Switch to insurance', no: 'Keep going with my loan' },

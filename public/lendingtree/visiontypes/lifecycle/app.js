@@ -3,7 +3,7 @@
    the visitor chooses to ask the guide (../shared/agent.js), which falls back to an offline answer when it cannot connect.
    URL params: ?path=loan|insurance  ?stage=shop|home|servicing  ?auto=0|1  ?embed=1  ?speed=N  ?mock=1 (test aid) */
 import { PERSON, BRAND, BANKS, LOANS, POLICIES, AUTO_CURRENT, HELOC_ESTIMATE, money, lenderIcon } from '../shared/data.js';
-import { PROTO, SHELL, LANDING, PATHS, HOME, FLOWS, NOW, parseFund, PATHNAV } from './content.js?v=14';
+import { PROTO, SHELL, LANDING, PATHS, HOME, FLOWS, NOW, parseFund, PATHNAV } from './content.js?v=15';
 import { ask } from '../shared/agent.js';
 import { away, watchAttention, attentionReset } from '../shared/attention.js?v=2';
 import { fitKeyboard } from '../shared/keyboard.js?v=2';
@@ -47,6 +47,8 @@ const perLabel = (p) => `${money(p.premium)} a ${p.per}`;
 /* ---------- params and state ---------- */
 const Q = new URLSearchParams(location.search);
 const EMBED = Q.get('embed') === '1';
+/* A trial of notifications as popovers, on only with ?pop=1 until it is approved. */
+const POP = Q.get('pop') === '1';
 const SPEED = Math.max(0.25, Math.min(40, Number(Q.get('speed')) || 1));
 const S = { path: Q.get('path') === 'insurance' ? 'insurance' : 'loan', auto: Q.get('auto') !== '0', view: 'guide', station: 0, done: new Set() };
 const START_STAGE = ['home', 'servicing'].includes(Q.get('stage')) ? Q.get('stage') : 'shop';
@@ -692,7 +694,29 @@ async function finish(P, o, A, terms, Dn, quiet, base, prog, onSigned) {
 }
 
 /* ---------- home bases ---------- */
+/* A notification as a popover: it arrives over the page, so nothing beneath it moves. Its tone sets the animation:
+   'good' celebrates, 'alert' asks for attention, 'info' simply arrives. */
+const POP_ICON = {
+  good: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="pop-tick" pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  alert: '<svg class="pop-bell" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>',
+};
+function paintPop() {
+  if (!POP) return;
+  let pop = $('#pop');
+  if (!pop) { pop = el('<div class="pop" id="pop" hidden></div>'); $('#lt').append(pop); }
+  const n = S.nudge;
+  if (n === pop._n) return;
+  pop._n = n; clearTimeout(pop._t);
+  if (!n) { pop.classList.remove('in'); pop._t = setTimeout(() => { pop.hidden = true; pop.innerHTML = ''; }, 380); return; }
+  const tone = n.tone || 'info', K = SHELL.pop;
+  pop.innerHTML = `<div class="pop-card tone-${tone}" role="${n.yes ? 'alertdialog' : 'status'}" aria-label="${esc(K[tone])}">
+    <span class="pop-ic">${tone === 'info' ? `<img src="${LEAF}" alt="">` : POP_ICON[tone]}${tone === 'good' ? `<span class="pop-burst" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<i style="--a:${i * 36}deg;--d:${(i % 3) * 40}ms"></i>`).join('')}</span>` : ''}${tone === 'alert' ? '<span class="pop-ring" aria-hidden="true"></span><span class="pop-ring two" aria-hidden="true"></span>' : ''}</span>
+    <div class="pop-b"><p class="pop-k">${esc(K[tone])}</p><p>${esc(n.text)}</p>${n.yes ? `<div class="btns"><button type="button" class="btn sm" data-a="nudge" data-v="yes">${esc(n.yes)}</button>${n.alt ? `<button type="button" class="btn sm ghost" data-a="nudge" data-v="alt">${esc(n.alt)}</button>` : ''}${n.no ? `<button type="button" class="btn sm quiet" data-a="nudge" data-v="no">${esc(n.no)}</button>` : ''}</div>` : ''}</div>
+  </div>`;
+  pop.hidden = false; void pop.offsetWidth; pop.classList.add('in');
+}
 function nudgeHtml() {
+  if (POP) return '';
   const n = S.nudge; if (!n) return '';
   return `<div class="nudge"><img src="${LEAF}" alt=""><div><p>${esc(n.text)}</p>${n.yes ? `<div class="btns"><button type="button" class="btn sm" data-a="nudge" data-v="yes">${esc(n.yes)}</button>${n.alt ? `<button type="button" class="btn sm ghost" data-a="nudge" data-v="alt">${esc(n.alt)}</button>` : ''}${n.no ? `<button type="button" class="btn sm quiet" data-a="nudge" data-v="no">${esc(n.no)}</button>` : ''}</div>` : ''}</div></div>`;
 }
@@ -758,7 +782,7 @@ function renderInsurance() {
         <p class="credit">${esc(BRAND.insuranceCredit)}</p></div></div></div>`;
   main.scrollTop = keep;
 }
-const rerender = () => { if (S.view === 'loans') renderLoans(); if (S.view === 'insurance') renderInsurance(); };
+const rerender = () => { paintPop(); if (S.view === 'loans') renderLoans(); if (S.view === 'insurance') renderInsurance(); };
 
 /* ---------- sheets (bottom sheet on the app, dialog on the website) ---------- */
 let sheetOnClose = null, sheetFrom = null;
@@ -975,8 +999,8 @@ document.addEventListener('keydown', (e) => {
 
 /* ---------- after the close: servicing, engagement, renewal ---------- */
 async function nudge(n) {
-  S.nudge = n; rerender(); main.scrollTo({ top: 0, behavior: smooth() });
-  const r = await wait((fin) => { S.nudgeCb = fin; }, [{ tap: '[data-a=nudge][data-v=yes]', read: 5200 }], { hint: () => $(`#v-${S.flow} .nudge .btns`) });
+  S.nudge = n; rerender(); if (!POP) main.scrollTo({ top: 0, behavior: smooth() });
+  const r = await wait((fin) => { S.nudgeCb = fin; }, [{ tap: '[data-a=nudge][data-v=yes]', read: 5200 }], { hint: () => (POP ? $('#pop .btns') : $(`#v-${S.flow} .nudge .btns`)) });
   S.nudge = null; S.nudgeCb = null; rerender();
   return r;
 }
@@ -1001,7 +1025,7 @@ async function servicing(from = 0, back) {
     setCp({ at: 'servicing', i });
     await sleep(900);
     now(NOW.nudge('servicing', t.gist, t.yes, t.no));
-    const r = await nudge({ text: fn(t.text, newPolicy()), yes: t.yes, no: t.no });
+    const r = await nudge({ text: fn(t.text, newPolicy()), yes: t.yes, no: t.no, tone: t.kind === 'payoff' ? 'good' : 'alert' });
     now(NOW.between(HOME[P.homeView].title));
     if (r !== 'yes') continue;
     now(NOW.flow(FLOWS[t.kind].title));
