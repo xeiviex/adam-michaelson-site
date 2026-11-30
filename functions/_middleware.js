@@ -11,12 +11,23 @@ const GA4_TAG = `<script async src="https://www.googletagmanager.com/gtag/js?id=
 // adam-michaelson.com/q+a is the memorable address; the page lives at /q-and-a/ (a "+" is awkward in static paths).
 const QA_ALIAS = /^\/q(\+|%2b|%20)a\/?$/i;
 
+// Automated exploit scanner patterns - immediately reject with 404 plain text so D1 and SPA fallbacks are never hit
+const EXPLOIT_PROBE = /\.(env|php|git|bak|old|save|sql|yaml|yml|ini|conf|config|log|sh|cgi|asp|aspx|jsp|action|do)($|\/)|^\/(wp-|cgi-bin|\.git|\.env|_profiler|_environment|administrator|backend|backup|panel|dashboard|vendor|core)/i;
+
+const BOT_UA = /bot|spider|crawl|slurp|facebookexternalhit|whatsapp|telegrambot|twitterbot|linkedinbot|embedly|quora link preview|pinterest|googlebot|bingbot|yandex|duckduckgo|baiduspider|headlesschrome/i;
+
 export async function onRequest(ctx) {
   const url = new URL(ctx.request.url);
-  if (QA_ALIAS.test(url.pathname)) return Response.redirect(url.origin + '/q-and-a/', 301);
+  const path = url.pathname;
+
+  // Immediately reject vulnerability scanner probes without touching D1 or static assets
+  if (EXPLOIT_PROBE.test(path)) {
+    return new Response("Not Found", { status: 404, headers: { "Content-Type": "text/plain" } });
+  }
+
+  if (QA_ALIAS.test(path)) return Response.redirect(url.origin + '/q-and-a/', 301);
   const res = await ctx.next();
   if (ctx.request.method !== 'GET') return res;
-  const path = url.pathname;
   if (SKIP.some(function (re) { return re.test(path); })) return res;
   if (!(res.headers.get('content-type') || '').includes('text/html')) return res;
 
@@ -30,8 +41,12 @@ export async function onRequest(ctx) {
   const customDevice = url.searchParams.get('device') || null;
   const deviceLabel = detectDeviceLabel(ctx.request, customDevice);
 
-  // Record pageview in D1 asynchronously without blocking the response
-  if (ctx.env?.SMS_OPTIN_DB) {
+  // Check user agent to avoid logging known bots to D1
+  const ua = ctx.request.headers.get('user-agent') || '';
+  const isBotUser = BOT_UA.test(ua);
+
+  // Record pageview in D1 asynchronously without blocking the response (skip bots)
+  if (ctx.env?.SMS_OPTIN_DB && !isBotUser) {
     const recordPromise = recordPageView(ctx.env.SMS_OPTIN_DB, {
       request: ctx.request,
       url,
@@ -58,7 +73,7 @@ export async function onRequest(ctx) {
     .transform(res);
 
   const cookiesToSet = [];
-  if (!isReturning) {
+  if (!isReturning && !isBotUser) {
     cookiesToSet.push(`_am_vid=${visitorId}; Path=/; Max-Age=31536000; SameSite=Lax; Secure`);
   }
   if (isOwner) {
