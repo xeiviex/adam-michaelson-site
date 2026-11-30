@@ -116,7 +116,7 @@ function counts(el) {
 }
 /* TEMPORARY, for recording the video: each slide arrives with only its title and subtitle and waits for a forward
    key, tap or swipe before building the rest. Set HOLD to false (or delete what uses it) to remove. */
-const HOLD = true;
+const HOLD = false;
 let held = false;
 function hold(el) {
   timers.forEach(clearTimeout); timers = [];
