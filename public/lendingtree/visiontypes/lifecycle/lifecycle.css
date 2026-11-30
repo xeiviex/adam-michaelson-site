@@ -122,13 +122,16 @@ html.embed .pstrip, html.embed .dev { display: none; }
 @media (min-width: 1100px) {
   .lt { grid-template-columns: auto minmax(0, 1fr); }
   .lt > .hd, .lt > .tabbar { grid-column: 1 / -1; }
-  .lt > .life { grid-column: 1; grid-row: 2 / 4; width: 0; overflow: hidden; background: #fff; border-right: 1px solid transparent; transition: width .5s cubic-bezier(.2,.8,.2,1), border-color .5s; }
+  .lt > .life { position: relative; grid-column: 1; grid-row: 2 / 4; width: 0; overflow: hidden; background: #fff; border-right: 1px solid transparent; transition: width .95s cubic-bezier(.3,.7,.2,1), border-color .95s; }
+  /* a light runs once down its right edge as it arrives, to draw the eye */
+  .lt > .life::after { content: ''; position: absolute; top: 0; right: 0; width: 3px; height: 100%; opacity: 0; pointer-events: none; background: linear-gradient(to bottom, rgba(11,92,255,0), var(--blue) 40%, var(--leaf) 60%, rgba(8,193,119,0)) no-repeat 0 -70% / 100% 42%; }
+  .lt > .life.on::after { animation: life-edge 1.7s .55s cubic-bezier(.45,0,.25,1) both; }
   .lt > .life.on { width: 272px; border-right-color: var(--line); }
   .lt > #main { grid-column: 2; grid-row: 2 / 4; }
-  .life-road { width: 272px; height: 100%; overflow-y: auto; padding: 30px 24px 24px 28px; opacity: 0; transform: translateX(-14px); transition: opacity .35s, transform .5s cubic-bezier(.2,.8,.2,1); }
-  .life.on .life-road { opacity: 1; transform: none; transition-delay: .12s; }
+  .life-road { width: 272px; height: 100%; overflow-y: auto; padding: 30px 24px 24px 28px; opacity: 0; transform: translateX(-56px); transition: opacity .4s, transform .95s cubic-bezier(.3,.7,.2,1); }
+  .life.on .life-road { opacity: 1; transform: none; transition: opacity .7s .25s, transform .95s cubic-bezier(.3,.7,.2,1); }
   /* the ask field stays centred on the journey, not the window */
-  .lt .dock { transition: width .28s cubic-bezier(.2,.8,.2,1), left .5s cubic-bezier(.2,.8,.2,1); }
+  .lt .dock { transition: width .28s cubic-bezier(.2,.8,.2,1), left .95s cubic-bezier(.3,.7,.2,1); }
   .lt.has-path .dock { left: calc(50% + 136px); width: min(360px, calc(100% - 752px)); }
   .lt.has-path .dock:focus-within, .lt.has-path .dock.has-thread { width: min(560px, calc(100% - 752px)); }
 }
@@ -149,7 +152,8 @@ html.embed .pstrip, html.embed .dev { display: none; }
   .lr-x { display: grid; place-items: center; position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #eef2f6; color: var(--ink); font-size: 22px; line-height: 1; }
   .life-road li:not(.cur) .lr-t em { display: block; }
 }
-@media (prefers-reduced-motion: reduce) { .life, .life-road, .lr-bar i, .ls-bar i, .lt .dock { transition: none !important; } }
+@keyframes life-edge { 0% { opacity: 0; background-position: 0 -70%; } 12%, 86% { opacity: 1; } 100% { opacity: 0; background-position: 0 170%; } }
+@media (prefers-reduced-motion: reduce) { .life, .life-road, .lr-bar i, .ls-bar i, .lt .dock { transition: none !important; } .lt > .life.on::after { animation: none; } }
 #main { overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; outline: none; scrollbar-gutter: stable both-edges; }
 .view { min-height: 100%; }
 .toast { position: absolute; z-index: 30; left: 50%; bottom: 28px; transform: translate(-50%, 12px); max-width: min(420px, calc(100% - 32px)); padding: 11px 18px; border-radius: 12px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 500; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; text-align: center; }
