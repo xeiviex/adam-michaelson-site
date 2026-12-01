@@ -1,0 +1,29 @@
+/* Bison brand tokens, read from bisonpayments.com (getbison.com redirects there) on 2026-12-01.
+   Shared by every Bison prototype page. Logo files are in /bison/img/. */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@600;700&family=Inter:wght@400;500;600;700&display=swap');
+:root {
+  --bz-head: 'DM Sans', system-ui, sans-serif;   /* headings: weight 600, letter-spacing -0.05em */
+  --bz-sans: 'Inter', system-ui, sans-serif;     /* body 400, nav 500, buttons 600 */
+
+  --bz-green: #099067;        /* primary: buttons, links, product labels */
+  --bz-green-hi: #0aa375;     /* button gradient top */
+  --bz-green-lo: #087d5a;     /* button gradient bottom */
+  --bz-green-soft: #e0f5ec;
+  --bz-logo-green: #00402c;   /* the wordmark */
+  --bz-logo-grey: #4c4c4c;    /* the bison head */
+
+  --bz-ink: #29303d;          /* headings and body text */
+  --bz-muted: #737b8c;        /* secondary text */
+  --bz-border: #e5e7eb;
+  --bz-bg: #ffffff;
+  --bz-bg-soft: #f8f9fa;      /* alternate section background */
+  --bz-dark: #1f242e;         /* dark sections and footer */
+
+  --bz-blue: #1971c2;         /* headline accent, second product */
+  --bz-amber: #f09c00;        /* third product accent */
+  --bz-teal: #5bc0ce;
+
+  --bz-radius: 8px;           /* buttons; cards 12-16px; pills fully rounded */
+  --bz-button: linear-gradient(180deg, var(--bz-green-hi), var(--bz-green-lo));
+  --bz-shadow: 0 1px 24px rgba(31, 36, 46, .06);
+}
