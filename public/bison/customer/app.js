@@ -2,7 +2,7 @@
    progress is kept in this browser only. Views are plain template strings; every action is a data-act attribute. */
 import { BUSINESS, INVOICING, EQUIPMENT, BANKS, OFFERS, QUICKPAY, CLOSING_DOCS, SPECIALIST, NEXT_OFFERS, STAGES } from './data.js?v=1';
 import { quote, balanceAfter, clamp } from './calc.js?v=1';
-import { initAuto, setAuto, autoOn, SPEEDS, getSpeed, setSpeed } from './autoplay.js?v=2';
+import { mountProto } from '/bison/proto.js?v=1';
 
 const KEY = 'bison-customer-v1';
 const MIN_DEAL = 1000000;
@@ -237,8 +237,6 @@ function render() {
   if (on && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
   main.innerHTML = VIEWS[S.stage]();
   main.dataset.stage = S.stage;
-  const jump = document.getElementById('jump');
-  jump.innerHTML = STAGES.map(function (s, i) { return '<button type="button" data-act="jump" data-i="' + i + '">' + s.name + '</button>'; }).join('');
   if (S.stage === 'closing' && S.closing.signed && S.closing.funded < 2) advanceFunding();
   if (S.stage === 'apply' && S.apply.matching) later(function () { S.apply.matching = false; S.apply.step = 4; go('offers'); }, 3200);
 }
@@ -260,10 +258,7 @@ function refreshOffer(o) {
 /* ---------- actions ---------- */
 const ACTS = {
   go: function (d) { go(d.to); },
-  jump: function (d) { preset(+d.i); setMenu(false); go(STAGES[+d.i].id); },
-  reset: function () { endBox.close(); S = fresh(); setMenu(false); go('home'); if (!autoOn()) setAuto(true); },
-  explore: function () { endBox.close(); S = fresh(); go('home'); },
-  stay: function () { endBox.close(); },
+  reset: function () { proto.restart(true); },
   toast: function (d) { toast(d.msg); },
   step: function (d) { S.apply.step = +d.n; save(); render(); },
   bank: function (d) {
@@ -358,41 +353,17 @@ function nextStep() {
   return { end: true, read: 4200 };
 }
 
-/* ---------- the prototype's own controls ---------- */
-const IC_PAUSE = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="3.5" y="2.5" width="3.2" height="11" rx="1" fill="currentColor"/><rect x="9.3" y="2.5" width="3.2" height="11" rx="1" fill="currentColor"/></svg>';
-const IC_PLAY = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4.5 2.8v10.4a.6.6 0 0 0 .9.5l8.2-5.2a.6.6 0 0 0 0-1L5.4 2.3a.6.6 0 0 0-.9.5z" fill="currentColor"/></svg>';
-const endBox = document.getElementById('endBox');
-const dev = document.getElementById('dev'), devMenu = document.getElementById('devMenu'), devBtn = document.getElementById('devBtn'), devTip = document.getElementById('devTip');
-function tip(show) {
-  clearTimeout(tip.t); devTip.hidden = !show;
-  if (show) tip.t = setTimeout(function () { tip(false); }, 14000);
-}
-function setMenu(open) { if (open) tip(false); devMenu.hidden = !open; devBtn.setAttribute('aria-expanded', String(open)); }
-function paintDev(on) {
-  const t = document.getElementById('devToggle');
-  document.getElementById('devIc').innerHTML = on ? IC_PAUSE : IC_PLAY;
-  t.setAttribute('aria-pressed', String(on)); t.setAttribute('aria-label', on ? 'Auto-play is on. Pause' : 'Auto-play is paused. Play'); t.classList.toggle('paused', !on);
-  document.getElementById('devSpeed').innerHTML = Object.keys(SPEEDS).map(function (k) { return '<button type="button" data-speed="' + k + '" aria-pressed="' + (getSpeed() === k) + '">' + SPEEDS[k].label + '</button>'; }).join('');
-  if (on) tip(false);
-}
-devBtn.addEventListener('click', function () { setMenu(devMenu.hidden); });
-/* Pressing play when the walkthrough has nothing left to do starts it again from the top. */
-document.getElementById('devToggle').addEventListener('click', function () {
-  if (!autoOn() && nextStep().end) { S = fresh(); go('home'); }
-  setAuto(!autoOn());
-});
-document.getElementById('devResume').addEventListener('click', function () { if (nextStep().end) { S = fresh(); go('home'); } setAuto(true); });
-document.getElementById('devTipX').addEventListener('click', function () { tip(false); });
-document.getElementById('devSpeed').addEventListener('click', function (e) { const b = e.target.closest('[data-speed]'); if (!b) return; setSpeed(b.dataset.speed); paintDev(autoOn()); });
-document.addEventListener('pointerdown', function (e) { if (!devMenu.hidden && !dev.contains(e.target)) setMenu(false); }, true);
-document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !devMenu.hidden) { setMenu(false); devBtn.focus(); } });
-
 document.getElementById('who').textContent = BUSINESS.name;
 document.getElementById('spec').innerHTML = '<b>' + SPECIALIST.name + '</b><span>' + SPECIALIST.role + '</span><span>' + SPECIALIST.phone + '</span>';
 /* A visit that will play by itself starts from the beginning; ?auto=0 keeps saved progress, ?stage=offers starts there. */
 const startAt = STAGES.findIndex(function (x) { return x.id === Q.get('stage'); });
 if (startAt >= 0) preset(startAt); else if (Q.get('auto') !== '0') S = fresh();
 render();
-initAuto({ next: nextStep, onChange: paintDev, onInterrupt: function () { tip(true); },
-  onEnd: function () { tip(false); setMenu(false); if (!endBox.open) endBox.showModal(); },
-  product: function (n) { return !dev.contains(n); } });
+const proto = mountProto({
+  intro: 'A walkthrough of the Bison customer portal.',
+  jumps: STAGES.map(function (x) { return { id: x.id, label: x.name }; }),
+  jump: function (id) { const i = STAGES.findIndex(function (x) { return x.id === id; }); preset(i); go(id); },
+  restart: function () { S = fresh(); go('home'); },
+  next: nextStep,
+  end: { title: 'That’s the end of the walkthrough', body: 'You have seen one customer go from an invitation to a funded loan, live servicing and a second round of offers.' }
+});

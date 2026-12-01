@@ -10,7 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="/bison/brand.css?v=1">
-<link rel="stylesheet" href="/bison/customer/portal.css?v=3">
+<link rel="stylesheet" href="/bison/customer/portal.css?v=4">
+<link rel="stylesheet" href="/bison/proto.css?v=1">
 <link rel="icon" href="/favicon.ico" sizes="any">
 </head>
 <body>
@@ -26,42 +27,8 @@
   </aside>
   <main id="main"></main>
 </div>
-<!-- The prototype's own controls, not part of the product. -->
-<div class="dev" id="dev">
-  <div class="dev-menu" id="devMenu" hidden>
-    <p>A walkthrough of the Bison customer portal. It plays by itself; touch anything to take over.</p>
-    <div class="dev-lbl2">Speed</div>
-    <div class="dev-seg" id="devSpeed" role="group" aria-label="Auto-play speed"></div>
-    <div class="dev-lbl2">Jump to</div>
-    <div class="dev-jumps" id="jump"></div>
-    <button type="button" id="doReset" data-act="reset">Start over</button>
-    <p class="dev-fine">Sample data. Nothing here is a real offer, lender or customer.</p>
-  </div>
-  <div class="dev-tip" id="devTip" role="status" hidden>
-    <span class="dev-tag">Prototype</span>
-    <b>Auto-play paused</b>
-    <p>It’s yours to explore now. Have fun, or let it play on.</p>
-    <div class="dev-tip-b"><button type="button" id="devResume">Resume auto-play</button><button type="button" class="q" id="devTipX">Keep exploring</button></div>
-  </div>
-  <div class="dev-combo">
-    <button type="button" class="dev-main" id="devToggle" aria-pressed="true" aria-label="Auto-play is on. Pause"><span>Auto-play</span><span class="dev-ic" id="devIc"></span></button>
-    <button type="button" class="dev-caret" id="devBtn" aria-expanded="false" aria-controls="devMenu" aria-haspopup="true" aria-label="Prototype controls"><span>Prototype</span><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-  </div>
-</div>
-<!-- Shown when auto-play reaches the end, so the viewer knows the walkthrough is over. -->
-<dialog class="endbox" id="endBox" aria-labelledby="endTitle">
-  <span class="end-ic" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4.5 10.5 8.5 14.5 15.5 6"/></svg></span>
-  <h2 id="endTitle">That’s the end of the walkthrough</h2>
-  <p>You have seen one customer go from an invitation to a funded loan, live servicing and a second round of offers. Auto-play has stopped.</p>
-  <div class="end-acts">
-    <button type="button" class="btn pri" data-act="reset">Watch it again</button>
-    <button type="button" class="btn" data-act="explore">Explore it myself</button>
-  </div>
-  <button type="button" class="link" data-act="stay">Stay on this screen</button>
-  <p class="fine">Everything shown is sample data.</p>
-</dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <noscript><p style="padding:24px">This prototype needs JavaScript.</p></noscript>
-<script type="module" src="/bison/customer/app.js?v=3"></script>
+<script type="module" src="/bison/customer/app.js?v=4"></script>
 </body>
 </html>
