@@ -2,7 +2,7 @@
    progress is kept in this browser only. Views are plain template strings; every action is a data-act attribute. */
 import { BUSINESS, INVOICING, EQUIPMENT, BANKS, OFFERS, QUICKPAY, CLOSING_DOCS, SPECIALIST, NEXT_OFFERS, STAGES } from './data.js?v=1';
 import { quote, balanceAfter, clamp } from './calc.js?v=1';
-import { initAuto, setAuto, autoOn, SPEEDS, getSpeed, setSpeed } from './autoplay.js?v=1';
+import { initAuto, setAuto, autoOn, SPEEDS, getSpeed, setSpeed } from './autoplay.js?v=2';
 
 const KEY = 'bison-customer-v1';
 const MIN_DEAL = 1000000;
@@ -261,7 +261,9 @@ function refreshOffer(o) {
 const ACTS = {
   go: function (d) { go(d.to); },
   jump: function (d) { preset(+d.i); setMenu(false); go(STAGES[+d.i].id); },
-  reset: function () { S = fresh(); setMenu(false); go('home'); if (!autoOn()) setAuto(true); },
+  reset: function () { endBox.close(); S = fresh(); setMenu(false); go('home'); if (!autoOn()) setAuto(true); },
+  explore: function () { endBox.close(); S = fresh(); go('home'); },
+  stay: function () { endBox.close(); },
   toast: function (d) { toast(d.msg); },
   step: function (d) { S.apply.step = +d.n; save(); render(); },
   bank: function (d) {
@@ -353,12 +355,13 @@ function nextStep() {
     return { tap: '#main > .acts .btn.pri', read: 3400 };
   }
   if (S.stage === 'next' && !S.openNext) return { tap: '[data-act=open]', read: 3600 };
-  return { end: true };
+  return { end: true, read: 4200 };
 }
 
 /* ---------- the prototype's own controls ---------- */
 const IC_PAUSE = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="3.5" y="2.5" width="3.2" height="11" rx="1" fill="currentColor"/><rect x="9.3" y="2.5" width="3.2" height="11" rx="1" fill="currentColor"/></svg>';
 const IC_PLAY = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4.5 2.8v10.4a.6.6 0 0 0 .9.5l8.2-5.2a.6.6 0 0 0 0-1L5.4 2.3a.6.6 0 0 0-.9.5z" fill="currentColor"/></svg>';
+const endBox = document.getElementById('endBox');
 const dev = document.getElementById('dev'), devMenu = document.getElementById('devMenu'), devBtn = document.getElementById('devBtn'), devTip = document.getElementById('devTip');
 function tip(show) {
   clearTimeout(tip.t); devTip.hidden = !show;
@@ -373,8 +376,12 @@ function paintDev(on) {
   if (on) tip(false);
 }
 devBtn.addEventListener('click', function () { setMenu(devMenu.hidden); });
-document.getElementById('devToggle').addEventListener('click', function () { setAuto(!autoOn()); });
-document.getElementById('devResume').addEventListener('click', function () { setAuto(true); });
+/* Pressing play when the walkthrough has nothing left to do starts it again from the top. */
+document.getElementById('devToggle').addEventListener('click', function () {
+  if (!autoOn() && nextStep().end) { S = fresh(); go('home'); }
+  setAuto(!autoOn());
+});
+document.getElementById('devResume').addEventListener('click', function () { if (nextStep().end) { S = fresh(); go('home'); } setAuto(true); });
 document.getElementById('devTipX').addEventListener('click', function () { tip(false); });
 document.getElementById('devSpeed').addEventListener('click', function (e) { const b = e.target.closest('[data-speed]'); if (!b) return; setSpeed(b.dataset.speed); paintDev(autoOn()); });
 document.addEventListener('pointerdown', function (e) { if (!devMenu.hidden && !dev.contains(e.target)) setMenu(false); }, true);
@@ -387,4 +394,5 @@ const startAt = STAGES.findIndex(function (x) { return x.id === Q.get('stage'); 
 if (startAt >= 0) preset(startAt); else if (Q.get('auto') !== '0') S = fresh();
 render();
 initAuto({ next: nextStep, onChange: paintDev, onInterrupt: function () { tip(true); },
+  onEnd: function () { tip(false); setMenu(false); if (!endBox.open) endBox.showModal(); },
   product: function (n) { return !dev.contains(n); } });

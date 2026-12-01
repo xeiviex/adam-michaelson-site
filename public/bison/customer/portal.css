@@ -210,6 +210,20 @@ td { padding: 8px 8px 8px 0; border-top: 1px solid var(--bz-border); font-varian
 #doReset { width: 100%; }
 .dev-jumps button:hover, #doReset:hover { background: #eef2f6; }
 
+/* end of the walkthrough */
+.endbox { margin: auto; width: min(440px, calc(100vw - 32px)); border: 0; border-radius: 20px; padding: 30px 26px 22px; background: #fff; color: var(--bz-ink); text-align: center; box-shadow: 0 25px 60px -12px rgba(31,36,46,.45); }
+.endbox[open] { display: grid; gap: 12px; justify-items: center; animation: end-in .3s cubic-bezier(.2,.8,.3,1); }
+.endbox::backdrop { background: rgba(31,36,46,.62); backdrop-filter: blur(3px); }
+.endbox h2 { font-size: 1.5rem; letter-spacing: -.03em; }
+.endbox p { color: var(--bz-muted); text-wrap: pretty; }
+.end-ic { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--bz-green); color: #fff; }
+.end-ic svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.end-acts { display: grid; gap: 10px; width: 100%; margin-top: 6px; }
+.end-acts .btn { width: 100%; min-height: 48px; }
+.endbox .link { justify-self: center; text-align: center; }
+@keyframes end-in { from { opacity: 0; transform: translateY(12px) scale(.97); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .endbox[open] { animation: none; } }
+
 /* what the viewer sees when auto-play acts: a touch point lands, the control presses in, a ring spreads as it lets go */
 .pressing { transform: scale(.97); box-shadow: 0 0 0 4px rgba(9,144,103,.28) !important; filter: brightness(.95); transition: transform .12s ease, box-shadow .12s ease, filter .12s ease; }
 .cue { position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: 400; pointer-events: none; }

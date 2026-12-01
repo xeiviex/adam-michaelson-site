@@ -7,7 +7,7 @@
      { type: selector, text }           type into a field, a character at a time
      { slide: selector, to: number }    drag a slider to a value
      { wait: ms }                       nothing to do yet (something is loading)
-     { end: true }                      the walkthrough is over
+     { end: true }                      the walkthrough is over: auto-play switches itself off and opts.onEnd() runs
    with optional read (ms to let the viewer read first, default 1500) and after() (called once the step is done). */
 import { watchAttention, attentionReset, away } from '/lendingtree/visiontypes/shared/attention.js';
 
@@ -20,7 +20,7 @@ export const setSpeed = function (v) { try { sessionStorage.setItem(KEY, SPEEDS[
 const reduced = function () { return matchMedia('(prefers-reduced-motion: reduce)').matches; };
 
 class Cancel extends Error {}
-let on = false, gen = 0, next = null, changed = function () {};
+let on = false, gen = 0, next = null, changed = function () {}, ended = function () {};
 const cue = document.createElement('div');
 cue.className = 'cue'; cue.setAttribute('aria-hidden', 'true'); cue.innerHTML = '<i></i><b></b>';
 
@@ -93,7 +93,8 @@ function run() {
     try {
       while (live()) {
         let st = next();
-        if (!st || st.end) { await tick(500, live); continue; }
+        if (!st) { await tick(500, live); continue; }
+        if (st.end) { await tick(st.read == null ? 3000 : st.read, live, true); if (next().end) { setAuto(false); ended(); } return; }
         if (st.wait) { await tick(st.wait, live); continue; }
         const sel = st.tap || st.type || st.slide;
         if (!find(sel)) { await tick(150 * SPEED, live); continue; }
@@ -125,7 +126,7 @@ export function setAuto(v) {
    opts.product(node) is true for anything inside the product (a real touch there pauses auto-play);
    opts.onInterrupt() runs when such a touch pauses it. */
 export function initAuto(opts) {
-  next = opts.next; changed = opts.onChange || changed;
+  next = opts.next; changed = opts.onChange || changed; ended = opts.onEnd || ended;
   document.body.append(cue);
   const interrupt = function (e) {
     if (!e.isTrusted || !on || !opts.product(e.target)) return;
