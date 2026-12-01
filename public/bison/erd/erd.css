@@ -3,6 +3,7 @@
   --bg: #06080b; --surface: #0e1318; --surface2: #18202a; --ink: #f5f7fa; --body: #bcc5d1; --muted: #8d98a8;
   --rule: rgba(255,255,255,.2); --line: rgba(255,255,255,.12);
   --core: #4fa8ea; --catalog: #6fd08c; --pipeline: #f2b457; --records: #ff8f7a; --access: #b3a1f7;
+  --money: #4fd1c5; --credit: #f08bc0; --scoring: #c5d86d; --work: #9fb3c8;
   --head: 'Montserrat', 'Inter', system-ui, sans-serif; --sans: 'Inter', system-ui, sans-serif;
   --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   color-scheme: dark;
@@ -43,6 +44,8 @@ h1 { font: 700 clamp(1.8rem, 4.4vw, 3rem)/1.05 var(--head); color: var(--ink); l
 .dom { position: relative; padding-block: 26px 6px; --hue: var(--core); }
 .dom[data-dom=catalog] { --hue: var(--catalog); } .dom[data-dom=pipeline] { --hue: var(--pipeline); }
 .dom[data-dom=records] { --hue: var(--records); } .dom[data-dom=access] { --hue: var(--access); }
+.dom[data-dom=money] { --hue: var(--money); } .dom[data-dom=credit] { --hue: var(--credit); }
+.dom[data-dom=scoring] { --hue: var(--scoring); } .dom[data-dom=work] { --hue: var(--work); }
 .dh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 16px; position: relative; z-index: 1; }
 .dh h2 { font: 700 1.15rem var(--head); color: var(--ink); display: flex; align-items: center; gap: 9px; }
 .dh h2::before { content: ''; width: 10px; height: 10px; border-radius: 3px; background: var(--hue); }
@@ -73,6 +76,8 @@ h1 { font: 700 clamp(1.8rem, 4.4vw, 3rem)/1.05 var(--head); color: var(--ink); l
 .ln path { fill: none; stroke: var(--core); stroke-width: 1.2; stroke-linecap: round; }
 .ln.d-catalog path { stroke: var(--catalog); } .ln.d-pipeline path { stroke: var(--pipeline); }
 .ln.d-records path { stroke: var(--records); } .ln.d-access path { stroke: var(--access); }
+.ln.d-money path { stroke: var(--money); } .ln.d-credit path { stroke: var(--credit); }
+.ln.d-scoring path { stroke: var(--scoring); } .ln.d-work path { stroke: var(--work); }
 .ln.opt .w, .ln.ref .w { stroke-dasharray: 5 4; }
 .ln.ref .w { stroke-dasharray: 1.5 4; }
 #under .ln { opacity: .38; }

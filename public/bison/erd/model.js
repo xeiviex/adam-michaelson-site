@@ -1,4 +1,4 @@
-/* Bison data model, draft 3. This file is the single source for the /bison/erd/ page: edit here, the page redraws.
+/* Bison data model, draft 4. This file is the single source for the /bison/erd/ page: edit here, the page redraws.
    Field: [name, type, target?]
      type 'pk'       primary key
      type 'fk'       belongs to one <target> (many rows here to one row there)
@@ -10,9 +10,13 @@
 
 export const DOMAINS = [
   { id: 'core', name: 'Business and data', note: 'Who the business is and everything we know about it, each fact with a time and a source.' },
+  { id: 'money', name: 'Invoices and bank data', note: 'The raw money movements: invoices and payments from the invoicing network, and bank transactions from connected accounts or parsed statements. Large tables that are only ever added to.' },
+  { id: 'credit', name: 'Credit and fraud checks', note: 'What comes back from bureaus and verification vendors, broken into its parts so each can feed a signal.' },
+  { id: 'scoring', name: 'Signals and scoring', note: 'Bison\u2019s own scores. A signal is a business attribute; a score model combines signals; every score keeps the inputs that produced it.' },
   { id: 'catalog', name: 'Partners and products', note: 'Who we work with, what they offer, who qualifies and what it costs.' },
   { id: 'pipeline', name: 'Pipeline', note: 'One business moving from lead to a live product.' },
   { id: 'records', name: 'Activity and records', note: 'The timeline of everything that happens to a business, plus the records that carry real content.' },
+  { id: 'work', name: 'Portal work', note: 'What the customer, partner and internal portals need on top of the pipeline: conversations, to-dos, closing, service and notifications.' },
   { id: 'access', name: 'Users and access', note: 'Who can log in or call the API, and what they did.' }
 ];
 
@@ -47,7 +51,7 @@ export const ENTITIES = [
     note: 'The standard list of things a business can have a value for. Derived and aggregate attributes point at their definition.',
     fields: [
       ['id', 'pk'], ['key', 'text'], ['name', 'text'], ['data_type', 'number | text | yes/no | date'],
-      ['unit', 'text'], ['category', 'text'], ['kind', 'raw | derived | aggregate'],
+      ['unit', 'text'], ['category', 'text'], ['kind', 'raw | derived | aggregate'], ['used_for', 'general | credit signal | fraud signal | pricing'],
       ['calculation_id', 'fk?', 'calculation'], ['aggregation_id', 'fk?', 'aggregation'], ['status', 'active | inactive']
     ] },
   { id: 'business_value', name: 'Business value', domain: 'core',
@@ -55,13 +59,13 @@ export const ENTITIES = [
     fields: [
       ['id', 'pk'], ['business_id', 'fk', 'business'], ['attribute_id', 'fk', 'business_attribute'],
       ['value', 'typed by attribute'], ['period_start', 'date'], ['period_end', 'date'], ['recorded_at', 'time'],
-      ['source_id', 'fk', 'source'], ['source_record_id', 'poly', ['source_pull', 'application', 'lead', 'calculation', 'aggregation']]
+      ['source_id', 'fk', 'source'], ['source_record_id', 'poly', ['source_pull', 'application', 'lead', 'calculation', 'aggregation', 'score']]
     ] },
   { id: 'source', name: 'Source', domain: 'core',
     note: 'Every place a value can come from. Precedence decides which source wins when two disagree.',
     fields: [
       ['id', 'pk'], ['name', 'text'],
-      ['source_type', 'self-attested | bureau | bank data | public record | partner | Bison calculation'],
+      ['source_type', 'self-attested | bureau | bank data | invoicing network | statement parsing | fraud vendor | public record | partner | Bison calculation'],
       ['partner_id', 'fk?', 'partner'], ['precedence', 'number'], ['status', 'active | inactive']
     ] },
   { id: 'source_pull', name: 'Source pull', domain: 'core',
@@ -78,10 +82,10 @@ export const ENTITIES = [
       ['operator', '+ | − | × | ÷ | min | max'], ['right', 'operand', OPERAND], ['unit', 'text'], ['status', 'draft | active | retired']
     ] },
   { id: 'aggregation', name: 'Aggregation', domain: 'core',
-    note: 'A function over raw records in a time window, such as returned payments in the past 30 days.',
+    note: 'A function over raw records in a time window, such as returned payments in the past 30 days or average days for a customer to pay an invoice.',
     fields: [
       ['id', 'pk'], ['name', 'text'], ['version', 'number'], ['function', 'sum | count | average | min | max'],
-      ['dataset', 'bank transactions | invoices | payments'], ['filter', 'text'], ['window_days', 'number'],
+      ['dataset', 'bank transactions | bank balances | invoices | invoice payments | credit tradelines | product payments'], ['filter', 'text'], ['window_days', 'number'],
       ['status', 'draft | active | retired']
     ] },
 
@@ -107,7 +111,8 @@ export const ENTITIES = [
     note: 'How money moves between Bison and the partner. Bison’s commission lives here, not in fees.',
     fields: [
       ['id', 'pk'], ['partner_id', 'fk', 'partner'],
-      ['comp_model', '% of funded amount | flat per funded deal | per lead'], ['rate', 'value', ['calculation']],
+      ['comp_model', '% of funded amount | flat per funded deal | per lead | share of ongoing fees'], ['rate', 'value', ['calculation']],
+      ['performance_rate', 'percent'], ['performance_hurdle', '% of principal repaid'],
       ['clawback_days', 'number'], ['effective_from', 'date'], ['effective_to', 'date']
     ] },
   { id: 'product_category', name: 'Product category', domain: 'catalog',
@@ -185,8 +190,8 @@ export const ENTITIES = [
     fields: [
       ['id', 'pk'], ['application_id', 'fk?', 'application'], ['business_id', 'fk', 'business'],
       ['product_id', 'fk', 'product'], ['policy_id', 'fk', 'policy'],
-      ['origin', 'requested | suggested'], ['rank', 'number'],
-      ['status', 'matched | submitted | in review | offered | declined | funded | closed'],
+      ['origin', 'requested | suggested | renewal'], ['rank', 'number'],
+      ['status', 'matched | underwriting | submitted | in review | offered | declined | funded | closed'],
       ['submitted_at', 'time'], ['decided_at', 'time']
     ] },
   { id: 'offer', name: 'Offer', domain: 'pipeline',
@@ -238,6 +243,7 @@ export const ENTITIES = [
     note: 'What Bison earns on a funded deal, under the partner agreement in force.',
     fields: [
       ['id', 'pk'], ['acquired_product_id', 'fk', 'acquired_product'], ['agreement_id', 'fk', 'partner_agreement'],
+      ['commission_type', 'funding | performance | ongoing share'],
       ['amount', 'money'], ['status', 'expected | invoiced | received | clawed back'], ['due_at', 'date'], ['received_at', 'date']
     ] },
 
@@ -304,17 +310,202 @@ export const ENTITIES = [
       ['id', 'pk'], ['user_id', 'fk?', 'user'], ['api_client_id', 'fk?', 'api_client'],
       ['event_type', 'login | logout | failed login | configuration change | API request'],
       ['object_id', 'poly', ['policy', 'pricing_rule', 'calculation']], ['ip', 'text'], ['occurred_at', 'time']
+    ] },
+  /* ---------- Invoices and bank data ---------- */
+  { id: 'counterparty', name: 'Counterparty', domain: 'money',
+    note: 'The company on the other side of an invoice or payment, such as an operator. In factoring this is the customer who owes the money.',
+    fields: [
+      ['id', 'pk'], ['name', 'text'], ['counterparty_type', 'operator | buyer | payer | other'], ['external_ref', 'text'],
+      ['business_id', 'fk?', 'business'], ['created_at', 'time']
+    ] },
+  { id: 'invoice', name: 'Invoice', domain: 'money',
+    note: 'One invoice a business sent, as seen on the invoicing network.',
+    fields: [
+      ['id', 'pk'], ['business_id', 'fk', 'business'], ['counterparty_id', 'fk', 'counterparty'], ['source_id', 'fk', 'source'],
+      ['external_ref', 'text'], ['invoice_number', 'text'], ['amount', 'money'], ['submitted_at', 'time'], ['approved_at', 'time'],
+      ['due_at', 'date'], ['status', 'submitted | approved | disputed | rejected | partly paid | paid'], ['paid_at', 'time']
+    ] },
+  { id: 'invoice_event', name: 'Invoice event', domain: 'money',
+    note: 'Each step in an invoice’s life, including the payment request. Lets us measure how long approval and payment really take.',
+    fields: [
+      ['id', 'pk'], ['invoice_id', 'fk', 'invoice'],
+      ['event_type', 'submitted | approved | disputed | payment requested | paid | rejected'], ['amount', 'money'], ['occurred_at', 'time']
+    ] },
+  { id: 'invoice_payment', name: 'Invoice payment', domain: 'money',
+    note: 'Money coming back from a counterparty. One payment can cover several invoices.',
+    fields: [
+      ['id', 'pk'], ['business_id', 'fk', 'business'], ['counterparty_id', 'fk', 'counterparty'], ['source_id', 'fk', 'source'],
+      ['external_ref', 'text'], ['amount', 'money'], ['method', 'text'], ['paid_at', 'time']
+    ] },
+  { id: 'payment_allocation', name: 'Payment allocation', domain: 'money',
+    note: 'Which invoices a payment settled, and how much of each.',
+    fields: [['id', 'pk'], ['invoice_payment_id', 'fk', 'invoice_payment'], ['invoice_id', 'fk', 'invoice'], ['amount', 'money']] },
+  { id: 'bank_connection', name: 'Bank connection', domain: 'money',
+    note: 'A link to a bank through a data provider, or a set of uploaded statements sent for parsing. Needs the customer’s consent.',
+    fields: [
+      ['id', 'pk'], ['business_id', 'fk', 'business'], ['source_id', 'fk', 'source'], ['consent_id', 'fk', 'consent'],
+      ['institution', 'text'], ['method', 'live connection | parsed statements'],
+      ['status', 'active | needs re-login | revoked'], ['connected_at', 'time'], ['last_synced_at', 'time']
+    ] },
+  { id: 'bank_account', name: 'Bank account', domain: 'money',
+    note: 'One account found through a connection.',
+    fields: [
+      ['id', 'pk'], ['bank_connection_id', 'fk', 'bank_connection'], ['business_id', 'fk', 'business'],
+      ['account_type', 'checking | savings | credit line | loan'], ['name', 'text'], ['mask', 'last 4 digits'],
+      ['current_balance', 'money'], ['available_balance', 'money'], ['balance_at', 'time']
+    ] },
+  { id: 'bank_transaction', name: 'Bank transaction', domain: 'money',
+    note: 'One line on a bank account. The same shape whether it came from a live connection or a parsed statement.',
+    fields: [
+      ['id', 'pk'], ['bank_account_id', 'fk', 'bank_account'], ['posted_at', 'date'], ['amount', 'money'], ['direction', 'in | out'],
+      ['description', 'text'], ['category', 'text'], ['counterparty_name', 'text'], ['counterparty_id', 'fk?', 'counterparty'],
+      ['pending', 'yes/no'], ['external_ref', 'text'], ['document_id', 'fk?', 'document']
+    ] },
+  { id: 'bank_balance', name: 'Bank balance', domain: 'money',
+    note: 'The closing balance of an account on each day. Feeds average balance and days-negative signals.',
+    fields: [['id', 'pk'], ['bank_account_id', 'fk', 'bank_account'], ['date', 'date'], ['balance', 'money']] },
+
+  /* ---------- Credit and fraud checks ---------- */
+  { id: 'credit_report', name: 'Credit report', domain: 'credit',
+    note: 'One report from a bureau, on the business or on a person such as an owner or guarantor.',
+    fields: [
+      ['id', 'pk'], ['source_pull_id', 'fk', 'source_pull'], ['business_id', 'fk?', 'business'], ['contact_id', 'fk?', 'contact'],
+      ['report_type', 'commercial | consumer'], ['pull_type', 'soft | hard'], ['reported_at', 'time'], ['file_ref', 'file']
+    ] },
+  { id: 'credit_score', name: 'Bureau score', domain: 'credit',
+    note: 'A score supplied by the bureau, with its reason codes. Bison’s own scores live in Signals and scoring.',
+    fields: [
+      ['id', 'pk'], ['credit_report_id', 'fk', 'credit_report'], ['model_name', 'text'], ['value', 'number'],
+      ['range_low', 'number'], ['range_high', 'number'], ['reason_codes', 'list']
+    ] },
+  { id: 'credit_tradeline', name: 'Tradeline', domain: 'credit',
+    note: 'One credit account on a report: a loan, lease, card or supplier account.',
+    fields: [
+      ['id', 'pk'], ['credit_report_id', 'fk', 'credit_report'], ['creditor_name', 'text'], ['account_type', 'text'],
+      ['opened_at', 'date'], ['closed_at', 'date'], ['credit_limit', 'money'], ['balance', 'money'], ['past_due_amount', 'money'],
+      ['payment_status', 'current | 30 | 60 | 90+ days late | charged off'], ['worst_delinquency', 'text'],
+      ['payment_history', 'month by month'], ['reported_at', 'date']
+    ] },
+  { id: 'credit_inquiry', name: 'Inquiry', domain: 'credit',
+    note: 'Someone else checking this credit file.',
+    fields: [['id', 'pk'], ['credit_report_id', 'fk', 'credit_report'], ['inquirer', 'text'], ['inquiry_type', 'soft | hard'], ['inquired_at', 'date']] },
+  { id: 'credit_public_record', name: 'Public record', domain: 'credit',
+    note: 'Bankruptcies, judgments, tax liens, collections and lien filings. Existing liens matter for equipment deals.',
+    fields: [
+      ['id', 'pk'], ['credit_report_id', 'fk', 'credit_report'],
+      ['record_type', 'bankruptcy | judgment | tax lien | collection | lien filing'], ['filed_at', 'date'], ['amount', 'money'],
+      ['status', 'open | released | satisfied'], ['filing_ref', 'text'], ['secured_party', 'text']
+    ] },
+  { id: 'identity_check', name: 'Verification check', domain: 'credit',
+    note: 'One result from a verification or fraud vendor, on the business or a person.',
+    fields: [
+      ['id', 'pk'], ['source_pull_id', 'fk', 'source_pull'], ['business_id', 'fk?', 'business'], ['contact_id', 'fk?', 'contact'],
+      ['check_type', 'business verification | identity | document | watchlist | bank account ownership | device'],
+      ['result', 'pass | review | fail'], ['detail', 'text'], ['checked_at', 'time']
+    ] },
+  { id: 'device_session', name: 'Device session', domain: 'credit',
+    note: 'The device and network behind a lead, sign-up or application. Raw material for fraud signals such as many applications from one device.',
+    fields: [
+      ['id', 'pk'], ['user_id', 'fk?', 'user'], ['lead_id', 'fk?', 'lead'], ['application_id', 'fk?', 'application'],
+      ['ip', 'text'], ['device_fingerprint', 'text'], ['location', 'text'], ['started_at', 'time']
+    ] },
+  { id: 'fraud_case', name: 'Fraud case', domain: 'credit',
+    note: 'A business flagged for a person to review, and what they concluded. Confirmed outcomes are what a fraud score learns from.',
+    fields: [
+      ['id', 'pk'], ['business_id', 'fk', 'business'], ['application_id', 'fk?', 'application'], ['score_id', 'fk?', 'score'],
+      ['status', 'open | cleared | confirmed fraud'], ['assigned_to', 'fk?', 'user'], ['finding', 'text'],
+      ['opened_at', 'time'], ['closed_at', 'time']
+    ] },
+
+  /* ---------- Signals and scoring ---------- */
+  { id: 'score_model', name: 'Score model', domain: 'scoring',
+    note: 'A recipe for a Bison score. Versioned, and can run in test alongside the live one before it replaces it.',
+    fields: [
+      ['id', 'pk'], ['name', 'text'], ['purpose', 'credit | fraud | other'], ['method', 'scorecard | formula | statistical model'],
+      ['version', 'number'], ['status', 'draft | testing | active | retired'], ['range_low', 'number'], ['range_high', 'number'],
+      ['calculation_id', 'fk?', 'calculation'], ['created_by', 'fk?', 'user']
+    ] },
+  { id: 'score_model_input', name: 'Model input', domain: 'scoring',
+    note: 'One signal a model uses. A signal is a business attribute, so anything from any source can feed a score.',
+    fields: [
+      ['id', 'pk'], ['score_model_id', 'fk', 'score_model'], ['attribute_id', 'fk', 'business_attribute'],
+      ['weight', 'number'], ['required', 'yes/no'], ['if_missing', 'neutral points | cannot score']
+    ] },
+  { id: 'score_bin', name: 'Score bin', domain: 'scoring',
+    note: 'For a scorecard: a range of a signal and the points it earns.',
+    fields: [['id', 'pk'], ['score_model_input_id', 'fk', 'score_model_input'], ['range_from', 'number'], ['range_to', 'number'], ['points', 'number']] },
+  { id: 'score_band', name: 'Score band', domain: 'scoring',
+    note: 'Named ranges of a score, such as A to E or low, medium and high risk.',
+    fields: [['id', 'pk'], ['score_model_id', 'fk', 'score_model'], ['name', 'text'], ['range_from', 'number'], ['range_to', 'number']] },
+  { id: 'score', name: 'Score', domain: 'scoring',
+    note: 'One score for one business at one time. A live score is also written as a business value, so policies and pricing rules can use it.',
+    fields: [
+      ['id', 'pk'], ['score_model_id', 'fk', 'score_model'], ['business_id', 'fk', 'business'], ['application_id', 'fk?', 'application'],
+      ['value', 'number'], ['band_id', 'fk?', 'score_band'], ['mode', 'live | test'], ['computed_at', 'time']
+    ] },
+  { id: 'score_factor', name: 'Score factor', domain: 'scoring',
+    note: 'What each input contributed to a score, pointing at the exact value used. This is how a score is explained to a customer, a lender or a regulator.',
+    fields: [
+      ['id', 'pk'], ['score_id', 'fk', 'score'], ['score_model_input_id', 'fk', 'score_model_input'],
+      ['business_value_id', 'fk?', 'business_value'], ['points', 'number'], ['rank', 'number']
+    ] },
+
+  /* ---------- Portal work ---------- */
+  { id: 'underwriting_review', name: 'Underwriting review', domain: 'work',
+    note: 'Bison’s own look at a deal before it goes to a lender.',
+    fields: [
+      ['id', 'pk'], ['opportunity_id', 'fk', 'opportunity'], ['underwriter_id', 'fk', 'user'], ['score_id', 'fk?', 'score'],
+      ['recommendation', 'approve | decline | refer'], ['notes', 'text'], ['decided_at', 'time']
+    ] },
+  { id: 'message', name: 'Message', domain: 'work',
+    note: 'A note or message on a business or a deal. Visibility decides which portals show it.',
+    fields: [
+      ['id', 'pk'], ['business_id', 'fk', 'business'], ['opportunity_id', 'fk?', 'opportunity'], ['author_id', 'fk', 'user'],
+      ['visibility', 'internal only | shared with partner | shared with customer'], ['body', 'text'], ['sent_at', 'time']
+    ] },
+  { id: 'task', name: 'Task', domain: 'work',
+    note: 'Who needs to do what next. Drives the work queues inside Bison and the "action needed" prompts for customers and partners.',
+    fields: [
+      ['id', 'pk'], ['business_id', 'fk?', 'business'], ['about', 'poly', ['opportunity', 'stipulation', 'closing', 'service_request', 'fraud_case']],
+      ['title', 'text'], ['assigned_to', 'fk?', 'user'], ['due_at', 'time'], ['status', 'open | done | cancelled']
+    ] },
+  { id: 'closing', name: 'Closing', domain: 'work',
+    note: 'The steps between an accepted offer and money moving: the agreement, signatures and funding.',
+    fields: [
+      ['id', 'pk'], ['opportunity_id', 'fk', 'opportunity'], ['option_id', 'fk', 'option'], ['agreement_document_id', 'fk?', 'document'],
+      ['status', 'preparing | out for signature | signed | funded | cancelled'], ['funding_method', 'text'],
+      ['signed_at', 'time'], ['funded_at', 'time']
+    ] },
+  { id: 'signature', name: 'Signature', domain: 'work',
+    note: 'One person’s signature on a closing.',
+    fields: [
+      ['id', 'pk'], ['closing_id', 'fk', 'closing'], ['contact_id', 'fk', 'contact'],
+      ['status', 'requested | signed | declined'], ['signed_at', 'time'], ['ip', 'text']
+    ] },
+  { id: 'service_request', name: 'Service request', domain: 'work',
+    note: 'A customer asking for something on a live product, routed to Bison or to the lender.',
+    fields: [
+      ['id', 'pk'], ['acquired_product_id', 'fk', 'acquired_product'], ['business_id', 'fk', 'business'],
+      ['request_type', 'payoff quote | payment change | question | hardship | other'], ['routed_to_partner_id', 'fk?', 'partner'],
+      ['opened_by', 'fk?', 'user'], ['status', 'open | waiting | resolved'], ['opened_at', 'time'], ['resolved_at', 'time']
+    ] },
+  { id: 'notification', name: 'Notification', domain: 'work',
+    note: 'What was sent to whom, and whether it arrived.',
+    fields: [
+      ['id', 'pk'], ['user_id', 'fk?', 'user'], ['contact_id', 'fk?', 'contact'], ['channel', 'email | text | portal'],
+      ['template', 'text'], ['about', 'poly', ['opportunity', 'offer', 'task', 'service_request']],
+      ['status', 'sent | delivered | opened | failed'], ['sent_at', 'time']
     ] }
 ];
 
 export const DECISIONS = [
-  ['Suggested opportunities are new in draft 3', 'Matching stays curated, but an opportunity can now be suggested as well as requested, and carries a rank. A business can hold several live products at once, so an equipment loan, a line of credit and a deposit account can all come from one lead.'],
-  ['Bison can be a lender and a servicer', 'A partner is marked third party or Bison entity, and a live product names who services it. This covers the existing factoring business whichever way it is set up.'],
-  ['Factoring will need invoice and customer tables', 'If the existing factoring business runs on this system, it needs the invoices being financed and the customers who owe them. Left out until we know how Bison does factoring today.'],
-  ['Asset and collateral were added in draft 2', 'Added because equipment finance is the likely first product. An asset belongs to a business; collateral ties it to an application and later to the live product. An equipment vendor is a partner type, so a dealer can also be a lead source.'],
+  ['Signals are business attributes', 'There is no separate signal table. A fraud or credit signal is a derived or aggregate business attribute, so one mechanism records every data point, its time and its source, and any signal can be used in a policy, a pricing rule or a score.'],
+  ['Scores are explainable by design', 'Every score keeps the contribution of each input and the exact value used. That supports telling a declined applicant why, and showing a lender what is behind a Bison score.'],
+  ['Counterparty serves invoicing and factoring', 'The operator who pays an invoice on the network is the same record factoring needs as the customer who owes the money.'],
+  ['People have credit reports too', 'A report can be on a business or on an owner. Raw report data stays on the person; what policies use is rolled up to a business value such as primary owner score.'],
+  ['The raw tables will be very large', 'Invoices, bank transactions and tradelines for tens of thousands of businesses should sit in their own store, added to and never edited, like Activity.'],
+  ['Data rights need confirming', 'What the invoicing agreement allows the data to be used for (lending offers, scoring, sharing with lenders) decides how much of this can be switched on.'],
   ['Requirement and pricing condition are separate tables', 'They have the same shape. They could be one shared Condition table; two keeps each easier to read and query.'],
-  ['Offer fees have their own table', 'The fees a lender quotes on a real offer can differ from the standard fees on the product.'],
-  ['Raw datasets are not modelled', 'Aggregations read bank transactions and invoices. Those tables depend on which data vendors we choose.'],
   ['A data vendor is a partner and a source', 'The partner row holds the commercial relationship; the source row is what values cite.']
 ];
 
