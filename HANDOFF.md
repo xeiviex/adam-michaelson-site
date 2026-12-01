@@ -67,5 +67,6 @@ Trophy, balloons, streamers (party popper) and coins play as Lottie animations f
 
 ## Bison (2026-12-01)
 - `/bison/` is the hub for Bison planning (a lending marketplace for energy, starting with oil and gas). The plan is a deck plus a clickable prototype here; the production system would live on its own infrastructure.
-- `/bison/erd/` is draft 1 of the data model: 40 tables in five areas. All content is in `public/bison/erd/model.js` (tables, columns, relationships, and the "Decisions to confirm" list); `erd.js` draws cards and relationship lines from it. Test: `node --test tests/bison-erd.test.mjs`.
-- Still open with the owner: what Bison has today, the first borrower segment, and one-lead-to-many versus curated matching.
+- `/bison/erd/` is draft 2 of the data model: 42 tables in five areas. All content is in `public/bison/erd/model.js` (tables, columns, relationships, and the "Decisions to confirm" list); `erd.js` draws cards and relationship lines from it. Test: `node --test tests/bison-erd.test.mjs`.
+- Confirmed by the owner: equipment finance is the likely first product (hence the Asset and Collateral tables); Opportunity points at Product; Policy sits on Product only; application fields can be used in calculations.
+- Still open with the owner: what Bison has today, and one-lead-to-many versus curated matching.

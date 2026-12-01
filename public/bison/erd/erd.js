@@ -1,6 +1,6 @@
 /* Draws /bison/erd/ from model.js: one card per table, grouped by domain, with relationship lines in two SVG layers
    (all links faint underneath the cards; the chosen table's links on top). */
-import { DOMAINS, ENTITIES, DECISIONS, links } from './model.js?v=1';
+import { DOMAINS, ENTITIES, DECISIONS, links } from './model.js?v=2';
 
 const NS = 'http://www.w3.org/2000/svg';
 const LINKS = links();

@@ -1,4 +1,4 @@
-/* Bison data model, draft 1. This file is the single source for the /bison/erd/ page: edit here, the page redraws.
+/* Bison data model, draft 2. This file is the single source for the /bison/erd/ page: edit here, the page redraws.
    Field: [name, type, target?]
      type 'pk'       primary key
      type 'fk'       belongs to one <target> (many rows here to one row there)
@@ -85,11 +85,21 @@ export const ENTITIES = [
       ['status', 'draft | active | retired']
     ] },
 
+  { id: 'asset', name: 'Asset', domain: 'core',
+    note: 'A physical or financial thing the business owns or wants to buy. Equipment first; the type leaves room for vehicles, receivables and others.',
+    fields: [
+      ['id', 'pk'], ['business_id', 'fk', 'business'],
+      ['asset_type', 'equipment | vehicle | receivables | real estate | reserves'], ['description', 'text'],
+      ['make', 'text'], ['model', 'text'], ['year', 'number'], ['serial_number', 'text'], ['condition', 'new | used'],
+      ['purchase_price', 'money'], ['appraised_value', 'money'], ['valued_at', 'date'],
+      ['vendor_partner_id', 'fk?', 'partner'], ['status', 'to be purchased | owned | sold']
+    ] },
+
   /* ---------- Partners and products ---------- */
   { id: 'partner', name: 'Partner', domain: 'catalog',
-    note: 'A lender, a lead source, an embed partner or a data vendor.',
+    note: 'A lender, a lead source, an embed partner, an equipment vendor or a data vendor.',
     fields: [
-      ['id', 'pk'], ['name', 'text'], ['partner_type', 'lender | lead source | embed partner | data vendor'],
+      ['id', 'pk'], ['name', 'text'], ['partner_type', 'lender | lead source | embed partner | equipment vendor | data vendor'],
       ['status', 'prospect | onboarding | active | paused | ended'], ['created_at', 'time']
     ] },
   { id: 'partner_agreement', name: 'Partner agreement', domain: 'catalog',
@@ -214,6 +224,13 @@ export const ENTITIES = [
       ['final_term', 'months'], ['final_price', 'number'], ['final_payment', 'money'],
       ['current_balance', 'money'], ['last_reported_at', 'time']
     ] },
+  { id: 'collateral', name: 'Collateral', domain: 'pipeline',
+    note: 'Ties an asset to a financing: the equipment an application is asking to finance, then the lien on it once the product is live.',
+    fields: [
+      ['id', 'pk'], ['asset_id', 'fk', 'asset'], ['application_id', 'fk?', 'application'],
+      ['acquired_product_id', 'fk?', 'acquired_product'], ['role', 'being financed | pledged as security'],
+      ['lien_position', 'number'], ['lien_filed_at', 'date'], ['released_at', 'date']
+    ] },
   { id: 'commission', name: 'Commission', domain: 'pipeline',
     note: 'What Bison earns on a funded deal, under the partner agreement in force.',
     fields: [
@@ -288,12 +305,9 @@ export const ENTITIES = [
 ];
 
 export const DECISIONS = [
-  ['Opportunity points at a product', 'You described it as business plus partner. Pointing at the product gives the partner and also records which policy was evaluated.'],
-  ['Policy sits on Product only', 'The policy id on Product type is dropped. Add it back if Bison wants its own baseline screen per product type.'],
+  ['Asset and collateral are new in draft 2', 'Added because equipment finance is the likely first product. An asset belongs to a business; collateral ties it to an application and later to the live product. An equipment vendor is a partner type, so a dealer can also be a lead source.'],
   ['Requirement and pricing condition are separate tables', 'They have the same shape. They could be one shared Condition table; two keeps each easier to read and query.'],
-  ['Application fields as a fourth operand type', 'Requested amount and term belong to the application, not the business. The alternative is to store them as business attributes.'],
   ['Offer fees have their own table', 'The fees a lender quotes on a real offer can differ from the standard fees on the product.'],
-  ['No collateral table yet', 'Wells, equipment and receivables are business attributes for now. Whether they need their own table depends on the first borrower segment.'],
   ['Raw datasets are not modelled', 'Aggregations read bank transactions and invoices. Those tables depend on which data vendors we choose.'],
   ['A data vendor is a partner and a source', 'The partner row holds the commercial relationship; the source row is what values cite.']
 ];
