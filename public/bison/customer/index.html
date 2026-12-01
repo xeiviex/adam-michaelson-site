@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" data-no-scroll-hint>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bison customer portal, prototype | Adam Michaelson</title>
+<meta name="description" content="Prototype of the Bison customer portal. Sample data only.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="/bison/brand.css?v=1">
+<link rel="stylesheet" href="/bison/customer/portal.css?v=1">
+<link rel="icon" href="/favicon.ico" sizes="any">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="logo" href="/bison/customer/" aria-label="Bison, portal home"><img src="/bison/img/bison-logo.png" alt="Bison" width="109" height="40"></a>
+  <p class="who"><span id="who"></span><span class="av" aria-hidden="true">DW</span></p>
+</header>
+<div class="shell">
+  <aside class="side">
+    <nav aria-label="Your progress"><ol id="nav" class="nav"></ol></nav>
+    <div class="spec" id="spec"></div>
+  </aside>
+  <main id="main"></main>
+</div>
+<details class="proto" id="proto">
+  <summary>Prototype</summary>
+  <div class="pp">
+    <p>Sample data. Nothing here is a real offer, lender or customer.</p>
+    <p class="pl">Jump to</p>
+    <ol id="jump"></ol>
+    <button type="button" class="btn" data-act="reset">Reset</button>
+  </div>
+</details>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:24px">This prototype needs JavaScript.</p></noscript>
+<script type="module" src="/bison/customer/app.js?v=1"></script>
+</body>
+</html>
