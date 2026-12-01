@@ -2,6 +2,7 @@
    progress is kept in this browser only. Views are plain template strings; every action is a data-act attribute. */
 import { BUSINESS, INVOICING, EQUIPMENT, BANKS, OFFERS, QUICKPAY, CLOSING_DOCS, SPECIALIST, NEXT_OFFERS, STAGES } from './data.js?v=1';
 import { quote, balanceAfter, clamp } from './calc.js?v=1';
+import { initAuto, setAuto, autoOn, SPEEDS, getSpeed, setSpeed } from './autoplay.js?v=1';
 
 const KEY = 'bison-customer-v1';
 const MIN_DEAL = 1000000;
@@ -9,6 +10,7 @@ const PAID = 6; // payments made by the "six months later" stages
 const main = document.getElementById('main');
 const nav = document.getElementById('nav');
 let timers = [];
+const Q = new URLSearchParams(location.search);
 let S = load();
 
 /* ---------- state ---------- */
@@ -18,11 +20,11 @@ function fresh() {
     apply: { step: 0, equip: Object.assign({ term: 60 }, EQUIPMENT), bank: null, bankState: 'idle', consent: { credit: false, share: false, esign: false }, matching: false },
     cfg: {}, pick: null, quickpay: false,
     closing: { docs: {}, name: '', agree: false, signed: false, funded: 0 },
-    requests: [], openNext: null
+    requests: [], openNext: null, tour: { offers: 0, products: 0 }
   };
 }
 function load() {
-  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.apply && s.closing) return s; } catch (e) { /* storage unavailable */ }
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.apply && s.closing && s.tour) return s; } catch (e) { /* storage unavailable */ }
   return fresh();
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } }
@@ -236,7 +238,7 @@ function render() {
   main.innerHTML = VIEWS[S.stage]();
   main.dataset.stage = S.stage;
   const jump = document.getElementById('jump');
-  jump.innerHTML = STAGES.map(function (s, i) { return '<li><button data-act="jump" data-i="' + i + '">' + (i + 1) + '. ' + s.name + '</button></li>'; }).join('');
+  jump.innerHTML = STAGES.map(function (s, i) { return '<button type="button" data-act="jump" data-i="' + i + '">' + s.name + '</button>'; }).join('');
   if (S.stage === 'closing' && S.closing.signed && S.closing.funded < 2) advanceFunding();
   if (S.stage === 'apply' && S.apply.matching) later(function () { S.apply.matching = false; S.apply.step = 4; go('offers'); }, 3200);
 }
@@ -258,8 +260,8 @@ function refreshOffer(o) {
 /* ---------- actions ---------- */
 const ACTS = {
   go: function (d) { go(d.to); },
-  jump: function (d) { preset(+d.i); document.getElementById('proto').open = false; go(STAGES[+d.i].id); },
-  reset: function () { S = fresh(); document.getElementById('proto').open = false; go('home'); },
+  jump: function (d) { preset(+d.i); setMenu(false); go(STAGES[+d.i].id); },
+  reset: function () { S = fresh(); setMenu(false); go('home'); if (!autoOn()) setAuto(true); },
   toast: function (d) { toast(d.msg); },
   step: function (d) { S.apply.step = +d.n; save(); render(); },
   bank: function (d) {
@@ -317,6 +319,72 @@ main.addEventListener('change', function (ev) {
   const again = main.querySelector('[data-r="' + id + '"]'); if (again) again.focus();
 });
 
+/* ---------- auto-play: the one thing a person would do next, given where the journey stands ---------- */
+function nextStep() {
+  const a = S.apply, c = S.closing, t = S.tour;
+  if (S.stage === 'home') return { tap: '#main .acts .btn.pri', read: 4200 };
+  if (S.stage === 'apply') {
+    if (a.matching || a.bankState === 'busy') return { wait: 200 };
+    if (a.step === 0) return { tap: '[data-act=step][data-n="1"]', read: 2600 };
+    if (a.step === 1) return { tap: '#eqnext', read: 3000 };
+    if (a.step === 2) return a.bankState === 'done' ? { tap: '[data-act=step][data-n="3"]', read: 1600 } : { tap: '.btn.bank', read: 2200 };
+    const box = ['credit', 'share', 'esign'].find(function (k) { return !a.consent[k]; });
+    return box ? { tap: '[data-c=' + box + ']', read: box === 'credit' ? 1800 : 700 } : { tap: '#submit', read: 900 };
+  }
+  if (S.stage === 'offers') {
+    const bump = function () { t.offers += 1; save(); };
+    if (t.offers === 0) return { tap: '[data-offer=caprock][data-t="72"]', read: 3600, after: bump };
+    if (t.offers === 1) return { slide: '[data-r=caprock]', to: 1000000, read: 1500, after: bump };
+    if (t.offers === 2) return { tap: '[data-offer=caprock][data-t="60"]', read: 1400, after: bump };
+    if (!S.quickpay) return { tap: '[data-act=quickpay]', read: 2000 };
+    return { tap: '[data-act=pick][data-offer=caprock]', read: 2200 };
+  }
+  if (S.stage === 'closing') {
+    if (c.funded === 2) return { tap: '.done-card .btn.pri', read: 3800 };
+    if (c.signed) return { wait: 200 };
+    if (!CLOSING_DOCS.every(function (d) { return c.docs[d.id]; })) return { tap: '.docs [data-act=doc]', read: 1300 };
+    if (c.name !== BUSINESS.owner) return { type: '#signname', text: BUSINESS.owner, read: 3200 };
+    return c.agree ? { tap: '#signbtn', read: 900 } : { tap: '#agree', read: 700 };
+  }
+  if (S.stage === 'products') {
+    const bump = function () { t.products += 1; save(); };
+    if (t.products === 0) return { tap: '.loan details summary', read: 3600, after: bump };
+    if (t.products === 1) return { tap: '[data-act=request]', read: 2600, after: bump };
+    return { tap: '#main > .acts .btn.pri', read: 3400 };
+  }
+  if (S.stage === 'next' && !S.openNext) return { tap: '[data-act=open]', read: 3600 };
+  return { end: true };
+}
+
+/* ---------- the prototype's own controls ---------- */
+const IC_PAUSE = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="3.5" y="2.5" width="3.2" height="11" rx="1" fill="currentColor"/><rect x="9.3" y="2.5" width="3.2" height="11" rx="1" fill="currentColor"/></svg>';
+const IC_PLAY = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4.5 2.8v10.4a.6.6 0 0 0 .9.5l8.2-5.2a.6.6 0 0 0 0-1L5.4 2.3a.6.6 0 0 0-.9.5z" fill="currentColor"/></svg>';
+const dev = document.getElementById('dev'), devMenu = document.getElementById('devMenu'), devBtn = document.getElementById('devBtn'), devTip = document.getElementById('devTip');
+function tip(show) {
+  clearTimeout(tip.t); devTip.hidden = !show;
+  if (show) tip.t = setTimeout(function () { tip(false); }, 14000);
+}
+function setMenu(open) { if (open) tip(false); devMenu.hidden = !open; devBtn.setAttribute('aria-expanded', String(open)); }
+function paintDev(on) {
+  const t = document.getElementById('devToggle');
+  document.getElementById('devIc').innerHTML = on ? IC_PAUSE : IC_PLAY;
+  t.setAttribute('aria-pressed', String(on)); t.setAttribute('aria-label', on ? 'Auto-play is on. Pause' : 'Auto-play is paused. Play'); t.classList.toggle('paused', !on);
+  document.getElementById('devSpeed').innerHTML = Object.keys(SPEEDS).map(function (k) { return '<button type="button" data-speed="' + k + '" aria-pressed="' + (getSpeed() === k) + '">' + SPEEDS[k].label + '</button>'; }).join('');
+  if (on) tip(false);
+}
+devBtn.addEventListener('click', function () { setMenu(devMenu.hidden); });
+document.getElementById('devToggle').addEventListener('click', function () { setAuto(!autoOn()); });
+document.getElementById('devResume').addEventListener('click', function () { setAuto(true); });
+document.getElementById('devTipX').addEventListener('click', function () { tip(false); });
+document.getElementById('devSpeed').addEventListener('click', function (e) { const b = e.target.closest('[data-speed]'); if (!b) return; setSpeed(b.dataset.speed); paintDev(autoOn()); });
+document.addEventListener('pointerdown', function (e) { if (!devMenu.hidden && !dev.contains(e.target)) setMenu(false); }, true);
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !devMenu.hidden) { setMenu(false); devBtn.focus(); } });
+
 document.getElementById('who').textContent = BUSINESS.name;
 document.getElementById('spec').innerHTML = '<b>' + SPECIALIST.name + '</b><span>' + SPECIALIST.role + '</span><span>' + SPECIALIST.phone + '</span>';
+/* A visit that will play by itself starts from the beginning; ?auto=0 keeps saved progress, ?stage=offers starts there. */
+const startAt = STAGES.findIndex(function (x) { return x.id === Q.get('stage'); });
+if (startAt >= 0) preset(startAt); else if (Q.get('auto') !== '0') S = fresh();
 render();
+initAuto({ next: nextStep, onChange: paintDev, onInterrupt: function () { tip(true); },
+  product: function (n) { return !dev.contains(n); } });
