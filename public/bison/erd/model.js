@@ -1,4 +1,4 @@
-/* Bison data model, draft 2. This file is the single source for the /bison/erd/ page: edit here, the page redraws.
+/* Bison data model, draft 3. This file is the single source for the /bison/erd/ page: edit here, the page redraws.
    Field: [name, type, target?]
      type 'pk'       primary key
      type 'fk'       belongs to one <target> (many rows here to one row there)
@@ -97,9 +97,10 @@ export const ENTITIES = [
 
   /* ---------- Partners and products ---------- */
   { id: 'partner', name: 'Partner', domain: 'catalog',
-    note: 'A lender, a lead source, an embed partner, an equipment vendor or a data vendor.',
+    note: 'A lender, a lead source, an embed partner, an equipment vendor or a data vendor. Bison\u2019s own lending entity, if it has one, is a partner too, so its products sit in the same catalog.',
     fields: [
       ['id', 'pk'], ['name', 'text'], ['partner_type', 'lender | lead source | embed partner | equipment vendor | data vendor'],
+      ['ownership', 'third party | Bison entity'],
       ['status', 'prospect | onboarding | active | paused | ended'], ['created_at', 'time']
     ] },
   { id: 'partner_agreement', name: 'Partner agreement', domain: 'catalog',
@@ -180,10 +181,11 @@ export const ENTITIES = [
       ['status', 'started | submitted | withdrawn | closed'], ['started_at', 'time'], ['submitted_at', 'time']
     ] },
   { id: 'opportunity', name: 'Opportunity', domain: 'pipeline',
-    note: 'One business matched to one product. One application fans out to several. Records which policy version was evaluated.',
+    note: 'One business matched to one product. One application fans out to a short ranked list. A suggested opportunity is one the business did not ask for, such as a deposit account or a line of credit alongside an equipment loan.',
     fields: [
-      ['id', 'pk'], ['application_id', 'fk', 'application'], ['business_id', 'fk', 'business'],
+      ['id', 'pk'], ['application_id', 'fk?', 'application'], ['business_id', 'fk', 'business'],
       ['product_id', 'fk', 'product'], ['policy_id', 'fk', 'policy'],
+      ['origin', 'requested | suggested'], ['rank', 'number'],
       ['status', 'matched | submitted | in review | offered | declined | funded | closed'],
       ['submitted_at', 'time'], ['decided_at', 'time']
     ] },
@@ -217,9 +219,10 @@ export const ENTITIES = [
       ['estimated_apr', 'percent'], ['status', 'available | selected | expired']
     ] },
   { id: 'acquired_product', name: 'Acquired product', domain: 'pipeline',
-    note: 'A live product being serviced. Final terms are copied here at funding because they can differ from the selected option.',
+    note: 'A live product being serviced, by the lender or by Bison on a lender\u2019s behalf. Final terms are copied here at funding because they can differ from the selected option.',
     fields: [
       ['id', 'pk'], ['business_id', 'fk', 'business'], ['product_id', 'fk', 'product'], ['option_id', 'fk', 'option'],
+      ['servicer_partner_id', 'fk?', 'partner'],
       ['status', 'active | paid off | delinquent | defaulted | closed'], ['funded_at', 'time'], ['funded_amount', 'money'],
       ['final_term', 'months'], ['final_price', 'number'], ['final_payment', 'money'],
       ['current_balance', 'money'], ['last_reported_at', 'time']
@@ -305,7 +308,10 @@ export const ENTITIES = [
 ];
 
 export const DECISIONS = [
-  ['Asset and collateral are new in draft 2', 'Added because equipment finance is the likely first product. An asset belongs to a business; collateral ties it to an application and later to the live product. An equipment vendor is a partner type, so a dealer can also be a lead source.'],
+  ['Suggested opportunities are new in draft 3', 'Matching stays curated, but an opportunity can now be suggested as well as requested, and carries a rank. A business can hold several live products at once, so an equipment loan, a line of credit and a deposit account can all come from one lead.'],
+  ['Bison can be a lender and a servicer', 'A partner is marked third party or Bison entity, and a live product names who services it. This covers the existing factoring business whichever way it is set up.'],
+  ['Factoring will need invoice and customer tables', 'If the existing factoring business runs on this system, it needs the invoices being financed and the customers who owe them. Left out until we know how Bison does factoring today.'],
+  ['Asset and collateral were added in draft 2', 'Added because equipment finance is the likely first product. An asset belongs to a business; collateral ties it to an application and later to the live product. An equipment vendor is a partner type, so a dealer can also be a lead source.'],
   ['Requirement and pricing condition are separate tables', 'They have the same shape. They could be one shared Condition table; two keeps each easier to read and query.'],
   ['Offer fees have their own table', 'The fees a lender quotes on a real offer can differ from the standard fees on the product.'],
   ['Raw datasets are not modelled', 'Aggregations read bank transactions and invoices. Those tables depend on which data vendors we choose.'],
