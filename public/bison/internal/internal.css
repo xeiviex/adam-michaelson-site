@@ -8,6 +8,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 h1, h2 { font-family: var(--bz-head); font-weight: 600; letter-spacing: -.02em; }
 h1 { font-size: 24px; line-height: 1.2; letter-spacing: -.03em; }
 h2 { font-size: 15px; margin-bottom: 12px; }
+.h2row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; max-width: 720px; } .more { padding: 0; border: 0; background: none; font: 600 13px var(--bz-sans); color: var(--bz-attn); white-space: nowrap; } .more:hover { text-decoration: underline; }
 :focus-visible { outline: 2px solid var(--bz-attn); outline-offset: 2px; border-radius: 8px; }
 .skip { position: absolute; left: 8px; top: -60px; background: var(--bz-ink); color: #fff; padding: 8px 12px; z-index: 80; } .skip:focus { top: 8px; }
 .fine { font-size: 13px; color: var(--bz-muted); }
@@ -122,9 +123,11 @@ main { min-width: 0; padding: 32px 32px 160px; max-width: 1104px; animation: arr
 .after .ck { width: 20px; height: 20px; padding: 3px; border-radius: 50%; background: var(--bz-green); color: #fff; margin-top: 1px; }
 
 /* ---------- activity: one row per business; live ones keep moving ---------- */
-.acts-list { list-style: none; border-top: 1px solid var(--bz-border); }
+/* rows reach a little further left than the text above, so the live dot has room to ping inside the row */
+.acts-list { list-style: none; border-top: 1px solid var(--bz-border); margin-left: -16px; }
+.acts-list + .fine { margin-top: 16px; }
 .act { border-bottom: 1px solid var(--bz-border); position: relative; }
-.arow { display: grid; grid-template-columns: 12px minmax(0, 230px) minmax(0, 1fr) 64px 36px; gap: 16px; align-items: center; padding: 14px 8px; }
+.arow { display: grid; grid-template-columns: 12px minmax(0, 230px) minmax(0, 1fr) 64px 36px; gap: 16px; align-items: center; padding: 14px 8px 14px 24px; }
 .a1 b { display: block; font-weight: 600; } .a1 em { display: block; font-style: normal; font-size: 13px; color: var(--bz-muted); }
 .a2 { display: flex; align-items: baseline; gap: 10px; min-width: 0; font-size: 15px; }
 .was { color: var(--bz-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -144,7 +147,7 @@ main { min-width: 0; padding: 32px 32px 160px; max-width: 1104px; animation: arr
 .xbtn svg { stroke-linejoin: round; } .caret svg { transition: transform .2s; } .caret[aria-expanded=true] svg { transform: rotate(180deg); }
 .convo > .xbtn { position: absolute; top: 10px; right: 10px; }
 .act.open { background: var(--bz-bg-soft); }
-.anest { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 8px 36px 24px 36px; animation: unfold .3s ease-out; }
+.anest { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 8px 36px 24px 52px; animation: unfold .3s ease-out; }
 @keyframes unfold { from { opacity: 0; transform: translateY(-6px); } }
 .anest .acts { margin-top: 0; justify-content: flex-end; } .anest .funnel { max-width: none; }
 .anest h3 { font: 600 12px var(--bz-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--bz-muted); margin-bottom: 8px; }
@@ -307,8 +310,8 @@ main { min-width: 0; padding: 32px 32px 160px; max-width: 1104px; animation: arr
   main { padding: 24px 16px 160px; } .block { margin-left: 0; margin-top: 24px; } .head { margin-left: 0; }
   .heads { gap: 12px; } .heads dd { font-size: 24px; }
   .task { grid-template-columns: 22px minmax(0, 1fr) auto; gap: 4px 12px; align-items: start; padding: 14px 0; } .tk { margin-top: 1px; } .tw { grid-column: 2; grid-row: 2; } .tgo { grid-column: 3; grid-row: 1; }
-  .arow { grid-template-columns: 12px minmax(0, 1fr) auto; gap: 4px 12px; padding: 14px 0; } .a2 { grid-column: 2 / -1; grid-row: 2; flex-wrap: wrap; } .now, .was { white-space: normal; } .a3 { grid-column: 2; grid-row: 3; text-align: left; } .arow > button { grid-column: 3; grid-row: 1; }
-  .anest { padding: 4px 0 20px 0; } .funnel li { font-size: 10px; } .funnel b { overflow-wrap: anywhere; }
+  .arow { grid-template-columns: 12px minmax(0, 1fr) auto; gap: 4px 12px; padding: 14px 8px 14px 12px; } .acts-list { margin: 0 -8px 0 -12px; } .a2 { grid-column: 2 / -1; grid-row: 2; flex-wrap: wrap; } .now, .was { white-space: normal; } .a3 { grid-column: 2; grid-row: 3; text-align: left; } .arow > button { grid-column: 3; grid-row: 1; }
+  .anest { padding: 4px 8px 20px 12px; } .funnel li { font-size: 10px; } .funnel b { overflow-wrap: anywhere; }
   .feed li { grid-template-columns: 12px minmax(0, 1fr) auto; } .feed li span:not(.pulse) { grid-column: 2 / -1; grid-row: 2; } .feed time { grid-row: 1; grid-column: 3; }
   .facts div { grid-template-columns: minmax(0, 1fr); } .facts em { grid-column: 1; }
   .acts .btn { flex: 1 1 100%; white-space: normal; padding: 8px 16px; }
