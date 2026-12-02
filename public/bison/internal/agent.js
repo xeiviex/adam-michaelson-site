@@ -7,14 +7,17 @@
              filter? (work: 'all' | 'slow' | 'you' | a stage), case? (a case id), tab? ('activity' | 'business') }
      blocks  things drawn under the answer:
              { type: 'report', title, columns: [..], rows: [[..]] }
-             { type: 'chart', title, bars: [{ label, value, show }] }
+             { type: 'chart', kind: 'bar' | 'column' | 'line' | 'pie' | 'donut', title, bars: [{ label, value, show }] }
              { type: 'setting', title, from, to, effect }
      remind  a follow-up the person asked to be reminded of: { deal, biz, when }. The portal adds it to the
              bottom of their list. */
+import { KINDS } from './chart.js';
 import { TOTALS, CASES, DEALS, STAGES, DEAL, KPIS, AUTO } from './data.js';
 
 const VIEWS = ['today', 'inbox', 'activity', 'work', 'results', 'case', 'deal'];
-const str = function (v, n) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n); };
+/* Numbers are shown whole: 36.4% reads as 36%, 2.6 days as 3 days. Money keeps its short form ($1.6M). */
+export const round = function (s) { return String(s).replace(/(\$\s?)?(\d[\d,]*\.\d+)(\s?(?:[MBK]\b|million|billion))?/g, function (m, cur, num, unit) { return cur || unit ? m : Math.round(parseFloat(num.replace(/,/g, ''))).toLocaleString('en-US'); }); };
+const str = function (v, n) { return round(String(v == null ? '' : v).replace(/\s+/g, ' ').trim()).slice(0, n); };
 
 /* Keep only what the portal knows how to show, whoever produced it. */
 export function tidy(o) {
@@ -35,7 +38,7 @@ export function tidy(o) {
   out.blocks = (Array.isArray(o.blocks) ? o.blocks : []).slice(0, 3).map(function (b) {
     if (!b) return null;
     if (b.type === 'report' && Array.isArray(b.columns) && Array.isArray(b.rows)) return { type: 'report', title: str(b.title, 90), columns: b.columns.slice(0, 7).map(function (c) { return str(c, 40); }), rows: b.rows.slice(0, 40).map(function (r) { return (Array.isArray(r) ? r : []).slice(0, 7).map(function (c) { return str(c, 90); }); }) };
-    if (b.type === 'chart' && Array.isArray(b.bars)) return { type: 'chart', title: str(b.title, 90), bars: b.bars.slice(0, 12).map(function (x) { return { label: str(x && x.label, 40), value: Math.max(0, +(x && x.value) || 0), show: str(x && (x.show != null ? x.show : x.value), 20) }; }) };
+    if (b.type === 'chart' && Array.isArray(b.bars)) return { type: 'chart', kind: KINDS.includes(b.kind) ? b.kind : 'bar', title: str(b.title, 90), bars: b.bars.slice(0, 12).map(function (x) { return { label: str(x && x.label, 40), value: Math.max(0, +(x && x.value) || 0), show: str(x && (x.show != null ? x.show : x.value), 20) }; }) };
     if (b.type === 'setting') return { type: 'setting', title: str(b.title, 90), from: str(b.from, 60), to: str(b.to, 60), effect: str(b.effect, 200) };
     return null;
   }).filter(Boolean);
@@ -76,9 +79,10 @@ export function local(scope, text) {
   if (/need(s)? (me|you|a person)|inbox|waiting (on|for) me|my queue/.test(t)) return { say: 'Here is what needs a person right now.', go: { view: 'inbox' } };
   if (/fraud/.test(t)) return { say: 'This is the one fraud review open today.', go: { view: 'case', case: 'fraud' } };
   if (/dana|red mesa/.test(t)) return { say: 'Here is everything I’ve done on Red Mesa Well Services, step by step.', go: { view: 'deal', tab: 'activity' } };
-  if (/report|export|download|spreadsheet|table|summar/.test(t)) {
+  if (/report|export|download|spreadsheet|table|summar|chart|graph|pie|donut|visual/.test(t)) {
+    const kind = /pie/.test(t) ? 'pie' : /donut|doughnut/.test(t) ? 'donut' : /column|vertical/.test(t) ? 'column' : /line|trend/.test(t) ? 'line' : 'bar';
     const rows = STAGES.map(function (s) { const l = DEALS.filter(function (d) { return d.stage === s; }); return [s, String(l.length), l.map(function (d) { return d.biz; }).join(', '), String(l.filter(function (d) { return d.needs; }).length)]; });
-    return { say: 'Here is a report of the deals on screen by stage. You can download it, or tell me how to change it.', blocks: [{ type: 'report', title: 'Deals in progress by stage', columns: ['Stage', 'Deals', 'Businesses', 'Waiting on a person'], rows: rows }, { type: 'chart', title: 'Deals by stage', bars: rows.map(function (r) { return { label: r[0], value: +r[1], show: r[1] }; }) }] };
+    return { say: 'Here is a report of the deals on screen by stage. You can download it, or tell me how to change it.', blocks: [{ type: 'report', title: 'Deals in progress by stage', columns: ['Stage', 'Deals', 'Businesses', 'Waiting on a person'], rows: rows }, { type: 'chart', kind: kind, title: 'Deals by stage', bars: rows.map(function (r) { return { label: r[0], value: +r[1], show: r[1] }; }) }] };
   }
   const stage = STAGES.find(function (s) { return t.indexOf(s.toLowerCase()) >= 0; });
   if (stage && /deal|show|find|which|what|list/.test(t)) return { say: 'You asked for deals in ' + stage.toLowerCase() + '. There ' + (DEALS.filter(function (d) { return d.stage === stage; }).length === 1 ? 'is one' : 'are ' + DEALS.filter(function (d) { return d.stage === stage; }).length) + ' on screen.', go: { view: 'work', filter: stage } };
@@ -88,7 +92,7 @@ export function local(scope, text) {
     if (hit.length) return { say: 'I found ' + hit.length + (hit.length === 1 ? ' deal.' : ' deals.'), blocks: [{ type: 'report', title: 'Deals found', columns: DEAL_COLS, rows: dealRows(hit) }] };
     return { say: 'Here is everything in progress.', go: { view: 'work', filter: 'all' } };
   }
-  return { say: 'I can find deals, build a report you can download, take you to anything in the portal, or change a rule. Try “which deals are slower than normal”, “create a report of deals by stage” or “raise the approval limit to $3,000,000”.' };
+  return { say: 'I can find deals, build a report you can download, take you to anything in the portal, or change a rule. Try “which deals are slower than normal”, “a pie chart of deals by stage” or “raise the approval limit to $3,000,000”.' };
 }
 
 /* Ask the live agent; fall back to the local stand-in. `offline` skips the live agent (auto-play, tests). */

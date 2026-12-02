@@ -2,6 +2,7 @@
    steps in when asked. Four places: Today, Inbox (the few things that need a person), Work (everything in progress)
    and Results. Each screen opens with the system's own line, typed in, then its content fades in beneath.
    Sample data in data.js; progress is kept in this browser. */
+import { chartHtml } from './chart.js?v=1';
 import { ME, NAV, TOTALS, CASES, FEED, STAGES, DEALS, DEAL, BIZ, QUARTER, KPIS, AUTO, FUNNEL, AT, LIVE, LIVE_TEAM } from './data.js?v=5';
 import { ask as askAgent } from './agent.js?v=2';
 import { mountProto } from '/bison/proto.js?v=1';
@@ -190,7 +191,7 @@ const VIEW = {
 /* ---------- conversation pieces ---------- */
 function blockHtml(b, mi, bi, scope) {
   if (b.type === 'report') return '<figure class="rep"><figcaption><b>' + esc(b.title) + '</b><button class="mini" data-act="csv" data-scope="' + scope + '" data-m="' + mi + '" data-b="' + bi + '">Download CSV</button></figcaption><div class="scroll"><table><thead><tr>' + b.columns.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' + b.rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div></figure>';
-  if (b.type === 'chart') { const mx = Math.max.apply(null, b.bars.map(function (x) { return x.value; }).concat([1])); return '<figure class="rep"><figcaption><b>' + esc(b.title) + '</b></figcaption><ul class="hbars">' + b.bars.map(function (x) { return '<li><span>' + esc(x.label) + '</span><div class="bar"><i style="width:' + x.value / mx * 100 + '%"></i></div><b>' + esc(x.show) + '</b></li>'; }).join('') + '</ul></figure>'; }
+  if (b.type === 'chart') return '<figure class="rep"><figcaption><b>' + esc(b.title) + '</b></figcaption>' + chartHtml(b) + '</figure>';
   return '<figure class="rep set"><figcaption><b>' + esc(b.title) + '</b></figcaption><p class="chg"><span>' + esc(b.from) + '</span><i>→</i><b>' + esc(b.to) + '</b></p><p class="fine">' + esc(b.effect) + '</p>' + (b.applied ? '<p class="okline">' + check + 'Applied. New deals only.</p>' : '<div><button class="btn pri" data-act="apply" data-scope="' + scope + '" data-m="' + mi + '" data-b="' + bi + '">Apply change</button></div>') + '</figure>';
 }
 /* `fresh` marks the newest message so that it alone rises into place. */
