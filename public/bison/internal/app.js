@@ -143,8 +143,8 @@ const VIEW = {
         return '<li class="act' + (L ? ' live' : '') + (on ? ' open' : '') + '"><div class="arow"><span class="ldot"></span><span class="a1"><b>' + esc(d.biz) + '</b><em>' + d.what + ' · ' + d.amount + '</em></span>' +
           '<span class="a2">' + (L ? '<i class="by">' + L.by + '</i>' + (on ? '' : '<span class="now">' + esc(L.lines[liveAt[d.id] || 0]) + '</span>') : '<span class="was">' + esc(d.now) + '</span>') + '</span>' +
           '<span class="a3">' + (L ? '<i class="livetag">Live</i>' : d.age) + '</span><button class="' + (on ? 'xbtn' : 'mini') + '" data-act="exp" data-exp="' + d.id + '" aria-expanded="' + on + '"' + (on ? ' aria-label="Close">' + XI : '>Details') + '</button></div>' +
-          (on ? '<div class="anest"><section><h3>' + (L ? 'Right now' : 'Last activity') + '</h3>' + (L ? '<p class="fine">' + esc(L.who) + '</p><ul class="alog" id="log-' + d.id + '" data-live="' + d.id + '"></ul>' : '<ul class="alog"><li class="cur"><time>' + d.age + '</time><span>' + esc(d.now) + '</span></li><li><time>next</time><span>' + esc(d.next) + '</span></li></ul>') + '</section>' +
-            funnel(d.id) + '<div class="acts"><button class="btn pri" data-act="dive" data-dive="' + d.id + '">Dive in</button></div></div>' : '') + '</li>';
+          (on ? '<div class="anest">' + funnel(d.id) + '<section><h3>' + (L ? 'Right now' : 'Last activity') + '</h3>' + (L ? '<p class="fine">' + esc(L.who) + '</p><ul class="alog" id="log-' + d.id + '" data-live="' + d.id + '"></ul>' : '<ul class="alog"><li class="cur"><time>' + d.age + '</time><span>' + esc(d.now) + '</span></li><li><time>next</time><span>' + esc(d.next) + '</span></li></ul>') + '</section>' +
+            '<div class="acts"><button class="btn pri" data-act="dive" data-dive="' + d.id + '">Dive in</button></div></div>' : '') + '</li>';
       }).join('') + '</ul><p class="fine">Showing ' + rows.length + ' of ' + TOTALS.deals + ' businesses.</p>' };
   },
   work: function () {
