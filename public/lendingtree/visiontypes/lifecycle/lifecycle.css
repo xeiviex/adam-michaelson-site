@@ -579,7 +579,7 @@ input.ready { animation: readyline 1.2s ease-in-out 2; }
   html.kb .lt .dock, html.kb .lt:has(.sheet:not([hidden])) .dock { bottom: 8px; }
 }
 
-/* ---------- notifications as popovers (trial, ?pop=1): they arrive over the page, and nothing beneath moves ---------- */
+/* ---------- notifications as popovers: they arrive over the page, and nothing beneath moves ---------- */
 .pop { position: absolute; z-index: 40; left: 0; right: 0; top: 64px; bottom: 0; display: flex; justify-content: center; align-items: flex-start; padding: 18px 16px; pointer-events: none; background: rgba(13,27,42,0); transition: background .35s ease; }
 .pop.in { background: rgba(13,27,42,.16); }
 .pop-card { pointer-events: auto; position: relative; display: flex; gap: 14px; align-items: flex-start; width: min(560px, 100%); padding: 20px 22px 20px 28px; background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 2px 6px rgba(13,27,42,.06), 0 24px 60px rgba(13,27,42,.24); opacity: 0; transform: translateY(-26px) scale(.95); transition: opacity .25s ease, transform .3s ease; }

@@ -48,8 +48,8 @@ const perLabel = (p) => `${money(p.premium)} a ${p.per}`;
 /* ---------- params and state ---------- */
 const Q = new URLSearchParams(location.search);
 const EMBED = Q.get('embed') === '1';
-/* A trial of notifications as popovers, on only with ?pop=1 until it is approved. */
-const POP = Q.get('pop') === '1';
+/* Notifications arrive as popovers over the page, so nothing beneath them moves. */
+const POP = true;
 const SPEED = Math.max(0.25, Math.min(40, Number(Q.get('speed')) || 1));
 const S = { path: Q.get('path') === 'insurance' ? 'insurance' : 'loan', auto: Q.get('auto') !== '0', view: 'guide', station: 0, done: new Set() };
 const START_STAGE = ['home', 'servicing'].includes(Q.get('stage')) ? Q.get('stage') : 'shop';
