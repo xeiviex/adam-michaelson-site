@@ -105,7 +105,7 @@ function startLive() {
 }
 function livePanel(id) {
   const L = liveOf(id);
-  return L ? '<section class="livebox"><div class="lh"><span class="ldot"></span><b>Live</b><span>' + esc(L.who) + '</span></div><p class="now big" data-live="' + id + '"></p><ul class="alog" id="log-' + id + '"></ul></section>' : '';
+  return L ? '<section class="livebox"><div class="lh"><span class="ldot"></span><b>Live</b><span>' + esc(L.who) + '</span></div><ul class="alog" id="log-' + id + '" data-live="' + id + '"></ul></section>' : '';
 }
 
 /* ---------- views: each returns { say, block } ---------- */
