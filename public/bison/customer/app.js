@@ -127,8 +127,7 @@ const VIEW = {
   },
   working: function () {
     return { say: 'On it. This takes a few seconds.', done: 'Three lenders matched in a few seconds',
-      block: '<div class="relay"><p class="relay-now" id="relayNow" role="status">Submitting your application…</p><div class="relay-bar"><i></i></div>' +
-        '<ul class="relay-list">' + OFFERS.map(function (o) { return '<li><b>' + o.lender + '</b><span class="relay-line"><i></i></span><em data-wait="Waiting" data-sent="Application sent" data-review="Reviewing" data-ok="Offer received"></em></li>'; }).join('') + '</ul></div>' };
+      block: '<div class="relay"><p class="relay-now" id="relayNow" role="status">Submitting your application…</p><div class="relay-bar"><i></i></div></div>' };
   },
   offers: function () {
     const R = rows(), rec = recommend(R, S.prefs), names = S.prefs.map(function (p) { return PREFS.find(function (x) { return x.id === p; }).label.toLowerCase(); });
@@ -260,14 +259,8 @@ function glide(animate) {
 /* About five seconds: the application goes out, each lender reviews it, and the offers come back one by one. */
 function runWorking() {
   const now = $('relayNow'); if (!now) return;
-  const turn = $('turn'), rows = turn.querySelectorAll('.relay-list li');
-  turn.querySelector('.relay').classList.add('go');
+  $('turn').querySelector('.relay').classList.add('go');
   const tell = function (t) { now.classList.add('swap'); later(function () { now.textContent = t; now.classList.remove('swap'); }, 180); };
-  rows.forEach(function (li, i) {
-    later(function () { li.dataset.s = 'sent'; }, 500 + i * 180);
-    later(function () { li.dataset.s = 'review'; }, 1500 + i * 220);
-    later(function () { li.dataset.s = 'ok'; }, 3100 + i * 480);
-  });
   later(function () { tell('Communicating with lenders…'); }, 1400);
   later(function () { tell('Gathering your offers…'); }, 3000);
   later(function () { tell('Three offers are ready.'); }, 4100);
