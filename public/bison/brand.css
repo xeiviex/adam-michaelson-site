@@ -21,11 +21,12 @@
 
   --bz-blue: #1971c2;         /* headline accent, second product */
   --bz-amber: #f09c00;        /* third product accent on Bison's site */
-  /* Attention: for things that are not the main action but should be noticed. A darker cut of Bison's blue. */
-  --bz-attn: #14508c;         /* edge, label and button */
-  --bz-attn-soft: #eaf3fc;    /* background behind an attention block */
-  --bz-attn-line: #b9d6f2;    /* its border */
-  --bz-attn-ink: #ffffff;     /* text on the dark blue itself */
+  /* Attention: for things that are not the main action but should be noticed. A bright, saturated blue that sits
+     apart from Bison's green and is stronger than the site's own #1971c2. White text on it passes contrast (5.2:1). */
+  --bz-attn: #1463f0;         /* edge, label and button */
+  --bz-attn-soft: #e9f1ff;    /* background behind an attention block */
+  --bz-attn-line: #b3cdfb;    /* its border */
+  --bz-attn-ink: #ffffff;     /* text on the blue itself */
   --bz-teal: #5bc0ce;
 
   --bz-radius: 8px;           /* buttons; cards 12-16px; pills fully rounded */
