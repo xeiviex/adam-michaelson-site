@@ -405,7 +405,7 @@ function fit() {
   const r = document.documentElement;
   if (window.innerWidth <= 760) return r.style.removeProperty('--cw');
   const cs = getComputedStyle(main), left = main.getBoundingClientRect().left + parseFloat(cs.paddingLeft) + 36;
-  r.style.setProperty('--cw', Math.max(480, Math.round($('askForm').getBoundingClientRect().right - left)) + 'px');
+  r.style.setProperty('--cw', Math.max(320, Math.round($('askForm').getBoundingClientRect().right - left)) + 'px');
 }
 fit(); window.addEventListener('resize', fit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 
