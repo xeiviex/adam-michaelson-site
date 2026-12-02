@@ -208,9 +208,9 @@ function paintTalk(fresh, wait) {
     return;
   }
   const l = $('threadLog'); if (!l) return;
-  l.innerHTML = msgsHtml(thread().msgs, ctx(), fresh, wait) || '<p class="fine">Reply to what I said above, or ask about anything on this screen.</p>';
+  l.innerHTML = msgsHtml(thread().msgs, ctx(), fresh, wait);
   l.scrollTop = 1e6;
-  const n = thread().msgs.length; $('threadCount').textContent = n ? n + (n === 1 ? ' message' : ' messages') : 'New thread';
+
 }
 /* One line telling the agent what the person is looking at. */
 function where() {
@@ -263,8 +263,8 @@ function render(keep) {
     /* The system's line and the thread under it are one piece: opened, the line gains a frame and the thread
        unrolls downward from it, over the screen's content. */
     '<div class="convo' + (t.open ? ' open' : '') + '" id="convo"><div class="say">' + SPARK + '<p><span id="say"></span>' +
-        (t.open ? '' : '<button class="reply' + (first ? ' hold' : '') + '" id="replyBtn" data-act="thread">' + REPLY + (count ? 'Open thread <i>' + count + (count === 1 ? ' message' : ' messages') + '</i>' : 'Reply') + '</button>') + '</p></div>' +
-      (t.open ? '<div class="drop"><div class="droptop"><span id="threadCount"></span><button class="mini" id="threadMin" data-act="thread">Minimize</button></div><div class="tlog" id="threadLog" aria-live="polite"></div>' +
+        (t.open ? '<button class="reply" id="threadMin" data-act="thread">Minimize</button>' : '<button class="reply' + (first ? ' hold' : '') + '" id="replyBtn" data-act="thread">' + REPLY + (count ? 'Open thread <i>' + count + (count === 1 ? ' message' : ' messages') + '</i>' : 'Reply') + '</button>') + '</p></div>' +
+      (t.open ? '<div class="drop"><div class="tlog" id="threadLog" aria-live="polite"></div>' +
           '<form id="threadForm"><input id="threadInput" autocomplete="off" placeholder="Reply" aria-label="Your reply"><button type="submit" id="threadSend" aria-label="Send" disabled>' + ARROW + '</button></form></div>' : '') + '</div>' +
     '<div class="below' + (t.open ? ' talking' : '') + '">' +
       '<div class="block' + (first ? ' hold' : '') + '" id="block">' + v.block + '</div></div>';
