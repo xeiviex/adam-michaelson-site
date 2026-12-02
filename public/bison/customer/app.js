@@ -216,24 +216,27 @@ function render(arrive) {
   if (S.scene !== 'web') return renderPhone();
   renderPath();
   const cur = TURNS[S.turn], v = VIEW[cur.id](), fresh1 = !typed.has(cur.id), old = $('turn');
-  const html = '<section class="turn' + (v.wide ? ' wide' : '') + (arrive === true ? ' in' : '') + '" id="turn"><div class="say">' + SPARK + '<p id="say"></p></div><div class="block' + (fresh1 ? ' hold' : '') + '" id="block">' + v.block + '</div></section>';
+  const html = '<section class="turn' + (v.wide ? ' wide' : '') + (arrive === true ? ' pending' : '') + '" id="turn"><div class="say">' + SPARK + '<p id="say"></p></div><div class="block' + (fresh1 ? ' hold' : '') + '" id="block">' + v.block + '</div></section>';
   if (arrive === true && old) { settle(old); stream.insertAdjacentHTML('beforeend', (v.pre || '') + html); }
   else if (arrive === false && old) old.outerHTML = html;
   else stream.innerHTML = (v.pre || '') + html;
-  const say = $('say'), block = $('block');
-  if (!fresh1) { say.textContent = v.say; busy = false; }
+  const say = $('say'), block = $('block'), turn = $('turn');
+  /* Strict order: the page finishes scrolling, then the line types in, then the block under it fades in. */
+  const travel = arrive !== false ? glide(arrive === true) : 0;
+  if (!fresh1) { say.textContent = v.say; turn.classList.remove('pending'); busy = false; if (cur.id === 'working') runWorking(); }
   else {
     busy = true; typed.add(cur.id);
-    later(function () { typeInto(say, v.say, function () { block.classList.remove('hold'); later(function () { busy = false; }, 420); }); }, arrive === true ? 700 : 120);
+    later(function () {
+      turn.classList.remove('pending');
+      typeInto(say, v.say, function () { block.classList.remove('hold'); if (cur.id === 'working') later(runWorking, 300); later(function () { busy = false; }, 420); });
+    }, arrive === true ? travel + 120 : 120);
   }
-  if (arrive !== false) glide(arrive === true);
-  if (cur.id === 'working') later(runWorking, reduced() ? 0 : 1050); // once the line has typed and the block is showing
   if (cur.id === 'funding' && S.funded < 2) later(function () { S.funded += 1; save(); if (S.funded === 2) typed.delete('funding'); render(false); }, 2300);
   if (cur.id === 'funding' && S.funded === 2 && fresh1) later(cheer, reduced() ? 0 : 1250);
 }
 /* A finished turn stays exactly as it was left, but can no longer be used: it is now part of the conversation above. */
 function settle(turn) {
-  turn.removeAttribute('id'); turn.classList.remove('in'); turn.classList.add('was');
+  turn.removeAttribute('id'); turn.classList.remove('pending'); turn.classList.add('was');
   turn.querySelectorAll('[id]').forEach(function (n) { n.removeAttribute('id'); });
   turn.querySelectorAll('button, input').forEach(function (n) { n.disabled = true; delete n.dataset.act; });
   turn.querySelectorAll('.typing').forEach(function (n) { n.classList.remove('typing'); });
@@ -244,7 +247,7 @@ let glideGen = 0;
 function glide(animate) {
   const turn = $('turn'), rest = window.innerWidth > 760 ? 92 : 112, my = ++glideGen;
   const from = window.scrollY, to = Math.max(0, from + turn.getBoundingClientRect().top - rest);
-  if (!animate || reduced() || Math.abs(to - from) < 2) return window.scrollTo(0, to);
+  if (!animate || reduced() || Math.abs(to - from) < 2) { window.scrollTo(0, to); return 0; }
   const dur = Math.max(520, Math.min(950, 380 + Math.abs(to - from) * 0.75)), t0 = performance.now();
   (function tick(t) {
     if (my !== glideGen) return;
@@ -252,6 +255,7 @@ function glide(animate) {
     window.scrollTo(0, from + (to - from) * e);
     if (k < 1) requestAnimationFrame(tick);
   })(t0);
+  return dur;
 }
 /* About five seconds: the application goes out, each lender reviews it, and the offers come back one by one. */
 function runWorking() {
@@ -283,7 +287,7 @@ function advance(el) {
   const step = function () { S.turn = Math.min(TURNS.length - 1, S.turn + 1); save(); render(true); };
   if (reduced() || !$('turn')) return step();
   busy = true;
-  if (el && el.classList) el.classList.add('chosen');
+  if (el && el.classList) { el.classList.add('chosen'); $('turn').classList.add('was'); }
   later(step, el ? 420 : 160);
 }
 
