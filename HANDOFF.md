@@ -103,3 +103,4 @@ Trophy, balloons, streamers (party popper) and coins play as Lottie animations f
 - Bison internal, Activity: in an expanded row the journey bar sits directly under the row header, above the "Right now" log.
 - Bison internal, Activity: each row opens and closes with a caret (down when closed, up when open) instead of a "Details" capsule or an X.
 - Bison internal: Activity rows (strokes and the shaded expanded area) start 16px further left so the live dot pings inside the row; "Happening now" on Today has an "All activity" link to Activity.
+- Bison internal: a reminder marked done moves to "Handled today" in the Inbox (and leaves Today's list). The content column's right edge now lines up with the right edge of the ask field at any window width (`fit()` sets `--cw`; every former 720/1040 max-width reads it). The journey bar's first stage sits at the left edge of the content and the last at the right edge, with labels left-aligned under each dot.
