@@ -3,6 +3,7 @@
    and Results. Each screen opens with the system's own line, typed in, then its content fades in beneath.
    Sample data in data.js; progress is kept in this browser. */
 import { ME, NAV, TOTALS, CASES, FEED, STAGES, DEALS, DEAL, BIZ, QUARTER, KPIS, AUTO } from './data.js?v=2';
+import { ask as askAgent } from './agent.js?v=1';
 import { mountProto } from '/bison/proto.js?v=1';
 
 const KEY = 'bison-internal-v2';
@@ -10,19 +11,26 @@ const Q = new URLSearchParams(location.search);
 const $ = function (id) { return document.getElementById(id); };
 const main = $('main'), nav = $('nav');
 const reduced = function () { return matchMedia('(prefers-reduced-motion: reduce)').matches; };
-let S = fresh(), busy = false, typed = new Set(), timers = [], typeGen = 0, feedAt = 4;
+let S = fresh(), busy = false, typed = new Set(), timers = [], typeGen = 0, feedAt = 4, scripted = false, hintAt = 0;
+const HINTS = ['Ask anything', 'Create a report of deals by stage', 'Find deals that are slower than normal', 'How are we doing against target?', 'Raise the approval limit to $3,000,000', 'Show me what needs a person'];
 
 /* ---------- state ---------- */
-function fresh() { return { view: 'today', caseId: null, opt: null, decided: {}, filter: 'all', tab: 'activity', drill: null, tour: { work: 0, deal: 0, res: 0 } }; }
-function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.decided && s.tour) return s; } catch (e) { /* no storage */ } return fresh(); }
+/* threads: one conversation per place in the portal, each remembering whether it was left open.
+   talk: the portal-wide conversation started from the ask bar. restate: what the system says at the top of a
+   screen it was asked to take you to. */
+function fresh() { return { view: 'today', caseId: null, opt: null, decided: {}, filter: 'all', tab: 'activity', drill: null, threads: {}, talk: { on: false, msgs: [] }, restate: {}, tour: { today: 0, work: 0, ask: 0 } }; }
+function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.decided && s.tour && s.threads && s.talk) return s; } catch (e) { /* no storage */ } return fresh(); }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } }
 const open = function () { return CASES.filter(function (c) { return S.decided[c.id] == null; }); };
 const theCase = function () { return CASES.find(function (c) { return c.id === S.caseId; }); };
+const ctx = function () { return S.view === 'case' ? 'case-' + S.caseId : S.view; };
+const thread = function () { const k = ctx(); if (!S.threads[k]) S.threads[k] = { open: false, msgs: [] }; return S.threads[k]; };
 
 /* ---------- helpers ---------- */
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function later(fn, ms) { const t = setTimeout(fn, ms); timers.push(t); return t; }
 const check = '<svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5 8.500 14.500 15.500 6"/></svg>';
+const ARROW = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4M5 9l5-5 5 5"/></svg>';
 const SPARK = '<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.900 5.600L19.500 10.500l-5.600 1.900L12 18l-1.900-5.600L4.500 10.500l5.600-1.900z"/></svg>';
 const plural = function (n, one, many) { return n + ' ' + (n === 1 ? one : many); };
 function typeInto(node, text, done) {
@@ -106,18 +114,87 @@ const VIEW = {
   }
 };
 
+/* ---------- conversation pieces ---------- */
+function blockHtml(b, mi, bi, scope) {
+  if (b.type === 'report') return '<figure class="rep"><figcaption><b>' + esc(b.title) + '</b><button class="mini" data-act="csv" data-scope="' + scope + '" data-m="' + mi + '" data-b="' + bi + '">Download CSV</button></figcaption><div class="scroll"><table><thead><tr>' + b.columns.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' + b.rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div></figure>';
+  if (b.type === 'chart') { const mx = Math.max.apply(null, b.bars.map(function (x) { return x.value; }).concat([1])); return '<figure class="rep"><figcaption><b>' + esc(b.title) + '</b></figcaption><ul class="hbars">' + b.bars.map(function (x) { return '<li><span>' + esc(x.label) + '</span><div class="bar"><i style="width:' + x.value / mx * 100 + '%"></i></div><b>' + esc(x.show) + '</b></li>'; }).join('') + '</ul></figure>'; }
+  return '<figure class="rep set"><figcaption><b>' + esc(b.title) + '</b></figcaption><p class="chg"><span>' + esc(b.from) + '</span><i>→</i><b>' + esc(b.to) + '</b></p><p class="fine">' + esc(b.effect) + '</p>' + (b.applied ? '<p class="okline">' + check + 'Applied. New deals only.</p>' : '<div><button class="btn pri" data-act="apply" data-scope="' + scope + '" data-m="' + mi + '" data-b="' + bi + '">Apply change</button></div>') + '</figure>';
+}
+/* `fresh` marks the newest message so that it alone rises into place. */
+function msgsHtml(msgs, scope, fresh, wait) {
+  return msgs.map(function (m, i) {
+    const cls = fresh && i === msgs.length - 1 ? ' new' : '';
+    return m.who === 'u' ? '<div class="m u' + cls + '"><p>' + esc(m.text) + '</p></div>' :
+      '<div class="m a' + cls + '">' + SPARK + '<div><p>' + esc(m.text) + '</p>' + (m.blocks || []).map(function (b, bi) { return blockHtml(b, i, bi, scope); }).join('') + '</div></div>';
+  }).join('') + (wait ? '<div class="m a new think" role="status" aria-label="Thinking">' + SPARK + '<span class="dots"><i></i><i></i><i></i></span></div>' : '');
+}
+function paintTalk(fresh, wait) {
+  if (S.talk.on) {
+    const c = $('canvas'); if (!c) return; c.innerHTML = msgsHtml(S.talk.msgs, 'global', fresh, wait);
+    /* each new request rises to the top of the canvas, so what came before scrolls up and out, and the answer has the page */
+    const mine = c.querySelectorAll('.m.u'), lastMine = mine[mine.length - 1], m = S.talk.msgs[S.talk.msgs.length - 1];
+    if (fresh && m && m.who === 'u' && lastMine) window.scrollTo({ top: Math.max(0, lastMine.getBoundingClientRect().top + window.scrollY - (window.innerWidth > 760 ? 92 : 168)), behavior: reduced() ? 'auto' : 'smooth' });
+    return;
+  }
+  const l = $('threadLog'); if (!l) return;
+  l.innerHTML = msgsHtml(thread().msgs, ctx(), fresh, wait) || '<p class="fine">Reply to what I said above, or ask about anything on this screen.</p>';
+  l.scrollTop = 1e6;
+}
+/* One line telling the agent what the person is looking at. */
+function where() {
+  const c = theCase();
+  return S.talk.on ? 'The portal-wide conversation.' : S.view === 'case' && c ? 'The case "' + c.title + '" for ' + c.biz + (S.decided[c.id] != null ? ', already decided.' : ', waiting for a decision.') :
+    S.view === 'deal' ? 'Red Mesa Well Services, the ' + S.tab + ' tab.' : S.view === 'work' ? 'The list of deals in progress, filter: ' + S.filter + '.' : S.view === 'inbox' ? 'The inbox: ' + open().length + ' open.' : S.view === 'results' ? 'Results for ' + QUARTER + '.' : 'Today: ' + open().length + ' things need a person.';
+}
+/* Say something to the system, in this screen's thread or in the portal-wide conversation. */
+function send(text, global) {
+  text = String(text || '').trim(); if (!text || busy === 'talk') return;
+  const offline = scripted || Q.get('mock') === '1'; scripted = false;
+  if (global && !S.talk.on) { S.talk.on = true; render(); }
+  const t = global ? S.talk : thread(), scope = global ? 'global' : ctx();
+  if (!global && !t.open) { t.open = true; render(true); }
+  t.msgs.push({ who: 'u', text: text }); save(); busy = 'talk'; paintTalk(true, false);
+  const began = Date.now(), history = t.msgs.map(function (m) { return { role: m.who === 'u' ? 'user' : 'assistant', content: m.text }; });
+  later(function () { paintTalk(false, true); }, 380);
+  askAgent(scope, where(), history, offline).then(function (out) {
+    setTimeout(function () {
+      t.msgs.push({ who: 'a', text: out.say, blocks: out.blocks }); busy = false;
+      if (out.go) return follow(out);
+      save(); paintTalk(true, false);
+    }, Math.max(0, 1300 - (Date.now() - began)));
+  });
+}
+/* The system was asked for something that has a screen: go there, and say so at the top of it. */
+function follow(out) {
+  const g = out.go, view = g.view;
+  S.talk.on = false; S.restate[view] = out.say; typed.delete(view); typed.delete('deal-activity'); typed.delete('deal-business');
+  if (view === 'work') S.filter = g.filter || 'all';
+  if (view === 'case') { S.caseId = g.case; S.opt = null; typed.delete('case-' + g.case); }
+  if (view === 'deal') S.tab = g.tab || 'activity';
+  S.view = view; save(); render();
+}
+
 /* ---------- render ---------- */
 function render(keep) {
   typeGen++; timers.forEach(clearTimeout); timers = [];
-  const at = S.view === 'case' ? 'inbox' : S.view === 'deal' ? 'work' : S.view, n = open().length;
+  const at = S.talk.on ? null : S.view === 'case' ? 'inbox' : S.view === 'deal' ? 'work' : S.view, n = open().length;
   nav.innerHTML = NAV.map(function (x) { return '<li><button data-nav="' + x.id + '" data-act="go" data-to="' + x.id + '"' + (x.id === at ? ' aria-current="page"' : '') + '>' + x.name + (x.id === 'inbox' && n ? '<i>' + n + '</i>' : '') + '</button></li>'; }).join('');
+  const back = $('askBack'); back.hidden = S.talk.on || !S.talk.msgs.length; back.textContent = 'Conversation · ' + S.talk.msgs.length;
+  main.dataset.view = S.talk.on ? 'talk' : S.view;
+  if (S.talk.on) { main.innerHTML = '<div class="canvas" id="canvas" aria-live="polite">' + msgsHtml(S.talk.msgs, 'global') + '</div>'; busy = false; if (!keep) window.scrollTo(0, 0); return; }
   const v = VIEW[S.view](), key = v.key || S.view + (S.view === 'case' ? '-' + S.caseId + (S.decided[S.caseId] != null ? '-done' : '') : ''), first = !typed.has(key);
-  main.dataset.view = S.view;
+  const t = thread(), line = S.restate[S.view] || v.say, count = t.msgs.length;
   main.innerHTML = (v.back ? '<button class="back" data-act="go" data-to="' + v.back + '">‹ ' + NAV.find(function (x) { return x.id === v.back; }).name + '</button>' : '') +
-    (v.head ? '<div class="head">' + v.head + '</div>' : '') + '<div class="say">' + SPARK + '<p id="say"></p></div><div class="block' + (first ? ' hold' : '') + '" id="block">' + v.block + '</div>';
+    (v.head ? '<div class="head">' + v.head + '</div>' : '') + '<div class="say">' + SPARK + '<p id="say"></p></div>' +
+    '<div class="talkrow' + (first ? ' hold' : '') + '" id="talkrow">' + (t.open ? '' : '<button class="mini" id="replyBtn" data-act="thread">' + (count ? 'Open thread' : 'Reply') + '</button>' + (count ? '<span class="has">' + count + (count === 1 ? ' message' : ' messages') + ' in this thread</span>' : '')) + '</div>' +
+    '<div class="below' + (t.open ? ' talking' : '') + '">' +
+      (t.open ? '<section class="thread" aria-label="Thread"><header><b>Thread</b><button class="mini" id="threadMin" data-act="thread">Minimize</button></header><div class="tlog" id="threadLog" aria-live="polite"></div>' +
+        '<form id="threadForm"><input id="threadInput" autocomplete="off" placeholder="Reply" aria-label="Your reply"><button type="submit" id="threadSend" aria-label="Send" disabled>' + ARROW + '</button></form></section>' : '') +
+      '<div class="block' + (first ? ' hold' : '') + '" id="block">' + v.block + '</div></div>';
   const say = $('say'), block = $('block');
-  if (!first) { say.textContent = v.say; busy = false; }
-  else { busy = true; typed.add(key); later(function () { typeInto(say, v.say, function () { block.classList.remove('hold'); later(function () { busy = false; }, 380); }); }, 160); }
+  if (t.open) paintTalk(false, false);
+  if (!first) { say.textContent = line; busy = false; }
+  else { busy = true; typed.add(key); later(function () { typeInto(say, line, function () { block.classList.remove('hold'); $('talkrow').classList.remove('hold'); later(function () { busy = false; }, 380); }); }, 160); }
   if (!keep) window.scrollTo(0, 0);
   if (S.view === 'today') later(tickFeed, 2600);
 }
@@ -126,7 +203,7 @@ function tickFeed() {
   const f = $('feed'); if (!f || S.view !== 'today') return;
   feedAt += 1; f.innerHTML = feedRows(); later(tickFeed, 2600);
 }
-function go(view) { S.view = view; save(); render(); }
+function go(view) { S.view = view; S.talk.on = false; delete S.restate[view]; save(); render(); }
 
 /* ---------- actions ---------- */
 const ACTS = {
@@ -138,10 +215,18 @@ const ACTS = {
     busy = true; el.classList.add('chosen');
     later(function () { S.decided[S.caseId] = S.opt; S.opt = null; save(); render(); }, reduced() ? 0 : 520);
   },
-  filter: function (d) { S.filter = d.filter; save(); render(true); },
+  filter: function (d) { S.filter = d.filter; if (S.restate.work) { delete S.restate.work; typed.delete('work'); } save(); render(true); },
   deal: function (d) { if (d.deal !== DEAL.id) return toast('This prototype follows Red Mesa Well Services. Open that one.'); S.tab = 'activity'; go('deal'); },
   tab: function (d) { S.tab = d.tab; save(); render(true); },
-  drill: function (d) { S.drill = S.drill === +d.drill ? null : +d.drill; save(); render(true); }
+  drill: function (d) { S.drill = S.drill === +d.drill ? null : +d.drill; save(); render(true); },
+  thread: function () { const t = thread(); t.open = !t.open; save(); render(true); if (t.open && window.innerWidth > 760) $('threadInput').focus({ preventScroll: true }); },
+  talkback: function () { S.talk.on = true; save(); render(); const mine = main.querySelectorAll('.m.u'); if (mine.length) window.scrollTo(0, Math.max(0, mine[mine.length - 1].getBoundingClientRect().top + window.scrollY - 92)); },
+  apply: function (d) { const m = (d.scope === 'global' ? S.talk : S.threads[d.scope]).msgs[+d.m]; m.blocks[+d.b].applied = true; save(); paintTalk(false, false); toast('Rule updated for new deals'); },
+  csv: function (d) {
+    const b = (d.scope === 'global' ? S.talk : S.threads[d.scope]).msgs[+d.m].blocks[+d.b], q = function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; };
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([[b.columns].concat(b.rows).map(function (r) { return r.map(q).join(','); }).join('\n')], { type: 'text/csv' }));
+    a.download = b.title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.csv'; a.click(); toast('Downloaded ' + a.download);
+  }
 };
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove('show'); }, 3400); }
 document.addEventListener('click', function (ev) {
@@ -149,26 +234,46 @@ document.addEventListener('click', function (ev) {
   if (!b || b.disabled) return;
   ACTS[b.dataset.act](b.dataset, b);
 });
+document.addEventListener('submit', function (ev) {
+  ev.preventDefault();
+  if (ev.target.id === 'askForm') { const i = $('ask'), v = i.value; i.value = ''; $('askSend').disabled = true; hint(); send(v, true); }
+  if (ev.target.id === 'threadForm') { const i = $('threadInput'), v = i.value; i.value = ''; $('threadSend').disabled = true; send(v, false); }
+});
+document.addEventListener('input', function (ev) {
+  if (ev.target.id === 'ask') { $('askSend').disabled = !ev.target.value.trim(); hint(); }
+  if (ev.target.id === 'threadInput') $('threadSend').disabled = !ev.target.value.trim();
+});
+/* The ask bar suggests things to ask, one after another, until something is typed. */
+function hint() { const h = $('askHint'); h.hidden = !!$('ask').value; }
+setInterval(function () { const h = $('askHint'); if (h.hidden || document.hidden) return; h.classList.add('swap'); setTimeout(function () { hintAt = (hintAt + 1) % HINTS.length; h.textContent = HINTS[hintAt]; h.classList.remove('swap'); }, 220); }, 3400);
 
 /* ---------- auto-play: the one thing a person would do next ---------- */
+const SAY = { reply: 'Which one should I take first?', slow: 'Which deals are slower than normal?', report: 'Create a report of deals by stage', target: 'How are we doing against target this quarter?' };
 function nextStep() {
   if (busy) return { wait: 150 };
   const t = S.tour, D = S.decided;
+  /* type into the ask bar, then send; the canned answer is used so the walkthrough is the same every time */
+  const askFor = function (text, n, read) { return $('ask').value === text ? { tap: '#askSend', read: 600, after: function () { t.ask = n; save(); } } : (scripted = true, { type: '#ask', text: text, read: read }); };
+  if (S.talk.on) return t.ask === 2 ? askFor(SAY.target, 3, 9000) : { end: true, read: 6000 };
   const handle = function (id) {
     if (D[id] != null) return { tap: '#block [data-to=inbox]', read: 6000 };
     if (S.opt == null) return { tap: '[data-opt="' + CASES.find(function (c) { return c.id === id; }).rec + '"]', read: 9000 };
     return { tap: '#confirm', read: 2400 };
   };
-  if (S.view === 'today') return D.person == null ? { tap: '[data-case=person]', read: 8500 } : { tap: '[data-nav=inbox]', read: 2500 };
-  if (S.view === 'case') return handle(S.caseId);
-  if (S.view === 'inbox') return D.person == null ? { tap: '[data-case=person]', read: 3000 } : D.milestone == null ? { tap: '[data-case=milestone]', read: 3600 } : { tap: '[data-nav=work]', read: 3600 };
-  if (S.view === 'work') {
-    const bump = function () { t.work += 1; save(); };
-    if (t.work === 0) return { tap: '[data-filter=slow]', read: 6000, after: bump };
-    if (t.work === 1) return { tap: '[data-filter=all]', read: 4200, after: bump };
-    return { tap: '[data-deal=redmesa]', read: 2200 };
+  if (S.view === 'today') {
+    const bump = function () { t.today += 1; save(); }, th = thread();
+    if (D.person != null) return { tap: '[data-nav=inbox]', read: 2500 };
+    if (t.today === 0) return th.open ? (scripted = true, $('threadInput').value === SAY.reply ? { tap: '#threadSend', read: 600, after: bump } : { type: '#threadInput', text: SAY.reply, read: 1200 }) : { tap: '#replyBtn', read: 7000 };
+    if (t.today === 1) return th.open ? { tap: '#threadMin', read: 8000, after: bump } : { wait: 200 };
+    return { tap: '[data-case=person]', read: 3200 };
   }
-  if (S.view === 'deal') return S.tab === 'activity' ? { tap: '[data-tab=business]', read: 9000 } : { tap: '[data-nav=results]', read: 8000 };
+  if (S.view === 'case') return handle(S.caseId);
+  if (S.view === 'inbox') return D.person == null ? { tap: '[data-case=person]', read: 3000 } : D.milestone == null ? { tap: '[data-case=milestone]', read: 3600 } : t.ask < 1 ? askFor(SAY.slow, 1, 3600) : { tap: '[data-nav=work]', read: 3000 };
+  if (S.view === 'work') {
+    if (t.work === 0) return { tap: '[data-filter=all]', read: 7500, after: function () { t.work = 1; save(); } };
+    return { tap: '[data-deal=redmesa]', read: 3200 };
+  }
+  if (S.view === 'deal') return S.tab === 'activity' ? { tap: '[data-tab=business]', read: 9000 } : t.ask < 2 ? askFor(SAY.report, 2, 8000) : { tap: '[data-nav=results]', read: 3000 };
   if (S.view === 'results' && S.drill == null) return { tap: '[data-drill="0"]', read: 8000 };
   return { end: true, read: 5500 };
 }
@@ -181,8 +286,8 @@ render();
 mountProto({
   intro: 'A walkthrough of the Bison internal portal, where the system does the work and a person steps in only when asked.',
   jumps: NAV.map(function (x) { return { id: x.id, label: x.name }; }),
-  jump: function (id) { S = fresh(); typed = new Set(); S.view = id; save(); render(); },
+  jump: function (id) { S = fresh(); typed = new Set(); busy = false; S.view = id; save(); render(); },
   restart: function () { S = fresh(); typed = new Set(); busy = false; save(); render(); },
   next: nextStep,
-  end: { title: 'That’s the end of the walkthrough', body: 'You have seen the system run every deal, and a person step in twice: once because a customer asked, once for a final check before a large funding.' }
+  end: { title: 'That’s the end of the walkthrough', body: 'You have seen the system run every deal, a person step in twice, and the system answer in a thread, take you to a screen, and build a report when asked.' }
 });
