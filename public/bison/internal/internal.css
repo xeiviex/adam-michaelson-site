@@ -54,6 +54,7 @@ main { min-width: 0; padding: 32px 32px 160px; max-width: 1104px; animation: arr
 .tone-blue { --t: #1463f0; --t-soft: #e9f1ff; --t-line: #b3cdfb; --t-ink: #fff; --t-text: #3a4a5e; --t-deep: #0f4fc4; }
 .tone-green { --t: #099067; --t-soft: #e7f6f0; --t-line: #b5e0cf; --t-ink: #fff; --t-text: #2f5247; --t-deep: #06704f; }
 .tone-red { --t: #d92d20; --t-soft: #fdeceb; --t-line: #f4b9b3; --t-ink: #fff; --t-text: #6b2f2a; --t-deep: #b42318; }
+.tone-black { --t: #1f242e; --t-soft: #eef0f3; --t-line: #c9ced6; --t-ink: #fff; --t-text: #29303d; --t-deep: #1f242e; }
 .tone-yellow { --t: #f2b705; --t-soft: #fff8dc; --t-line: #efd77a; --t-ink: #3d2c00; --t-text: #5c4a12; --t-deep: #7a5a00; }
 .kind.attn { background: var(--t, var(--bz-attn)); color: var(--t-ink, #fff); } .kind.slow { background: #fdefd3; color: #8a5300; }
 
@@ -74,6 +75,9 @@ main { min-width: 0; padding: 32px 32px 160px; max-width: 1104px; animation: arr
 .tgo { font-size: 13px; font-weight: 600; color: var(--bz-attn); white-space: nowrap; }
 .task.done .tk { background: var(--bz-green); border-color: var(--bz-green); } .task.done .tk .ck { width: 12px; height: 12px; }
 .task.done .tb b { color: var(--bz-muted); text-decoration: line-through; text-decoration-color: #c5cad3; } .task.done .tag { background: #eef1f4; color: var(--bz-muted); }
+.task.tone-black:not(.done) .tag { background: #1f242e; color: #fff; }
+.rows li.arrive { animation: remIn .6s ease both; } @keyframes remIn { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .rows li.arrive { animation: none; } }
 .feed { list-style: none; max-width: 720px; border-top: 1px solid var(--bz-border); }
 .feed li { display: grid; grid-template-columns: 12px minmax(0, 200px) minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--bz-border); font-size: 13px; }
 .feed b { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .feed span { color: var(--bz-muted); } .feed time { color: var(--bz-muted); font-variant-numeric: tabular-nums; }

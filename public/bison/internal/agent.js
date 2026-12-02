@@ -8,7 +8,9 @@
      blocks  things drawn under the answer:
              { type: 'report', title, columns: [..], rows: [[..]] }
              { type: 'chart', title, bars: [{ label, value, show }] }
-             { type: 'setting', title, from, to, effect } */
+             { type: 'setting', title, from, to, effect }
+     remind  a follow-up the person asked to be reminded of: { deal, biz, when }. The portal adds it to the
+             bottom of their list. */
 import { TOTALS, CASES, DEALS, STAGES, DEAL, KPIS, AUTO } from './data.js';
 
 const VIEWS = ['today', 'inbox', 'activity', 'work', 'results', 'case', 'deal'];
@@ -25,6 +27,10 @@ export function tidy(o) {
     if (g.view === 'work') out.go.filter = ['all', 'slow', 'you'].concat(STAGES).includes(g.filter) ? g.filter : 'all';
     if (g.view === 'case') { if (!CASES.some(function (c) { return c.id === g.case; })) delete out.go; else out.go.case = g.case; }
     if (g.view === 'deal') out.go.tab = g.tab === 'business' ? 'business' : 'activity';
+  }
+  if (o.remind && typeof o.remind === 'object') {
+    const want = str(o.remind.biz, 80).toLowerCase(), d = want && DEALS.find(function (x) { return x.biz.toLowerCase() === want || x.id === want; });
+    if (d) out.remind = { deal: d.id, biz: d.biz, when: str(o.remind.when, 30) || 'Tomorrow' };
   }
   out.blocks = (Array.isArray(o.blocks) ? o.blocks : []).slice(0, 3).map(function (b) {
     if (!b) return null;
@@ -51,6 +57,12 @@ export function local(scope, text) {
   if (scope === 'deal') {
     if (/red river|left out|excluded/.test(t)) return { say: 'Red River Leasing won’t lend where one customer is more than 25% of invoices. Red Mesa’s largest is 31%, so I left it out and matched the other three.' };
     if (/caprock|recommend/.test(t)) return { say: 'Dana said lowest total cost mattered most, then no personal guarantee. Caprock Bank costs $8,571 less than the next offer. It does ask for a guarantee, and I told her that Ironline Capital doesn’t but costs $46,467 more.' };
+  }
+  if (/remind me|reminder|follow.?up with|nudge me/.test(t)) {
+    const d = DEALS.find(function (x) { return t.indexOf(x.biz.toLowerCase()) >= 0; }) || DEALS.find(function (x) { return t.indexOf(x.biz.toLowerCase().split(' ')[0]) >= 0; });
+    if (!d) return { say: 'Which business should I remind you about? Name one that is in progress and I’ll add it to your list.' };
+    const w = t.match(/tomorrow|today|this afternoon|next week|monday|tuesday|wednesday|thursday|friday|in \d+ (?:days?|hours?)/), when = w ? w[0].charAt(0).toUpperCase() + w[0].slice(1) : 'Tomorrow';
+    return { say: 'Done. I’ve added “Follow up with ' + d.biz + '” to the bottom of your list for ' + when.toLowerCase() + '. Right now: ' + d.now.charAt(0).toLowerCase() + d.now.slice(1) + '. If that resolves first, I’ll clear the reminder for you.', remind: { biz: d.biz, when: when } };
   }
   if (scope === 'today' && /first|start|priorit|order|begin/.test(t)) return { say: 'Dana. She has waited two minutes and is in the middle of choosing, so a short call is worth the most. The $3.4M approval is next: everything has passed and it only needs your sign-off. The fraud review and the price mismatch can wait; both are safely on hold.' };
 

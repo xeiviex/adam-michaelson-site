@@ -63,3 +63,11 @@ test('bison internal: every business has a place on the journey, and live activi
   assert.ok(LIVE_TEAM.lines.length >= 3);
   assert.deepEqual(tidy(local('global', 'what is happening right now?')).go, { view: 'activity' });
 });
+
+test('bison internal: asking for a reminder names a real business, and anything else is dropped', function () {
+  const out = tidy(local('today', 'Remind me to follow up with Tejas Coil Services tomorrow'));
+  assert.deepEqual(out.remind, { deal: 'tejas', biz: 'Tejas Coil Services', when: 'Tomorrow' });
+  assert.match(out.say, /bottom of your list/);
+  assert.equal(tidy(local('today', 'remind me to follow up with Acme')).remind, undefined);
+  assert.equal(tidy({ say: 'x', remind: { biz: 'Nobody Inc' } }).remind, undefined);
+});
