@@ -145,7 +145,7 @@ const VIEW = {
             '<dl class="rows"><div><dt>Total cost of financing</dt><dd data-o="cost">' + money(q.totalCost) + '</dd></div><div><dt>Rate</dt><dd data-o="rate">' + pct(q.rate) + '</dd></div><div><dt>Estimated APR</dt><dd data-o="apr">' + pct(q.apr) + '</dd></div><div><dt>Money to your seller</dt><dd>' + o.fundDays + ' days</dd></div><div><dt>Personal guarantee</dt><dd>' + (o.guarantee ? 'Yes' : 'No') + '</dd></div></dl>' +
             '<button class="btn ' + (top ? 'pri' : 'ghost') + ' full" data-act="pick" data-offer="' + o.id + '">Choose ' + o.lender.split(' ')[0] + '</button></article>';
         }).join('') + '</div>' +
-        '<div class="addon"><div><span class="pill blue">Also for you</span><h3>' + QUICKPAY.name + ' up to ' + money(QUICKPAY.limit) + '</h3><p>' + QUICKPAY.blurb + '</p></div><button class="btn ghost' + (S.quickpay ? ' on' : '') + '" data-act="quickpay" aria-pressed="' + S.quickpay + '">' + (S.quickpay ? check + 'Added' : 'Add it') + '</button></div>' };
+        '<div class="addon"><div><span class="pill attn">Also for you</span><h3>' + QUICKPAY.name + ' up to ' + money(QUICKPAY.limit) + '</h3><p>' + QUICKPAY.blurb + '</p></div><button class="btn attn' + (S.quickpay ? ' on' : '') + '" data-act="quickpay" aria-pressed="' + S.quickpay + '">' + (S.quickpay ? check + 'Added' : 'Add it') + '</button></div>' };
   },
   docs: function () {
     const p = picked(), all = CLOSING_DOCS.every(function (d) { return d.have || S.docs[d.id]; });
