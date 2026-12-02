@@ -126,7 +126,8 @@ const VIEW = {
   },
   working: function () {
     return { say: 'On it. This takes a few seconds.', done: 'Three lenders matched in a few seconds',
-      block: '<ul class="work"><li>Checking credit, softly</li><li>Verifying the business</li><li>Scoring with your payments and bank history</li><li>Matching lenders to what you asked for</li></ul>' };
+      block: '<div class="relay"><p class="relay-now" id="relayNow" role="status">Submitting your application…</p><div class="relay-bar"><i></i></div>' +
+        '<ul class="relay-list">' + OFFERS.map(function (o) { return '<li><b>' + o.lender + '</b><span class="relay-line"><i></i></span><em data-wait="Waiting" data-sent="Application sent" data-review="Reviewing" data-ok="Offer received"></em></li>'; }).join('') + '</ul></div>' };
   },
   offers: function () {
     const R = rows(), rec = recommend(R, S.prefs), names = S.prefs.map(function (p) { return PREFS.find(function (x) { return x.id === p; }).label.toLowerCase(); });
@@ -207,7 +208,7 @@ function render(arrive) {
     later(function () { typeInto(say, v.say, function () { block.classList.remove('hold'); later(function () { busy = false; }, 420); }); }, arrive === true ? 620 : 120);
   }
   if (arrive !== false) glide(arrive === true);
-  if (cur.id === 'working') runWorking();
+  if (cur.id === 'working') later(runWorking, reduced() ? 0 : 950); // once the line has typed and the block is showing
   if (cur.id === 'funding' && S.funded < 2) later(function () { S.funded += 1; save(); typed.delete('funding'); render(false); }, 2300);
 }
 /* Bring the new turn to its resting place under the header. The page is scrolled there at once and the conversation
@@ -223,10 +224,21 @@ function glide(animate) {
   void stream.offsetHeight;
   stream.style.transition = 'transform .62s cubic-bezier(.3,.7,.2,1)'; stream.style.transform = '';
 }
+/* About five seconds: the application goes out, each lender reviews it, and the offers come back one by one. */
 function runWorking() {
-  const items = stream.querySelectorAll('.work li');
-  items.forEach(function (li, i) { later(function () { li.classList.add('on'); }, 900 + i * 950); later(function () { li.classList.add('ok'); }, 1700 + i * 950); });
-  later(function () { advance(); }, 1900 + items.length * 950);
+  const now = $('relayNow'), rows = stream.querySelectorAll('.relay-list li');
+  if (!now) return;
+  stream.querySelector('.relay').classList.add('go');
+  const tell = function (t) { now.classList.add('swap'); later(function () { now.textContent = t; now.classList.remove('swap'); }, 180); };
+  rows.forEach(function (li, i) {
+    later(function () { li.dataset.s = 'sent'; }, 500 + i * 180);
+    later(function () { li.dataset.s = 'review'; }, 1500 + i * 220);
+    later(function () { li.dataset.s = 'ok'; }, 3100 + i * 480);
+  });
+  later(function () { tell('Communicating with lenders…'); }, 1400);
+  later(function () { tell('Gathering your offers…'); }, 3000);
+  later(function () { tell('Three offers are ready.'); }, 4100);
+  later(function () { advance(); }, 4700);
 }
 /* The finished turn fades, then folds to its one-line summary as the next turn glides up into place. */
 function advance() {
