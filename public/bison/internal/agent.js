@@ -4,7 +4,7 @@
    Either way the answer is { say, go?, blocks? }:
      say     what the system says, in the first person
      go      where to take the person: { view: 'today' | 'inbox' | 'activity' | 'work' | 'results' | 'case' | 'deal',
-             filter? (work: 'all' | 'slow' | 'you' | a stage), case? (a case id), tab? ('activity' | 'business') }
+             filter? (work: 'all' | 'slow' | 'you' | a stage), case? (a case id), tab? ('activity' | 'details' | 'contacts' | 'financials' | 'documents') }
      blocks  things drawn under the answer:
              { type: 'report', title, columns: [..], rows: [[..]] }
              { type: 'chart', kind: 'bar' | 'column' | 'line' | 'pie' | 'donut', title, bars: [{ label, value, show }] }
@@ -29,7 +29,7 @@ export function tidy(o) {
     out.go = { view: g.view };
     if (g.view === 'work') out.go.filter = ['all', 'slow', 'you'].concat(STAGES).includes(g.filter) ? g.filter : 'all';
     if (g.view === 'case') { if (!CASES.some(function (c) { return c.id === g.case; })) delete out.go; else out.go.case = g.case; }
-    if (g.view === 'deal') out.go.tab = g.tab === 'business' ? 'business' : 'activity';
+    if (g.view === 'deal') out.go.tab = g.tab === 'business' ? 'details' : ['details', 'contacts', 'financials', 'documents'].includes(g.tab) ? g.tab : 'activity';
   }
   if (o.remind && typeof o.remind === 'object') {
     const want = str(o.remind.biz, 80).toLowerCase(), d = want && DEALS.find(function (x) { return x.biz.toLowerCase() === want || x.id === want; });

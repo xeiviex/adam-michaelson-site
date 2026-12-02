@@ -84,3 +84,17 @@ test('bison internal: charts come in several kinds, and numbers are printed whol
   const bars = [{ label: 'A', value: 4, show: '4' }, { label: 'B', value: 2, show: '2' }];
   for (const k of KINDS) assert.ok(chartHtml({ kind: k, bars: bars }).length > 50, k);
 });
+
+import { PROFILE, CONTACTS, FIN, DOCS } from '../public/bison/internal/data.js';
+
+test('bison internal: the business record adds up', function () {
+  assert.equal(CONTACTS.reduce(function (a, c) { return a + c.own; }, 0), 100);
+  const last4 = function (m) { return Math.round(m.series.slice(4).reduce(function (a, v) { return a + v; }, 0) * 1e6); }, prior = function (m) { return m.series.slice(0, 4).reduce(function (a, v) { return a + v; }, 0) * 1e6; };
+  for (const m of [FIN.revenue, FIN.profit]) { assert.equal(last4(m), m.value, m.name); assert.equal(Math.round((m.value / prior(m) - 1) * 100), m.change, m.name); }
+  for (const a of FIN.accounts) { let b = a.balance; for (const t of a.tx) { assert.ok(b >= 0, a.name + ' never goes below zero'); b -= t[2]; } assert.ok(b >= 0, a.name); }
+  for (const l of FIN.loans) assert.equal(l.status === 'Open', l.balance > 0, l.lender);
+  for (const d of DOCS) assert.ok(d.id && d.name && d.type && d.from && d.read.length, d.id);
+  assert.ok(PROFILE.every(function (p) { return p.length === 4; }));
+  assert.equal(tidy({ say: 'x', go: { view: 'deal', tab: 'financials' } }).go.tab, 'financials');
+  assert.equal(tidy({ say: 'x', go: { view: 'deal', tab: 'business' } }).go.tab, 'details');
+});

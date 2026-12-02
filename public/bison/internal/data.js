@@ -156,3 +156,49 @@ export const LIVE_TEAM = [
   { by: 'Customer', who: 'Dana Whitfield, owner', lines: ['Dana Whitfield picked 2:00 pm for a call with Maya Torres', 'Looking at the Caprock Bank offer again', 'Still on the offers screen'] },
   { by: 'Team', who: 'Maya Torres, specialist', lines: ['Maya Torres is chatting with Dana Whitfield', 'Dana asked what the personal guarantee covers', 'Chat in progress'] }
 ];
+
+/* ---------- the business record for Red Mesa: details, contacts, financials, documents ---------- */
+export const PROFILE = [
+  ['Legal name', 'Red Mesa Well Services, LLC', 'Secretary of State, Texas', 'Dec 1'], ['Structure', 'Limited liability company, formed 2014', 'Secretary of State, Texas', 'Dec 1'],
+  ['Tax ID', '••-•••4417, matches the IRS record', 'Business verification', 'Dec 1'], ['Address', '4410 W Industrial Ave, Midland, TX 79703', 'Business verification', 'Dec 1'],
+  ['Industry', 'Support activities for oil and gas operations (213112)', 'Bison Payments account', 'Dec 1'], ['Employees', '38', 'Payroll deposits, estimated', 'Dec 1'],
+  ['Customers invoiced', '14', 'Invoicing network', 'Dec 1']
+];
+export const CONTACTS = [
+  { name: 'Dana Whitfield', title: 'Owner and chief executive', own: 80, score: 741, note: 'Consumer bureau, soft check · Dec 1', phone: '(432) 555-0148', email: 'dana@redmesawell.example', tags: ['Primary contact', 'Signer', 'Guarantor if required'] },
+  { name: 'Cole Whitfield', title: 'Co-owner, operations', own: 20, score: 702, note: 'Consumer bureau, soft check · Dec 1', phone: '(432) 555-0177', email: 'cole@redmesawell.example', tags: ['Owner', 'Must agree to any guarantee'] },
+  { name: 'Priya Nair', title: 'Controller', own: 0, score: null, note: 'Not an owner, so no credit check', phone: '(432) 555-0102', email: 'priya@redmesawell.example', tags: ['Sends documents', 'Accounting contact'] }
+];
+export const FIN = {
+  labels: ['Feb 25', 'May 25', 'Aug 25', 'Nov 25', 'Feb 26', 'May 26', 'Aug 26', 'Nov 26'],
+  revenue: { name: 'Revenue, last 12 months', value: 8760000, change: 22, series: [1.66, 1.74, 1.83, 1.95, 2.05, 2.14, 2.21, 2.36], unit: 'M', source: 'Invoicing network · Dec 1' },
+  profit: { name: 'Net profit, last 12 months', value: 1140000, change: 10, series: [0.22, 0.25, 0.27, 0.30, 0.25, 0.27, 0.29, 0.33], unit: 'M', note: '13% of revenue', source: 'Accounting connection · Dec 1' },
+  loans: [
+    { lender: 'West Basin Bank', what: 'Equipment loan, pump truck', original: 640000, balance: 212400, pay: 11900, opened: 'Mar 2023', status: 'Open', record: 'Never late' },
+    { lender: 'Lone Mesa Auto Finance', what: 'Vehicle loans, three trucks', original: 186000, balance: 48700, pay: 3450, opened: 'Aug 2023', status: 'Open', record: 'Never late' },
+    { lender: 'First Llano Bank', what: 'Equipment loan, nitrogen unit', original: 420000, balance: 0, pay: 0, opened: 'Jan 2020', status: 'Paid off', record: 'Paid off Mar 2025, two months early' },
+    { lender: 'West Basin Bank', what: 'Working capital line', original: 150000, balance: 0, pay: 0, opened: 'Jun 2019', status: 'Paid off', record: 'Closed Nov 2022, never late' }
+  ],
+  loanSource: 'Business credit bureau and bank statements · Dec 1',
+  accounts: [
+    { id: 'op', name: 'Operating', bank: 'West Basin Bank', kind: 'Business checking', last4: '4821', balance: 386450, sync: 'Connected Nov 3 · updated 9:40 am today',
+      tx: [['Dec 2', 'Halvorsen Energy, invoice 2291', 96400], ['Dec 1', 'Fuel, Pilot Travel Centers', -4180], ['Dec 1', 'West Basin Bank, equipment loan payment', -11900], ['Nov 29', 'Transfer to Payroll ••7730', -118500],
+        ['Nov 28', 'Tall City Operating, invoice 2284', 142750], ['Nov 26', 'Permian Iron & Supply, parts', -22640], ['Nov 25', 'Mesquite Petroleum, invoice 2279', 68300], ['Nov 24', 'Insurance premium, Lone Star Mutual', -9850],
+        ['Nov 21', 'Halvorsen Energy, invoice 2270', 104200], ['Nov 20', 'Lone Mesa Auto Finance, truck payments', -3450], ['Nov 19', 'Yard lease, W Industrial Ave', -8200], ['Nov 18', 'Caliche Resources, invoice 2266', 57900],
+        ['Nov 15', 'Transfer to Payroll ••7730', -116900], ['Nov 14', 'Tall City Operating, invoice 2258', 88100], ['Nov 13', 'Fuel, Pilot Travel Centers', -3920], ['Nov 12', 'State sales tax', -14300]] },
+    { id: 'pay', name: 'Payroll', bank: 'West Basin Bank', kind: 'Business checking', last4: '7730', balance: 61200, sync: 'Connected Nov 3 · updated 9:40 am today',
+      tx: [['Nov 30', 'Payroll, 38 employees', -109400], ['Nov 30', 'Payroll taxes', -8750], ['Nov 29', 'Transfer from Operating ••4821', 118500], ['Nov 16', 'Payroll, 38 employees', -108600], ['Nov 16', 'Payroll taxes', -8690], ['Nov 15', 'Transfer from Operating ••4821', 116900]] },
+    { id: 'sav', name: 'Reserve', bank: 'West Basin Bank', kind: 'Business savings', last4: '0915', balance: 38650, sync: 'Connected Nov 3 · updated 9:40 am today',
+      tx: [['Nov 30', 'Interest', 112], ['Oct 31', 'Interest', 109], ['Oct 14', 'Transfer from Operating ••4821', 10000], ['Sep 30', 'Interest', 81]] }
+  ]
+};
+export const DOCS = [
+  { id: 'quote', name: 'Seller quote, Permian Iron & Supply.pdf', type: 'Quote', from: 'Uploaded by Dana Whitfield', date: 'Dec 2', size: '184 KB', read: [['Equipment', 'Two coiled tubing units'], ['Seller', 'Permian Iron & Supply'], ['Price', '$1,240,000'], ['Deposit', '$124,000']] },
+  { id: 'bank', name: 'Bank statements, Dec 2025 to Nov 2026.pdf', type: 'Bank statements', from: 'Acquired through the bank connection', date: 'Dec 1', size: '2.1 MB', read: [['Accounts', 'Three, all at West Basin Bank'], ['Average daily balance, 90 days', '$412,000'], ['Returned payments, 90 days', '0']] },
+  { id: 'bureau', name: 'Business credit report.pdf', type: 'Credit report', from: 'Acquired from the business credit bureau', date: 'Dec 1', size: '96 KB', read: [['Open loans', '2'], ['Paid-off loans', '2'], ['Late payments, 24 months', '0']] },
+  { id: 'soft', name: 'Soft credit check, Dana Whitfield.pdf', type: 'Credit report', from: 'Acquired from the consumer bureau', date: 'Dec 1', size: '71 KB', read: [['Score', '741'], ['Kind of check', 'Soft: no effect on her credit']] },
+  { id: 'formation', name: 'Certificate of formation.pdf', type: 'Company record', from: 'Acquired from the Secretary of State, Texas', date: 'Dec 1', size: '58 KB', read: [['Legal name', 'Red Mesa Well Services, LLC'], ['Formed', '2014'], ['Standing', 'Active']] },
+  { id: 'insurance', name: 'Certificate of insurance.pdf', type: 'Insurance', from: 'Uploaded by Priya Nair', date: 'Nov 18', size: '212 KB', read: [['Insurer', 'Lone Star Mutual'], ['General liability', '$2,000,000'], ['Expires', 'Jun 30, 2027']] },
+  { id: 'tax', name: 'Federal tax return, 2025.pdf', type: 'Tax return', from: 'Uploaded by Priya Nair', date: 'Nov 18', size: '1.4 MB', read: [['Gross receipts', '$7,410,000'], ['Net income', '$1,060,000']] }
+];
+export const DOC_TYPES = ['Quote', 'Bank statements', 'Credit report', 'Company record', 'Insurance', 'Tax return', 'Identification', 'Other'];

@@ -15,7 +15,8 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
 .hub { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; margin-top: 12px; }
-.hub a { display: grid; gap: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; text-decoration: none; }
+.hub li { display: flex; }
+.hub a { flex: 1; display: grid; align-content: start; gap: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; text-decoration: none; }
 .hub a:hover { border-color: var(--ink); }
 .hub b { font: 700 1.05rem var(--head); color: var(--ink); }
 .hub span { font-size: .88rem; color: var(--muted); }
@@ -34,9 +35,9 @@
       <p class="lede">A lending marketplace for the energy sector, starting with oil and gas. Working documents are collected here as they are drafted.</p>
     </div>
     <ul class="hub">
-      <li><a href="/bison/customer/"><b>Customer experience</b><span>Clickable prototype: from a text message to a funded loan, a live account and a second offer. Sample data.</span></a></li>
-      <li><a href="/bison/internal/"><b>Internal portal</b><span>Clickable prototype: the system runs every deal and a person steps in only when asked. Sample data.</span></a></li>
-      <li><a href="/bison/erd/"><b>Data model</b><span>Draft 4 of the tables behind the loan origination core.</span></a></li>
+      <li><a href="/bison/erd/"><b>Data model</b><span>Draft 4: the tables behind the loan origination core and how they connect.</span></a></li>
+      <li><a href="/bison/customer/"><b>Customer experience</b><span>Clickable prototype: from a text message to a funded loan and a second offer.</span></a></li>
+      <li><a href="/bison/internal/"><b>Internal portal</b><span>Clickable prototype: the system runs every deal and asks a person when needed.</span></a></li>
     </ul>
   </main>
 </div>
