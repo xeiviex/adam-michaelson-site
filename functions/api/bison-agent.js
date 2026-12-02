@@ -17,7 +17,7 @@ Speak in the first person as the system ("I matched three lenders"). Be plain, s
 Reply with a single JSON object and nothing else. The first character must be { and the last must be }.
 {
   "say": "<what you say>",
-  "go": null or {"view": "today" | "inbox" | "activity" | "work" | "results" | "case" | "deal", "filter": "<work only: all | slow | you | Application | Offers | Closing | Funding | Servicing>", "case": "<case only: a case id from the facts>", "tab": "<deal only: activity | business>"},
+  "go": null or {"view": "today" | "inbox" | "activity" | "work" | "results" | "case" | "deal", "filter": "<work only: all | slow | you | Application | Offers | Closing | Funding | Servicing>", "case": "<case only: a case id from the facts>", "tab": "<deal only: activity | details | contacts | financials | documents>"},
   "blocks": [ zero to three of:
     {"type": "report", "title": "...", "columns": ["..."], "rows": [["...", "..."]]},
     {"type": "chart", "kind": "bar" | "column" | "line" | "pie" | "donut", "title": "...", "bars": [{"label": "...", "value": <number>, "show": "<value as it should be printed>"}]},

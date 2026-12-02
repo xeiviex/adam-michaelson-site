@@ -3,7 +3,8 @@
    and Results. Each screen opens with the system's own line, typed in, then its content fades in beneath.
    Sample data in data.js; progress is kept in this browser. */
 import { chartHtml } from './chart.js?v=1';
-import { ME, NAV, TOTALS, CASES, FEED, STAGES, DEALS, DEAL, BIZ, QUARTER, KPIS, AUTO, FUNNEL, AT, LIVE, LIVE_TEAM } from './data.js?v=5';
+import { TABS, sayFor, tabHtml, acctHtml, txRows } from './record.js?v=1';
+import { ME, NAV, TOTALS, CASES, FEED, STAGES, DEALS, DEAL, BIZ, QUARTER, KPIS, AUTO, FUNNEL, AT, LIVE, LIVE_TEAM, FIN, DOCS, DOC_TYPES } from './data.js?v=6';
 import { ask as askAgent } from './agent.js?v=2';
 import { mountProto } from '/bison/proto.js?v=1';
 
@@ -19,7 +20,7 @@ const liveAt = {}; // which line each live business is on, kept while the page i
 /* threads: one conversation per place in the portal, each remembering whether it was left open.
    talk: the portal-wide conversation started from the ask bar. restate: what the system says at the top of a
    screen it was asked to take you to. */
-function fresh() { return { view: 'today', caseId: null, opt: null, decided: {}, filter: 'all', tab: 'activity', drill: null, dealId: 'redmesa', exp: null, threads: {}, reminders: [], talk: { on: false, msgs: [] }, restate: {}, tour: { today: 0, work: 0, ask: 0, act: 0 } }; }
+function fresh() { return { view: 'today', caseId: null, opt: null, decided: {}, filter: 'all', tab: 'activity', drill: null, dealId: 'redmesa', exp: null, threads: {}, reminders: [], docs: null, talk: { on: false, msgs: [] }, restate: {}, tour: { today: 0, work: 0, ask: 0, act: 0 } }; }
 function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.decided && s.tour && s.threads && s.talk && s.dealId) { s.reminders = s.reminders || []; return s; } } catch (e) { /* no storage */ } return fresh(); }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } }
 const open = function () { return CASES.filter(function (c) { return S.decided[c.id] == null; }); };
@@ -169,15 +170,13 @@ const VIEW = {
       say: L ? esc(L.who) + ' is active on ' + d.biz + ' right now. It is at ' + FUNNEL[AT[id]].toLowerCase() + ', stage ' + (AT[id] + 1) + ' of ' + FUNNEL.length + '.' : d.biz + ' is at ' + FUNNEL[AT[id]].toLowerCase() + ', stage ' + (AT[id] + 1) + ' of ' + FUNNEL.length + '. ' + d.now + '.',
       block: livePanel(id) + '<section><h2>' + (L ? 'What comes next' : 'Latest') + '</h2><dl class="facts">' + (L ? '' : '<div><dt>Now</dt><dd>' + esc(d.now) + '</dd><em>' + d.age + (d.slow ? ' · ' + d.slow : '') + '</em></div>') + '<div><dt>Next</dt><dd>' + esc(d.next) + '</dd><em>The system will do this on its own</em></div></dl></section>' +
         (d.needs && S.decided[d.needs] == null ? '<div class="acts"><button class="btn pri" data-act="case" data-case="' + d.needs + '">Open in inbox</button></div>' : '') + '<p class="fine">This prototype holds the full record for Red Mesa Well Services only.</p>' };
-    const sc = BIZ.score, max = Math.max.apply(null, sc.factors.map(function (f) { return Math.abs(f[1]); }));
-    const tab = function (t, label) { return '<button role="tab" data-act="tab" data-tab="' + t + '" aria-selected="' + (S.tab === t) + '">' + label + '</button>'; };
+    if (!TABS.some(function (t) { return t[0] === S.tab; })) S.tab = S.tab === 'business' ? 'details' : 'activity';
+    const tab = function (t) { return '<button role="tab" data-act="tab" data-tab="' + t[0] + '" aria-selected="' + (S.tab === t[0]) + '">' + t[1] + '</button>'; };
     const steps = DEAL.steps.concat(S.decided.person != null ? [['10:14', 'You: ' + CASES[0].options[S.decided.person].label.toLowerCase(), 'Then handed back to the system', 'done']] : []);
-    return { say: S.tab === 'activity' ? DEAL.summary : BIZ.summary, back: 'work', key: 'deal-' + S.tab, head: head,
-      block: livePanel(id) + '<div class="tabs" role="tablist">' + tab('activity', 'Activity') + tab('business', 'Business') + '</div>' +
+    return { say: S.tab === 'activity' ? DEAL.summary : sayFor(S.tab, docs()), back: 'work', key: 'deal-' + S.tab, head: head,
+      block: livePanel(id) + '<div class="tabs" role="tablist">' + TABS.map(tab).join('') + '</div>' +
         (S.tab === 'activity' ? '<ol class="steps">' + steps.map(function (s) { const mine = s[3] === 'you' && S.decided.person == null; return '<li class="' + (s[3] ? 'you' : '') + '"><time>' + s[0] + '</time><div><b>' + esc(s[1]) + '</b>' + (s[2] ? '<span>' + esc(s[2]) + '</span>' : '') + '</div><i>' + (mine ? 'Needs you' : s[3] ? 'You' : 'System') + '</i></li>'; }).join('') + '</ol>' +
-            (S.decided.person == null ? '<div class="acts"><button class="btn pri" data-act="case" data-case="person">Open in inbox</button></div>' : '') :
-          '<section><h2>What we know, and where it came from</h2><dl class="facts wide">' + BIZ.values.map(function (v) { return '<div><dt>' + esc(v[0]) + '</dt><dd>' + esc(v[1]) + '</dd><em>' + esc(v[2]) + ' · ' + v[3] + '</em></div>'; }).join('') + '</dl></section>' +
-          '<section><h2>How the score of ' + sc.value + ' was built</h2><p class="fine">Starts at ' + sc.base + ' and adds or removes points for each signal.</p><ul class="factors">' + sc.factors.map(function (f) { return '<li><div><span>' + esc(f[0]) + '</span><b class="' + (f[1] < 0 ? 'neg' : '') + '">' + (f[1] > 0 ? '+' : '−') + Math.abs(f[1]) + '</b></div><div class="bar ' + (f[1] < 0 ? 'neg' : '') + '"><i style="width:' + Math.abs(f[1]) / max * 100 + '%"></i></div><em>' + esc(f[2]) + '</em></li>'; }).join('') + '</ul></section>') };
+            (S.decided.person == null ? '<div class="acts"><button class="btn pri" data-act="case" data-case="person">Open in inbox</button></div>' : '') : tabHtml(S.tab, docs())) };
   },
   results: function () {
     const pct = Math.round((1 - AUTO.touched / AUTO.deals) * 100), top = Math.max.apply(null, AUTO.why.map(function (w) { return w.n; }));
@@ -244,7 +243,7 @@ function send(text, global) {
 /* The system was asked for something that has a screen: go there, and say so at the top of it. */
 function follow(out) {
   const g = out.go, view = g.view;
-  S.talk.on = false; S.restate[view] = out.say; typed.delete(view); typed.delete('deal-activity'); typed.delete('deal-business');
+  S.talk.on = false; S.restate[view] = out.say; typed.delete(view); typed.delete('deal-activity'); TABS.forEach(function (t) { typed.delete('deal-' + t[0]); });
   if (view === 'work') S.filter = g.filter || 'all';
   if (view === 'case') { S.caseId = g.case; S.opt = null; typed.delete('case-' + g.case); }
   if (view === 'deal') { S.tab = g.tab || 'activity'; S.dealId = 'redmesa'; }
@@ -303,6 +302,23 @@ const ACTS = {
     later(function () { const id = S.caseId; S.decided[id] = S.opt; S.opt = null; S.caseId = null; S.view = 'inbox'; save(); render(); showDone(id); }, reduced() ? 0 : 520);
   },
   donex: hideDone, doneclose: closeBox,
+  acct: function (d) { tx = { id: d.acct, f: 'all', q: '' }; modal(acctHtml(acctOf(), 'all', ''), true); },
+  txf: function (d) { tx.f = d.f; modal(acctHtml(acctOf(), tx.f, tx.q), true); },
+  docview: function (d) {
+    const x = docOf(d.doc); if (!x) return;
+    modal('<p class="fine">' + esc(x.type) + ' · ' + esc(x.date) + ' · ' + esc(x.size) + '</p><h2 id="doneTitle">' + esc(x.name) + '</h2><p class="fine">' + esc(x.from) + '</p>' +
+      '<div class="dpage" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><span>The file itself is not shown in this prototype</span></div>' +
+      (x.read.length ? '<h3>What I read from it</h3><dl class="facts">' + x.read.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl>' : '<h3>What I read from it</h3><p class="fine">I’m still reading this one.</p>') +
+      '<div class="acts"><button class="btn" data-act="docedit" data-doc="' + x.id + '">Edit</button><button class="btn pri" data-act="doneclose">Close</button></div>', true);
+  },
+  docedit: function (d) { const x = docOf(d.doc); if (x) docForm(x); },
+  docdel: function (d) {
+    const x = docOf(d.doc); if (!x) return;
+    modal('<p class="fine">Delete document</p><h2 id="doneTitle">Delete “' + esc(x.name) + '”?</h2><p>The file is removed from this business. The facts I already read from it stay on the record, marked with this document as their source.</p>' +
+      '<div class="acts"><button class="btn" data-act="doneclose">Keep it</button><button class="btn danger" data-act="docgone" data-doc="' + x.id + '">Delete</button></div>');
+  },
+  docgone: function (d) { const x = docOf(d.doc); closeBox(); setDocs(docs().filter(function (y) { return y.id !== d.doc; })); if (x) toast('Deleted ' + x.name); },
+  docadd: function () { $('docFile').click(); },
   donemore: function (d) { openBox(d.case); },
   donecase: function (d) { closeBox(); S.caseId = d.case; S.opt = null; go('case'); },
   remdone: function (d) { const r = S.reminders[+d.rem]; if (!r) return; r.done = !r.done; save(); render(true); },
@@ -333,6 +349,22 @@ function showDone(id) {
   arm(10000);
 }
 function closeBox() { const b = $('doneBox'); b.hidden = true; b.innerHTML = ''; }
+/* Any modal: a card over the screen, closed by its X, Escape, or a click outside. */
+function modal(inner, wide) {
+  const b = $('doneBox');
+  b.innerHTML = '<div class="dcard' + (wide ? ' wide' : '') + '" role="dialog" aria-modal="true" aria-labelledby="doneTitle"><button class="xbtn" id="doneClose" data-act="doneclose" aria-label="Close">' + XI + '</button>' + inner + '</div>';
+  b.hidden = false; $('doneClose').focus({ preventScroll: true });
+}
+/* ---------- the business record: bank transactions and documents ---------- */
+const docs = function () { return S.docs || DOCS; }, docOf = function (id) { return docs().find(function (d) { return d.id === id; }); };
+const setDocs = function (list) { S.docs = list; save(); render(true); };
+let tx = { id: null, f: 'all', q: '' };
+const acctOf = function () { return FIN.accounts.find(function (a) { return a.id === tx.id; }); };
+function docForm(d) {
+  modal('<p class="fine">Edit document</p><h2 id="doneTitle">' + esc(d.name) + '</h2><form id="docForm" data-doc="' + d.id + '" class="dform"><label>Name<input id="docName" value="' + esc(d.name) + '" autocomplete="off"></label>' +
+    '<label>Kind<select id="docType">' + DOC_TYPES.map(function (t) { return '<option' + (t === d.type ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select></label>' +
+    '<div class="acts"><button type="button" class="btn" data-act="doneclose">Cancel</button><button type="submit" class="btn pri">Save</button></div></form>');
+}
 function openBox(id) {
   const c = CASES.find(function (x) { return x.id === id; }), d = S.decided[id], b = $('doneBox'); if (!c || d == null) return;
   hideDone();
@@ -351,11 +383,19 @@ document.addEventListener('click', function (ev) {
   ACTS[b.dataset.act](b.dataset, b);
 });
 document.addEventListener('submit', function (ev) {
+  if (ev.target.id === 'docForm') { ev.preventDefault(); const id = ev.target.dataset.doc, name = $('docName').value.trim(), type = $('docType').value; closeBox(); if (name) { setDocs(docs().map(function (d) { return d.id === id ? Object.assign({}, d, { name: name, type: type }) : d; })); toast('Saved'); } return; }
   ev.preventDefault();
   if (ev.target.id === 'askForm') { const i = $('ask'), v = i.value; i.value = ''; $('askSend').disabled = true; hint(); send(v, true); }
   if (ev.target.id === 'threadForm') { const i = $('threadInput'), v = i.value; i.value = ''; $('threadSend').disabled = true; send(v, false); }
 });
+document.addEventListener('change', function (ev) {
+  if (ev.target.id !== 'docFile' || !ev.target.files[0]) return;
+  const f = ev.target.files[0], kb = f.size / 1024;
+  setDocs([{ id: 'u' + Date.now(), name: f.name, type: 'Other', from: 'Uploaded by ' + ME.name, date: 'Today', size: kb >= 1024 ? (kb / 1024).toFixed(1) + ' MB' : Math.max(1, Math.round(kb)) + ' KB', read: [] }].concat(docs()));
+  toast('Added ' + f.name + '. I’m reading it now.');
+});
 document.addEventListener('input', function (ev) {
+  if (ev.target.id === 'txq') { tx.q = ev.target.value; $('txBody').innerHTML = txRows(acctOf(), tx.f, tx.q); }
   if (ev.target.id === 'ask') { $('askSend').disabled = !ev.target.value.trim(); hint(); }
   if (ev.target.id === 'threadInput') $('threadSend').disabled = !ev.target.value.trim();
 });
@@ -395,7 +435,11 @@ function nextStep() {
     return { tap: '[data-deal=redmesa]', read: 3200 };
   }
   if (S.view === 'deal' && S.dealId !== 'redmesa') return { tap: '[data-nav=inbox]', read: 8500 };
-  if (S.view === 'deal') return S.tab === 'activity' ? { tap: '[data-tab=business]', read: 9000 } : t.ask < 2 ? askFor(SAY.report, 2, 8000) : { tap: '[data-nav=results]', read: 3000 };
+  /* walk the record's tabs once, opening one bank account on the way */
+  if (S.view === 'deal' && !$('doneBox').hidden) return { tap: '#doneClose', read: 6500 };
+  if (S.view === 'deal' && S.tab === 'financials' && !t.acct) return { tap: '[data-acct=op]', read: 6000, after: function () { t.acct = 1; save(); } };
+  if (S.view === 'deal' && S.tab !== 'documents') { const at = TABS.findIndex(function (x) { return x[0] === S.tab; }); return { tap: '[data-tab=' + TABS[at + 1][0] + ']', read: at ? 6000 : 9000 }; }
+  if (S.view === 'deal') return t.ask < 2 && $('ask').value !== SAY.report && !t.docs ? (t.docs = 1, { wait: 5000 }) : t.ask < 2 ? askFor(SAY.report, 2, 8000) : { tap: '[data-nav=results]', read: 3000 };
   if (S.view === 'results' && S.drill == null) return { tap: '[data-drill="0"]', read: 8000 };
   return { end: true, read: 5500 };
 }
