@@ -12,9 +12,8 @@ test('bison internal: every case gives a reason, evidence with sources, options 
   for (const c of CASES) {
     assert.ok(c.why && c.summary && c.title, c.id);
     assert.ok(c.options.length >= 2 && c.options[c.rec], c.id);
-    for (const o of c.options) assert.ok(o.label && o.then, c.id);
+    for (const o of c.options) assert.ok(o.label && o.then && o.after.length >= 3, c.id + ': each option says what was done with it');
     for (const f of c.facts) assert.equal(f.length, 3, c.id + ': each fact needs a source');
-    assert.ok(c.after.length >= 3, c.id);
   }
 });
 
@@ -60,7 +59,8 @@ test('bison internal: answers from any agent are trimmed to what the portal know
 test('bison internal: every business has a place on the journey, and live activity names real businesses', function () {
   for (const d of DEALS) { assert.ok(FUNNEL[AT[d.id]], d.biz); if (STAGES.includes(FUNNEL[AT[d.id]])) assert.equal(FUNNEL[AT[d.id]], d.stage, d.biz); }
   for (const id of Object.keys(LIVE)) { assert.ok(DEALS.some(function (d) { return d.id === id; }), id); assert.ok(LIVE[id].lines.length >= 3 && LIVE[id].who && LIVE[id].by, id); }
-  assert.ok(LIVE_TEAM.lines.length >= 3);
+  assert.equal(LIVE_TEAM.length, CASES[0].options.length);
+  for (const l of LIVE_TEAM) assert.ok(l.lines.length >= 3 && l.who && l.by);
   assert.deepEqual(tidy(local('global', 'what is happening right now?')).go, { view: 'activity' });
 });
 

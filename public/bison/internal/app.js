@@ -2,7 +2,7 @@
    steps in when asked. Four places: Today, Inbox (the few things that need a person), Work (everything in progress)
    and Results. Each screen opens with the system's own line, typed in, then its content fades in beneath.
    Sample data in data.js; progress is kept in this browser. */
-import { ME, NAV, TOTALS, CASES, FEED, STAGES, DEALS, DEAL, BIZ, QUARTER, KPIS, AUTO, FUNNEL, AT, LIVE, LIVE_TEAM } from './data.js?v=4';
+import { ME, NAV, TOTALS, CASES, FEED, STAGES, DEALS, DEAL, BIZ, QUARTER, KPIS, AUTO, FUNNEL, AT, LIVE, LIVE_TEAM } from './data.js?v=5';
 import { ask as askAgent } from './agent.js?v=2';
 import { mountProto } from '/bison/proto.js?v=1';
 
@@ -71,7 +71,7 @@ function feedRows() { let out = ''; for (let i = 0; i < 5; i++) { const f = FEED
 
 /* ---------- live activity ---------- */
 /* Who is active on a business this minute, if anyone. Red Mesa changes hands once its request has been picked up. */
-function liveOf(id) { return id === 'redmesa' && S.decided.person != null ? LIVE_TEAM : LIVE[id] || null; }
+function liveOf(id) { return id === 'redmesa' && S.decided.person != null ? LIVE_TEAM[S.decided.person] || LIVE_TEAM[0] : LIVE[id] || null; }
 /* The journey as a line of stages, with a marker where this business stands. Shown wherever a business is. */
 function funnel(id) {
   const at = AT[id], live = !!liveOf(id);
@@ -125,7 +125,7 @@ const VIEW = {
     const c = theCase(), d = S.decided[c.id];
     if (d != null) return { say: 'Done. Here is what I did with your decision.', back: 'inbox',
       head: '<p class="kind">' + check + 'Handled</p><h1>' + esc(c.title) + '</h1><p class="fine">' + esc(c.biz) + ' · you chose “' + esc(c.options[d].label) + '”</p>',
-      block: '<ul class="after">' + c.after.map(function (a) { return '<li>' + check + '<span>' + esc(a) + '</span></li>'; }).join('') + '</ul>' +
+      block: '<ul class="after">' + c.options[d].after.map(function (a) { return '<li>' + check + '<span>' + esc(a) + '</span></li>'; }).join('') + '</ul>' +
         '<div class="acts"><button class="btn pri" data-act="go" data-to="inbox">Back to inbox</button></div>' };
     return { say: c.summary, back: 'inbox',
       head: '<p class="kind attn tone-' + c.tone + '">' + esc(c.kind) + '</p><h1>' + esc(c.title) + '</h1><p class="fine">' + esc(c.biz) + ' · waiting ' + c.wait + '</p>',
