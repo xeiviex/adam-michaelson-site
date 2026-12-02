@@ -5,6 +5,7 @@
 import { BUSINESS, SITE, PREQUAL, SMS, INVOICING, BANK, EQUIPMENT, MIN_DEAL, PREFS, OFFERS, QUICKPAY, CLOSING_DOCS, SPECIALIST, STAGES, TURNS, ANSWERS } from './data.js?v=2';
 import { quote, balanceAfter, clamp, recommend } from './calc.js?v=2';
 import { mountProto } from '/bison/proto.js?v=1';
+import { celebrate } from '/bison/fx.js?v=1';
 
 const KEY = 'bison-customer-v2';
 const PAID = 6;
@@ -161,9 +162,15 @@ const VIEW = {
   },
   funding: function () {
     const p = picked(), steps = ['Agreement signed', p.offer.lender + ' final review', 'Money sent to ' + esc(S.equip.vendor)];
-    return { say: S.funded === 2 ? 'You’re funded. ' + money(p.amount) + ' is on its way to ' + S.equip.vendor + '.' : 'Signed. I’ve sent everything to ' + p.offer.lender + ' and I’ll text you the moment it funds.', done: 'Funded: ' + money(p.amount) + ' sent to ' + esc(S.equip.vendor),
-      block: '<ol class="track">' + steps.map(function (s, i) { const st = S.funded === 2 || i < S.funded ? 'done' : i === S.funded ? 'now' : ''; return '<li class="' + st + '"><span>' + (st === 'done' ? check : '') + '</span>' + s + '</li>'; }).join('') + '</ol>' +
-        (S.funded === 2 ? '<p class="fine">Your first payment of ' + money(p.q.payment) + ' is due January 15 and will come from your account ending ' + BANK.mask + '.</p><div class="acts"><button class="btn pri" data-act="next">Go to my account</button></div>' : '') };
+    if (S.funded < 2) return { say: 'Signed. I’ve sent everything to ' + p.offer.lender + ' and I’ll text you the moment it funds.', done: '',
+      block: '<ol class="track">' + steps.map(function (s, i) { const st = i < S.funded ? 'done' : i === S.funded ? 'now' : ''; return '<li class="' + st + '"><span>' + (st === 'done' ? check : '') + '</span>' + s + '</li>'; }).join('') + '</ol>' };
+    /* The one screen in the journey that looks like nothing else: the moment the money moves. */
+    return { say: 'Congratulations, ' + BUSINESS.first + '. It’s done.', done: 'Funded: ' + money(p.amount) + ' sent to ' + esc(S.equip.vendor),
+      block: '<section class="funded"><span class="funded-seal">' + check + '</span><p class="funded-k">You’re funded</p>' +
+        '<p class="funded-amt" id="fundAmt" data-to="' + p.amount + '">' + money(p.amount) + '</p><p class="funded-to">is on its way to <b>' + esc(S.equip.vendor) + '</b></p>' +
+        '<ul class="funded-steps">' + steps.map(function (s) { return '<li>' + check + s + '</li>'; }).join('') + '</ul>' +
+        '<dl class="funded-rows"><div><dt>Lender</dt><dd>' + p.offer.lender + '</dd></div><div><dt>Term</dt><dd>' + p.term + ' months</dd></div><div><dt>Payment</dt><dd>' + money(p.q.payment) + ' a month</dd></div><div><dt>First payment</dt><dd>January 15</dd></div></dl>' +
+        '<button class="btn light" data-act="next">Go to my account</button><p class="funded-fine">Payments come from your account ending ' + BANK.mask + ', automatically.</p></section>' };
   },
   account: function () {
     const p = picked(), bal = balanceAfter(p.amount, p.q.rate, p.term, PAID), paid = Math.round((1 - bal / p.amount) * 100);
@@ -209,7 +216,8 @@ function render(arrive) {
   }
   if (arrive !== false) glide(arrive === true);
   if (cur.id === 'working') later(runWorking, reduced() ? 0 : 950); // once the line has typed and the block is showing
-  if (cur.id === 'funding' && S.funded < 2) later(function () { S.funded += 1; save(); typed.delete('funding'); render(false); }, 2300);
+  if (cur.id === 'funding' && S.funded < 2) later(function () { S.funded += 1; save(); if (S.funded === 2) typed.delete('funding'); render(S.funded === 2 ? 'jump' : false); }, 2300);
+  if (cur.id === 'funding' && S.funded === 2 && fresh1) later(cheer, reduced() ? 0 : 1250);
 }
 /* Bring the new turn to its resting place under the header. The page is scrolled there at once and the conversation
    is slid from where it was, so the movement is one even glide that this code controls, not the browser's scroll. */
@@ -241,6 +249,14 @@ function runWorking() {
   later(function () { advance(); }, 4700);
 }
 /* The finished turn fades, then folds to its one-line summary as the next turn glides up into place. */
+/* Funded: the amount counts up while confetti and fireworks go off, once. */
+function cheer() {
+  const n = $('fundAmt'); if (!n) return;
+  celebrate();
+  if (reduced()) return;
+  const to = +n.dataset.to, t0 = performance.now(), dur = 1500;
+  (function tick(t) { if (!n.isConnected) return; const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); n.textContent = money(Math.round(to * e / 1000) * 1000); if (k < 1) requestAnimationFrame(tick); else n.textContent = money(to); })(t0);
+}
 function advance() {
   const step = function () { S.turn = Math.min(TURNS.length - 1, S.turn + 1); save(); render(true); };
   const old = $('turn');
@@ -349,7 +365,7 @@ function nextStep() {
   }
   if (id === 'docs') return CLOSING_DOCS.every(function (d) { return d.have || S.docs[d.id]; }) ? { tap: '#block .btn.pri', read: 1800 } : { tap: '.docs [data-act=doc]', read: Object.keys(S.docs).length ? 1400 : 4200 };
   if (id === 'sign') return { tap: '[data-act=sign]', read: 5200 };
-  if (id === 'funding') return S.funded === 2 ? { tap: '#block .btn.pri', read: 4200 } : { wait: 200 };
+  if (id === 'funding') return S.funded === 2 ? { tap: '.funded .btn', read: 7500 } : { wait: 200 };
   if (id === 'account') {
     const bump = function () { t.acct += 1; save(); }, open = $('chat').classList.contains('open');
     if (t.acct === 0) return open ? { type: '#askInput', text: 'Can I get a payoff quote?', read: 900, after: bump } : { tap: '#askBtn', read: 5200 };
