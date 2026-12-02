@@ -124,17 +124,16 @@ const VIEW = {
   },
   case: function () {
     const c = theCase(), d = S.decided[c.id];
-    if (d != null) return { say: 'Done. Here is what I did with your decision.', back: 'inbox',
-      head: '<p class="kind">' + check + 'Handled</p><h1>' + esc(c.title) + '</h1><p class="fine">' + esc(c.biz) + ' · you chose “' + esc(c.options[d].label) + '”</p>',
-      block: '<ul class="after">' + c.options[d].after.map(function (a) { return '<li>' + check + '<span>' + esc(a) + '</span></li>'; }).join('') + '</ul>' +
-        '<div class="acts"><button class="btn pri" data-act="go" data-to="inbox">Back to inbox</button></div>' };
-    return { say: c.summary, back: 'inbox',
-      head: '<p class="kind attn tone-' + c.tone + '">' + esc(c.kind) + '</p><h1>' + esc(c.title) + '</h1><p class="fine">' + esc(c.biz) + ' · waiting ' + c.wait + '</p>',
-      block: '<div class="whybox tone-' + c.tone + '"><b>Why this needs you</b><p>' + esc(c.why) + '</p></div>' +
-        '<section><h2>What I’m going on</h2><dl class="facts">' + c.facts.map(function (f) { return '<div><dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd><em>' + esc(f[2]) + '</em></div>'; }).join('') + '</dl></section>' +
-        '<section><h2>Your decision</h2><div class="opts" role="radiogroup" aria-label="Your decision">' + c.options.map(function (o, i) {
-          return '<button class="opt" role="radio" aria-checked="' + (S.opt === i) + '" data-act="opt" data-opt="' + i + '"><span class="radio"></span><span><b>' + esc(o.label) + '</b>' + (i === c.rec ? '<i class="rec">' + SPARK + 'What I’d do</i>' : '') + '<em>' + esc(o.then) + '</em></span></button>';
-        }).join('') + '</div><div class="acts"><button class="btn pri" id="confirm" data-act="decide"' + (S.opt == null ? ' disabled' : '') + '>' + (S.opt == null ? 'Choose one to continue' : 'Confirm: ' + esc(c.options[S.opt].label)) + '</button></div></section>' };
+    const done = d != null, afterList = function () { return '<ul class="after">' + c.options[d].after.map(function (a) { return '<li>' + check + '<span>' + esc(a) + '</span></li>'; }).join('') + '</ul>'; };
+    /* Once decided, the same screen stays as a record: what the case was, what was chosen, what the system did. */
+    return { say: done ? 'You chose “' + c.options[d].label + '”. Here is the case as it stood, and what I did after.' : c.summary, back: 'inbox',
+      head: (done ? '<p class="kind">' + check + 'Handled</p>' : '<p class="kind attn tone-' + c.tone + '">' + esc(c.kind) + '</p>') + '<h1>' + esc(c.title) + '</h1><p class="fine">' + esc(c.biz) + (done ? '' : ' · waiting ' + c.wait) + '</p>',
+      block: (done ? '<section><h2>What I did</h2>' + afterList() + '</section><section><h2>Summary</h2><p class="sum">' + esc(c.summary) + '</p></section>' : '') +
+        '<div class="whybox tone-' + c.tone + '"><b>Why this ' + (done ? 'needed' : 'needs') + ' you</b><p>' + esc(c.why) + '</p></div>' +
+        '<section><h2>' + (done ? 'What I went on' : 'What I’m going on') + '</h2><dl class="facts">' + c.facts.map(function (f) { return '<div><dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd><em>' + esc(f[2]) + '</em></div>'; }).join('') + '</dl></section>' +
+        '<section><h2>Your decision</h2><div class="opts' + (done ? ' locked' : '') + '" role="radiogroup" aria-label="Your decision">' + c.options.map(function (o, i) {
+          return '<button class="opt" role="radio" aria-checked="' + ((done ? d : S.opt) === i) + '"' + (done ? ' disabled' : ' data-act="opt" data-opt="' + i + '"') + '><span class="radio"></span><span><b>' + esc(o.label) + '</b>' + (i === c.rec ? '<i class="rec">' + SPARK + 'What I’d do</i>' : '') + '<em>' + esc(o.then) + '</em></span></button>';
+        }).join('') + '</div><div class="acts">' + (done ? '<button class="btn pri" data-act="go" data-to="inbox">Back to inbox</button>' : '<button class="btn pri" id="confirm" data-act="decide"' + (S.opt == null ? ' disabled' : '') + '>' + (S.opt == null ? 'Choose one to continue' : 'Confirm: ' + esc(c.options[S.opt].label)) + '</button>') + '</div></section>' };
   },
   activity: function () {
     const rows = DEALS.slice().sort(function (a, b) { return (liveOf(b.id) ? 1 : 0) - (liveOf(a.id) ? 1 : 0); }), n = rows.filter(function (d) { return liveOf(d.id); }).length;
@@ -298,8 +297,12 @@ const ACTS = {
   decide: function (d, el) {
     if (S.opt == null) return;
     busy = true; el.classList.add('chosen');
-    later(function () { S.decided[S.caseId] = S.opt; S.opt = null; save(); render(); }, reduced() ? 0 : 520);
+    /* A finished task does not get a screen of its own: back to the inbox, with a note of what was done. */
+    later(function () { const id = S.caseId; S.decided[id] = S.opt; S.opt = null; S.caseId = null; S.view = 'inbox'; save(); render(); showDone(id); }, reduced() ? 0 : 520);
   },
+  donex: hideDone, doneclose: closeBox,
+  donemore: function (d) { openBox(d.case); },
+  donecase: function (d) { closeBox(); S.caseId = d.case; S.opt = null; go('case'); },
   remdone: function (d) { const r = S.reminders[+d.rem]; if (!r) return; r.done = !r.done; save(); render(true); },
   filter: function (d) { S.filter = d.filter; if (S.restate.work) { delete S.restate.work; typed.delete('work'); } save(); render(true); },
   deal: function (d) { S.dealId = d.deal; S.tab = 'activity'; go('deal'); },
@@ -316,6 +319,29 @@ const ACTS = {
     a.download = b.title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.csv'; a.click(); toast('Downloaded ' + a.download);
   }
 };
+/* ---------- a task was finished: a note at the bottom right, and the fuller account behind it ---------- */
+function hideDone() { const t = $('done'); clearTimeout(showDone.t); t.classList.remove('show'); setTimeout(function () { if (!t.classList.contains('show')) t.hidden = true; }, 260); }
+function showDone(id) {
+  const c = CASES.find(function (x) { return x.id === id; }), d = S.decided[id], t = $('done'); if (!c || d == null) return;
+  t.innerHTML = '<span class="dk">' + check + '</span><div class="dt"><b>Done: ' + esc(c.title) + '</b><p>' + esc(c.biz) + ' · you chose “' + esc(c.options[d].label) + '”</p>' +
+    '<button class="dmore" id="doneMore" data-act="donemore" data-case="' + id + '">See what I did</button></div><button class="xbtn" data-act="donex" aria-label="Dismiss">' + XI + '</button><i class="dbar"></i>';
+  t.hidden = false; void t.offsetWidth; t.classList.add('show');
+  const arm = function (ms) { clearTimeout(showDone.t); showDone.t = setTimeout(hideDone, ms); };
+  t.onmouseenter = function () { clearTimeout(showDone.t); t.classList.add('held'); }; t.onmouseleave = function () { t.classList.remove('held'); arm(4000); };
+  arm(10000);
+}
+function closeBox() { const b = $('doneBox'); b.hidden = true; b.innerHTML = ''; }
+function openBox(id) {
+  const c = CASES.find(function (x) { return x.id === id; }), d = S.decided[id], b = $('doneBox'); if (!c || d == null) return;
+  hideDone();
+  b.innerHTML = '<div class="dcard" role="dialog" aria-modal="true" aria-labelledby="doneTitle"><button class="xbtn" id="doneClose" data-act="doneclose" aria-label="Close">' + XI + '</button>' +
+    '<p class="kind">' + check + 'Handled</p><h2 id="doneTitle">' + esc(c.title) + '</h2><p class="fine">' + esc(c.biz) + ' · you chose “' + esc(c.options[d].label) + '”</p>' +
+    '<h3>What I did</h3><ul class="after">' + c.options[d].after.map(function (a) { return '<li>' + check + '<span>' + esc(a) + '</span></li>'; }).join('') + '</ul>' +
+    '<div class="acts"><button class="btn" data-act="donecase" data-case="' + id + '">Task details</button><button class="btn pri" data-act="doneclose">Close</button></div></div>';
+  b.hidden = false; $('doneClose').focus({ preventScroll: true });
+}
+document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !$('doneBox').hidden) closeBox(); });
+$('doneBox').addEventListener('click', function (ev) { if (ev.target === ev.currentTarget) closeBox(); });
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove('show'); }, 3400); }
 document.addEventListener('click', function (ev) {
   const b = ev.target.closest('[data-act]');
@@ -342,7 +368,7 @@ function nextStep() {
   const askFor = function (text, n, read) { return $('ask').value === text ? { tap: '#askSend', read: 600, after: function () { t.ask = n; save(); } } : (scripted = true, { type: '#ask', text: text, read: read }); };
   if (S.talk.on) return t.ask === 2 ? askFor(SAY.target, 3, 9000) : { end: true, read: 6000 };
   const handle = function (id) {
-    if (D[id] != null) return { tap: '#block [data-to=inbox]', read: 6000 };
+    if (D[id] != null) return { tap: '[data-nav=inbox]', read: 5000 };
     if (S.opt == null) return { tap: '[data-opt="' + CASES.find(function (c) { return c.id === id; }).rec + '"]', read: 9000 };
     return { tap: '#confirm', read: 2400 };
   };
@@ -358,6 +384,9 @@ function nextStep() {
     return { tap: '[data-dive=llano]', read: 8000, after: function () { t.act = 2; save(); } };
   }
   if (S.view === 'case') return handle(S.caseId);
+  /* after the first decision, open the note about it once, read it, and close it */
+  if (S.view === 'inbox' && D.person != null && !t.done) return $('doneMore') && $('done').classList.contains('show') ? { tap: '#doneMore', read: 3600, after: function () { t.done = 1; save(); } } : (t.done = 2, { wait: 200 });
+  if (S.view === 'inbox' && t.done === 1) return !$('doneBox').hidden ? { tap: '#doneClose', read: 7500, after: function () { t.done = 2; save(); } } : (t.done = 2, { wait: 200 });
   if (S.view === 'inbox') return D.person == null ? { tap: '[data-case=person]', read: 3000 } : D.milestone == null ? { tap: '[data-case=milestone]', read: 3600 } : t.ask < 1 ? askFor(SAY.slow, 1, 3600) : { tap: '[data-nav=work]', read: 3000 };
   if (S.view === 'work') {
     if (t.work === 0) return { tap: '[data-filter=all]', read: 7500, after: function () { t.work = 1; save(); } };
@@ -379,8 +408,8 @@ render();
 mountProto({
   intro: 'A walkthrough of the Bison internal portal, where the system does the work and a person steps in only when asked.',
   jumps: NAV.map(function (x) { return { id: x.id, label: x.name }; }),
-  jump: function (id) { S = fresh(); typed = new Set(); busy = false; S.view = id; save(); render(); },
-  restart: function () { S = fresh(); typed = new Set(); busy = false; save(); render(); },
+  jump: function (id) { hideDone(); closeBox(); S = fresh(); typed = new Set(); busy = false; S.view = id; save(); render(); },
+  restart: function () { hideDone(); closeBox(); S = fresh(); typed = new Set(); busy = false; save(); render(); },
   next: nextStep,
   end: { title: 'That’s the end of the walkthrough', body: 'You have seen the system run every deal, a person step in twice, and the system answer in a thread, take you to a screen, and build a report when asked.' }
 });
