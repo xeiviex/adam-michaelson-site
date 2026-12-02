@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="/bison/brand.css?v=4">
-<link rel="stylesheet" href="/bison/internal/internal.css?v=3">
+<link rel="stylesheet" href="/bison/internal/internal.css?v=5">
 <link rel="stylesheet" href="/bison/proto.css?v=1">
 <link rel="icon" href="/favicon.ico" sizes="any">
 </head>
@@ -18,6 +18,12 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <p class="brand"><img src="/bison/img/bison-logo.png" alt="Bison" width="98" height="36"><span>Team</span></p>
+  <form class="ask" id="askForm" role="search">
+    <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.6L19.5 10.500l-5.600 1.900L12 18l-1.900-5.600L4.500 10.500l5.600-1.900z"/></svg>
+    <span class="ask-in"><input id="ask" autocomplete="off" aria-label="Ask the system anything"><span class="ask-hint" id="askHint" aria-hidden="true">Ask anything</span></span>
+    <button type="button" class="ask-back" id="askBack" data-act="talkback" hidden></button>
+    <button type="submit" id="askSend" aria-label="Send" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4M5 9l5-5 5 5"/></svg></button>
+  </form>
   <p class="who" id="me"></p>
 </header>
 <div class="lt">
@@ -26,6 +32,6 @@
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
 <noscript><p style="padding:24px">This prototype needs JavaScript.</p></noscript>
-<script type="module" src="/bison/internal/app.js?v=2"></script>
+<script type="module" src="/bison/internal/app.js?v=3"></script>
 </body>
 </html>

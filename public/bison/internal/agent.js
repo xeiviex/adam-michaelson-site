@@ -1,0 +1,93 @@
+/* The assistant behind the internal portal's conversations.
+   ask(scope, where, messages) asks the live agent (/api/bison-agent) and, if that cannot be reached or answers
+   badly, falls back to local(), a rule-based stand-in that gives the same shape of answer from the sample data.
+   Either way the answer is { say, go?, blocks? }:
+     say     what the system says, in the first person
+     go      where to take the person: { view: 'today' | 'inbox' | 'work' | 'results' | 'case' | 'deal',
+             filter? (work: 'all' | 'slow' | 'you' | a stage), case? (a case id), tab? ('activity' | 'business') }
+     blocks  things drawn under the answer:
+             { type: 'report', title, columns: [..], rows: [[..]] }
+             { type: 'chart', title, bars: [{ label, value, show }] }
+             { type: 'setting', title, from, to, effect } */
+import { TOTALS, CASES, DEALS, STAGES, DEAL, KPIS, AUTO } from './data.js';
+
+const VIEWS = ['today', 'inbox', 'work', 'results', 'case', 'deal'];
+const str = function (v, n) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n); };
+
+/* Keep only what the portal knows how to show, whoever produced it. */
+export function tidy(o) {
+  if (!o || typeof o !== 'object') return null;
+  const out = { say: str(o.say, 900) };
+  if (!out.say) return null;
+  const g = o.go;
+  if (g && VIEWS.includes(g.view)) {
+    out.go = { view: g.view };
+    if (g.view === 'work') out.go.filter = ['all', 'slow', 'you'].concat(STAGES).includes(g.filter) ? g.filter : 'all';
+    if (g.view === 'case') { if (!CASES.some(function (c) { return c.id === g.case; })) delete out.go; else out.go.case = g.case; }
+    if (g.view === 'deal') out.go.tab = g.tab === 'business' ? 'business' : 'activity';
+  }
+  out.blocks = (Array.isArray(o.blocks) ? o.blocks : []).slice(0, 3).map(function (b) {
+    if (!b) return null;
+    if (b.type === 'report' && Array.isArray(b.columns) && Array.isArray(b.rows)) return { type: 'report', title: str(b.title, 90), columns: b.columns.slice(0, 7).map(function (c) { return str(c, 40); }), rows: b.rows.slice(0, 40).map(function (r) { return (Array.isArray(r) ? r : []).slice(0, 7).map(function (c) { return str(c, 90); }); }) };
+    if (b.type === 'chart' && Array.isArray(b.bars)) return { type: 'chart', title: str(b.title, 90), bars: b.bars.slice(0, 12).map(function (x) { return { label: str(x && x.label, 40), value: Math.max(0, +(x && x.value) || 0), show: str(x && (x.show != null ? x.show : x.value), 20) }; }) };
+    if (b.type === 'setting') return { type: 'setting', title: str(b.title, 90), from: str(b.from, 60), to: str(b.to, 60), effect: str(b.effect, 200) };
+    return null;
+  }).filter(Boolean);
+  return out;
+}
+
+const dealRows = function (list) { return list.map(function (d) { return [d.biz, d.what, d.amount, d.stage, d.now, d.age]; }); };
+const DEAL_COLS = ['Business', 'Product', 'Amount', 'Stage', 'What I’m doing', 'In this state'];
+
+/* A stand-in for the live agent: the same answers, from rules. */
+export function local(scope, text) {
+  const t = text.toLowerCase(), c = scope.indexOf('case-') === 0 ? CASES.find(function (x) { return 'case-' + x.id === scope; }) : null;
+  if (c) {
+    if (/why/.test(t)) return { say: c.why };
+    if (/recommend|would you|should i|what do you/.test(t)) return { say: 'I’d choose “' + c.options[c.rec].label + '”. ' + c.options[c.rec].then };
+    if (/sure|confiden|risk|wrong/.test(t)) return { say: 'I’m going on ' + c.facts.length + ' facts, each shown below with its source. If one of them looks wrong to you, tell me which and I’ll check it again before you decide.' };
+  }
+  if (scope === 'deal') {
+    if (/red river|left out|excluded/.test(t)) return { say: 'Red River Leasing won’t lend where one customer is more than 25% of invoices. Red Mesa’s largest is 31%, so I left it out and matched the other three.' };
+    if (/caprock|recommend/.test(t)) return { say: 'Dana said lowest total cost mattered most, then no personal guarantee. Caprock Bank costs $8,571 less than the next offer. It does ask for a guarantee, and I told her that Ironline Capital doesn’t but costs $46,467 more.' };
+  }
+  if (scope === 'today' && /first|start|priorit|order|begin/.test(t)) return { say: 'Dana. She has waited two minutes and is in the middle of choosing, so a short call is worth the most. The $3.4M approval is next: everything has passed and it only needs your sign-off. The fraud review and the price mismatch can wait; both are safely on hold.' };
+
+  if (/(raise|lower|change|set|increase|decrease).*(limit|threshold|rule)|configure|approval limit/.test(t)) {
+    const m = text.match(/\$?\s?([\d.,]+)\s?(m|million)?/i); let to = '$3,000,000';
+    if (m) { const n = parseFloat(m[1].replace(/,/g, '')) * (m[2] ? 1e6 : 1); if (n >= 100000) to = '$' + Math.round(n).toLocaleString('en-US'); }
+    return { say: 'I can do that. Here is the change, and what it would have meant this quarter. Nothing changes until you apply it.', blocks: [{ type: 'setting', title: 'Final human check before unsecured funding', from: 'Above $2,500,000', to: 'Above ' + to, effect: 'Three of the nine approvals sent to a person this quarter would have gone straight through. Applies to new deals only.' }] };
+  }
+  if (/slow|stuck|late|behind|taking too long/.test(t)) return { say: 'You asked which deals are slower than normal. One is: Tejas Coil Services has waited 6 days for proof of insurance, against a usual 2. I’ve sent three reminders and will bring it to you on day 8.', go: { view: 'work', filter: 'slow' } };
+  if (/need(s)? (me|you|a person)|inbox|waiting (on|for) me|my queue/.test(t)) return { say: 'Here is what needs a person right now.', go: { view: 'inbox' } };
+  if (/fraud/.test(t)) return { say: 'This is the one fraud review open today.', go: { view: 'case', case: 'fraud' } };
+  if (/dana|red mesa/.test(t)) return { say: 'Here is everything I’ve done on Red Mesa Well Services, step by step.', go: { view: 'deal', tab: 'activity' } };
+  if (/report|export|download|spreadsheet|table|summar/.test(t)) {
+    const rows = STAGES.map(function (s) { const l = DEALS.filter(function (d) { return d.stage === s; }); return [s, String(l.length), l.map(function (d) { return d.biz; }).join(', '), String(l.filter(function (d) { return d.needs; }).length)]; });
+    return { say: 'Here is a report of the deals on screen by stage. You can download it, or tell me how to change it.', blocks: [{ type: 'report', title: 'Deals in progress by stage', columns: ['Stage', 'Deals', 'Businesses', 'Waiting on a person'], rows: rows }, { type: 'chart', title: 'Deals by stage', bars: rows.map(function (r) { return { label: r[0], value: +r[1], show: r[1] }; }) }] };
+  }
+  const stage = STAGES.find(function (s) { return t.indexOf(s.toLowerCase()) >= 0; });
+  if (stage && /deal|show|find|which|what|list/.test(t)) return { say: 'You asked for deals in ' + stage.toLowerCase() + '. There ' + (DEALS.filter(function (d) { return d.stage === stage; }).length === 1 ? 'is one' : 'are ' + DEALS.filter(function (d) { return d.stage === stage; }).length) + ' on screen.', go: { view: 'work', filter: stage } };
+  if (/target|kpi|quarter|how are we|performance|results|doing/.test(t)) return { say: 'You asked how we’re doing against target. Five of the six are ahead; offer coverage is two points short at 58%. And ' + TOTALS.noTouch + '% of deals needed no one at Bison.', go: { view: 'results' } };
+  if (/find|show|list|which|deals?/.test(t)) {
+    const hit = DEALS.filter(function (d) { return t.indexOf(d.what.toLowerCase()) >= 0 || t.indexOf(d.biz.toLowerCase().split(' ')[0]) >= 0; });
+    if (hit.length) return { say: 'I found ' + hit.length + (hit.length === 1 ? ' deal.' : ' deals.'), blocks: [{ type: 'report', title: 'Deals found', columns: DEAL_COLS, rows: dealRows(hit) }] };
+    return { say: 'Here is everything in progress.', go: { view: 'work', filter: 'all' } };
+  }
+  return { say: 'I can find deals, build a report you can download, take you to anything in the portal, or change a rule. Try “which deals are slower than normal”, “create a report of deals by stage” or “raise the approval limit to $3,000,000”.' };
+}
+
+/* Ask the live agent; fall back to the local stand-in. `offline` skips the live agent (auto-play, tests). */
+export async function ask(scope, where, messages, offline) {
+  const last = messages[messages.length - 1].content;
+  if (!offline) {
+    try {
+      const ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, 20000);
+      const res = await fetch('/api/bison-agent', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ scope: scope, where: where, messages: messages.slice(-12) }), signal: ctl.signal });
+      clearTimeout(timer);
+      if (res.ok) { const out = tidy(await res.json()); if (out) return out; }
+    } catch (e) { /* not reachable: use the stand-in */ }
+  }
+  return tidy(local(scope, last));
+}
+export const facts = function () { return { totals: TOTALS, cases: CASES, deals: DEALS, stages: STAGES, deal_in_detail: DEAL, kpis: KPIS, automation: AUTO }; };

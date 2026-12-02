@@ -32,3 +32,27 @@ test('bison internal: the headline figures agree with each other', function () {
   assert.equal(NAV.length, 4);
   for (const v of BIZ.values) assert.equal(v.length, 4, 'each fact needs a source and a date');
 });
+
+import { local, tidy } from '../public/bison/internal/agent.js';
+
+test('bison internal: the offline agent answers in the shape the portal can show', function () {
+  const go = function (scope, q) { return tidy(local(scope, q)); };
+  assert.deepEqual(go('global', 'Which deals are slower than normal?').go, { view: 'work', filter: 'slow' });
+  assert.deepEqual(go('global', 'How are we doing against target this quarter?').go, { view: 'results' });
+  const rep = go('global', 'Create a report of deals by stage');
+  assert.equal(rep.go, undefined);
+  assert.equal(rep.blocks[0].type, 'report');
+  assert.equal(rep.blocks[0].rows.length, STAGES.length);
+  assert.equal(rep.blocks[0].rows.reduce(function (a, r) { return a + +r[1]; }, 0), DEALS.length);
+  assert.equal(go('global', 'Raise the approval limit to $3.5 million').blocks[0].to, 'Above $3,500,000');
+  assert.match(go('case-fraud', 'why?').say, /71/);
+  assert.ok(go('global', 'hello').say.length > 20);
+});
+
+test('bison internal: answers from any agent are trimmed to what the portal knows', function () {
+  assert.equal(tidy({ say: '' }), null);
+  assert.equal(tidy({ say: 'x', go: { view: 'admin' } }).go, undefined);
+  assert.equal(tidy({ say: 'x', go: { view: 'case', case: 'nope' } }).go, undefined);
+  assert.equal(tidy({ say: 'x', go: { view: 'work', filter: 'DROP' } }).go.filter, 'all');
+  assert.equal(tidy({ say: 'x', blocks: [{ type: 'script' }, { type: 'report', columns: ['a'], rows: [['1']] }] }).blocks.length, 1);
+});
