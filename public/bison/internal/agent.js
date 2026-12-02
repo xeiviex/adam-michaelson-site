@@ -82,7 +82,8 @@ export function local(scope, text) {
   if (/report|export|download|spreadsheet|table|summar|chart|graph|pie|donut|visual/.test(t)) {
     const kind = /pie/.test(t) ? 'pie' : /donut|doughnut/.test(t) ? 'donut' : /column|vertical/.test(t) ? 'column' : /line|trend/.test(t) ? 'line' : 'bar';
     const rows = STAGES.map(function (s) { const l = DEALS.filter(function (d) { return d.stage === s; }); return [s, String(l.length), l.map(function (d) { return d.biz; }).join(', '), String(l.filter(function (d) { return d.needs; }).length)]; });
-    return { say: 'Here is a report of the deals on screen by stage. You can download it, or tell me how to change it.', blocks: [{ type: 'report', title: 'Deals in progress by stage', columns: ['Stage', 'Deals', 'Businesses', 'Waiting on a person'], rows: rows }, { type: 'chart', kind: kind, title: 'Deals by stage', bars: rows.map(function (r) { return { label: r[0], value: +r[1], show: r[1] }; }) }] };
+    const rep = { type: 'report', title: 'Deals in progress by stage', columns: ['Stage', 'Deals', 'Businesses', 'Waiting on a person'], rows: rows }, pic = { type: 'chart', kind: kind, title: 'Deals by stage', bars: rows.map(function (r) { return { label: r[0], value: +r[1], show: r[1] }; }) };
+    return { say: 'Here is a report of the deals on screen by stage. You can download it, or tell me how to change it.', blocks: kind === 'bar' ? [rep, pic] : [pic, rep] };
   }
   const stage = STAGES.find(function (s) { return t.indexOf(s.toLowerCase()) >= 0; });
   if (stage && /deal|show|find|which|what|list/.test(t)) return { say: 'You asked for deals in ' + stage.toLowerCase() + '. There ' + (DEALS.filter(function (d) { return d.stage === stage; }).length === 1 ? 'is one' : 'are ' + DEALS.filter(function (d) { return d.stage === stage; }).length) + ' on screen.', go: { view: 'work', filter: stage } };

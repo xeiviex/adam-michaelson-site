@@ -67,7 +67,9 @@ function remRow(r, i) {
     '<span class="tb"><b>Follow up with ' + esc(r.biz) + '</b><span class="sub"><i class="tag">Reminder</i>You asked for this</span></span>' +
     (r.done ? '<span class="tw">Done</span>' : '<span class="tw">' + esc(r.when) + '</span><span class="tgo">Mark done</span>') + '</button></li>';
 }
-function remRows() { return S.reminders.map(remRow).join(''); }
+/* Open reminders sit under the open cases; finished ones move to the handled list. */
+function remRows(done) { return S.reminders.map(function (r, i) { return !!r.done === !!done ? remRow(r, i) : ''; }).join(''); }
+function remOpen() { return S.reminders.filter(function (r) { return !r.done; }).length; }
 function feedRows() { let out = ''; for (let i = 0; i < 5; i++) { const f = FEED[(feedAt - i + FEED.length * 9) % FEED.length]; out += '<li' + (i === 0 ? ' class="new"' : '') + '><span class="pulse"></span><b>' + esc(f[0]) + '</b><span>' + esc(f[1]) + '</span><time>' + (i === 0 ? 'now' : i + ' min') + '</time></li>'; } return out; }
 
 /* ---------- live activity ---------- */
@@ -114,13 +116,13 @@ const VIEW = {
     const n = open().length;
     return { say: 'Good morning, ' + ME.first + '. I’m working ' + TOTALS.deals + ' deals. ' + (n ? plural(n, 'needs', 'need') + ' you; the rest are moving on their own.' : 'Nothing needs you right now.'),
       block: '<dl class="heads"><div><dt>Deals in progress</dt><dd>' + TOTALS.deals + '</dd></div><div><dt>Moving without a person</dt><dd>' + TOTALS.noTouch + '%</dd></div><div><dt>Application to offers, typical</dt><dd>' + TOTALS.minutes + ' min</dd></div></dl>' +
-        '<section><h2>' + (n ? 'Needs you' : 'Nothing needs you') + '</h2>' + (n || S.reminders.length ? '<ul class="rows">' + open().map(caseRow).join('') + remRows() + '</ul>' : '<p class="fine">I’ll bring you in when a customer asks for a person, a risk needs judgment, or a rule calls for a final check.</p>') + '</section>' +
+        '<section><h2>' + (n ? 'Needs you' : 'Nothing needs you') + '</h2>' + (n || remOpen() ? '<ul class="rows">' + open().map(caseRow).join('') + remRows(false) + '</ul>' : '<p class="fine">I’ll bring you in when a customer asks for a person, a risk needs judgment, or a rule calls for a final check.</p>') + '</section>' +
         '<section><div class="h2row"><h2>Happening now</h2><button class="more" data-act="go" data-to="activity">All activity ›</button></div><ul class="feed" id="feed">' + feedRows() + '</ul></section>' };
   },
   inbox: function () {
     const o = open(), done = CASES.filter(function (c) { return S.decided[c.id] != null; });
     return { say: o.length ? plural(o.length, 'thing needs', 'things need') + ' a person. For each I’ll tell you why, what I’d do, and what happens next.' : 'Your inbox is clear. Everything is back with me.',
-      block: (o.length || S.reminders.length ? '<ul class="rows">' + o.map(caseRow).join('') + remRows() + '</ul>' : '') + (done.length ? '<section><h2>Handled today</h2><ul class="rows">' + done.map(caseRow).join('') + '</ul></section>' : '') };
+      block: (o.length || remOpen() ? '<ul class="rows">' + o.map(caseRow).join('') + remRows(false) + '</ul>' : '') + (done.length || remOpen() < S.reminders.length ? '<section><h2>Handled today</h2><ul class="rows">' + done.map(caseRow).join('') + remRows(true) + '</ul></section>' : '') };
   },
   case: function () {
     const c = theCase(), d = S.decided[c.id];
@@ -397,6 +399,15 @@ function nextStep() {
   if (S.view === 'results' && S.drill == null) return { tap: '[data-drill="0"]', read: 8000 };
   return { end: true, read: 5500 };
 }
+
+/* The content's right edge lines up with the right edge of the ask field, whatever the window width. */
+function fit() {
+  const r = document.documentElement;
+  if (window.innerWidth <= 760) return r.style.removeProperty('--cw');
+  const cs = getComputedStyle(main), left = main.getBoundingClientRect().left + parseFloat(cs.paddingLeft) + 36;
+  r.style.setProperty('--cw', Math.max(480, Math.round($('askForm').getBoundingClientRect().right - left)) + 'px');
+}
+fit(); window.addEventListener('resize', fit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 
 /* Each time the portal opens, the mark in the ask bar comes alive once: a reminder that you can ask or search here. */
 $('askForm').classList.add('hello'); setTimeout(function () { $('askForm').classList.remove('hello'); }, 2600);
