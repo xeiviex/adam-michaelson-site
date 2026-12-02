@@ -49,9 +49,13 @@ function typeInto(node, text, done) {
     node.classList.remove('typing'); node.textContent = text; done();
   })();
 }
+/* A case in a list reads as a task: a ring to tick, what to do, whose it is, how long it has waited. The ring and
+   the tag carry the colour reserved for that kind of case. */
 function caseRow(c) {
   const d = S.decided[c.id] != null;
-  return '<li><button class="row' + (d ? ' done' : ' tone-' + c.tone) + '" data-act="case" data-case="' + c.id + '"><span class="kind' + (d ? '' : ' attn') + '">' + (d ? check + 'Handled' : esc(c.kind)) + '</span><b>' + esc(c.title) + '</b><span class="sub">' + esc(c.biz) + (d ? ' · you chose “' + esc(c.options[S.decided[c.id]].label) + '”' : ' · waiting ' + c.wait) + '</span></button></li>';
+  return '<li><button class="task tone-' + c.tone + (d ? ' done' : '') + '" data-act="case" data-case="' + c.id + '"><span class="tk">' + (d ? check : '') + '</span>' +
+    '<span class="tb"><b>' + esc(c.title) + '</b><span class="sub"><i class="tag">' + esc(c.kind) + '</i>' + esc(c.biz) + (d ? ' · you chose “' + esc(c.options[S.decided[c.id]].label) + '”' : '') + '</span></span>' +
+    (d ? '<span class="tw">Done</span>' : '<span class="tw">waiting ' + c.wait + '</span><span class="tgo">Review ›</span>') + '</button></li>';
 }
 function feedRows() { let out = ''; for (let i = 0; i < 5; i++) { const f = FEED[(feedAt - i + FEED.length * 9) % FEED.length]; out += '<li' + (i === 0 ? ' class="new"' : '') + '><span class="pulse"></span><b>' + esc(f[0]) + '</b><span>' + esc(f[1]) + '</span><time>' + (i === 0 ? 'now' : i + ' min') + '</time></li>'; } return out; }
 
