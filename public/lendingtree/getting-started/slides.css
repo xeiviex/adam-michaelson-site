@@ -177,6 +177,9 @@ svg .a.gy { transform-origin: center bottom; }
 .stage { overflow-x: clip; padding: .2em 0 1.9em; touch-action: pan-y; }
 .ring { display: grid; justify-items: center; --cw: min(46cqw, 62vh); }
 .ring .fr { grid-area: 1 / 1; width: var(--cw); z-index: 1; -webkit-user-drag: none; }
+/* The phone hangs a little below its card. The mask that reveals an arriving card only reaches the card's own box,
+   so the box is extended downward (an invisible border, cancelled by a margin) to keep the phone whole as it turns. */
+.ring .fr { border-bottom: calc(var(--cw) * .07) solid transparent; margin-bottom: calc(var(--cw) * -.07); }
 .ring .fr::after { content: ''; position: absolute; inset: -2% -1% -8%; background: var(--bg); opacity: 0; pointer-events: none; transition: opacity var(--turn) ease; z-index: 3; }
 .ring .fr[data-pos="0"] { transform: translateX(4.5%) scale(1); z-index: 3; }
 .ring .fr[data-pos="1"] { transform: translateX(70%) scale(.72); }
