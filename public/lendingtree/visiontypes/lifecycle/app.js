@@ -7,7 +7,7 @@ import { PROTO, SHELL, LANDING, PATHS, HOME, FLOWS, NOW, parseFund, PATHNAV } fr
 import { ask } from '../shared/agent.js';
 import { away, watchAttention, attentionReset } from '../shared/attention.js?v=2';
 import { fitKeyboard } from '../shared/keyboard.js?v=3';
-import { addOthers } from '../shared/others.js?v=1';
+import { addOthers } from '../shared/others.js?v=2';
 
 /* ---------- small helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
