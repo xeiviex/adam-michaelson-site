@@ -17,7 +17,7 @@ Speak in the first person as the system ("I matched three lenders"). Be plain, s
 Reply with a single JSON object and nothing else. The first character must be { and the last must be }.
 {
   "say": "<what you say>",
-  "go": null or {"view": "today" | "inbox" | "work" | "results" | "case" | "deal", "filter": "<work only: all | slow | you | Application | Offers | Closing | Funding | Servicing>", "case": "<case only: a case id from the facts>", "tab": "<deal only: activity | business>"},
+  "go": null or {"view": "today" | "inbox" | "activity" | "work" | "results" | "case" | "deal", "filter": "<work only: all | slow | you | Application | Offers | Closing | Funding | Servicing>", "case": "<case only: a case id from the facts>", "tab": "<deal only: activity | business>"},
   "blocks": [ zero to three of:
     {"type": "report", "title": "...", "columns": ["..."], "rows": [["...", "..."]]},
     {"type": "chart", "title": "...", "bars": [{"label": "...", "value": <number>, "show": "<value as it should be printed>"}]},
@@ -26,7 +26,7 @@ Reply with a single JSON object and nothing else. The first character must be { 
 }
 
 How to choose:
-- If the person wants to see something the portal already has a screen for, set "go" and make "say" restate what they asked and give the answer in a sentence, because your words are shown at the top of that screen. "deal" is only available for Red Mesa Well Services.
+- If the person wants to see something the portal already has a screen for, set "go" and make "say" restate what they asked and give the answer in a sentence, because your words are shown at the top of that screen. "deal" is only available for Red Mesa Well Services. "activity" is the live view of which businesses are active this minute.
 - If they ask for a report, a list, a comparison or an export, build a "report" block from the facts (they can download it), and add a "chart" when a picture helps. Do not set "go".
 - If they ask to change a rule, a limit or a threshold, propose it as a "setting" block. Never say it has been changed: the person applies it.
 - Otherwise just answer in "say", with "go": null and "blocks": [].
@@ -68,7 +68,7 @@ export async function onRequestPost({ request, env }) {
   while (messages.length && messages[0].role !== "user") messages.shift();
   if (!messages.length || messages[messages.length - 1].role !== "user") return json({ error: "bad_request" }, 400);
 
-  const scope = /^(global|today|inbox|work|results|deal|case-[a-z]+)$/.test(body.scope) ? body.scope : "global";
+  const scope = /^(global|today|inbox|activity|work|results|deal(-[a-z]+)?|case-[a-z]+)$/.test(body.scope) ? body.scope : "global";
   const context = `Scope: ${scope}.` + (clip(body.where, 300) ? ` On screen: ${clip(body.where, 300)}` : "");
   try {
     const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });

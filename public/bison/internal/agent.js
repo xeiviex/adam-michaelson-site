@@ -3,7 +3,7 @@
    badly, falls back to local(), a rule-based stand-in that gives the same shape of answer from the sample data.
    Either way the answer is { say, go?, blocks? }:
      say     what the system says, in the first person
-     go      where to take the person: { view: 'today' | 'inbox' | 'work' | 'results' | 'case' | 'deal',
+     go      where to take the person: { view: 'today' | 'inbox' | 'activity' | 'work' | 'results' | 'case' | 'deal',
              filter? (work: 'all' | 'slow' | 'you' | a stage), case? (a case id), tab? ('activity' | 'business') }
      blocks  things drawn under the answer:
              { type: 'report', title, columns: [..], rows: [[..]] }
@@ -11,7 +11,7 @@
              { type: 'setting', title, from, to, effect } */
 import { TOTALS, CASES, DEALS, STAGES, DEAL, KPIS, AUTO } from './data.js';
 
-const VIEWS = ['today', 'inbox', 'work', 'results', 'case', 'deal'];
+const VIEWS = ['today', 'inbox', 'activity', 'work', 'results', 'case', 'deal'];
 const str = function (v, n) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n); };
 
 /* Keep only what the portal knows how to show, whoever produced it. */
@@ -47,6 +47,7 @@ export function local(scope, text) {
     if (/recommend|would you|should i|what do you/.test(t)) return { say: 'I’d choose “' + c.options[c.rec].label + '”. ' + c.options[c.rec].then };
     if (/sure|confiden|risk|wrong/.test(t)) return { say: 'I’m going on ' + c.facts.length + ' facts, each shown below with its source. If one of them looks wrong to you, tell me which and I’ll check it again before you decide.' };
   }
+  if (/^deal-/.test(scope)) { const d = DEALS.find(function (x) { return 'deal-' + x.id === scope; }); if (d && /next|happen|now|doing|status|where/.test(t)) return { say: d.biz + ': ' + d.now.charAt(0).toLowerCase() + d.now.slice(1) + '. Next, I will ' + d.next.charAt(0).toLowerCase() + d.next.slice(1) + '.' }; }
   if (scope === 'deal') {
     if (/red river|left out|excluded/.test(t)) return { say: 'Red River Leasing won’t lend where one customer is more than 25% of invoices. Red Mesa’s largest is 31%, so I left it out and matched the other three.' };
     if (/caprock|recommend/.test(t)) return { say: 'Dana said lowest total cost mattered most, then no personal guarantee. Caprock Bank costs $8,571 less than the next offer. It does ask for a guarantee, and I told her that Ironline Capital doesn’t but costs $46,467 more.' };
@@ -58,6 +59,7 @@ export function local(scope, text) {
     if (m) { const n = parseFloat(m[1].replace(/,/g, '')) * (m[2] ? 1e6 : 1); if (n >= 100000) to = '$' + Math.round(n).toLocaleString('en-US'); }
     return { say: 'I can do that. Here is the change, and what it would have meant this quarter. Nothing changes until you apply it.', blocks: [{ type: 'setting', title: 'Final human check before unsecured funding', from: 'Above $2,500,000', to: 'Above ' + to, effect: 'Three of the nine approvals sent to a person this quarter would have gone straight through. Applies to new deals only.' }] };
   }
+  if (/activity|live|right now|happening|who is active|online/.test(t)) return { say: 'You asked what is happening right now. Four businesses are active this minute: two customers in their offers, and two I am working on myself.', go: { view: 'activity' } };
   if (/slow|stuck|late|behind|taking too long/.test(t)) return { say: 'You asked which deals are slower than normal. One is: Tejas Coil Services has waited 6 days for proof of insurance, against a usual 2. I’ve sent three reminders and will bring it to you on day 8.', go: { view: 'work', filter: 'slow' } };
   if (/need(s)? (me|you|a person)|inbox|waiting (on|for) me|my queue/.test(t)) return { say: 'Here is what needs a person right now.', go: { view: 'inbox' } };
   if (/fraud/.test(t)) return { say: 'This is the one fraud review open today.', go: { view: 'case', case: 'fraud' } };
