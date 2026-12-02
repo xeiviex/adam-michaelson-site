@@ -1,369 +1,346 @@
-/* Bison customer portal prototype: one customer, one journey, six stages. All data is sample data from data.js and
-   progress is kept in this browser only. Views are plain template strings; every action is a data-act attribute. */
-import { BUSINESS, INVOICING, EQUIPMENT, BANKS, OFFERS, QUICKPAY, CLOSING_DOCS, SPECIALIST, NEXT_OFFERS, STAGES } from './data.js?v=1';
-import { quote, balanceAfter, clamp } from './calc.js?v=1';
+/* Bison customer portal prototype, second design. One customer, five flows: invited application, offers, closing,
+   a live product and a further product. It starts as a text message on a phone, signs in with Face ID, and hands off
+   to a browser, where each step is one turn of a conversation: the assistant's line types in, one block follows, and
+   there is one main action. Finished turns fold to a line. Sample data in data.js; progress lives in this browser. */
+import { BUSINESS, SITE, PREQUAL, SMS, INVOICING, BANK, EQUIPMENT, MIN_DEAL, PREFS, OFFERS, QUICKPAY, CLOSING_DOCS, SPECIALIST, STAGES, TURNS, ANSWERS } from './data.js?v=2';
+import { quote, balanceAfter, clamp, recommend } from './calc.js?v=2';
 import { mountProto } from '/bison/proto.js?v=1';
 
-const KEY = 'bison-customer-v1';
-const MIN_DEAL = 1000000;
-const PAID = 6; // payments made by the "six months later" stages
-const main = document.getElementById('main');
-const nav = document.getElementById('nav');
-let timers = [];
+const KEY = 'bison-customer-v2';
+const PAID = 6;
 const Q = new URLSearchParams(location.search);
-let S = load();
+const $ = function (id) { return document.getElementById(id); };
+const stream = $('stream'), phone = $('phone'), web = $('web');
+const reduced = function () { return matchMedia('(prefers-reduced-motion: reduce)').matches; };
+let S = fresh();
+let busy = false;          // a line is typing or a scene is changing: auto-play waits
+let typed = new Set();     // turns whose line has already typed in
+let timers = [], typeGen = 0;
 
 /* ---------- state ---------- */
 function fresh() {
-  return {
-    stage: 'home', reached: 0,
-    apply: { step: 0, equip: Object.assign({ term: 60 }, EQUIPMENT), bank: null, bankState: 'idle', consent: { credit: false, share: false, esign: false }, matching: false },
-    cfg: {}, pick: null, quickpay: false,
-    closing: { docs: {}, name: '', agree: false, signed: false, funded: 0 },
-    requests: [], openNext: null, tour: { offers: 0, products: 0 }
-  };
+  return { scene: 'sms', turn: 0, equip: Object.assign({}, EQUIPMENT), prefs: [], cfg: {}, pick: null, quickpay: false,
+    docs: {}, signed: false, funded: 0, same: false, chat: [], tour: { offers: 0, acct: 0 } };
 }
-function load() {
-  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.apply && s.closing && s.tour) return s; } catch (e) { /* storage unavailable */ }
-  return fresh();
-}
+function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.tour && s.equip) return s; } catch (e) { /* no storage */ } return fresh(); }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } }
-function financed() { return Math.max(0, (+S.apply.equip.price || 0) - (+S.apply.equip.down || 0)); }
+const turnId = function () { return TURNS[S.turn].id; };
+const at = function (id) { return TURNS.findIndex(function (t) { return t.id === id; }); };
+function financed() { return Math.max(0, (+S.equip.price || 0) - (+S.equip.down || 0)); }
 function cfgFor(o) {
-  if (!S.cfg[o.id]) S.cfg[o.id] = { amount: clamp(Math.round(financed() / 10000) * 10000, o.min, o.max), term: o.terms.includes(+S.apply.equip.term) ? +S.apply.equip.term : o.terms[Math.min(1, o.terms.length - 1)] };
+  if (!S.cfg[o.id]) S.cfg[o.id] = { amount: clamp(Math.round(financed() / 10000) * 10000, o.min, o.max), term: o.terms.includes(60) ? 60 : o.terms[0] };
   return S.cfg[o.id];
 }
+function rows() { return OFFERS.map(function (o) { const c = cfgFor(o), q = quote(o, c.amount, c.term); return { id: o.id, lender: o.lender, payment: q.payment, cost: q.totalCost, days: o.fundDays, guarantee: o.guarantee, early: o.early }; }); }
 function picked() {
-  const o = OFFERS.find(function (x) { return S.pick && x.id === S.pick.offer; }) || OFFERS[0];
-  const c = S.pick || cfgFor(o);
+  const o = OFFERS.find(function (x) { return S.pick && x.id === S.pick.offer; }) || OFFERS[0], c = S.pick || cfgFor(o);
   return { offer: o, amount: c.amount, term: c.term, q: quote(o, c.amount, c.term) };
 }
-/* Fill in everything a visitor would have done before the given stage, for the prototype's "jump to" menu. */
-function preset(i) {
-  S = fresh();
-  S.reached = i; S.stage = STAGES[i].id;
-  if (i >= 2) { S.apply.step = 4; S.apply.bank = BANKS[0]; S.apply.bankState = 'done'; S.apply.consent = { credit: true, share: true, esign: true }; }
-  if (i >= 3) { const o = OFFERS[0]; const c = cfgFor(o); S.pick = { offer: o.id, amount: c.amount, term: c.term }; S.quickpay = true; }
-  if (i >= 4) { CLOSING_DOCS.forEach(function (d) { S.closing.docs[d.id] = true; }); S.closing.name = BUSINESS.owner; S.closing.agree = true; S.closing.signed = true; S.closing.funded = 2; }
+/* Everything a visitor would have done before a given turn, for "jump to". */
+function preset(id) {
+  S = fresh(); S.scene = 'web'; S.turn = at(id); typed = new Set(TURNS.slice(0, S.turn).map(function (t) { return t.id; }));
+  if (S.turn > at('prefs')) S.prefs = ['cost', 'noguarantee'];
+  if (S.turn > at('offers')) { S.pick = { offer: 'caprock', amount: 1000000, term: 60 }; S.cfg.caprock = { amount: 1000000, term: 60 }; S.quickpay = true; S.tour.offers = 9; }
+  if (S.turn > at('docs')) CLOSING_DOCS.forEach(function (d) { S.docs[d.id] = true; });
+  if (S.turn > at('sign')) S.signed = true;
+  if (S.turn > at('funding')) S.funded = 2;
 }
 
 /* ---------- helpers ---------- */
 const money = function (n) { return '$' + Math.round(n).toLocaleString('en-US'); };
+const short = function (n) { return n >= 1e6 ? '$' + (n / 1e6).toFixed(n % 1e6 ? 2 : 0).replace(/0$/, '') + 'M' : '$' + Math.round(n / 1000) + 'K'; };
 const pct = function (n) { return n.toFixed(2) + '%'; };
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
-function go(id) {
-  timers.forEach(clearTimeout); timers = [];
-  const i = STAGES.findIndex(function (s) { return s.id === id; });
-  S.stage = id; S.reached = Math.max(S.reached, i);
-  save(); render();
-  window.scrollTo(0, 0);
-  const h = main.querySelector('h1'); if (h) h.focus();
-}
-const check = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5 8.5 14.5 15.5 6"/></svg>';
+function later(fn, ms) { const t = setTimeout(fn, ms); timers.push(t); return t; }
+const check = '<svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5 8.500 14.500 15.500 6"/></svg>';
+const FACE = '<svg class="faceid" viewBox="0 0 48 48" aria-hidden="true"><path d="M4 15V9a5 5 0 0 1 5-5h6M33 4h6a5 5 0 0 1 5 5v6M44 33v6a5 5 0 0 1-5 5h-6M15 44H9a5 5 0 0 1-5-5v-6"/><path d="M16 18v4M32 18v4M24 18v8h-2.500M17 32a10 10 0 0 0 14 0"/></svg>';
+const SPARK = '<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.900 5.600L19.500 10.500l-5.600 1.900L12 18l-1.900-5.600L4.500 10.500l5.600-1.900z"/></svg>';
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove('show'); }, 3400); }
 
-/* ---------- views ---------- */
-function chart() {
-  const v = INVOICING.invoiced, max = Math.max.apply(null, v), w = 26, gap = 10, H = 96;
-  const bars = v.map(function (n, i) {
-    const h = Math.round(n / max * H);
-    return '<rect x="' + (i * (w + gap)) + '" y="' + (H - h) + '" width="' + w + '" height="' + h + '" rx="4"' + (i === v.length - 1 ? ' class="last"' : '') + '/>' +
-      '<text x="' + (i * (w + gap) + w / 2) + '" y="' + (H + 16) + '">' + INVOICING.months[i] + '</text>';
-  }).join('');
-  const total = v.reduce(function (a, b) { return a + b; }, 0) * 1000;
-  return '<figure class="chart"><figcaption>Invoiced each month, last 12 months <b>' + money(total) + ' total</b></figcaption>' +
-    '<svg viewBox="0 -4 ' + (v.length * (w + gap) - gap) + ' ' + (H + 24) + '" role="img" aria-label="Monthly invoicing rose from $' + v[0] + ',000 to $' + v[v.length - 1] + ',000 over twelve months">' + bars + '</svg></figure>';
+/* Type a line the way a chat reply arrives. The whole line is laid out from the first frame, so nothing re-wraps. */
+function typeInto(node, text, done) {
+  const my = ++typeGen;
+  if (reduced() || !text) { node.textContent = text; done(); return; }
+  node.innerHTML = '<span class="ty"></span><span class="ty-rest" aria-hidden="true"></span>';
+  const a = node.firstChild, b = node.lastChild; b.textContent = text; node.classList.add('typing');
+  const total = Math.min(1700, Math.max(350, text.length * 15)), step = total / text.length; let i = 0;
+  (function tick() {
+    if (my !== typeGen || !node.isConnected) return;
+    i = Math.min(text.length, i + Math.max(1, Math.ceil(9 / step)));
+    a.textContent = text.slice(0, i); b.textContent = text.slice(i);
+    if (i < text.length) return setTimeout(tick, Math.max(8, step));
+    node.classList.remove('typing'); node.textContent = text; done();
+  })();
 }
 
-const VIEWS = {
-  home: function () {
-    const started = S.reached > 0;
-    const cur = STAGES[S.reached];
-    return '<p class="eyebrow">Welcome back, ' + BUSINESS.first + '</p>' +
-      '<h1 tabindex="-1">' + BUSINESS.name + ' may qualify for up to <em>$1,500,000</em> in equipment financing</h1>' +
-      '<p class="lede">We worked this out from the invoices you already send through your invoicing network. Checking your options takes about four minutes and does not affect your credit.</p>' +
-      '<div class="acts"><button class="btn pri" data-act="go" data-to="' + (started ? cur.id : 'apply') + '">' + (started ? 'Continue: ' + cur.name : 'Check my options') + '</button>' +
-      '<span class="fine">No hard credit pull. No obligation.</span></div>' +
-      '<section class="card know"><div class="ch"><h2>What we already know</h2><span class="pill">From your invoicing history</span></div>' +
-      '<div class="know-grid">' + chart() + '<dl class="stats">' +
-      '<div><dt>Customers paying you</dt><dd>' + INVOICING.customers + '</dd></div>' +
-      '<div><dt>Average days to get paid</dt><dd>' + INVOICING.daysToPay + '</dd></div>' +
-      '<div><dt>Largest customer</dt><dd>' + INVOICING.topCustomerShare + '% of invoices</dd></div>' +
-      '<div><dt>Growth, year over year</dt><dd>+' + INVOICING.growth + '%</dd></div></dl></div>' +
-      '<p class="fine">Because we can see this, you will not be asked for tax returns or a stack of financial statements.</p></section>' +
-      '<section class="trio"><div><b>1. Confirm</b><span>Check the details we filled in and tell us what you are buying.</span></div>' +
-      '<div><b>2. Compare</b><span>See lender offers side by side and adjust amount and term.</span></div>' +
-      '<div><b>3. Close</b><span>Upload three documents, sign, and the lender pays your vendor.</span></div></section>';
-  },
+/* ---------- small drawings ---------- */
+function barChart() {
+  const v = INVOICING.invoiced, max = Math.max.apply(null, v), w = 22, gap = 8, H = 64;
+  return '<svg class="bars" viewBox="0 0 ' + (v.length * (w + gap) - gap) + ' ' + (H + 16) + '" role="img" aria-label="Monthly invoicing rose from $610,000 to $870,000 over twelve months">' +
+    v.map(function (n, i) { const h = Math.round(n / max * H); return '<rect x="' + (i * (w + gap)) + '" y="' + (H - h) + '" width="' + w + '" height="' + h + '" rx="3"' + (i === v.length - 1 ? ' class="on"' : '') + '/>' + (i % 3 === 0 || i === v.length - 1 ? '<text x="' + (i * (w + gap) + w / 2) + '" y="' + (H + 13) + '">' + INVOICING.months[i] + '</text>' : ''); }).join('') + '</svg>';
+}
+function areaChart() {
+  const v = BANK.daily, W = 300, H = 72, mn = 280, mx = 540;
+  const pts = v.map(function (n, i) { return [(i / (v.length - 1) * W).toFixed(1), (H - (n - mn) / (mx - mn) * H).toFixed(1)]; });
+  const line = pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0] + ' ' + p[1]; }).join('');
+  const avgY = (H - (BANK.average / 1000 - mn) / (mx - mn) * H).toFixed(1);
+  return '<svg class="area" viewBox="0 0 ' + W + ' ' + (H + 4) + '" role="img" aria-label="Daily balance over the last 90 days, between about $400,000 and $520,000"><path class="fill" d="' + line + 'L' + W + ' ' + H + 'L0 ' + H + 'Z"/><path class="avg" d="M0 ' + avgY + 'H' + W + '"/><path class="line" d="' + line + '"/><circle cx="' + pts[pts.length - 1][0] + '" cy="' + pts[pts.length - 1][1] + '" r="3.500"/></svg>';
+}
 
-  apply: function () {
-    const a = S.apply;
-    if (a.matching) return '<div class="matching" role="status"><div class="spin"></div><h1 tabindex="-1">Finding your offers</h1><ul>' +
-      '<li class="m1">Reading your invoicing history</li><li class="m2">Reading your bank activity</li><li class="m3">Matching you with lenders</li></ul></div>';
-    const e = a.equip, fin = financed(), low = fin < MIN_DEAL;
-    const steps = [
-      { title: 'Confirm your business', done: BUSINESS.legal + ', ' + BUSINESS.city,
-        body: '<p class="fine tagline"><span class="pill">Filled in from your invoicing history</span></p><dl class="facts">' +
-          '<div><dt>Legal name</dt><dd>' + BUSINESS.legal + '</dd></div><div><dt>Based in</dt><dd>' + BUSINESS.city + '</dd></div>' +
-          '<div><dt>In business since</dt><dd>' + BUSINESS.founded + '</dd></div><div><dt>Employees</dt><dd>' + BUSINESS.employees + '</dd></div>' +
-          '<div><dt>Owner</dt><dd>' + BUSINESS.owner + '</dd></div><div><dt>Invoiced, last 12 months</dt><dd>$8,760,000</dd></div></dl>' +
-          '<div class="acts"><button class="btn pri" data-act="step" data-n="1">Looks right</button><button class="btn" data-act="toast" data-msg="In the full product you can correct any of these here.">Something is wrong</button></div>' },
-      { title: 'What are you financing?', done: esc(e.description) + ', ' + money(fin) + ' to finance',
-        body: '<div class="form">' +
-          '<label class="f wide">Equipment<input data-f="description" value="' + esc(e.description) + '"></label>' +
-          '<label class="f">Seller<input data-f="vendor" value="' + esc(e.vendor) + '"></label>' +
-          '<label class="f">Condition<select data-f="condition"><option' + (e.condition === 'New' ? ' selected' : '') + '>New</option><option' + (e.condition === 'Used' ? ' selected' : '') + '>Used</option></select></label>' +
-          '<label class="f">Price<span class="in-money"><input data-f="price" inputmode="numeric" value="' + esc(e.price) + '"></span></label>' +
-          '<label class="f">Your down payment<span class="in-money"><input data-f="down" inputmode="numeric" value="' + esc(e.down) + '"></span></label>' +
-          '<label class="f">Preferred term<select data-f="term">' + [36, 48, 60, 72, 84].map(function (t) { return '<option value="' + t + '"' + (+e.term === t ? ' selected' : '') + '>' + t + ' months</option>'; }).join('') + '</select></label>' +
-          '</div><p class="sum" id="fin">Amount to finance <b>' + money(fin) + '</b></p>' +
-          '<p class="warn" id="low"' + (low ? '' : ' hidden') + '>Bison financing starts at ' + money(MIN_DEAL) + '. Raise the amount to continue.</p>' +
-          '<div class="acts"><button class="btn pri" id="eqnext" data-act="step" data-n="2"' + (low ? ' disabled' : '') + '>Continue</button></div>' },
-      { title: 'Connect your bank', done: a.bank ? esc(a.bank) + ' connected' : '',
-        body: a.bankState === 'busy' ? '<p class="busy" role="status"><span class="spin sm"></span>Connecting to ' + esc(a.bank) + '…</p>' :
-          a.bankState === 'done' ? '<p class="ok">' + check + esc(a.bank) + ' connected</p><ul class="accts"><li>Operating account <span>ending 4471</span></li><li>Payroll account <span>ending 0926</span></li></ul>' +
-            '<div class="acts"><button class="btn pri" data-act="step" data-n="3">Continue</button></div>' :
-          '<p>Lenders want to see cash coming in and going out. Connecting takes a minute and is read-only: nobody can move money.</p><div class="banks">' +
-            BANKS.map(function (b) { return '<button class="btn bank" data-act="bank" data-bank="' + esc(b) + '">' + esc(b) + '</button>'; }).join('') +
-            '</div><button class="link" data-act="bank" data-bank="Uploaded statements">Upload statements instead</button>' },
-      { title: 'Give your permission', done: '',
-        body: '<div class="checks">' +
-          [['credit', 'Check my business and personal credit with a soft pull. This does not affect my score.'],
-           ['share', 'Share my application with the lenders Bison matches me to, and no one else.'],
-           ['esign', 'Send me documents and disclosures electronically.']].map(function (c) {
-            return '<label class="ck"><input type="checkbox" data-c="' + c[0] + '"' + (a.consent[c[0]] ? ' checked' : '') + '><span>' + c[1] + '</span></label>'; }).join('') +
-          '</div><div class="acts"><button class="btn pri" id="submit" data-act="submit"' + (a.consent.credit && a.consent.share && a.consent.esign ? '' : ' disabled') + '>See my offers</button></div>' }
-    ];
-    return '<p class="eyebrow">Application</p><h1 tabindex="-1">Four short steps. Most of it is already filled in.</h1><ol class="steps">' +
-      steps.map(function (s, i) {
-        const state = i < a.step ? 'done' : i === a.step ? 'now' : 'todo';
-        return '<li class="step ' + state + '"><div class="sh"><span class="num">' + (state === 'done' ? check : i + 1) + '</span><h2>' + s.title + '</h2>' +
-          (state === 'done' ? '<span class="sd">' + s.done + '</span><button class="link" data-act="step" data-n="' + i + '">Edit</button>' : '') + '</div>' +
-          (state === 'now' ? '<div class="sb">' + s.body + '</div>' : '') + '</li>';
-      }).join('') + '</ol>';
+/* ---------- the turns ---------- */
+/* Each returns { say, wide?, block, done }: the assistant's line, the block under it, and the one-line summary once past. */
+const VIEW = {
+  know: function () {
+    return { say: 'Hi ' + BUSINESS.first + '. Because you already run your payments through Bison, I know most of what a lender would ask. Here it is. Tell me if anything looks off.',
+      done: 'What we know: ' + short(8760000) + ' invoiced in 12 months, ' + BANK.name + ' connected',
+      block: '<div class="hero"><p class="lab">Pre-qualified for up to</p><p class="amt">' + money(PREQUAL) + '</p><p class="fine">An estimate from your payments history. Checking your options does not affect your credit.</p></div>' +
+        '<div class="know"><section class="panel"><div class="ph"><h3>Invoicing</h3><span class="pill">Up ' + INVOICING.growth + '% on last year</span></div>' + barChart() +
+        '<dl class="stats"><div><dt>Invoiced, 12 months</dt><dd>$8.76M</dd></div><div><dt>Customers paying you</dt><dd>' + INVOICING.customers + '</dd></div><div><dt>Days to get paid</dt><dd>' + INVOICING.daysToPay + '</dd></div></dl></section>' +
+        '<section class="panel"><div class="ph"><h3>' + BANK.name + ' <span>·· ' + BANK.mask + '</span></h3><span class="pill">Connected</span></div>' + areaChart() +
+        '<dl class="stats"><div><dt>Balance today</dt><dd>' + short(BANK.balance) + '</dd></div><div><dt>Average daily balance</dt><dd>' + short(BANK.average) + '</dd></div><div><dt>Coming in each month</dt><dd>' + short(BANK.revenue) + ' <i class="up">+' + BANK.trend + '%</i></dd></div></dl></section></div>' +
+        '<div class="acts"><button class="btn pri" data-act="next">That’s right</button><button class="btn ghost" data-act="note" data-msg="In the full product you would connect another account here, and lenders would consider it too.">Add another operating account</button><button class="link" data-act="note" data-msg="In the full product you would correct it here, and I would re-check your options.">Something’s wrong</button></div>' };
   },
-
+  business: function () {
+    return { say: 'Are these details still right?', done: BUSINESS.legal + ', details confirmed',
+      block: '<dl class="facts"><div><dt>Legal name</dt><dd>' + BUSINESS.legal + '</dd></div><div><dt>Based in</dt><dd>' + BUSINESS.city + '</dd></div><div><dt>In business since</dt><dd>' + BUSINESS.founded + '</dd></div><div><dt>Employees</dt><dd>' + BUSINESS.employees + '</dd></div><div><dt>Owner</dt><dd>' + BUSINESS.owner + '</dd></div></dl>' +
+        '<div class="acts"><button class="btn pri" data-act="next">Yes, all correct</button><button class="btn ghost" data-act="note" data-msg="In the full product each detail is editable here.">Fix something</button></div>' };
+  },
+  need: function () {
+    const e = S.equip, fin = financed(), low = fin < MIN_DEAL;
+    return { say: 'What would you like to finance?', done: esc(e.description) + ', ' + money(fin) + ' to finance',
+      block: '<div class="form"><label class="f wide">What are you buying?<input data-f="description" value="' + esc(e.description) + '"></label><label class="f wide">Who from?<input data-f="vendor" value="' + esc(e.vendor) + '"></label>' +
+        '<label class="f">Price<span class="in-money"><input data-f="price" inputmode="numeric" value="' + esc(e.price) + '"></span></label><label class="f">Your down payment<span class="in-money"><input data-f="down" inputmode="numeric" value="' + esc(e.down) + '"></span></label></div>' +
+        '<p class="sum">Amount to finance <b id="fin">' + money(fin) + '</b></p><p class="warn" id="low"' + (low ? '' : ' hidden') + '>Bison financing starts at ' + money(MIN_DEAL) + '. Raise the amount to continue.</p>' +
+        '<div class="acts"><button class="btn pri" id="neednext" data-act="next"' + (low ? ' disabled' : '') + '>Continue</button></div>' };
+  },
+  prefs: function () {
+    const names = S.prefs.map(function (p) { return PREFS.find(function (x) { return x.id === p; }).label.toLowerCase(); });
+    return { say: 'What matters most to you in this financing? Pick up to two, most important first. I’ll use them to weigh your offers.', done: 'What matters: ' + (names.join(', then ') || 'lowest total cost'),
+      block: '<div class="choices" role="group" aria-label="What matters most">' + PREFS.map(function (p) { const i = S.prefs.indexOf(p.id); return '<button class="choice" data-act="pref" data-pref="' + p.id + '" aria-pressed="' + (i >= 0) + '">' + (i >= 0 ? '<b>' + (i + 1) + '</b>' : '') + p.label + '</button>'; }).join('') + '</div>' +
+        '<div class="acts"><button class="btn pri" data-act="next"' + (S.prefs.length ? '' : ' disabled') + '>Continue</button></div>' };
+  },
+  consent: function () {
+    return { say: 'Last thing. To get real offers I need your permission for three things.', done: 'Permission given',
+      block: '<ul class="terms"><li>' + check + '<span><b>A soft credit check</b> on the business and on you. It does not affect your score.</span></li><li>' + check + '<span><b>Sharing your application</b> with the lenders I match you to, and nobody else.</span></li><li>' + check + '<span><b>Electronic documents</b> and disclosures.</span></li></ul>' +
+        '<div class="acts"><button class="btn pri" data-act="next">I agree. Find my offers</button></div>' };
+  },
+  working: function () {
+    return { say: 'On it. This takes a few seconds.', done: 'Three lenders matched in a few seconds',
+      block: '<ul class="work"><li>Checking credit, softly</li><li>Verifying the business</li><li>Scoring with your payments and bank history</li><li>Matching lenders to what you asked for</li></ul>' };
+  },
   offers: function () {
-    const qs = OFFERS.map(function (o) { const c = cfgFor(o); return quote(o, c.amount, c.term); });
-    const lowPay = Math.min.apply(null, qs.map(function (q) { return q.payment; }));
-    const fast = Math.min.apply(null, OFFERS.map(function (o) { return o.fundDays; }));
-    return '<p class="eyebrow">Offers</p><h1 tabindex="-1">Three lenders pre-approved ' + BUSINESS.name + '</h1>' +
-      '<p class="lede">Adjust the amount and term on each to compare. A pre-approval rests on your invoicing and bank data; the lender confirms it after your closing documents.</p>' +
-      '<div class="offers">' + OFFERS.map(function (o, i) {
-        const c = cfgFor(o), q = qs[i];
-        return '<article class="card offer" data-offer="' + o.id + '"><div class="oh"><div><h2>' + o.lender + '</h2><p class="fine">' + o.kind + '</p></div></div>' +
-          '<p class="badges"><span class="pill">' + o.stage + '</span>' + (q.payment === lowPay ? '<span class="badge">Lowest payment</span>' : '') + (o.fundDays === fast ? '<span class="badge blue">Fastest funding</span>' : '') + '</p>' +
-          '<p class="pay"><b data-o="payment">' + money(q.payment) + '</b> a month</p>' +
-          '<label class="rng">Amount <b data-o="amount">' + money(c.amount) + '</b><input type="range" min="' + o.min + '" max="' + o.max + '" step="10000" value="' + c.amount + '" data-r="' + o.id + '" aria-label="Amount from ' + o.lender + '">' +
-          '<span class="ends"><i>' + money(o.min) + '</i><i>' + money(o.max) + '</i></span></label>' +
-          '<div class="terms" role="group" aria-label="Term">' + o.terms.map(function (t) { return '<button class="chip" data-act="term" data-offer="' + o.id + '" data-t="' + t + '" aria-pressed="' + (c.term === t) + '">' + t + ' mo</button>'; }).join('') + '</div>' +
-          '<dl class="terms-dl"><div><dt>Rate</dt><dd data-o="rate">' + pct(q.rate) + '</dd></div><div><dt>Estimated APR</dt><dd data-o="apr">' + pct(q.apr) + '</dd></div>' +
-          '<div><dt>Origination fee</dt><dd data-o="fee">' + money(q.fee) + '</dd></div><div><dt>Total cost of financing</dt><dd data-o="cost">' + money(q.totalCost) + '</dd></div>' +
-          '<div><dt>Money to your seller in</dt><dd>' + o.fundDays + ' days</dd></div></dl>' +
-          '<ul class="notes">' + o.notes.map(function (n) { return '<li>' + n + '</li>'; }).join('') + '</ul>' +
-          '<button class="btn pri wide" data-act="pick" data-offer="' + o.id + '">Choose this option</button></article>';
-      }).join('') + '</div>' +
-      '<section class="card suggest"><div><span class="pill blue">Also for you</span><h2>' + QUICKPAY.name + ' up to ' + money(QUICKPAY.limit) + '</h2><p>' + QUICKPAY.blurb + '</p></div>' +
-      '<button class="btn' + (S.quickpay ? ' on' : '') + '" data-act="quickpay" aria-pressed="' + S.quickpay + '">' + (S.quickpay ? check + 'Added to my request' : 'Add to my request') + '</button></section>';
+    const R = rows(), rec = recommend(R, S.prefs), names = S.prefs.map(function (p) { return PREFS.find(function (x) { return x.id === p; }).label.toLowerCase(); });
+    const best = OFFERS.find(function (o) { return o.id === rec.id; });
+    const p = S.pick ? picked() : null;
+    return { wide: true, say: 'Three lenders approved you. You told me ' + names.join(' matters most, then ') + (names.length > 1 ? '' : ' matters most') + '. On that basis ' + best.lender + ' fits best. Here is the reasoning, and you can change any number.',
+      done: p ? 'You chose ' + p.offer.lender + ': ' + money(p.amount) + ' over ' + p.term + ' months' + (S.quickpay ? ', plus a QuickPay line' : '') : '',
+      block: '<div class="why"><h3>' + SPARK + 'Why ' + best.lender + '</h3><ul>' + rec.reasons.map(function (r) { return '<li>' + r + '</li>'; }).join('') + '</ul><p class="fine">Worked out from your two priorities and the numbers below. Change an amount or term and I’ll weigh them again.</p></div>' +
+        '<div class="offers">' + OFFERS.map(function (o, i) {
+          const c = cfgFor(o), q = quote(o, c.amount, c.term), top = o.id === rec.id;
+          return '<article class="offer' + (top ? ' best' : '') + '" data-offer="' + o.id + '">' + (top ? '<span class="tag">Best fit for you</span>' : '') + '<h3>' + o.lender + '</h3><p class="fine">' + o.kind + '</p>' +
+            '<p class="pay"><b data-o="payment">' + money(q.payment) + '</b> a month</p>' +
+            '<label class="rng">Amount <b data-o="amount">' + money(c.amount) + '</b><input type="range" min="' + o.min + '" max="' + o.max + '" step="10000" value="' + c.amount + '" data-r="' + o.id + '" aria-label="Amount from ' + o.lender + '"></label>' +
+            '<div class="segs" role="group" aria-label="Term">' + o.terms.map(function (t) { return '<button data-act="term" data-offer="' + o.id + '" data-t="' + t + '" aria-pressed="' + (c.term === t) + '">' + t + ' mo</button>'; }).join('') + '</div>' +
+            '<dl class="rows"><div><dt>Total cost of financing</dt><dd data-o="cost">' + money(q.totalCost) + '</dd></div><div><dt>Rate</dt><dd data-o="rate">' + pct(q.rate) + '</dd></div><div><dt>Estimated APR</dt><dd data-o="apr">' + pct(q.apr) + '</dd></div><div><dt>Money to your seller</dt><dd>' + o.fundDays + ' days</dd></div><div><dt>Personal guarantee</dt><dd>' + (o.guarantee ? 'Yes' : 'No') + '</dd></div></dl>' +
+            '<button class="btn ' + (top ? 'pri' : 'ghost') + ' full" data-act="pick" data-offer="' + o.id + '">Choose ' + o.lender.split(' ')[0] + '</button></article>';
+        }).join('') + '</div>' +
+        '<div class="addon"><div><span class="pill blue">Also for you</span><h3>' + QUICKPAY.name + ' up to ' + money(QUICKPAY.limit) + '</h3><p>' + QUICKPAY.blurb + '</p></div><button class="btn ghost' + (S.quickpay ? ' on' : '') + '" data-act="quickpay" aria-pressed="' + S.quickpay + '">' + (S.quickpay ? check + 'Added' : 'Add it') + '</button></div>' };
   },
-
-  closing: function () {
-    const p = picked(), c = S.closing;
-    const docsDone = CLOSING_DOCS.every(function (d) { return c.docs[d.id]; });
-    const canSign = docsDone && c.name.trim().length >= 3 && c.agree;
-    const fund = ['Agreement signed', p.offer.lender + ' final review', 'Money sent to ' + esc(S.apply.equip.vendor)];
-    return '<p class="eyebrow">Closing</p><h1 tabindex="-1">' + (c.funded === 2 ? 'You are funded' : 'Three things left before the money moves') + '</h1>' +
-      '<section class="card pickd"><div><p class="fine">Your choice</p><h2>' + p.offer.lender + ', ' + p.offer.kind.toLowerCase() + '</h2></div>' +
-      '<dl><div><dt>Amount</dt><dd>' + money(p.amount) + '</dd></div><div><dt>Term</dt><dd>' + p.term + ' months</dd></div><div><dt>Rate</dt><dd>' + pct(p.q.rate) + '</dd></div><div><dt>Payment</dt><dd>' + money(p.q.payment) + ' a month</dd></div></dl>' +
-      (c.signed ? '' : '<button class="link" data-act="go" data-to="offers">Change</button>') + '</section>' +
-      (c.funded === 2 ? '<section class="card done-card">' + check + '<div><h2>' + money(p.amount) + ' sent to ' + esc(S.apply.equip.vendor) + '</h2><p>Your first payment of ' + money(p.q.payment) + ' is due January 15, 2027. We set up automatic payments from your operating account ending 4471.</p>' +
-        (S.quickpay ? '<p>Your QuickPay line is being set up separately. ' + SPECIALIST.name + ' will call you this week.</p>' : '') +
-        '<div class="acts"><button class="btn pri" data-act="go" data-to="products">Go to my products</button></div></div></section>' : '') +
-      '<ol class="steps">' +
-      '<li class="step ' + (docsDone ? 'done' : 'now') + '"><div class="sh"><span class="num">' + (docsDone ? check : 1) + '</span><h2>Send three documents</h2></div><div class="sb"><ul class="docs">' +
-        CLOSING_DOCS.map(function (d) { return '<li><div><b>' + d.name + '</b><span>' + d.hint + '</span></div>' + (c.docs[d.id] ? '<span class="ok">' + check + 'Received</span>' : '<button class="btn" data-act="doc" data-doc="' + d.id + '">Upload</button>') + '</li>'; }).join('') + '</ul></div></li>' +
-      '<li class="step ' + (c.signed ? 'done' : docsDone ? 'now' : 'todo') + '"><div class="sh"><span class="num">' + (c.signed ? check : 2) + '</span><h2>Sign your agreement</h2>' + (c.signed ? '<span class="sd">Signed by ' + esc(c.name) + '</span>' : '') + '</div>' +
-        (!c.signed && docsDone ? '<div class="sb"><div class="agree"><p><b>In plain English.</b> You borrow ' + money(p.amount) + ' from ' + p.offer.lender + ' and repay ' + money(p.q.payment) + ' a month for ' + p.term + ' months at ' + pct(p.q.rate) + '. A one-time origination fee of ' + money(p.q.fee) + ' is taken from the amount paid to your seller. The lender holds a first lien on the equipment until the loan is repaid.</p><button class="link" data-act="toast" data-msg="The full agreement opens here in the real product.">Read the full agreement (14 pages)</button></div>' +
-          '<label class="f">Type your full name to sign<input id="signname" autocomplete="off" value="' + esc(c.name) + '" placeholder="' + BUSINESS.owner + '"></label>' +
-          '<label class="ck"><input type="checkbox" id="agree"' + (c.agree ? ' checked' : '') + '><span>I have read the agreement and I am authorized to sign for ' + BUSINESS.legal + '.</span></label>' +
-          '<div class="acts"><button class="btn pri" id="signbtn" data-act="sign"' + (canSign ? '' : ' disabled') + '>Sign agreement</button></div></div>' : '') + '</li>' +
-      '<li class="step ' + (c.funded === 2 ? 'done' : c.signed ? 'now' : 'todo') + '"><div class="sh"><span class="num">' + (c.funded === 2 ? check : 3) + '</span><h2>Funding</h2></div>' +
-        (c.signed ? '<div class="sb"><ol class="track">' + fund.map(function (f, i) { const st = i <= c.funded ? (i < c.funded || c.funded === 2 ? 'done' : 'now') : 'todo'; return '<li class="' + st + '"><span>' + (st === 'done' ? check : '') + '</span>' + f + '</li>'; }).join('') + '</ol>' +
-          (c.funded < 2 ? '<p class="fine">This normally takes ' + p.offer.fundDays + ' days. The prototype skips ahead in a few seconds.</p>' : '') + '</div>' : '') + '</li></ol>';
+  docs: function () {
+    const p = picked(), all = CLOSING_DOCS.every(function (d) { return d.have || S.docs[d.id]; });
+    return { say: 'Good choice. ' + p.offer.lender + ' needs three documents. I already have one, so there are two for you.', done: 'Documents received and checked',
+      block: '<ul class="docs">' + CLOSING_DOCS.map(function (d) { const ok = d.have || S.docs[d.id]; return '<li class="' + (ok ? 'ok' : '') + '"><div><b>' + d.name + '</b><span>' + (ok && !d.have ? 'Received, read and checked' : d.hint) + '</span></div>' + (ok ? '<span class="got">' + check + (d.have ? 'I have it' : 'Done') + '</span>' : '<button class="btn ghost" data-act="doc" data-doc="' + d.id + '">Add</button>') + '</li>'; }).join('') + '</ul>' +
+        '<div class="acts"><button class="btn pri" data-act="next"' + (all ? '' : ' disabled') + '>Continue to signing</button></div>' };
   },
-
-  products: function () {
+  sign: function () {
     const p = picked();
-    const bal = balanceAfter(p.amount, p.q.rate, p.term, PAID);
-    const paidPct = Math.round((1 - bal / p.amount) * 100);
-    const months = ['Jun', 'May', 'Apr', 'Mar', 'Feb', 'Jan'];
-    return '<p class="eyebrow">My products</p><h1 tabindex="-1">Everything you have with Bison, in one place</h1>' +
-      '<p class="note">Prototype note: this jumps ahead six months, to July 2027.</p>' +
-      '<section class="card loan"><div class="oh"><div><h2>' + p.offer.kind + ', ' + p.offer.lender + '</h2><p class="fine">' + esc(S.apply.equip.description) + '. Funded December 15, 2026.</p></div><span class="pill">On time</span></div>' +
-      '<div class="loan-grid"><div><p class="fine">Balance</p><p class="big">' + money(bal) + '</p><div class="bar" role="img" aria-label="' + paidPct + ' percent repaid"><i style="width:' + paidPct + '%"></i></div><p class="fine">' + paidPct + '% repaid of ' + money(p.amount) + '</p></div>' +
-      '<div><p class="fine">Next payment</p><p class="big">' + money(p.q.payment) + '</p><p class="fine">July 15, 2027, automatically from the account ending 4471</p></div></div>' +
-      '<details><summary>Payment history</summary><table><thead><tr><th>Date</th><th>Amount</th><th>Status</th></tr></thead><tbody>' +
-      months.map(function (m) { return '<tr><td>' + m + ' 15, 2027</td><td>' + money(p.q.payment) + '</td><td><span class="ok">' + check + 'Paid on time</span></td></tr>'; }).join('') + '</tbody></table></details>' +
-      '<details><summary>Documents</summary><ul class="files"><li>Signed agreement</li><li>Payment schedule</li><li>2027 interest statement (available in January)</li></ul></details></section>' +
-      (S.quickpay ? '<section class="card loan"><div class="oh"><div><h2>' + QUICKPAY.name + '</h2><p class="fine">Opened January 2027</p></div><span class="pill">Active</span></div>' +
-        '<div class="loan-grid"><div><p class="fine">In use</p><p class="big">$312,400</p><div class="bar"><i style="width:35%"></i></div><p class="fine">of a ' + money(QUICKPAY.limit) + ' limit</p></div><div><p class="fine">Invoices funded this year</p><p class="big">41</p><p class="fine">Paid to you within one day, on average</p></div></div></section>' : '') +
-      '<section class="card help"><h2>Need something?</h2><div class="form"><label class="f">I would like<select id="reqtype"><option value="payoff">A payoff quote</option><option value="date">To change my payment date</option><option value="question">To ask a question</option></select></label>' +
-      '<label class="f wide">Anything we should know (optional)<input id="reqnote" autocomplete="off"></label></div><div class="acts"><button class="btn pri" data-act="request">Send request</button></div>' +
-      (S.requests.length ? '<ul class="reqs">' + S.requests.map(function (r) { return '<li><b>' + esc(r.ref) + '</b> ' + esc(r.text) + '</li>'; }).join('') + '</ul>' : '') + '</section>' +
-      '<div class="acts"><button class="btn pri" data-act="go" data-to="next">See what else is available</button></div>';
+    return { say: 'Here is your agreement in plain English. Ask me about anything in it before you sign.', done: 'Agreement signed with your passkey',
+      block: '<div class="plain"><p>You borrow <b>' + money(p.amount) + '</b> from ' + p.offer.lender + ' and repay <b>' + money(p.q.payment) + ' a month for ' + p.term + ' months</b> at ' + pct(p.q.rate) + '.</p><p>A one-time origination fee of ' + money(p.q.fee) + ' comes out of the amount paid to ' + esc(S.equip.vendor) + '.</p><p>The lender holds a first lien on the equipment until the loan is repaid' + (p.offer.guarantee ? ', and you guarantee it personally' : '') + '.</p><button class="link" data-act="note" data-msg="The full 14-page agreement opens here in the real product.">Read the full agreement</button></div>' +
+        '<div class="acts"><button class="btn pri" data-act="sign">' + FACE + 'Sign with your passkey</button></div>' };
   },
-
-  next: function () {
-    return '<p class="eyebrow">More for you</p><h1 tabindex="-1">Your record has opened up three more options</h1>' +
-      '<p class="lede">These come from how you have paid and how your invoicing has grown. You have not been asked to apply for any of them.</p><div class="nexts">' +
-      NEXT_OFFERS.map(function (n) {
-        return '<article class="card nx"><span class="pill' + (n.id === 'more' ? '' : ' blue') + '">' + n.tag + '</span><h2>' + n.title + '</h2><p>' + n.why + '</p>' +
-          (S.openNext === n.id ? '<p class="note">In the full product this opens a much shorter application. We already hold your documents, bank connection and payment history, so most customers finish in under two minutes.</p>' :
-            '<button class="btn" data-act="open" data-id="' + n.id + '">' + n.cta + '</button>') + '</article>';
-      }).join('') + '</div>' +
-      '<section class="card end"><h2>That is the end of the walkthrough</h2><p>You have seen one customer go from an invitation to a funded loan, live servicing and a second round of offers. Everything shown is sample data.</p>' +
-      '<div class="acts"><button class="btn" data-act="reset">Start again</button></div></section>';
+  funding: function () {
+    const p = picked(), steps = ['Agreement signed', p.offer.lender + ' final review', 'Money sent to ' + esc(S.equip.vendor)];
+    return { say: S.funded === 2 ? 'You’re funded. ' + money(p.amount) + ' is on its way to ' + S.equip.vendor + '.' : 'Signed. I’ve sent everything to ' + p.offer.lender + ' and I’ll text you the moment it funds.', done: 'Funded: ' + money(p.amount) + ' sent to ' + esc(S.equip.vendor),
+      block: '<ol class="track">' + steps.map(function (s, i) { const st = S.funded === 2 || i < S.funded ? 'done' : i === S.funded ? 'now' : ''; return '<li class="' + st + '"><span>' + (st === 'done' ? check : '') + '</span>' + s + '</li>'; }).join('') + '</ol>' +
+        (S.funded === 2 ? '<p class="fine">Your first payment of ' + money(p.q.payment) + ' is due January 15 and will come from your account ending ' + BANK.mask + '.</p><div class="acts"><button class="btn pri" data-act="next">Go to my account</button></div>' : '') };
+  },
+  account: function () {
+    const p = picked(), bal = balanceAfter(p.amount, p.q.rate, p.term, PAID), paid = Math.round((1 - bal / p.amount) * 100);
+    return { say: 'Welcome back, ' + BUSINESS.first + '. Everything is on track. Your next payment goes out July 15.', done: 'Your account: ' + money(bal) + ' balance, on time',
+      pre: '<p class="gap">Six months later</p>', block: '<div class="acct"><div class="ph"><div><h3>' + p.offer.kind + ', ' + p.offer.lender + '</h3><p class="fine">' + esc(S.equip.description) + '</p></div><span class="pill">On time</span></div>' +
+        '<div class="two"><div><p class="lab">Balance</p><p class="fig">' + money(bal) + '</p><div class="meter" role="img" aria-label="' + paid + ' percent repaid"><i style="width:' + paid + '%"></i></div><p class="fine">' + paid + '% repaid of ' + money(p.amount) + '</p></div><div><p class="lab">Next payment</p><p class="fig">' + money(p.q.payment) + '</p><p class="fine">July 15, automatically</p></div></div>' +
+        '<details><summary>Payment history</summary><ul class="hist">' + ['Jun', 'May', 'Apr', 'Mar', 'Feb', 'Jan'].map(function (m) { return '<li><span>' + m + ' 15</span><span>' + money(p.q.payment) + '</span><span class="got">' + check + 'On time</span></li>'; }).join('') + '</ul></details></div>' +
+        (S.quickpay ? '<div class="acct slim"><div class="ph"><div><h3>' + QUICKPAY.name + '</h3><p class="fine">$312,400 in use of ' + money(QUICKPAY.limit) + '</p></div><span class="pill">Active</span></div></div>' : '') +
+        '<p class="fine">Need a payoff quote, a new payment date, or a person? Ask me, bottom right.</p><div class="acts"><button class="btn pri" data-act="next">See what’s new for you</button></div>' };
+  },
+  more: function () {
+    return { say: S.same ? 'Then you’re set. I’m matching lenders for another $600,000 now, and you’ll see offers in a moment, the same way as before.' : 'You now qualify for another $600,000 of equipment financing. You’ve made six payments on time and your invoicing is up 22% since you funded.', done: '',
+      block: S.same ? '<ul class="work done"><li>Using the documents and bank connection already on file</li><li>Matching lenders</li></ul>' :
+        '<dl class="facts"><div><dt>Payments made on time</dt><dd>6 of 6</dd></div><div><dt>Invoicing since funding</dt><dd>+22%</dd></div><div><dt>Pre-approved</dt><dd>$600,000</dd></div></dl><p>Has anything important changed since December, such as ownership or other borrowing?</p>' +
+        '<div class="acts"><button class="btn pri" data-act="same">Nothing has changed</button><button class="btn ghost" data-act="note" data-msg="In the full product you would tell me what changed, and I would ask only about that.">Something has</button></div>' };
   }
 };
 
 /* ---------- render ---------- */
-function render() {
-  const cur = STAGES.findIndex(function (s) { return s.id === S.stage; });
-  nav.innerHTML = STAGES.map(function (s, i) {
-    const locked = i > S.reached;
-    return '<li><button data-act="go" data-to="' + s.id + '"' + (i === cur ? ' aria-current="step"' : '') + (locked ? ' disabled' : '') + '><span class="dot">' + (i < S.reached && i !== cur ? check : i + 1) + '</span>' + s.name + '</button></li>';
+function renderPath() {
+  const t = TURNS[S.turn], total = STAGES.length;
+  $('road').innerHTML = STAGES.map(function (st, i) {
+    const state = i < t.stage ? 'done' : i === t.stage ? 'cur' : '';
+    return '<li class="' + state + '"><span class="dot">' + (state === 'done' ? check : i + 1) + '</span><div><b>' + st.name + '</b><em>' + st.note + '</em>' +
+      (state === 'cur' && st.subs.length ? '<ul>' + st.subs.map(function (s, j) { return '<li class="' + (j < t.sub ? 'done' : j === t.sub ? 'cur' : '') + '">' + s + '</li>'; }).join('') + '</ul>' : '') + '</div></li>';
   }).join('');
-  const on = nav.querySelector('[aria-current]');
-  if (on && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
-  main.innerHTML = VIEWS[S.stage]();
-  main.dataset.stage = S.stage;
-  if (S.stage === 'closing' && S.closing.signed && S.closing.funded < 2) advanceFunding();
-  if (S.stage === 'apply' && S.apply.matching) later(function () { S.apply.matching = false; S.apply.step = 4; go('offers'); }, 3200);
+  const st = STAGES[t.stage];
+  $('strip').innerHTML = '<span><b>Step ' + (t.stage + 1) + ' of ' + total + '</b> ' + st.name + (st.subs[t.sub] ? ' · ' + st.subs[t.sub] : '') + '</span><i style="--p:' + ((t.stage + (st.subs.length ? (t.sub + 1) / st.subs.length : 1)) / total * 100) + '%"></i>';
 }
-function advanceFunding() {
-  later(function () { S.closing.funded += 1; save(); render(); }, 2200);
+function render(arrive) {
+  typeGen++;
+  document.documentElement.dataset.scene = S.scene;
+  if (S.scene !== 'web') return renderPhone();
+  renderPath();
+  const cur = TURNS[S.turn], v = VIEW[cur.id](), fresh1 = !typed.has(cur.id);
+  stream.innerHTML = TURNS.slice(0, S.turn).map(function (t) { const d = VIEW[t.id]().done; return d ? '<div class="past">' + check + '<span>' + d + '</span></div>' : ''; }).join('') +
+    (v.pre || '') + '<section class="turn' + (v.wide ? ' wide' : '') + '" id="turn"><div class="say">' + SPARK + '<p id="say"></p></div><div class="block' + (fresh1 ? ' hold' : '') + '" id="block">' + v.block + '</div></section>';
+  const say = $('say'), block = $('block');
+  if (!fresh1) { say.textContent = v.say; busy = false; }
+  else {
+    busy = true; typed.add(cur.id);
+    later(function () { typeInto(say, v.say, function () { block.classList.remove('hold'); later(function () { busy = false; }, 420); }); }, arrive ? 450 : 120);
+  }
+  if (arrive !== false) { const y = $('turn').getBoundingClientRect().top + window.scrollY - (window.innerWidth > 760 ? 136 : 152); window.scrollTo({ top: Math.max(0, y), behavior: reduced() || arrive === 'jump' ? 'auto' : 'smooth' }); }
+  if (cur.id === 'working') runWorking();
+  if (cur.id === 'funding' && S.funded < 2) later(function () { S.funded += 1; save(); typed.delete('funding'); render(false); }, 2300);
 }
-function toast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg; t.classList.add('show');
-  clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove('show'); }, 3600);
+function runWorking() {
+  const items = stream.querySelectorAll('.work li');
+  items.forEach(function (li, i) { later(function () { li.classList.add('on'); }, 900 + i * 950); later(function () { li.classList.add('ok'); }, 1700 + i * 950); });
+  later(function () { advance(); }, 1900 + items.length * 950);
 }
-function refreshOffer(o) {
-  const card = main.querySelector('[data-offer="' + o.id + '"].offer'); if (!card) return;
-  const c = cfgFor(o), q = quote(o, c.amount, c.term);
-  const set = function (k, v) { card.querySelector('[data-o="' + k + '"]').textContent = v; };
-  set('payment', money(q.payment)); set('amount', money(c.amount)); set('rate', pct(q.rate)); set('apr', pct(q.apr)); set('fee', money(q.fee)); set('cost', money(q.totalCost));
+function advance() { S.turn = Math.min(TURNS.length - 1, S.turn + 1); save(); render(true); }
+
+/* ---------- the phone: a text message, then Face ID, then the hand-off to a browser ---------- */
+function renderPhone() {
+  const face = S.scene !== 'sms';
+  $('screen').innerHTML = '<div class="ios-bar"><span>9:41</span><span class="ios-r"><i></i><i></i><b></b></span></div>' +
+    '<header class="msg-h"><span class="back">‹</span><div><span class="msg-av"></span><b>' + SMS.from + '</b></div><span></span></header>' +
+    '<div class="thread"><p class="when">Text Message · ' + SMS.time + '</p><div class="bub" id="bub"><p>' + esc(SMS.text) + '</p></div>' +
+    '<button class="sms-link" id="smsLink" data-act="openlink"><span class="lk-img"><img src="/bison/img/bison-logo-white.svg" alt=""><i>Up to ' + short(PREQUAL) + '</i></span><span class="lk-t"><b>' + SMS.linkTitle + '</b><em>' + SITE + '</em></span></button></div>' +
+    '<div class="msg-in"><span>+</span><p>Text Message</p></div>' +
+    '<div class="sheet' + (face ? ' up' : '') + '" id="sheet"><div class="grab"></div>' + FACE + '<h2>Sign in</h2><p>Use Face ID to sign in to <b>' + SITE + '</b> with your passkey.</p><div class="who"><span>' + BUSINESS.initials + '</span><div><b>' + BUSINESS.owner + '</b><em>' + BUSINESS.name + '</em></div></div><button class="ios-btn" id="passkeyGo" data-act="faceid">Continue</button></div>';
+  busy = S.scene === 'sms';
+  if (S.scene === 'sms') later(function () { busy = false; }, 1500);
+}
+function faceThen(done) {
+  const o = $('scan'); o.hidden = false; o.className = 'scan';
+  busy = true;
+  later(function () { o.classList.add('ok'); }, 1250);
+  later(function () { o.hidden = true; done(); }, 2050);
+}
+function handoff() {
+  S.scene = 'handoff'; document.documentElement.dataset.scene = 'handoff'; busy = true;
+  later(function () { S.scene = 'web'; save(); render('jump'); window.scrollTo(0, 0); document.documentElement.classList.add('arrived'); later(function () { $('life').classList.add('on'); }, 500); }, 1500);
+}
+
+/* ---------- assistant ---------- */
+function renderChat() {
+  $('chatLog').innerHTML = '<div class="cm a"><p>Ask me anything about your financing. I can also get you a person.</p></div>' + S.chat.map(function (m) { return '<div class="cm ' + m.who + '"><p>' + esc(m.text) + '</p></div>'; }).join('');
+  $('chatLog').scrollTop = 1e6;
+}
+function openChat(open) { document.documentElement.classList.toggle('chatting', open); $('chat').classList.toggle('open', open); $('askBtn').setAttribute('aria-expanded', String(open)); if (open) { renderChat(); if (window.innerWidth > 760) $('askInput').focus({ preventScroll: true }); } }
+function ask(text) {
+  text = text.trim(); if (!text || busy === 'chat') return;
+  S.chat.push({ who: 'u', text: text }); $('askInput').value = ''; $('askSend').disabled = true; renderChat();
+  const reply = ANSWERS.find(function (a) { return a[0].test(text); })[1];
+  busy = 'chat';
+  const log = $('chatLog'); log.insertAdjacentHTML('beforeend', '<div class="cm a"><p id="reply"><span class="dots"><i></i><i></i><i></i></span></p></div>'); log.scrollTop = 1e6;
+  later(function () { typeInto($('reply'), reply, function () { S.chat.push({ who: 'a', text: reply }); save(); busy = false; log.scrollTop = 1e6; }); }, 800);
 }
 
 /* ---------- actions ---------- */
 const ACTS = {
-  go: function (d) { go(d.to); },
-  reset: function () { proto.restart(true); },
-  toast: function (d) { toast(d.msg); },
-  step: function (d) { S.apply.step = +d.n; save(); render(); },
-  bank: function (d) {
-    S.apply.bank = d.bank; S.apply.bankState = 'busy'; save(); render();
-    later(function () { S.apply.bankState = 'done'; save(); render(); }, 1500);
-  },
-  submit: function () { S.apply.matching = true; S.cfg = {}; save(); render(); window.scrollTo(0, 0); },
-  term: function (d) { const o = OFFERS.find(function (x) { return x.id === d.offer; }); cfgFor(o).term = +d.t; save(); render(); },
-  quickpay: function () { S.quickpay = !S.quickpay; save(); render(); },
-  pick: function (d) { const o = OFFERS.find(function (x) { return x.id === d.offer; }); const c = cfgFor(o); S.pick = { offer: o.id, amount: c.amount, term: c.term }; go('closing'); },
-  doc: function (d) { S.closing.docs[d.doc] = true; save(); render(); },
-  sign: function () { S.closing.signed = true; S.closing.funded = 0; save(); render(); },
-  open: function (d) { S.openNext = d.id; save(); render(); },
-  request: function () {
-    const type = document.getElementById('reqtype').value, p = picked();
-    const ref = 'SR-' + (1042 + S.requests.length);
-    const text = type === 'payoff' ? 'Payoff quote: ' + money(balanceAfter(p.amount, p.q.rate, p.term, PAID) * 1.004) + ', good through July 10, 2027.' :
-      type === 'date' ? 'Payment date change sent to ' + p.offer.lender + '. Expect an answer within two business days.' :
-      'Question sent to ' + SPECIALIST.name + '. Expect a reply within one business day.';
-    S.requests.unshift({ ref: ref, text: text }); save(); render();
-    toast('Request ' + ref + ' sent');
-  }
+  openlink: function () { S.scene = 'faceid'; save(); $('sheet').classList.add('up'); },
+  faceid: function () { faceThen(handoff); },
+  next: function () { advance(); },
+  note: function (d) { toast(d.msg); },
+  pref: function (d) { const i = S.prefs.indexOf(d.pref); if (i >= 0) S.prefs.splice(i, 1); else if (S.prefs.length < 2) S.prefs.push(d.pref); else S.prefs[1] = d.pref; S.cfg = {}; save(); render(false); },
+  term: function (d) { const o = OFFERS.find(function (x) { return x.id === d.offer; }); cfgFor(o).term = +d.t; save(); render(false); },
+  quickpay: function () { S.quickpay = !S.quickpay; save(); render(false); },
+  pick: function (d) { const o = OFFERS.find(function (x) { return x.id === d.offer; }), c = cfgFor(o); S.pick = { offer: o.id, amount: c.amount, term: c.term }; advance(); },
+  doc: function (d) { S.docs[d.doc] = true; save(); render(false); },
+  sign: function () { faceThen(function () { S.signed = true; S.funded = 0; busy = false; advance(); }); },
+  same: function () { S.same = true; save(); typed.delete('more'); render(false); },
+  asktoggle: function () { openChat(!$('chat').classList.contains('open')); },
+  asksend: function () { ask($('askInput').value); },
+  path: function () { $('life').classList.toggle('open'); }
 };
-
 document.addEventListener('click', function (ev) {
   const b = ev.target.closest('[data-act]');
   if (!b || b.disabled) return;
   ACTS[b.dataset.act](b.dataset);
 });
-main.addEventListener('input', function (ev) {
+document.addEventListener('input', function (ev) {
   const t = ev.target;
   if (t.dataset.f) {
-    S.apply.equip[t.dataset.f] = (t.dataset.f === 'price' || t.dataset.f === 'down') ? +String(t.value).replace(/[^0-9.]/g, '') || 0 : t.value;
-    const fin = financed(), low = fin < MIN_DEAL;
-    document.querySelector('#fin b').textContent = money(fin);
-    document.getElementById('low').hidden = !low;
-    document.getElementById('eqnext').disabled = low;
-  } else if (t.dataset.c) {
-    S.apply.consent[t.dataset.c] = t.checked;
-    const c = S.apply.consent;
-    document.getElementById('submit').disabled = !(c.credit && c.share && c.esign);
+    S.equip[t.dataset.f] = (t.dataset.f === 'price' || t.dataset.f === 'down') ? +String(t.value).replace(/[^0-9.]/g, '') || 0 : t.value;
+    const fin = financed(), low = fin < MIN_DEAL; $('fin').textContent = money(fin); $('low').hidden = !low; $('neednext').disabled = low; S.cfg = {};
   } else if (t.dataset.r) {
-    const o = OFFERS.find(function (x) { return x.id === t.dataset.r; });
-    cfgFor(o).amount = +t.value; refreshOffer(o);
-  } else if (t.id === 'signname' || t.id === 'agree') {
-    S.closing.name = document.getElementById('signname').value; S.closing.agree = document.getElementById('agree').checked;
-    document.getElementById('signbtn').disabled = !(S.closing.name.trim().length >= 3 && S.closing.agree);
-  } else return;
+    const o = OFFERS.find(function (x) { return x.id === t.dataset.r; }), c = cfgFor(o); c.amount = +t.value;
+    const q = quote(o, c.amount, c.term), card = stream.querySelector('.offer[data-offer="' + o.id + '"]'), set = function (k, v) { card.querySelector('[data-o="' + k + '"]').textContent = v; };
+    set('payment', money(q.payment)); set('amount', money(c.amount)); set('cost', money(q.totalCost)); set('rate', pct(q.rate)); set('apr', pct(q.apr));
+  } else if (t.id === 'askInput') { $('askSend').disabled = !t.value.trim(); return; } else return;
   save();
 });
-/* Badges (lowest payment) depend on every offer, so redraw once a slider is released. */
-main.addEventListener('change', function (ev) {
-  if (!ev.target.dataset.r) return;
-  const id = ev.target.dataset.r; render();
-  const again = main.querySelector('[data-r="' + id + '"]'); if (again) again.focus();
-});
+/* The recommendation depends on every offer, so weigh them again once a slider is let go. */
+document.addEventListener('change', function (ev) { if (ev.target.dataset.r) { const id = ev.target.dataset.r; render(false); const n = stream.querySelector('[data-r="' + id + '"]'); if (n) n.focus({ preventScroll: true }); } });
+$('askForm').addEventListener('submit', function (e) { e.preventDefault(); ask($('askInput').value); });
 
-/* ---------- auto-play: the one thing a person would do next, given where the journey stands ---------- */
+/* ---------- auto-play: the one thing a person would do next ---------- */
 function nextStep() {
-  const a = S.apply, c = S.closing, t = S.tour;
-  if (S.stage === 'home') return { tap: '#main .acts .btn.pri', read: 4200 };
-  if (S.stage === 'apply') {
-    if (a.matching || a.bankState === 'busy') return { wait: 200 };
-    if (a.step === 0) return { tap: '[data-act=step][data-n="1"]', read: 2600 };
-    if (a.step === 1) return { tap: '#eqnext', read: 3000 };
-    if (a.step === 2) return a.bankState === 'done' ? { tap: '[data-act=step][data-n="3"]', read: 1600 } : { tap: '.btn.bank', read: 2200 };
-    const box = ['credit', 'share', 'esign'].find(function (k) { return !a.consent[k]; });
-    return box ? { tap: '[data-c=' + box + ']', read: box === 'credit' ? 1800 : 700 } : { tap: '#submit', read: 900 };
+  if (busy) return { wait: 150 };
+  if (S.scene === 'sms') return { tap: '#smsLink', read: 5200 };
+  if (S.scene === 'faceid') return { tap: '#passkeyGo', read: 2400 };
+  if (S.scene !== 'web') return { wait: 150 };
+  const id = turnId(), t = S.tour;
+  if (id === 'know') return { tap: '#block .btn.pri', read: 7500 };
+  if (id === 'business') return { tap: '#block .btn.pri', read: 3200 };
+  if (id === 'need') return { tap: '#neednext', read: 3800 };
+  if (id === 'prefs') {
+    if (!S.prefs.includes('cost')) return { tap: '[data-pref=cost]', read: 3000 };
+    if (!S.prefs.includes('noguarantee')) return { tap: '[data-pref=noguarantee]', read: 1300 };
+    return { tap: '#block .btn.pri', read: 1500 };
   }
-  if (S.stage === 'offers') {
+  if (id === 'consent') return { tap: '#block .btn.pri', read: 4200 };
+  if (id === 'working') return { wait: 200 };
+  if (id === 'offers') {
     const bump = function () { t.offers += 1; save(); };
-    if (t.offers === 0) return { tap: '[data-offer=caprock][data-t="72"]', read: 3600, after: bump };
-    if (t.offers === 1) return { slide: '[data-r=caprock]', to: 1000000, read: 1500, after: bump };
-    if (t.offers === 2) return { tap: '[data-offer=caprock][data-t="60"]', read: 1400, after: bump };
-    if (!S.quickpay) return { tap: '[data-act=quickpay]', read: 2000 };
-    return { tap: '[data-act=pick][data-offer=caprock]', read: 2200 };
+    if (t.offers === 0) return { slide: '[data-r=caprock]', to: 1000000, read: 9000, after: bump };
+    if (!S.quickpay) return { tap: '[data-act=quickpay]', read: 3200 };
+    return { tap: '[data-act=pick][data-offer=caprock]', read: 2600 };
   }
-  if (S.stage === 'closing') {
-    if (c.funded === 2) return { tap: '.done-card .btn.pri', read: 3800 };
-    if (c.signed) return { wait: 200 };
-    if (!CLOSING_DOCS.every(function (d) { return c.docs[d.id]; })) return { tap: '.docs [data-act=doc]', read: 1300 };
-    if (c.name !== BUSINESS.owner) return { type: '#signname', text: BUSINESS.owner, read: 3200 };
-    return c.agree ? { tap: '#signbtn', read: 900 } : { tap: '#agree', read: 700 };
+  if (id === 'docs') return CLOSING_DOCS.every(function (d) { return d.have || S.docs[d.id]; }) ? { tap: '#block .btn.pri', read: 1800 } : { tap: '.docs [data-act=doc]', read: Object.keys(S.docs).length ? 1400 : 4200 };
+  if (id === 'sign') return { tap: '[data-act=sign]', read: 5200 };
+  if (id === 'funding') return S.funded === 2 ? { tap: '#block .btn.pri', read: 4200 } : { wait: 200 };
+  if (id === 'account') {
+    const bump = function () { t.acct += 1; save(); }, open = $('chat').classList.contains('open');
+    if (t.acct === 0) return open ? { type: '#askInput', text: 'Can I get a payoff quote?', read: 900, after: bump } : { tap: '#askBtn', read: 5200 };
+    if (t.acct === 1) return { tap: '#askSend', read: 500, after: bump };
+    if (open) return { tap: '#askClose', read: 6500 };
+    return { tap: '#block .btn.pri', read: 1800 };
   }
-  if (S.stage === 'products') {
-    const bump = function () { t.products += 1; save(); };
-    if (t.products === 0) return { tap: '.loan details summary', read: 3600, after: bump };
-    if (t.products === 1) return { tap: '[data-act=request]', read: 2600, after: bump };
-    return { tap: '#main > .acts .btn.pri', read: 3400 };
-  }
-  if (S.stage === 'next' && !S.openNext) return { tap: '[data-act=open]', read: 3600 };
-  return { end: true, read: 4200 };
+  if (id === 'more' && !S.same) return { tap: '[data-act=same]', read: 5200 };
+  return { end: true, read: 4800 };
 }
 
-document.getElementById('who').textContent = BUSINESS.name;
-document.getElementById('spec').innerHTML = '<b>' + SPECIALIST.name + '</b><span>' + SPECIALIST.role + '</span><span>' + SPECIALIST.phone + '</span>';
-/* A visit that will play by itself starts from the beginning; ?auto=0 keeps saved progress, ?stage=offers starts there. */
-const startAt = STAGES.findIndex(function (x) { return x.id === Q.get('stage'); });
-if (startAt >= 0) preset(startAt); else if (Q.get('auto') !== '0') S = fresh();
-render();
-const proto = mountProto({
-  intro: 'A walkthrough of the Bison customer portal.',
-  jumps: STAGES.map(function (x) { return { id: x.id, label: x.name }; }),
-  jump: function (id) { const i = STAGES.findIndex(function (x) { return x.id === id; }); preset(i); go(id); },
-  restart: function () { S = fresh(); go('home'); },
+$('who').textContent = BUSINESS.name; $('av').textContent = BUSINESS.initials; $('addr').textContent = SITE;
+const start = Q.get('turn');
+if (at(start) >= 0) preset(start); else if (Q.get('auto') === '0') { S = load(); if (S.scene === 'web') typed = new Set(TURNS.slice(0, S.turn + 1).map(function (t) { return t.id; })); }
+if (S.scene === 'faceid' || S.scene === 'handoff') S.scene = 'sms';
+if (S.scene === 'web') { document.documentElement.classList.add('arrived'); $('life').classList.add('on'); }
+render('jump');
+mountProto({
+  intro: 'A walkthrough of the Bison customer experience, from a text message to a funded loan.',
+  jumps: [{ id: 'sms', label: 'Text message' }, { id: 'know', label: 'Application' }, { id: 'offers', label: 'Offers' }, { id: 'docs', label: 'Closing' }, { id: 'account', label: 'Account' }, { id: 'more', label: 'More for you' }],
+  jump: function (id) { timers.forEach(clearTimeout); timers = []; openChat(false); if (id === 'sms') { S = fresh(); typed = new Set(); document.documentElement.classList.remove('arrived'); $('life').classList.remove('on'); } else { preset(id); document.documentElement.classList.add('arrived'); $('life').classList.add('on'); } save(); render('jump'); },
+  restart: function () { timers.forEach(clearTimeout); timers = []; openChat(false); S = fresh(); typed = new Set(); busy = false; document.documentElement.classList.remove('arrived'); $('life').classList.remove('on'); save(); render('jump'); window.scrollTo(0, 0); },
   next: nextStep,
-  end: { title: 'That’s the end of the walkthrough', body: 'You have seen one customer go from an invitation to a funded loan, live servicing and a second round of offers.' }
+  end: { title: 'That’s the end of the walkthrough', body: 'You have seen one customer go from a text message to a funded loan, a live account and a second offer, with an assistant doing the work.' }
 });

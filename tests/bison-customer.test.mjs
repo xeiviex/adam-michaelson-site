@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { monthlyPayment, balanceAfter, estimatedApr, rateFor, quote } from '../public/bison/customer/calc.js';
-import { OFFERS, STAGES, CLOSING_DOCS } from '../public/bison/customer/data.js';
+import { monthlyPayment, balanceAfter, estimatedApr, rateFor, quote, recommend } from '../public/bison/customer/calc.js';
+import { OFFERS, STAGES, TURNS, CLOSING_DOCS } from '../public/bison/customer/data.js';
 
 test('bison customer: payment matches the standard loan formula', function () {
   // $1,000,000 at 6% over 60 months is $19,332.80 a month.
@@ -34,7 +34,19 @@ test('bison customer: longer terms never cost less per year, and every sample of
   }
 });
 
-test('bison customer: six stages and three closing documents', function () {
-  assert.equal(STAGES.length, 6);
+test('bison customer: every turn belongs to a stage, and three closing documents with one already held', function () {
+  assert.equal(STAGES.length, 5);
+  for (const t of TURNS) assert.ok(STAGES[t.stage], t.id);
   assert.equal(CLOSING_DOCS.length, 3);
+  assert.equal(CLOSING_DOCS.filter(function (d) { return d.have; }).length, 1);
+});
+
+test('bison customer: the recommendation follows what the customer said matters', function () {
+  const rows = OFFERS.map(function (o) { const q = quote(o, 1120000, 60); return { id: o.id, lender: o.lender, payment: q.payment, cost: q.totalCost, days: o.fundDays, guarantee: o.guarantee, early: o.early }; });
+  assert.equal(recommend(rows, ['cost', 'noguarantee']).id, 'caprock');
+  assert.equal(recommend(rows, ['noguarantee', 'speed']).id, 'ironline');
+  assert.equal(recommend(rows, []).id, 'caprock');
+  const r = recommend(rows, ['cost', 'noguarantee']);
+  assert.equal(r.reasons.length, 2);
+  assert.match(r.reasons[1], /personal guarantee/);
 });

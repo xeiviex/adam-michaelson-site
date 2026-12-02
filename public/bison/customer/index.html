@@ -1,34 +1,50 @@
 <!DOCTYPE html>
-<html lang="en" data-no-scroll-hint>
+<html lang="en" data-no-scroll-hint data-scene="sms">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Bison customer portal, prototype | Adam Michaelson</title>
-<meta name="description" content="Prototype of the Bison customer portal. Sample data only.">
+<title>Bison customer experience, prototype | Adam Michaelson</title>
+<meta name="description" content="Prototype of the Bison customer experience. Sample data only.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="/bison/brand.css?v=1">
-<link rel="stylesheet" href="/bison/customer/portal.css?v=4">
+<link rel="stylesheet" href="/bison/customer/portal.css?v=5">
 <link rel="stylesheet" href="/bison/proto.css?v=1">
 <link rel="icon" href="/favicon.ico" sizes="any">
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
-<header class="top">
-  <a class="logo" href="/bison/customer/" aria-label="Bison, portal home"><img src="/bison/img/bison-logo.png" alt="Bison" width="109" height="40"></a>
-  <p class="who"><span id="who"></span><span class="av" aria-hidden="true">DW</span></p>
-</header>
-<div class="shell">
-  <aside class="side">
-    <nav aria-label="Your progress"><ol id="nav" class="nav"></ol></nav>
-    <div class="spec" id="spec"></div>
-  </aside>
-  <main id="main"></main>
+<!-- Scene one: a text message on a phone, then Face ID. On a desktop the phone is drawn; on a phone it fills the screen. -->
+<div class="phone-scene" id="phone">
+  <div class="device"><span class="island" aria-hidden="true"></span><div class="screen" id="screen"></div></div>
+  <p class="cap">Opening <b id="addr"></b> in your browser…</p>
+</div>
+<div class="scan" id="scan" hidden><div><svg class="faceid" viewBox="0 0 48 48" aria-hidden="true"><path d="M4 15V9a5 5 0 0 1 5-5h6M33 4h6a5 5 0 0 1 5 5v6M44 33v6a5 5 0 0 1-5 5h-6M15 44H9a5 5 0 0 1-5-5v-6"/><path d="M16 18v4M32 18v4M24 18v8h-2.5M17 32a10 10 0 0 0 14 0"/></svg><svg class="tick" viewBox="0 0 48 48" aria-hidden="true"><path d="M12 25l8 8 16-18"/></svg><p>Face ID</p></div></div>
+
+<!-- Scene two: the browser the link opened. -->
+<div class="web" id="web">
+  <div class="chrome" aria-hidden="true"><span class="dots3"><i></i><i></i><i></i></span><span class="url"><svg viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>portal.bisonpayments.com</span></div>
+  <header class="top">
+    <img src="/bison/img/bison-logo.png" alt="Bison" width="98" height="36">
+    <p class="who"><span id="who"></span><span class="av" id="av" aria-hidden="true"></span></p>
+  </header>
+  <div class="lt">
+    <aside class="life" id="life">
+      <button type="button" class="strip" id="strip" data-act="path" aria-label="Your path, tap to see all steps"></button>
+      <div class="road-w"><h2>Your path to funding <button type="button" class="x" data-act="path" aria-label="Close">×</button></h2><ol class="road" id="road"></ol></div>
+    </aside>
+    <main><div class="stream" id="stream"></div></main>
+  </div>
+  <button type="button" class="ask-btn" id="askBtn" data-act="asktoggle" aria-expanded="false" aria-controls="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.6L19.500 10.500l-5.600 1.900L12 18l-1.900-5.600L4.500 10.500l5.600-1.900z"/></svg>Ask Bison</button>
+  <section class="chat" id="chat" aria-label="Ask Bison">
+    <header><b>Ask Bison</b><span>Questions, or ask for a person</span><button type="button" id="askClose" data-act="asktoggle" aria-label="Close">×</button></header>
+    <div class="chat-log" id="chatLog" aria-live="polite"></div>
+    <form id="askForm"><input id="askInput" autocomplete="off" placeholder="Ask anything" aria-label="Your question"><button type="submit" id="askSend" disabled aria-label="Send"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4M5 9l5-5 5 5"/></svg></button></form>
+  </section>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
 <noscript><p style="padding:24px">This prototype needs JavaScript.</p></noscript>
-<script type="module" src="/bison/customer/app.js?v=4"></script>
+<script type="module" src="/bison/customer/app.js?v=5"></script>
 </body>
 </html>
