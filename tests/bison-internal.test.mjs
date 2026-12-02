@@ -71,3 +71,16 @@ test('bison internal: asking for a reminder names a real business, and anything 
   assert.equal(tidy(local('today', 'remind me to follow up with Acme')).remind, undefined);
   assert.equal(tidy({ say: 'x', remind: { biz: 'Nobody Inc' } }).remind, undefined);
 });
+
+import { round } from '../public/bison/internal/agent.js';
+import { shares, chartHtml, KINDS } from '../public/bison/internal/chart.js';
+
+test('bison internal: charts come in several kinds, and numbers are printed whole', function () {
+  assert.equal(tidy(local('global', 'same report but with a pie chart at the top')).blocks.find(function (b) { return b.type === 'chart'; }).kind, 'pie');
+  assert.equal(tidy({ say: 'x', blocks: [{ type: 'chart', kind: 'radar', bars: [] }] }).blocks[0].kind, 'bar');
+  assert.equal(round('4 are in Application (36.4%), 2.6 days, $1.6M, $2.5 million, 1,204.7 loans'), '4 are in Application (36%), 3 days, $1.6M, $2.5 million, 1,205 loans');
+  assert.equal(tidy({ say: '18.2% each' }).say, '18% each');
+  assert.deepEqual(shares([4, 2, 2, 2, 1]), [36, 18, 18, 18, 9]);
+  const bars = [{ label: 'A', value: 4, show: '4' }, { label: 'B', value: 2, show: '2' }];
+  for (const k of KINDS) assert.ok(chartHtml({ kind: k, bars: bars }).length > 50, k);
+});
