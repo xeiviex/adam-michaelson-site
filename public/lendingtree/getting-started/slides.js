@@ -338,7 +338,7 @@ const LIFE = ['Lead', 'MQL', 'Application', 'Offers and quotes', 'Review and sel
    app.js turns it, pauses it while it is held, and lets a tap open the one tapped. */
 const EMB_MARK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="9.5" y="9.5" width="8.5" height="8.5" rx="2.2" fill="var(--acc)"/></svg>';
 const VTS = [
-  { url: VT_A, title: 'LendingTree website and app', sub: 'The whole journey on LendingTree’s own surfaces.', mark: '<img src="/lendingtree/img/lt-leaf.png" alt="">', q: 'path=insurance' },
+  { url: VT_A, title: 'LendingTree full lifecycle', sub: 'The whole journey on LendingTree’s own surfaces.', mark: '<img src="/lendingtree/img/lt-leaf.png" alt="">', q: 'path=insurance' },
   { url: VT_B, title: 'Inside ChatGPT', sub: 'The same journey in ChatGPT, Muse or Grok.', mark: '<img src="/lendingtree/img/chatgpt-mark.png" alt="">', q: 'path=insurance' },
   { url: VT_C, title: 'Embedded in a partner', sub: 'Financing and insurance inside a car marketplace’s checkout.', mark: EMB_MARK, q: 'stage=insurance' },
 ];

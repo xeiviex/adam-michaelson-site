@@ -11,7 +11,7 @@ const mortgage = LOANS.find((l) => l.id === 'mortgage');
 /* ---------- prototype chrome (outside the product) ---------- */
 export const PROTO = {
   back: 'Back to the slides',
-  label: 'Visiontype A',
+  label: 'LendingTree full lifecycle',
   note: 'Prototype controls. Not part of the product.',
   fiction: 'Every person, offer and quote here is fictional.',
   paths: { loan: 'Loan', insurance: 'Insurance' },
