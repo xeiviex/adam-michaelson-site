@@ -2,7 +2,7 @@
    a live product and a further product. It starts as a text message on a phone, signs in with Face ID, and hands off
    to a browser, where each step is one turn of a conversation: the assistant's line types in, one block follows, and
    there is one main action. Finished turns fold to a line. Sample data in data.js; progress lives in this browser. */
-import { BUSINESS, SITE, PREQUAL, SMS, INVOICING, BANK, EQUIPMENT, MIN_DEAL, PREFS, OFFERS, QUICKPAY, CLOSING_DOCS, SPECIALIST, STAGES, TURNS, ANSWERS } from './data.js?v=2';
+import { BUSINESS, SITE, PREQUAL, SMS, INVOICING, BANK, EQUIPMENT, QUOTE, MIN_DEAL, PREFS, OFFERS, QUICKPAY, CLOSING_DOCS, SPECIALIST, STAGES, TURNS, ANSWERS } from './data.js?v=3';
 import { quote, balanceAfter, clamp, recommend } from './calc.js?v=2';
 import { mountProto } from '/bison/proto.js?v=1';
 import { celebrate } from '/bison/fx.js?v=1';
@@ -20,7 +20,7 @@ let timers = [], typeGen = 0;
 
 /* ---------- state ---------- */
 function fresh() {
-  return { scene: 'sms', turn: 0, equip: Object.assign({}, EQUIPMENT), prefs: [], cfg: {}, pick: null, quickpay: false,
+  return { scene: 'sms', turn: 0, equip: { description: '', vendor: '', price: 0, down: 0 }, quote: 0, manual: false, prefs: [], cfg: {}, pick: null, quickpay: false,
     docs: {}, signed: false, funded: 0, same: false, chat: [], tour: { offers: 0, acct: 0 } };
 }
 function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.tour && s.equip) return s; } catch (e) { /* no storage */ } return fresh(); }
@@ -40,6 +40,7 @@ function picked() {
 /* Everything a visitor would have done before a given turn, for "jump to". */
 function preset(id) {
   S = fresh(); S.scene = 'web'; S.turn = at(id); typed = new Set(TURNS.slice(0, S.turn).map(function (t) { return t.id; }));
+  if (S.turn > at('need')) { S.equip = Object.assign({}, EQUIPMENT); S.quote = 2; }
   if (S.turn > at('prefs')) S.prefs = ['cost', 'noguarantee'];
   if (S.turn > at('offers')) { S.pick = { offer: 'caprock', amount: 1000000, term: 60 }; S.cfg.caprock = { amount: 1000000, term: 60 }; S.quickpay = true; S.tour.offers = 9; }
   if (S.turn > at('docs')) CLOSING_DOCS.forEach(function (d) { S.docs[d.id] = true; });
@@ -55,6 +56,7 @@ function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function
 function later(fn, ms) { const t = setTimeout(fn, ms); timers.push(t); return t; }
 const check = '<svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5 8.500 14.500 15.500 6"/></svg>';
 const FACE = '<svg class="faceid" viewBox="0 0 48 48" aria-hidden="true"><path d="M4 15V9a5 5 0 0 1 5-5h6M33 4h6a5 5 0 0 1 5 5v6M44 33v6a5 5 0 0 1-5 5h-6M15 44H9a5 5 0 0 1-5-5v-6"/><path d="M16 18v4M32 18v4M24 18v8h-2.500M17 32a10 10 0 0 0 14 0"/></svg>';
+const UP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5M7 10l5-5 5 5M5 19h14"/></svg>';
 const SPARK = '<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.900 5.600L19.500 10.500l-5.600 1.900L12 18l-1.900-5.600L4.500 10.500l5.600-1.900z"/></svg>';
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove('show'); }, 3400); }
 
@@ -106,13 +108,19 @@ const VIEW = {
       block: '<dl class="facts"><div><dt>Legal name</dt><dd>' + BUSINESS.legal + '</dd></div><div><dt>Based in</dt><dd>' + BUSINESS.city + '</dd></div><div><dt>In business since</dt><dd>' + BUSINESS.founded + '</dd></div><div><dt>Employees</dt><dd>' + BUSINESS.employees + '</dd></div><div><dt>Owner</dt><dd>' + BUSINESS.owner + '</dd></div></dl>' +
         '<div class="acts"><button class="btn pri" data-act="next">Yes, all correct</button><button class="btn ghost" data-act="note" data-msg="In the full product each detail is editable here.">Fix something</button></div>' };
   },
+  /* Nothing here is known in advance. The customer hands over the seller's quote and the assistant reads it, or
+     they type the details themselves. */
   need: function () {
-    const e = S.equip, fin = financed(), low = fin < MIN_DEAL;
-    return { say: 'What would you like to finance?', done: esc(e.description) + ', ' + money(fin) + ' to finance',
-      block: '<div class="form"><label class="f wide">What are you buying?<input data-f="description" value="' + esc(e.description) + '"></label><label class="f wide">Who from?<input data-f="vendor" value="' + esc(e.vendor) + '"></label>' +
-        '<label class="f">Price<span class="in-money"><input data-f="price" inputmode="numeric" value="' + esc(e.price) + '"></span></label><label class="f">Your down payment<span class="in-money"><input data-f="down" inputmode="numeric" value="' + esc(e.down) + '"></span></label></div>' +
-        '<p class="sum">Amount to finance <b id="fin">' + money(fin) + '</b></p><p class="warn" id="low"' + (low ? '' : ' hidden') + '>Bison financing starts at ' + money(MIN_DEAL) + '. Raise the amount to continue.</p>' +
-        '<div class="acts"><button class="btn pri" id="neednext" data-act="next"' + (low ? ' disabled' : '') + '>Continue</button></div>' };
+    const e = S.equip, fin = financed(), low = fin > 0 && fin < MIN_DEAL, ready = e.description && e.vendor && fin >= MIN_DEAL, read = S.quote === 2;
+    const tag = read ? '<i class="src">from your quote</i>' : '';
+    const form = '<div class="form' + (read ? ' filled' : '') + '"><label class="f wide">What are you buying?' + tag + '<input data-f="description" value="' + esc(e.description) + '"></label><label class="f wide">Who from?' + tag + '<input data-f="vendor" value="' + esc(e.vendor) + '"></label>' +
+      '<label class="f">Price' + tag + '<span class="in-money"><input data-f="price" inputmode="numeric" value="' + (e.price ? esc(e.price) : '') + '"></span></label><label class="f">Your down payment' + tag + '<span class="in-money"><input data-f="down" inputmode="numeric" value="' + (e.down ? esc(e.down) : '') + '"></span></label></div>' +
+      '<p class="sum">Amount to finance <b id="fin">' + money(fin) + '</b></p><p class="warn" id="low"' + (low ? '' : ' hidden') + '>Bison financing starts at ' + money(MIN_DEAL) + '. Raise the amount to continue.</p>' +
+      '<div class="acts"><button class="btn pri" id="neednext" data-act="next"' + (ready ? '' : ' disabled') + '>' + (read ? 'That’s right' : 'Continue') + '</button></div>';
+    const chip = '<div class="file' + (read ? ' ok' : ' busy') + '"><span class="file-ic">PDF</span><div><b>' + QUOTE.file + '</b><span>' + (read ? 'Read. Check what I found below.' : 'Reading your quote…') + '</span></div>' + (read ? '<span class="got">' + check + 'Read</span>' : '<span class="spin"></span>') + '</div>';
+    return { say: 'What would you like to finance? If you have a quote from the seller, add it and I’ll read it so you don’t have to type.', done: '',
+      block: S.quote ? chip + (read ? form : '') : S.manual ? form :
+        '<button class="drop" data-act="quote"><span class="drop-ic">' + UP + '</span><b>Add the seller’s quote</b><span>A photo or a PDF</span></button><div class="acts"><button class="link" data-act="manual">I’ll type it in instead</button></div>' };
   },
   prefs: function () {
     const names = S.prefs.map(function (p) { return PREFS.find(function (x) { return x.id === p; }).label.toLowerCase(); });
@@ -148,9 +156,9 @@ const VIEW = {
         '<div class="addon"><div><span class="pill attn">Also for you</span><h3>' + QUICKPAY.name + ' up to ' + money(QUICKPAY.limit) + '</h3><p>' + QUICKPAY.blurb + '</p></div><button class="btn attn' + (S.quickpay ? ' on' : '') + '" data-act="quickpay" aria-pressed="' + S.quickpay + '">' + (S.quickpay ? check + 'Added' : 'Add it') + '</button></div>' };
   },
   docs: function () {
-    const p = picked(), all = CLOSING_DOCS.every(function (d) { return d.have || S.docs[d.id]; });
-    return { say: 'Good choice. ' + p.offer.lender + ' needs three documents. I already have one, so there are two for you.', done: 'Documents received and checked',
-      block: '<ul class="docs">' + CLOSING_DOCS.map(function (d) { const ok = d.have || S.docs[d.id]; return '<li class="' + (ok ? 'ok' : '') + '"><div><b>' + d.name + '</b><span>' + d.hint + '</span></div>' + (ok ? '<span class="got">' + check + (d.have ? 'I have it' : 'Checked') + '</span>' : '<button class="btn ghost" data-act="doc" data-doc="' + d.id + '">Add</button>') + '</li>'; }).join('') + '</ul>' +
+    const p = picked(), held = function (d) { return d.have && S.quote === 2; }, all = CLOSING_DOCS.every(function (d) { return held(d) || S.docs[d.id]; });
+    return { say: 'Good choice. ' + p.offer.lender + ' needs three documents.' + (S.quote === 2 ? ' I already have the quote you gave me, so there are two for you.' : ''), done: '',
+      block: '<ul class="docs">' + CLOSING_DOCS.map(function (d) { const ok = held(d) || S.docs[d.id]; return '<li class="' + (ok ? 'ok' : '') + '"><div><b>' + d.name + '</b><span>' + (held(d) ? d.hint : d.ask || d.hint) + '</span></div>' + (ok ? '<span class="got">' + check + (held(d) ? 'I have it' : 'Checked') + '</span>' : '<button class="btn ghost" data-act="doc" data-doc="' + d.id + '">Add</button>') + '</li>'; }).join('') + '</ul>' +
         '<div class="acts"><button class="btn pri" data-act="next"' + (all ? '' : ' disabled') + '>Continue to signing</button></div>' };
   },
   sign: function () {
@@ -331,6 +339,8 @@ const ACTS = {
   faceid: function () { faceThen(handoff); },
   next: function (d, el) { advance(el); },
   note: function (d) { toast(d.msg); },
+  quote: function () { S.quote = 1; busy = true; save(); render(false); later(function () { S.quote = 2; S.equip = Object.assign({}, EQUIPMENT); S.cfg = {}; save(); render(false); busy = true; later(function () { busy = false; }, 1500); }, 2300); },
+  manual: function () { S.manual = true; save(); render(false); },
   pref: function (d) { const i = S.prefs.indexOf(d.pref); if (i >= 0) S.prefs.splice(i, 1); else if (S.prefs.length < 2) S.prefs.push(d.pref); else S.prefs[1] = d.pref; S.cfg = {}; save(); render(false); },
   term: function (d) { const o = OFFERS.find(function (x) { return x.id === d.offer; }); cfgFor(o).term = +d.t; save(); render(false); },
   quickpay: function () { S.quickpay = !S.quickpay; save(); render(false); },
@@ -356,7 +366,7 @@ document.addEventListener('input', function (ev) {
   const t = ev.target;
   if (t.dataset.f) {
     S.equip[t.dataset.f] = (t.dataset.f === 'price' || t.dataset.f === 'down') ? +String(t.value).replace(/[^0-9.]/g, '') || 0 : t.value;
-    const fin = financed(), low = fin < MIN_DEAL; $('fin').textContent = money(fin); $('low').hidden = !low; $('neednext').disabled = low; S.cfg = {};
+    const fin = financed(), low = fin > 0 && fin < MIN_DEAL; $('fin').textContent = money(fin); $('low').hidden = !low; $('neednext').disabled = !(S.equip.description && S.equip.vendor && fin >= MIN_DEAL); S.cfg = {};
   } else if (t.dataset.r) {
     const o = OFFERS.find(function (x) { return x.id === t.dataset.r; }), c = cfgFor(o); c.amount = +t.value;
     const q = quote(o, c.amount, c.term), card = $('turn').querySelector('.offer[data-offer="' + o.id + '"]'), set = function (k, v) { card.querySelector('[data-o="' + k + '"]').textContent = v; };
@@ -377,7 +387,7 @@ function nextStep() {
   const id = turnId(), t = S.tour;
   if (id === 'know') return { tap: '#block .btn.pri', read: 7500 };
   if (id === 'business') return { tap: '#block .btn.pri', read: 3200 };
-  if (id === 'need') return { tap: '#neednext', read: 3800 };
+  if (id === 'need') return S.quote === 2 ? { tap: '#neednext', read: 3600 } : S.quote ? { wait: 200 } : S.manual ? { end: true } : { tap: '[data-act=quote]', read: 4200 };
   if (id === 'prefs') {
     if (!S.prefs.includes('cost')) return { tap: '[data-pref=cost]', read: 3000 };
     if (!S.prefs.includes('noguarantee')) return { tap: '[data-pref=noguarantee]', read: 1300 };
@@ -391,7 +401,7 @@ function nextStep() {
     if (!S.quickpay) return { tap: '[data-act=quickpay]', read: 3200 };
     return { tap: '[data-act=pick][data-offer=caprock]', read: 2600 };
   }
-  if (id === 'docs') return CLOSING_DOCS.every(function (d) { return d.have || S.docs[d.id]; }) ? { tap: '#block .btn.pri', read: 1800 } : { tap: '.docs [data-act=doc]', read: Object.keys(S.docs).length ? 1400 : 4200 };
+  if (id === 'docs') return CLOSING_DOCS.every(function (d) { return (d.have && S.quote === 2) || S.docs[d.id]; }) ? { tap: '#block .btn.pri', read: 1800 } : { tap: '.docs [data-act=doc]', read: Object.keys(S.docs).length ? 1400 : 4200 };
   if (id === 'sign') return { tap: '[data-act=sign]', read: 5200 };
   if (id === 'funding') return S.funded === 2 ? { tap: '.funded .btn', read: 7500 } : { wait: 200 };
   if (id === 'account') {

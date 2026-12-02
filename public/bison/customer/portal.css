@@ -163,6 +163,26 @@ main { min-width: 0; padding: 32px 32px 0; }
 .f.wide { grid-column: 1 / -1; }
 .f input { width: 100%; height: 48px; padding: 0 12px; border: 1px solid var(--bz-border); border-radius: 8px; background: #fff; color: var(--bz-ink); font-size: 16px; }
 .in-money { position: relative; display: block; } .in-money::before { content: '$'; position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--bz-muted); font-size: 16px; } .in-money input { padding-left: 24px; }
+/* adding the seller's quote, and the assistant reading it */
+.drop { width: 100%; display: grid; justify-items: center; gap: 4px; padding: 32px 16px; border: 2px dashed #b9d9cc; border-radius: 16px; background: #f4faf7; color: var(--bz-ink); }
+.drop:hover { border-color: var(--bz-green); }
+.drop b { font: 600 18px var(--bz-head); letter-spacing: -.02em; } .drop span { font-size: 13px; color: var(--bz-muted); }
+.drop-ic { width: 48px; height: 48px; border-radius: 50%; background: var(--bz-green); display: grid; place-items: center; margin-bottom: 8px; }
+.drop-ic svg { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.file { position: relative; overflow: hidden; display: flex; align-items: center; gap: 12px; padding: 12px 16px; border: 1px solid var(--bz-border); border-radius: 16px; margin-bottom: 24px; }
+.file > div { flex: 1; min-width: 0; display: grid; } .file > div b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .file > div span { font-size: 13px; color: var(--bz-muted); }
+.file-ic { flex: none; width: 40px; height: 48px; border-radius: 6px; background: #e9eef2; color: #566072; font-size: 11px; font-weight: 700; display: grid; place-items: center; }
+.file.ok { background: #f4faf7; border-color: #cfe6dc; }
+.file.busy::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(9,144,103,.14) 50%, transparent 70%); animation: scan 1.1s linear infinite; }
+@keyframes scan { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+.spin { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 3px solid var(--bz-green-soft); border-top-color: var(--bz-green); animation: spin .8s linear infinite; }
+/* the source of a value sits on the label's own line, to its right */
+.f { grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; align-items: baseline; } .f > input, .f > .in-money { grid-column: 1 / -1; }
+.src { font-style: normal; font-weight: 500; font-size: 12px; color: var(--bz-green); }
+.form.filled .f { animation: arrive .4s ease-out both; } .form.filled .f:nth-child(2) { animation-delay: .25s; } .form.filled .f:nth-child(3) { animation-delay: .5s; } .form.filled .f:nth-child(4) { animation-delay: .75s; }
+.form.filled ~ .sum, .form.filled ~ .acts { animation: arrive .4s 1s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .file.busy::after, .form.filled .f, .form.filled ~ .sum, .form.filled ~ .acts { animation: none; } }
+
 .sum { margin-top: 16px; color: var(--bz-muted); } .sum b { font: 600 24px var(--bz-head); color: var(--bz-ink); margin-left: 8px; font-variant-numeric: tabular-nums; }
 .warn { color: #a15c00; font-size: 13px; font-weight: 500; margin-top: 4px; }
 .choices { display: flex; flex-wrap: wrap; gap: 12px; }
