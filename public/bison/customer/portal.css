@@ -125,7 +125,8 @@ main { min-width: 0; padding: 32px 32px 0; }
 .past .ck { margin-top: 3px; color: var(--bz-green); }
 .turn { max-width: 680px; margin-top: 12px; min-width: 0; }
 .turn + .turn, .gap + .turn, .turn + .gap { margin-top: 48px; }
-.turn.in { animation: arrive .55s .2s ease-out both; }
+/* the next turn waits, unseen, until the scroll has finished; then its line types in */
+.turn .say { transition: opacity .2s; } .turn.pending .say { opacity: 0; }
 /* a finished turn: left as it was, no longer usable */
 .turn.was { pointer-events: none; }
 .turn.was .btn:not(.chosen), .turn.was .link, .turn.was .choice[aria-pressed=false] { opacity: .45; }
@@ -218,7 +219,7 @@ main { min-width: 0; padding: 32px 32px 0; }
 .rows { display: grid; gap: 8px; border-top: 1px solid var(--bz-border); padding-top: 12px; }
 .rows div { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; } .rows dd { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
 .addon { margin-top: 24px; padding: 16px 16px 16px 20px; background: var(--bz-attn-soft); border-color: var(--bz-attn-line); border-left: 6px solid var(--bz-attn); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
-.addon > div { display: grid; gap: 4px; justify-items: start; flex: 1 1 300px; } .addon p { color: #5b4a2a; font-size: 15px; } .addon h3 { font-size: 18px; }
+.addon > div { display: grid; gap: 4px; justify-items: start; flex: 1 1 300px; } .addon p { color: #3a4a5e; font-size: 15px; } .addon h3 { font-size: 18px; }
 .pill.attn { background: var(--bz-attn); color: var(--bz-attn-ink); }
 .btn.attn { background: var(--bz-attn); color: var(--bz-attn-ink); border-color: var(--bz-attn); } .btn.attn:hover { filter: brightness(1.05); }
 .btn.attn.on { background: #fff; color: var(--bz-green); border-color: var(--bz-green); }
