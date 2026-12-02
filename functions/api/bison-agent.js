@@ -22,13 +22,15 @@ Reply with a single JSON object and nothing else. The first character must be { 
     {"type": "report", "title": "...", "columns": ["..."], "rows": [["...", "..."]]},
     {"type": "chart", "title": "...", "bars": [{"label": "...", "value": <number>, "show": "<value as it should be printed>"}]},
     {"type": "setting", "title": "<the rule>", "from": "<now>", "to": "<proposed>", "effect": "<what it would have changed, and that it applies to new deals only>"}
-  ]
+  ],
+  "remind": null or {"biz": "<a business name exactly as in the facts>", "when": "<short, e.g. Tomorrow>"}
 }
 
 How to choose:
 - If the person wants to see something the portal already has a screen for, set "go" and make "say" restate what they asked and give the answer in a sentence, because your words are shown at the top of that screen. "deal" is only available for Red Mesa Well Services. "activity" is the live view of which businesses are active this minute.
 - If they ask for a report, a list, a comparison or an export, build a "report" block from the facts (they can download it), and add a "chart" when a picture helps. Do not set "go".
 - If they ask to change a rule, a limit or a threshold, propose it as a "setting" block. Never say it has been changed: the person applies it.
+- If they ask to be reminded to follow up with a business, set "remind" and say it has been added to the bottom of their list, plus one sentence on where that deal stands. The portal adds the task.
 - Otherwise just answer in "say", with "go": null and "blocks": [].
 - Inside a reply thread (scope is not "global") the person is asking about what is on that screen. Answer about that first.
 

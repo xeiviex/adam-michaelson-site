@@ -18,8 +18,8 @@ const liveAt = {}; // which line each live business is on, kept while the page i
 /* threads: one conversation per place in the portal, each remembering whether it was left open.
    talk: the portal-wide conversation started from the ask bar. restate: what the system says at the top of a
    screen it was asked to take you to. */
-function fresh() { return { view: 'today', caseId: null, opt: null, decided: {}, filter: 'all', tab: 'activity', drill: null, dealId: 'redmesa', exp: null, threads: {}, talk: { on: false, msgs: [] }, restate: {}, tour: { today: 0, work: 0, ask: 0, act: 0 } }; }
-function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.decided && s.tour && s.threads && s.talk && s.dealId) return s; } catch (e) { /* no storage */ } return fresh(); }
+function fresh() { return { view: 'today', caseId: null, opt: null, decided: {}, filter: 'all', tab: 'activity', drill: null, dealId: 'redmesa', exp: null, threads: {}, reminders: [], talk: { on: false, msgs: [] }, restate: {}, tour: { today: 0, work: 0, ask: 0, act: 0 } }; }
+function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.decided && s.tour && s.threads && s.talk && s.dealId) { s.reminders = s.reminders || []; return s; } } catch (e) { /* no storage */ } return fresh(); }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } }
 const open = function () { return CASES.filter(function (c) { return S.decided[c.id] == null; }); };
 const theCase = function () { return CASES.find(function (c) { return c.id === S.caseId; }); };
@@ -57,6 +57,15 @@ function caseRow(c) {
     '<span class="tb"><b>' + esc(c.title) + '</b><span class="sub"><i class="tag">' + esc(c.kind) + '</i>' + esc(c.biz) + (d ? ' · you chose “' + esc(c.options[S.decided[c.id]].label) + '”' : '') + '</span></span>' +
     (d ? '<span class="tw">Done</span>' : '<span class="tw">waiting ' + c.wait + '</span><span class="tgo">Review ›</span>') + '</button></li>';
 }
+/* A reminder the person asked for sits at the bottom of the same list, in black: it is theirs, not a case. */
+let newRem = -1;
+function remRow(r, i) {
+  const fresh1 = i === newRem; if (fresh1) newRem = -1;
+  return '<li' + (fresh1 ? ' class="arrive"' : '') + '><button class="task tone-black' + (r.done ? ' done' : '') + '" data-act="remdone" data-rem="' + i + '"><span class="tk">' + (r.done ? check : '') + '</span>' +
+    '<span class="tb"><b>Follow up with ' + esc(r.biz) + '</b><span class="sub"><i class="tag">Reminder</i>You asked for this</span></span>' +
+    (r.done ? '<span class="tw">Done</span>' : '<span class="tw">' + esc(r.when) + '</span><span class="tgo">Mark done</span>') + '</button></li>';
+}
+function remRows() { return S.reminders.map(remRow).join(''); }
 function feedRows() { let out = ''; for (let i = 0; i < 5; i++) { const f = FEED[(feedAt - i + FEED.length * 9) % FEED.length]; out += '<li' + (i === 0 ? ' class="new"' : '') + '><span class="pulse"></span><b>' + esc(f[0]) + '</b><span>' + esc(f[1]) + '</span><time>' + (i === 0 ? 'now' : i + ' min') + '</time></li>'; } return out; }
 
 /* ---------- live activity ---------- */
@@ -102,13 +111,13 @@ const VIEW = {
     const n = open().length;
     return { say: 'Good morning, ' + ME.first + '. I’m working ' + TOTALS.deals + ' deals. ' + (n ? plural(n, 'needs', 'need') + ' you; the rest are moving on their own.' : 'Nothing needs you right now.'),
       block: '<dl class="heads"><div><dt>Deals in progress</dt><dd>' + TOTALS.deals + '</dd></div><div><dt>Moving without a person</dt><dd>' + TOTALS.noTouch + '%</dd></div><div><dt>Application to offers, typical</dt><dd>' + TOTALS.minutes + ' min</dd></div></dl>' +
-        '<section><h2>' + (n ? 'Needs you' : 'Nothing needs you') + '</h2>' + (n ? '<ul class="rows">' + open().map(caseRow).join('') + '</ul>' : '<p class="fine">I’ll bring you in when a customer asks for a person, a risk needs judgment, or a rule calls for a final check.</p>') + '</section>' +
+        '<section><h2>' + (n ? 'Needs you' : 'Nothing needs you') + '</h2>' + (n || S.reminders.length ? '<ul class="rows">' + open().map(caseRow).join('') + remRows() + '</ul>' : '<p class="fine">I’ll bring you in when a customer asks for a person, a risk needs judgment, or a rule calls for a final check.</p>') + '</section>' +
         '<section><h2>Happening now</h2><ul class="feed" id="feed">' + feedRows() + '</ul></section>' };
   },
   inbox: function () {
     const o = open(), done = CASES.filter(function (c) { return S.decided[c.id] != null; });
     return { say: o.length ? plural(o.length, 'thing needs', 'things need') + ' a person. For each I’ll tell you why, what I’d do, and what happens next.' : 'Your inbox is clear. Everything is back with me.',
-      block: (o.length ? '<ul class="rows">' + o.map(caseRow).join('') + '</ul>' : '') + (done.length ? '<section><h2>Handled today</h2><ul class="rows">' + done.map(caseRow).join('') + '</ul></section>' : '') };
+      block: (o.length || S.reminders.length ? '<ul class="rows">' + o.map(caseRow).join('') + remRows() + '</ul>' : '') + (done.length ? '<section><h2>Handled today</h2><ul class="rows">' + done.map(caseRow).join('') + '</ul></section>' : '') };
   },
   case: function () {
     const c = theCase(), d = S.decided[c.id];
@@ -222,6 +231,7 @@ function send(text, global) {
   askAgent(scope, where(), history, offline).then(function (out) {
     setTimeout(function () {
       t.msgs.push({ who: 'a', text: out.say, blocks: out.blocks }); busy = false;
+      if (out.remind) { S.reminders.push({ deal: out.remind.deal, biz: out.remind.biz, when: out.remind.when, done: false }); newRem = S.reminders.length - 1; const b = $('block'); if (b && !S.talk.on && (S.view === 'today' || S.view === 'inbox')) b.innerHTML = VIEW[S.view]().block; }
       if (out.go) return follow(out);
       save(); paintTalk(true, false);
     }, Math.max(0, 1300 - (Date.now() - began)));
@@ -287,6 +297,7 @@ const ACTS = {
     busy = true; el.classList.add('chosen');
     later(function () { S.decided[S.caseId] = S.opt; S.opt = null; save(); render(); }, reduced() ? 0 : 520);
   },
+  remdone: function (d) { const r = S.reminders[+d.rem]; if (!r) return; r.done = !r.done; save(); render(true); },
   filter: function (d) { S.filter = d.filter; if (S.restate.work) { delete S.restate.work; typed.delete('work'); } save(); render(true); },
   deal: function (d) { S.dealId = d.deal; S.tab = 'activity'; go('deal'); },
   exp: function (d) { S.exp = S.exp === d.exp ? null : d.exp; save(); render(true); },
@@ -320,7 +331,7 @@ document.addEventListener('input', function (ev) {
 function hint() { $('askHint').hidden = !!$('ask').value; }
 
 /* ---------- auto-play: the one thing a person would do next ---------- */
-const SAY = { reply: 'Which one should I take first?', slow: 'Which deals are slower than normal?', report: 'Create a report of deals by stage', target: 'How are we doing against target this quarter?' };
+const SAY = { reply: 'Remind me to follow up with Tejas Coil Services tomorrow', slow: 'Which deals are slower than normal?', report: 'Create a report of deals by stage', target: 'How are we doing against target this quarter?' };
 function nextStep() {
   if (busy) return { wait: 150 };
   const t = S.tour, D = S.decided;
