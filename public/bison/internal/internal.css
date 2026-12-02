@@ -124,7 +124,7 @@ main { min-width: 0; padding: 32px 32px 160px; max-width: 1104px; animation: arr
 /* ---------- activity: one row per business; live ones keep moving ---------- */
 .acts-list { list-style: none; border-top: 1px solid var(--bz-border); }
 .act { border-bottom: 1px solid var(--bz-border); position: relative; }
-.arow { display: grid; grid-template-columns: 12px minmax(0, 230px) minmax(0, 1fr) 64px 84px; gap: 16px; align-items: center; padding: 14px 8px; }
+.arow { display: grid; grid-template-columns: 12px minmax(0, 230px) minmax(0, 1fr) 64px 36px; gap: 16px; align-items: center; padding: 14px 8px; }
 .a1 b { display: block; font-weight: 600; } .a1 em { display: block; font-style: normal; font-size: 13px; color: var(--bz-muted); }
 .a2 { display: flex; align-items: baseline; gap: 10px; min-width: 0; font-size: 15px; }
 .was { color: var(--bz-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -141,6 +141,7 @@ main { min-width: 0; padding: 32px 32px 160px; max-width: 1104px; animation: arr
 .arow > button { justify-self: end; }
 .xbtn { flex: none; width: 36px; height: 36px; border: 0; border-radius: 50%; background: none; color: var(--bz-muted); display: grid; place-items: center; }
 .xbtn:hover { background: #e9ecf0; color: var(--bz-ink); } .xbtn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.xbtn svg { stroke-linejoin: round; } .caret svg { transition: transform .2s; } .caret[aria-expanded=true] svg { transform: rotate(180deg); }
 .convo > .xbtn { position: absolute; top: 10px; right: 10px; }
 .act.open { background: var(--bz-bg-soft); }
 .anest { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 8px 36px 24px 36px; animation: unfold .3s ease-out; }
