@@ -25,6 +25,8 @@ export const BANK = {
   daily: (function () { const out = []; let v = 372; for (let i = 0; i < 90; i++) { v += Math.sin(i / 4.2) * 9 + Math.cos(i / 1.7) * 6 + (i % 14 === 0 ? 46 : -2.4); out.push(Math.round(Math.max(300, Math.min(520, v)))); } return out; })()
 };
 
+/* What the assistant reads off the seller's quote once the customer adds it. Nothing is known before that. */
+export const QUOTE = { file: 'Quote 2291, Permian Iron & Supply.pdf' };
 export const EQUIPMENT = { description: 'Two coiled tubing units', vendor: 'Permian Iron & Supply', price: 1240000, down: 124000 };
 export const MIN_DEAL = 1000000;
 
@@ -46,7 +48,7 @@ export const QUICKPAY = { name: 'QuickPay line', limit: 900000, blurb: 'Get paid
 
 /* `have` marks what Bison collected itself, so the customer is never asked for it. */
 export const CLOSING_DOCS = [
-  { id: 'quote', name: 'Signed equipment quote', hint: 'I got this from Permian Iron & Supply for you', have: true },
+  { id: 'quote', name: 'Signed equipment quote', hint: 'The quote you gave me when you applied', ask: 'From the seller', have: true },
   { id: 'insurance', name: 'Proof of insurance', hint: 'A photo or PDF listing the lender on the equipment' },
   { id: 'id', name: 'Your photo ID', hint: 'Driver license or passport' }
 ];
