@@ -177,7 +177,7 @@ const VIEW = {
     return { say: 'Welcome back, ' + BUSINESS.first + '. Everything is on track. Your next payment goes out July 15.', done: 'Your account: ' + money(bal) + ' balance, on time',
       pre: '<p class="gap">Six months later</p>', block: '<div class="acct"><div class="ph"><div><h3>' + p.offer.kind + ', ' + p.offer.lender + '</h3><p class="fine">' + esc(S.equip.description) + '</p></div><span class="pill">On time</span></div>' +
         '<div class="two"><div><p class="lab">Balance</p><p class="fig">' + money(bal) + '</p><div class="meter" role="img" aria-label="' + paid + ' percent repaid"><i style="width:' + paid + '%"></i></div><p class="fine">' + paid + '% repaid of ' + money(p.amount) + '</p></div><div><p class="lab">Next payment</p><p class="fig">' + money(p.q.payment) + '</p><p class="fine">July 15, automatically</p></div></div>' +
-        '<details><summary>Payment history</summary><ul class="hist">' + ['Jun', 'May', 'Apr', 'Mar', 'Feb', 'Jan'].map(function (m) { return '<li><span>' + m + ' 15</span><span>' + money(p.q.payment) + '</span><span class="got">' + check + 'On time</span></li>'; }).join('') + '</ul></details></div>' +
+        '<details id="hist"><summary>Payment history</summary><ul class="hist">' + ['Jun', 'May', 'Apr', 'Mar', 'Feb', 'Jan'].map(function (m) { return '<li><span>' + m + ' 15</span><span>' + money(p.q.payment) + '</span><span class="got">' + check + 'On time</span></li>'; }).join('') + '</ul></details></div>' +
         (S.quickpay ? '<div class="acct slim"><div class="ph"><div><h3>' + QUICKPAY.name + '</h3><p class="fine">$312,400 in use of ' + money(QUICKPAY.limit) + '</p></div><span class="pill">Active</span></div></div>' : '') +
         '<p class="fine">Need a payoff quote, a new payment date, or a person? Ask me, bottom right.</p><div class="acts"><button class="btn pri" data-act="next">See what’s new for you</button></div>' };
   },
@@ -190,8 +190,16 @@ const VIEW = {
 };
 
 /* ---------- render ---------- */
+/* Once funded there is no path left to follow, so the nav becomes a short account menu. */
+const MENU = [['Overview', 'account'], ['Loans', ''], ['Payments', 'history'], ['Documents', ''], ['Offers', 'more']];
 function renderPath() {
-  const t = TURNS[S.turn], total = STAGES.length;
+  const t = TURNS[S.turn], total = STAGES.length, acct = t.stage === 4;
+  $('life').dataset.mode = acct ? 'account' : 'path';
+  $('roadTitle').textContent = acct ? 'Your account' : 'Your path to funding';
+  if (acct) {
+    $('road').innerHTML = MENU.map(function (m) { const on = (m[1] === 'account' && t.id === 'account') || (m[1] === 'more' && t.id === 'more'); return '<li><button data-act="menu" data-to="' + m[1] + '" data-name="' + m[0] + '"' + (on ? ' aria-current="page"' : '') + '>' + m[0] + '</button></li>'; }).join('');
+    $('strip').innerHTML = ''; return;
+  }
   $('road').innerHTML = STAGES.map(function (st, i) {
     const state = i < t.stage ? 'done' : i === t.stage ? 'cur' : '';
     return '<li class="' + state + '"><span class="dot">' + (state === 'done' ? check : i + 1) + '</span><div><b>' + st.name + '</b><em>' + st.note + '</em>' +
@@ -206,7 +214,7 @@ function render(arrive) {
   if (S.scene !== 'web') return renderPhone();
   renderPath();
   const cur = TURNS[S.turn], v = VIEW[cur.id](), fresh1 = !typed.has(cur.id);
-  stream.innerHTML = TURNS.slice(0, S.turn).map(function (t, i) { const d = VIEW[t.id]().done; return d ? '<div class="past' + (arrive === true && i === S.turn - 1 ? ' new' : '') + '">' + check + '<span>' + d + '</span></div>' : ''; }).join('') +
+  stream.innerHTML = TURNS.slice(0, S.turn).map(function (t, i) { const d = cur.stage === 4 && t.stage < 4 ? '' : VIEW[t.id]().done; return d ? '<div class="past' + (arrive === true && i === S.turn - 1 ? ' new' : '') + '">' + check + '<span>' + d + '</span></div>' : ''; }).join('') +
     (v.pre || '') + '<section class="turn' + (v.wide ? ' wide' : '') + '" id="turn"><div class="say">' + SPARK + '<p id="say"></p></div><div class="block' + (fresh1 ? ' hold' : '') + '" id="block">' + v.block + '</div></section>';
   const say = $('say'), block = $('block');
   if (!fresh1) { say.textContent = v.say; busy = false; }
@@ -317,7 +325,12 @@ const ACTS = {
   same: function () { S.same = true; save(); typed.delete('more'); render(false); },
   asktoggle: function () { openChat(!$('chat').classList.contains('open')); },
   asksend: function () { ask($('askInput').value); },
-  path: function () { $('life').classList.toggle('open'); }
+  path: function () { $('life').classList.toggle('open'); },
+  menu: function (d) {
+    if (d.to === 'account' || d.to === 'more') { if (turnId() !== d.to) { S.turn = at(d.to); save(); render(true); } return; }
+    if (d.to === 'history') { if (turnId() !== 'account') { S.turn = at('account'); save(); render('jump'); } const h = $('hist'); if (h) { h.open = true; h.scrollIntoView({ block: 'center', behavior: reduced() ? 'auto' : 'smooth' }); } return; }
+    toast(d.name + ' opens here in the full product.');
+  }
 };
 document.addEventListener('click', function (ev) {
   const b = ev.target.closest('[data-act]');
