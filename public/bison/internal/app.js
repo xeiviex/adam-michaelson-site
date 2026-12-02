@@ -30,6 +30,7 @@ const thread = function () { const k = ctx(); if (!S.threads[k]) S.threads[k] = 
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function later(fn, ms) { const t = setTimeout(fn, ms); timers.push(t); return t; }
 const check = '<svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5 8.500 14.500 15.500 6"/></svg>';
+const XI = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>';
 const ARROW = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4M5 9l5-5 5 5"/></svg>';
 /* the reply mark: a line that comes down from the top and turns left */
 const REPLY = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15 3v6a3 3 0 0 1-3 3H4M8 8l-4 4 4 4"/></svg>';
@@ -92,6 +93,7 @@ function startLive() {
     const line = function () {
       if (my !== liveGen || !el.isConnected) return;
       const text = L.lines[liveAt[id]]; paintLog(id);
+      if (el.classList.contains('alog')) return setTimeout(next, 3600 + order * 350);
       if (reduced()) { el.textContent = text; return setTimeout(next, 3600); }
       let c = 0; el.textContent = ''; el.classList.add('typing');
       (function tick() { if (my !== liveGen || !el.isConnected) return; c += 1; el.textContent = text.slice(0, c); if (c < text.length) return setTimeout(tick, 26); el.classList.remove('typing'); setTimeout(next, 2600 + order * 350); })();
@@ -135,14 +137,14 @@ const VIEW = {
   },
   activity: function () {
     const rows = DEALS.slice().sort(function (a, b) { return (liveOf(b.id) ? 1 : 0) - (liveOf(a.id) ? 1 : 0); }), n = rows.filter(function (d) { return liveOf(d.id); }).length;
-    return { say: n + ' businesses are active right now. Their lines update as things happen. Open any business to see what it is doing and where it stands.',
+    return { say: n + ' businesses are active right now. Open any business to see what it is doing and where it stands.',
       block: '<ul class="acts-list">' + rows.map(function (d) {
         const L = liveOf(d.id), on = S.exp === d.id;
         return '<li class="act' + (L ? ' live' : '') + (on ? ' open' : '') + '"><div class="arow"><span class="ldot"></span><span class="a1"><b>' + esc(d.biz) + '</b><em>' + d.what + ' · ' + d.amount + '</em></span>' +
-          '<span class="a2">' + (L ? '<i class="by">' + L.by + '</i><span class="now" data-live="' + d.id + '"></span>' : '<span class="was">' + esc(d.now) + '</span>') + '</span>' +
-          '<span class="a3">' + (L ? '<i class="livetag">Live</i>' : d.age) + '</span><button class="mini" data-act="exp" data-exp="' + d.id + '" aria-expanded="' + on + '">' + (on ? 'Close' : 'Details') + '</button></div>' +
-          (on ? '<div class="anest"><section><h3>' + (L ? 'Right now' : 'Last activity') + '</h3>' + (L ? '<p class="fine">' + esc(L.who) + '</p><ul class="alog" id="log-' + d.id + '"></ul>' : '<ul class="alog"><li class="cur"><time>' + d.age + '</time><span>' + esc(d.now) + '</span></li><li><time>next</time><span>' + esc(d.next) + '</span></li></ul>') + '</section>' +
-            '<section><h3>Where they are</h3>' + funnel(d.id) + '</section><div class="acts"><button class="btn pri" data-act="dive" data-dive="' + d.id + '">Dive in</button></div></div>' : '') + '</li>';
+          '<span class="a2">' + (L ? '<i class="by">' + L.by + '</i>' + (on ? '' : '<span class="now">' + esc(L.lines[liveAt[d.id] || 0]) + '</span>') : '<span class="was">' + esc(d.now) + '</span>') + '</span>' +
+          '<span class="a3">' + (L ? '<i class="livetag">Live</i>' : d.age) + '</span><button class="' + (on ? 'xbtn' : 'mini') + '" data-act="exp" data-exp="' + d.id + '" aria-expanded="' + on + '"' + (on ? ' aria-label="Close">' + XI : '>Details') + '</button></div>' +
+          (on ? '<div class="anest"><section><h3>' + (L ? 'Right now' : 'Last activity') + '</h3>' + (L ? '<p class="fine">' + esc(L.who) + '</p><ul class="alog" id="log-' + d.id + '" data-live="' + d.id + '"></ul>' : '<ul class="alog"><li class="cur"><time>' + d.age + '</time><span>' + esc(d.now) + '</span></li><li><time>next</time><span>' + esc(d.next) + '</span></li></ul>') + '</section>' +
+            funnel(d.id) + '<div class="acts"><button class="btn pri" data-act="dive" data-dive="' + d.id + '">Dive in</button></div></div>' : '') + '</li>';
       }).join('') + '</ul><p class="fine">Showing ' + rows.length + ' of ' + TOTALS.deals + ' businesses.</p>' };
   },
   work: function () {
@@ -263,8 +265,8 @@ function render(keep) {
     /* The system's line and the thread under it are one piece: opened, the line gains a frame and the thread
        unrolls downward from it, over the screen's content. */
     '<div class="convo' + (t.open ? ' open' : '') + '" id="convo"><div class="say">' + SPARK + '<p><span id="say"></span>' +
-        (t.open ? '<button class="reply" id="threadMin" data-act="thread">Minimize</button>' : '<button class="reply' + (first ? ' hold' : '') + '" id="replyBtn" data-act="thread">' + REPLY + (count ? 'Open thread <i>' + count + (count === 1 ? ' message' : ' messages') + '</i>' : 'Reply') + '</button>') + '</p></div>' +
-      (t.open ? '<div class="drop"><div class="tlog" id="threadLog" aria-live="polite"></div>' +
+        (t.open ? '' : '<button class="reply' + (first ? ' hold' : '') + '" id="replyBtn" data-act="thread">' + REPLY + (count ? 'Open thread <i>' + count + (count === 1 ? ' message' : ' messages') + '</i>' : 'Reply') + '</button>') + '</p></div>' +
+      (t.open ? '<button class="xbtn" id="threadMin" data-act="thread" aria-label="Minimize">' + XI + '</button><div class="drop"><div class="tlog" id="threadLog" aria-live="polite"></div>' +
           '<form id="threadForm"><input id="threadInput" autocomplete="off" placeholder="Reply" aria-label="Your reply"><button type="submit" id="threadSend" aria-label="Send" disabled>' + ARROW + '</button></form></div>' : '') + '</div>' +
     '<div class="below' + (t.open ? ' talking' : '') + '">' +
       '<div class="block' + (first ? ' hold' : '') + '" id="block">' + v.block + '</div></div>';
