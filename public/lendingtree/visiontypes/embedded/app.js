@@ -11,6 +11,7 @@ import { PROTO, SHELL, SEARCH_T, DETAIL_T, STEPS, FLOW_T, SUMMARY_T, DETAILS_T, 
 import { ask } from '../shared/agent.js';
 import { away, watchAttention, attentionReset } from '../shared/attention.js?v=2';
 import { fitKeyboard } from '../shared/keyboard.js?v=3';
+import { addOthers } from '../shared/others.js?v=1';
 
 /* ---------- small helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -873,6 +874,7 @@ let pmDismiss = null;
 function modal(M, buttons, dismiss) {
   const pm = $('#pmodal');
   $('#pmTitle').textContent = M.title; $('#pmBody').textContent = M.body;
+  addOthers($('#pmBtns').parentNode, 'embedded');
   $('#pmBtns').innerHTML = buttons.map(([v, label, href], i) => (href ? `<a class="pm-b ghost" href="${href}">${esc(label)}</a>` : `<button type="button" class="${i ? 'pm-b ghost' : 'pm-b'}" data-v="${v}">${esc(label)}</button>`)).join('');
   threadShow(false); modalOpen = true; autoGen++;
   pm.hidden = false; requestAnimationFrame(() => pm.classList.add('on')); $('#pmBtns button').focus({ preventScroll: true });
@@ -887,7 +889,7 @@ $('#pmodal').addEventListener('click', (e) => { if (e.target === e.currentTarget
 /* Clicking outside the card, or Escape, is the same as choosing to play with it. */
 async function finale() {
   const E = PROTO.theEnd, my = run;
-  const r = await modal(E, [['self', E.self], ['restart', E.restart], ['others', E.others, E.othersHref]], 'self');
+  const r = await modal(E, [['self', E.self], ['restart', E.restart]], 'self');
   if (my !== run) return;
   if (r === 'self') setAuto(false);
   resetAsk(); start('shop');

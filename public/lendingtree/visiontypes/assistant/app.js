@@ -15,6 +15,7 @@ import { PERSON, BRAND } from '../shared/data.js';
 import { ask } from '../shared/agent.js';
 import { away, watchAttention, attentionReset } from '../shared/attention.js?v=2';
 import { fitKeyboard } from '../shared/keyboard.js?v=3';
+import { addOthers } from '../shared/others.js?v=1';
 
 /* ---------- settings ---------- */
 const Q = new URLSearchParams(location.search);
@@ -589,6 +590,7 @@ async function modal(kind) {
   const b = h('button', { type: 'button', class: 'pm-b' + (M.c ? ' ghost' : ''), onclick: () => done('b') }, h('span', null, val2(M.b)), !M.c && h('i', { class: 'pm-cd', 'aria-hidden': 'true' }));
   const c = M.c && h('button', { type: 'button', class: 'pm-b', onclick: () => done('c') }, M.c);
   pmActs.replaceChildren(...[c, a, b].filter(Boolean));
+  addOthers(pmActs.parentNode, 'assistant');
   pmActs.classList.toggle('three', !!c);
   pmDismiss = c ? () => done('c') : null;
   $$('.pm-count', pm).forEach((n) => { n.hidden = true; n.className = ''; });

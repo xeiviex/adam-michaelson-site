@@ -513,3 +513,8 @@ html.embed .side { padding-bottom: 10px; }
 /* bank logos in account rows */
 .ac-ic.logo { background: #fff; box-shadow: inset 0 0 0 1px #e6e6ea; }
 .ac-ic.logo img { width: 62%; height: 62%; object-fit: contain; display: block; }
+
+/* the way to the other two visiontypes, at the foot of the end-of-run modals */
+.pm-more { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 18px; margin: 18px 0 0; padding-top: 14px; border-top: 1px solid #e3e8ef; font-size: 14px; line-height: 1.4; text-align: left; }
+.pm-more span { flex-basis: 100%; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #5b6574; }
+.pm-more a { color: #0b5cff; font-weight: 600; text-decoration: none; } .pm-more a:hover { text-decoration: underline; }

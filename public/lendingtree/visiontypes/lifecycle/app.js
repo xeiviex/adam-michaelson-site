@@ -7,6 +7,7 @@ import { PROTO, SHELL, LANDING, PATHS, HOME, FLOWS, NOW, parseFund, PATHNAV } fr
 import { ask } from '../shared/agent.js';
 import { away, watchAttention, attentionReset } from '../shared/attention.js?v=2';
 import { fitKeyboard } from '../shared/keyboard.js?v=3';
+import { addOthers } from '../shared/others.js?v=1';
 
 /* ---------- small helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -1094,6 +1095,7 @@ let cdTimer = 0, pmDismiss = null;
 function modal(M, buttons, secs = 0, dismiss) {
   const pm = $('#pmodal');
   $('#pmTitle').textContent = M.title; $('#pmBody').textContent = M.body;
+  addOthers($('.pm-card', pm), 'lifecycle');
   $('#pmBtns').className = buttons.length > 2 ? 'pm-btns stack' : 'pm-btns';
   $('#pmBtns').innerHTML = buttons.map(([v, label], i) => `<button type="button" class="${i ? 'pm-b ghost' : 'pm-b'}" data-v="${v}">${esc(label)}</button>`).join('');
   threadShow(false);
