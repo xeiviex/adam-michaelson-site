@@ -151,7 +151,7 @@ const VIEW = {
   docs: function () {
     const p = picked(), all = CLOSING_DOCS.every(function (d) { return d.have || S.docs[d.id]; });
     return { say: 'Good choice. ' + p.offer.lender + ' needs three documents. I already have one, so there are two for you.', done: 'Documents received and checked',
-      block: '<ul class="docs">' + CLOSING_DOCS.map(function (d) { const ok = d.have || S.docs[d.id]; return '<li class="' + (ok ? 'ok' : '') + '"><div><b>' + d.name + '</b><span>' + (ok && !d.have ? 'Received, read and checked' : d.hint) + '</span></div>' + (ok ? '<span class="got">' + check + (d.have ? 'I have it' : 'Done') + '</span>' : '<button class="btn ghost" data-act="doc" data-doc="' + d.id + '">Add</button>') + '</li>'; }).join('') + '</ul>' +
+      block: '<ul class="docs">' + CLOSING_DOCS.map(function (d) { const ok = d.have || S.docs[d.id]; return '<li class="' + (ok ? 'ok' : '') + '"><div><b>' + d.name + '</b><span>' + d.hint + '</span></div>' + (ok ? '<span class="got">' + check + (d.have ? 'I have it' : 'Checked') + '</span>' : '<button class="btn ghost" data-act="doc" data-doc="' + d.id + '">Add</button>') + '</li>'; }).join('') + '</ul>' +
         '<div class="acts"><button class="btn pri" data-act="next"' + (all ? '' : ' disabled') + '>Continue to signing</button></div>' };
   },
   sign: function () {
