@@ -20,7 +20,12 @@
   --bz-dark: #1f242e;         /* dark sections and footer */
 
   --bz-blue: #1971c2;         /* headline accent, second product */
-  --bz-amber: #f09c00;        /* third product accent */
+  --bz-amber: #f09c00;        /* third product accent on Bison's site */
+  /* Attention: for things that are not the main action but should be noticed. Bison's own amber. */
+  --bz-attn: #f09c00;
+  --bz-attn-soft: #fff6e0;    /* background behind an attention block */
+  --bz-attn-line: #f3c35a;    /* its border */
+  --bz-attn-ink: #3d2700;     /* text on the amber itself */
   --bz-teal: #5bc0ce;
 
   --bz-radius: 8px;           /* buttons; cards 12-16px; pills fully rounded */
