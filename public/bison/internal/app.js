@@ -11,8 +11,7 @@ const Q = new URLSearchParams(location.search);
 const $ = function (id) { return document.getElementById(id); };
 const main = $('main'), nav = $('nav');
 const reduced = function () { return matchMedia('(prefers-reduced-motion: reduce)').matches; };
-let S = fresh(), busy = false, typed = new Set(), timers = [], typeGen = 0, feedAt = 4, scripted = false, hintAt = 0;
-const HINTS = ['Ask anything', 'Create a report of deals by stage', 'Find deals that are slower than normal', 'How are we doing against target?', 'Raise the approval limit to $3,000,000', 'Show me what needs a person'];
+let S = fresh(), busy = false, typed = new Set(), timers = [], typeGen = 0, feedAt = 4, scripted = false;
 
 /* ---------- state ---------- */
 /* threads: one conversation per place in the portal, each remembering whether it was left open.
@@ -139,6 +138,7 @@ function paintTalk(fresh, wait) {
   const l = $('threadLog'); if (!l) return;
   l.innerHTML = msgsHtml(thread().msgs, ctx(), fresh, wait) || '<p class="fine">Reply to what I said above, or ask about anything on this screen.</p>';
   l.scrollTop = 1e6;
+  const n = thread().msgs.length; $('threadCount').textContent = n ? n + (n === 1 ? ' message' : ' messages') : 'New thread';
 }
 /* One line telling the agent what the person is looking at. */
 function where() {
@@ -185,16 +185,19 @@ function render(keep) {
   const v = VIEW[S.view](), key = v.key || S.view + (S.view === 'case' ? '-' + S.caseId + (S.decided[S.caseId] != null ? '-done' : '') : ''), first = !typed.has(key);
   const t = thread(), line = S.restate[S.view] || v.say, count = t.msgs.length;
   main.innerHTML = (v.back ? '<button class="back" data-act="go" data-to="' + v.back + '">‹ ' + NAV.find(function (x) { return x.id === v.back; }).name + '</button>' : '') +
-    (v.head ? '<div class="head">' + v.head + '</div>' : '') + '<div class="say">' + SPARK + '<p id="say"></p></div>' +
-    '<div class="talkrow' + (first ? ' hold' : '') + '" id="talkrow">' + (t.open ? '' : '<button class="mini" id="replyBtn" data-act="thread">' + (count ? 'Open thread' : 'Reply') + '</button>' + (count ? '<span class="has">' + count + (count === 1 ? ' message' : ' messages') + ' in this thread</span>' : '')) + '</div>' +
+    (v.head ? '<div class="head">' + v.head + '</div>' : '') +
+    /* The system's line and the thread under it are one piece: opened, the line gains a frame and the thread
+       unrolls downward from it, over the screen's content. */
+    '<div class="convo' + (t.open ? ' open' : '') + '" id="convo"><div class="say">' + SPARK + '<p id="say"></p></div>' +
+      (t.open ? '<div class="drop"><div class="droptop"><span id="threadCount"></span><button class="mini" id="threadMin" data-act="thread">Minimize</button></div><div class="tlog" id="threadLog" aria-live="polite"></div>' +
+          '<form id="threadForm"><input id="threadInput" autocomplete="off" placeholder="Reply" aria-label="Your reply"><button type="submit" id="threadSend" aria-label="Send" disabled>' + ARROW + '</button></form></div>' :
+        '<div class="talkrow' + (first ? ' hold' : '') + '" id="talkrow"><button class="mini" id="replyBtn" data-act="thread">' + (count ? 'Open thread' : 'Reply') + '</button>' + (count ? '<span class="has">' + count + (count === 1 ? ' message' : ' messages') + ' in this thread</span>' : '') + '</div>') + '</div>' +
     '<div class="below' + (t.open ? ' talking' : '') + '">' +
-      (t.open ? '<section class="thread" aria-label="Thread"><header><b>Thread</b><button class="mini" id="threadMin" data-act="thread">Minimize</button></header><div class="tlog" id="threadLog" aria-live="polite"></div>' +
-        '<form id="threadForm"><input id="threadInput" autocomplete="off" placeholder="Reply" aria-label="Your reply"><button type="submit" id="threadSend" aria-label="Send" disabled>' + ARROW + '</button></form></section>' : '') +
       '<div class="block' + (first ? ' hold' : '') + '" id="block">' + v.block + '</div></div>';
   const say = $('say'), block = $('block');
   if (t.open) paintTalk(false, false);
   if (!first) { say.textContent = line; busy = false; }
-  else { busy = true; typed.add(key); later(function () { typeInto(say, line, function () { block.classList.remove('hold'); $('talkrow').classList.remove('hold'); later(function () { busy = false; }, 380); }); }, 160); }
+  else { busy = true; typed.add(key); later(function () { typeInto(say, line, function () { block.classList.remove('hold'); if ($('talkrow')) $('talkrow').classList.remove('hold'); later(function () { busy = false; }, 380); }); }, 160); }
   if (!keep) window.scrollTo(0, 0);
   if (S.view === 'today') later(tickFeed, 2600);
 }
@@ -243,9 +246,7 @@ document.addEventListener('input', function (ev) {
   if (ev.target.id === 'ask') { $('askSend').disabled = !ev.target.value.trim(); hint(); }
   if (ev.target.id === 'threadInput') $('threadSend').disabled = !ev.target.value.trim();
 });
-/* The ask bar suggests things to ask, one after another, until something is typed. */
-function hint() { const h = $('askHint'); h.hidden = !!$('ask').value; }
-setInterval(function () { const h = $('askHint'); if (h.hidden || document.hidden) return; h.classList.add('swap'); setTimeout(function () { hintAt = (hintAt + 1) % HINTS.length; h.textContent = HINTS[hintAt]; h.classList.remove('swap'); }, 220); }, 3400);
+function hint() { $('askHint').hidden = !!$('ask').value; }
 
 /* ---------- auto-play: the one thing a person would do next ---------- */
 const SAY = { reply: 'Which one should I take first?', slow: 'Which deals are slower than normal?', report: 'Create a report of deals by stage', target: 'How are we doing against target this quarter?' };
@@ -278,6 +279,8 @@ function nextStep() {
   return { end: true, read: 5500 };
 }
 
+/* Each time the portal opens, the mark in the ask bar comes alive once: a reminder that you can ask or search here. */
+$('askForm').classList.add('hello'); setTimeout(function () { $('askForm').classList.remove('hello'); }, 2600);
 $('me').innerHTML = '<span>' + ME.name + '</span><span class="av" aria-hidden="true">' + ME.initials + '</span>';
 const startAt = Q.get('view');
 if (VIEW[startAt] && startAt !== 'case') { S = fresh(); S.view = startAt; } else if (Q.get('auto') === '0') S = load();
