@@ -20,10 +20,12 @@ export const CASES = [
       ['What I recommended', 'Caprock Bank, $271,531 total cost', 'Worked out from her priorities'], ['The trade-off', 'Ironline Capital has no guarantee but costs $46,467 more', 'The three offers'],
       ['What she wrote', '“I want to talk to a human”', 'Chat, 10:12']],
     rec: 0, options: [
-      { label: 'Call her now', then: 'I’ll connect the call and put her offers and the guarantee terms on your screen.' },
-      { label: 'Offer her a time', then: 'I’ll text her three times today and book the one she picks.' },
-      { label: 'Reply in the chat yourself', then: 'I’ll hand you the conversation. She’ll see your name.' }],
-    after: ['Call connected and logged: 6 minutes', 'Summary written: Dana will go with Caprock Bank once her partner agrees to the guarantee', 'Check-in set for tomorrow at 10 am', 'The deal is back with me'] },
+      { label: 'Call her now', then: 'I’ll connect the call and put her offers and the guarantee terms on your screen.',
+        after: ['Call connected and logged: 6 minutes', 'Summary written: Dana will go with Caprock Bank once her partner agrees to the guarantee', 'Check-in set for tomorrow at 10 am', 'The deal is back with me'] },
+      { label: 'Offer her a time', then: 'I’ll text her three times today and book the one she picks.',
+        after: ['Texted Dana three times: 11:30 am, 2:00 pm and 4:15 pm', 'She picked 2:00 pm; it is on your calendar', 'Her offers and the guarantee terms will be on your screen when the call starts', 'I’m holding her offers as they are until then'] },
+      { label: 'Reply in the chat yourself', then: 'I’ll hand you the conversation. She’ll see your name.',
+        after: ['Conversation handed to you: Dana sees “Maya Torres, Bison”', 'Her offers and the guarantee terms are beside the chat', 'I’ve stopped replying in this conversation', 'When you close the chat I’ll write the summary and take the deal back'] }] },
   { id: 'milestone', tone: 'green', kind: 'Milestone approval', biz: 'Cimarron Hot Oil', wait: '18 min',
     title: 'Approve funding of $3,400,000',
     why: 'Unsecured funding above $2,500,000 always gets a final human check. That is a rule Bison set, not a doubt I have.',
@@ -31,10 +33,12 @@ export const CASES = [
     facts: [['Bison credit score', '781 (A)', 'Score model v3, today'], ['Bison fraud score', '6, low risk', 'Fraud model v2, today'], ['Invoiced, 12 months', '$21,400,000', 'Invoicing network'],
       ['Largest customer share', '24%', 'Invoicing network, calculated'], ['Repayment record', '14 months, none late', 'Bison servicing'], ['Documents', 'Signed and checked', 'Closing, today']],
     rec: 0, options: [
-      { label: 'Approve funding', then: 'I’ll release the funds today and tell the customer.' },
-      { label: 'Ask a question first', then: 'I’ll hold funding and send your question to the customer.' },
-      { label: 'Decline', then: 'I’ll stop the increase and explain why to the customer.' }],
-    after: ['Funds released: line raised to $3,400,000', 'Customer told by text', 'Live product record updated', 'Your approval recorded with your name and the time'] },
+      { label: 'Approve funding', then: 'I’ll release the funds today and tell the customer.',
+        after: ['Funds released: line raised to $3,400,000', 'Customer told by text', 'Live product record updated', 'Your approval recorded with your name and the time'] },
+      { label: 'Ask a question first', then: 'I’ll hold funding and send your question to the customer.',
+        after: ['Funding on hold; nothing has been released', 'Your question is ready to send to Cimarron Hot Oil once you write it', 'I’ll bring the approval back to you with their answer', 'Hold recorded with your name and the time'] },
+      { label: 'Decline', then: 'I’ll stop the increase and explain why to the customer.',
+        after: ['Increase stopped; the line stays at $3,000,000', 'Customer told, with the reason', 'Lender told that the increase will not go ahead', 'Your decision recorded with your name and the time'] }] },
   { id: 'fraud', tone: 'red', kind: 'Elevated fraud risk', biz: 'Stonewall Chemical', wait: '41 min',
     title: 'Possible fraud on a new application',
     why: 'The fraud score is 71 and the limit is 60, so I stopped and asked.',
@@ -42,10 +46,12 @@ export const CASES = [
     facts: [['Bison fraud score', '71 (limit 60)', 'Fraud model v2, today'], ['Bank account holder', 'R. Castell; the applicant is J. Morrow', 'Bank account ownership check'],
       ['Device', 'Seen on 3 other applications this month', 'Device check'], ['Business address', 'A commercial mail-receiving address', 'Business verification'], ['Invoicing history', 'None: this lead came from the web form', 'Invoicing network']],
     rec: 0, options: [
-      { label: 'Ask for more proof', then: 'I’ll ask for a voided check and a utility bill, and hold the application until they arrive.' },
-      { label: 'Clear it', then: 'I’ll continue the application and record that you cleared it.' },
-      { label: 'Stop the application', then: 'I’ll close it and add the device and account to the watch list.' }],
-    after: ['Request sent to the applicant', 'Application on hold', 'I’ll bring it back when the documents arrive, or in 5 days if they don’t'] },
+      { label: 'Ask for more proof', then: 'I’ll ask for a voided check and a utility bill, and hold the application until they arrive.',
+        after: ['Request sent to the applicant for a voided check and a utility bill', 'Application on hold', 'I’ll bring it back when the documents arrive, or in 5 days if they don’t'] },
+      { label: 'Clear it', then: 'I’ll continue the application and record that you cleared it.',
+        after: ['Application moving again: reading bank statements', 'Cleared by you, recorded with your name and the time', 'The three things that didn’t fit stay on the record for the lender', 'I’ll stop again if the fraud score rises'] },
+      { label: 'Stop the application', then: 'I’ll close it and add the device and account to the watch list.',
+        after: ['Application closed', 'Device and bank account added to the watch list', 'Applicant told that the application will not go ahead', 'The three other applications from this device are flagged for review'] }] },
   { id: 'unsure', tone: 'yellow', kind: 'I couldn’t decide', biz: 'High Plains Crane', wait: '1 hr',
     title: 'Two numbers disagree by $300,000',
     why: 'The quote and the application give different prices, and the gap is too large for me to choose one on my own.',
@@ -53,10 +59,12 @@ export const CASES = [
     facts: [['Price on the quote', '$1,940,000', 'Read from the PDF, high confidence'], ['Price typed by the customer', '$1,640,000', 'Application'],
       ['Difference', '$300,000', 'Calculated'], ['Most likely cause', 'A typing slip: one digit differs', 'My reading']],
     rec: 0, options: [
-      { label: 'Use the quote', then: 'I’ll use $1,940,000, tell the customer, and match lenders again.' },
-      { label: 'Ask the customer', then: 'I’ll text them both numbers and wait for an answer.' },
-      { label: 'Use the typed amount', then: 'I’ll use $1,640,000 and note that it differs from the quote.' }],
-    after: ['Amount set to $1,940,000', 'Customer told, with a way to correct it', 'Lenders matched again: 2 of 4'] }
+      { label: 'Use the quote', then: 'I’ll use $1,940,000, tell the customer, and match lenders again.',
+        after: ['Amount set to $1,940,000', 'Customer told, with a way to correct it', 'Lenders matched again: 2 of 4'] },
+      { label: 'Ask the customer', then: 'I’ll text them both numbers and wait for an answer.',
+        after: ['Text sent to the customer with both numbers', 'Application paused at matching', 'I’ll use their answer and carry on without you', 'If there is no answer in 2 days I’ll bring it back'] },
+      { label: 'Use the typed amount', then: 'I’ll use $1,640,000 and note that it differs from the quote.',
+        after: ['Amount set to $1,640,000', 'Note added: differs from the seller’s quote by $300,000', 'Lenders matched again on the new amount', 'Lenders will see both figures'] }] }
 ];
 
 /* What the system is doing as you watch. New lines arrive at the top. */
@@ -142,4 +150,9 @@ export const LIVE = {
   basinedge: { by: 'System', who: 'The system', lines: ['Checking proof of insurance', 'Policy dates cover the whole loan term', 'The lender is named on the policy', 'Preparing the agreement for signature'] }
 };
 /* What Red Mesa's live activity becomes once someone at Bison has picked up Dana's request. */
-export const LIVE_TEAM = { by: 'Team', who: 'Maya Torres, specialist', lines: ['Maya Torres is on a call with Dana Whitfield', 'Her offers and the guarantee terms are on Maya’s screen', 'Call in progress'] };
+/* Red Mesa once the request has been picked up: what is live depends on what the person chose (by option). */
+export const LIVE_TEAM = [
+  { by: 'Team', who: 'Maya Torres, specialist', lines: ['Maya Torres is on a call with Dana Whitfield', 'Her offers and the guarantee terms are on Maya’s screen', 'Call in progress'] },
+  { by: 'Customer', who: 'Dana Whitfield, owner', lines: ['Dana Whitfield picked 2:00 pm for a call with Maya Torres', 'Looking at the Caprock Bank offer again', 'Still on the offers screen'] },
+  { by: 'Team', who: 'Maya Torres, specialist', lines: ['Maya Torres is chatting with Dana Whitfield', 'Dana asked what the personal guarantee covers', 'Chat in progress'] }
+];
