@@ -315,18 +315,21 @@ function handoff() {
 }
 
 /* ---------- assistant ---------- */
-function renderChat() {
-  $('chatLog').innerHTML = '<div class="cm a"><p>Ask me anything about your financing. I can also get you a person.</p></div>' + S.chat.map(function (m) { return '<div class="cm ' + m.who + '"><p>' + esc(m.text) + '</p></div>'; }).join('');
+/* `fresh` marks the newest bubble so that it alone rises into place; everything above it stays still. */
+function renderChat(fresh) {
+  $('chatLog').innerHTML = '<div class="cm a"><p>Ask me anything about your financing. I can also get you a person.</p></div>' + S.chat.map(function (m, i) { return '<div class="cm ' + m.who + (fresh && i === S.chat.length - 1 ? ' new' : '') + '"><p>' + esc(m.text) + '</p></div>'; }).join('');
   $('chatLog').scrollTop = 1e6;
 }
 function openChat(open) { document.documentElement.classList.toggle('chatting', open); $('chat').classList.toggle('open', open); $('askBtn').setAttribute('aria-expanded', String(open)); if (open) { renderChat(); if (window.innerWidth > 760) $('askInput').focus({ preventScroll: true }); } }
+/* Like any chat: your message rises into place, three dots show while the assistant thinks, then the whole reply
+   rises into place at once. */
 function ask(text) {
   text = text.trim(); if (!text || busy === 'chat') return;
-  S.chat.push({ who: 'u', text: text }); $('askInput').value = ''; $('askSend').disabled = true; renderChat();
-  const reply = ANSWERS.find(function (a) { return a[0].test(text); })[1];
+  S.chat.push({ who: 'u', text: text }); $('askInput').value = ''; $('askSend').disabled = true; renderChat(true);
+  const reply = ANSWERS.find(function (a) { return a[0].test(text); })[1], log = $('chatLog');
   busy = 'chat';
-  const log = $('chatLog'); log.insertAdjacentHTML('beforeend', '<div class="cm a"><p id="reply"><span class="dots"><i></i><i></i><i></i></span></p></div>'); log.scrollTop = 1e6;
-  later(function () { typeInto($('reply'), reply, function () { S.chat.push({ who: 'a', text: reply }); save(); busy = false; log.scrollTop = 1e6; }); }, 800);
+  later(function () { log.insertAdjacentHTML('beforeend', '<div class="cm a new think" role="status" aria-label="Bison is typing"><span class="dots"><i></i><i></i><i></i></span></div>'); log.scrollTop = 1e6; }, 420);
+  later(function () { S.chat.push({ who: 'a', text: reply }); save(); renderChat(true); busy = false; }, 420 + Math.min(2200, 900 + reply.length * 6));
 }
 
 /* ---------- actions ---------- */
