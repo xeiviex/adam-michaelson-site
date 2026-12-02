@@ -114,10 +114,10 @@ main { min-width: 0; padding: 32px 32px 0; }
 [data-mode=account] .road button:hover { background: var(--bz-bg-soft); color: var(--bz-ink); }
 [data-mode=account] .road button[aria-current] { background: var(--bz-green-soft); color: var(--bz-logo-green); font-weight: 600; }
 @media (min-width: 761px) {
-  .life { position: sticky; top: 60px; align-self: start; height: calc(100vh - 60px); width: 0; overflow: hidden; border-right: 1px solid transparent; transition: width .95s cubic-bezier(.3,.7,.2,1), border-color .95s; }
-  .life.on { width: 272px; border-right-color: var(--bz-border); }
-  .road-w { width: 272px; height: 100%; overflow-y: auto; padding: 32px 24px; opacity: 0; transform: translateX(-56px); transition: opacity .7s .25s, transform .95s cubic-bezier(.3,.7,.2,1); }
-  .life.on .road-w { opacity: 1; transform: none; }
+  /* The nav is part of the page from the first frame: nothing slides in, so the main content never shifts sideways. */
+  .life { position: sticky; top: 60px; align-self: start; height: calc(100vh - 60px); width: 272px; overflow: hidden; border-right: 1px solid var(--bz-border); }
+  .road-w { width: 272px; height: 100%; overflow-y: auto; padding: 32px 24px; }
+}
 }
 
 /* ---------- a turn: the assistant's line, one block, one main action ---------- */
@@ -283,8 +283,7 @@ details summary { font-weight: 600; cursor: pointer; padding: 12px 0 0; border-t
   .msg-h { padding-top: max(10px, env(safe-area-inset-top)); }
   .top { height: 52px; padding: 0 16px; } .top img { height: 30px; } #who { display: none; }
   .lt { grid-template-columns: minmax(0, 1fr); }
-  .life { position: sticky; top: 52px; z-index: 30; display: grid; grid-template-rows: 0fr; background: #fff; border-bottom: 1px solid transparent; transition: grid-template-rows .45s cubic-bezier(.2,.8,.2,1), border-color .45s; }
-  .life.on { grid-template-rows: 1fr; border-bottom-color: var(--bz-border); }
+  .life { position: sticky; top: 52px; z-index: 30; display: grid; grid-template-rows: 1fr; background: #fff; border-bottom: 1px solid var(--bz-border); }
   .strip { position: relative; min-height: 0; overflow: hidden; display: block; width: 100%; border: 0; background: none; text-align: left; font-size: 13px; color: var(--bz-muted); }
   .strip span { display: block; padding: 10px 16px 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .strip b { color: var(--bz-ink); margin-right: 6px; }
   .strip i { position: absolute; left: 0; bottom: 0; height: 3px; width: var(--p); background: var(--bz-green); border-radius: 0 3px 3px 0; transition: width .5s; }
