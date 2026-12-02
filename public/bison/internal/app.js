@@ -174,9 +174,9 @@ const VIEW = {
     const tab = function (t) { return '<button role="tab" data-act="tab" data-tab="' + t[0] + '" aria-selected="' + (S.tab === t[0]) + '">' + t[1] + '</button>'; };
     const steps = DEAL.steps.concat(S.decided.person != null ? [['10:14', 'You: ' + CASES[0].options[S.decided.person].label.toLowerCase(), 'Then handed back to the system', 'done']] : []);
     return { say: S.tab === 'activity' ? DEAL.summary : sayFor(S.tab, docs()), back: 'work', key: 'deal-' + S.tab, head: head,
-      block: livePanel(id) + '<div class="tabs" role="tablist">' + TABS.map(tab).join('') + '</div>' +
+      block: livePanel(id) + '<div class="tabs" role="tablist">' + TABS.map(tab).join('') + '</div><div id="tabBody">' +
         (S.tab === 'activity' ? '<ol class="steps">' + steps.map(function (s) { const mine = s[3] === 'you' && S.decided.person == null; return '<li class="' + (s[3] ? 'you' : '') + '"><time>' + s[0] + '</time><div><b>' + esc(s[1]) + '</b>' + (s[2] ? '<span>' + esc(s[2]) + '</span>' : '') + '</div><i>' + (mine ? 'Needs you' : s[3] ? 'You' : 'System') + '</i></li>'; }).join('') + '</ol>' +
-            (S.decided.person == null ? '<div class="acts"><button class="btn pri" data-act="case" data-case="person">Open in inbox</button></div>' : '') : tabHtml(S.tab, docs())) };
+            (S.decided.person == null ? '<div class="acts"><button class="btn pri" data-act="case" data-case="person">Open in inbox</button></div>' : '') : tabHtml(S.tab, docs())) + '</div>' };
   },
   results: function () {
     const pct = Math.round((1 - AUTO.touched / AUTO.deals) * 100), top = Math.max.apply(null, AUTO.why.map(function (w) { return w.n; }));
@@ -326,7 +326,16 @@ const ACTS = {
   deal: function (d) { S.dealId = d.deal; S.tab = 'activity'; go('deal'); },
   exp: function (d) { S.exp = S.exp === d.exp ? null : d.exp; save(); render(true); },
   dive: function (d) { S.dealId = d.dive; S.tab = 'activity'; go('deal'); },
-  tab: function (d) { S.tab = d.tab; save(); render(true); },
+  /* switching tabs only swaps the tab's content and the selected tab; the head, the live panel and the tab row stay as they are */
+  tab: function (d) {
+    const body = $('tabBody'); S.tab = d.tab; save();
+    if (!body) return render(true);
+    const v = VIEW.deal(), tmp = document.createElement('div'); tmp.innerHTML = v.block;
+    body.innerHTML = tmp.querySelector('#tabBody').innerHTML;
+    main.querySelectorAll('[data-tab]').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.tab === S.tab)); });
+    typeGen++; typed.add(v.key); $('say').textContent = S.restate.deal || v.say; busy = false;
+    if ($('replyBtn')) $('replyBtn').classList.remove('hold'); $('block').classList.remove('hold');
+  },
   drill: function (d) { S.drill = S.drill === +d.drill ? null : +d.drill; save(); render(true); },
   thread: function () { const t = thread(); t.open = !t.open; save(); render(true); if (t.open && window.innerWidth > 760) $('threadInput').focus({ preventScroll: true }); },
   talkback: function () { S.talk.on = true; save(); render(); const mine = main.querySelectorAll('.m.u'); if (mine.length) window.scrollTo(0, Math.max(0, mine[mine.length - 1].getBoundingClientRect().top + window.scrollY - 92)); },
@@ -414,33 +423,32 @@ function nextStep() {
     if (S.opt == null) return { tap: '[data-opt="' + CASES.find(function (c) { return c.id === id; }).rec + '"]', read: 9000 };
     return { tap: '#confirm', read: 2400 };
   };
+  /* primary flows first: handle the two tasks, watch activity, open the work list and a record, see results; asking and the reminder come last */
+  if (t.ask === 1) return askFor(SAY.report, 2, 8000);
   if (S.view === 'today') {
     const bump = function () { t.today += 1; save(); }, th = thread();
-    if (D.person != null) return { tap: '[data-nav=inbox]', read: 2500 };
-    if (t.today === 0) return th.open ? (scripted = true, $('threadInput').value === SAY.reply ? { tap: '#threadSend', read: 600, after: bump } : { type: '#threadInput', text: SAY.reply, read: 1200 }) : { tap: '#replyBtn', read: 7000 };
+    if (D.person == null) return { tap: '[data-case=person]', read: 7000 };
+    if (t.today === 0) return th.open ? (scripted = true, $('threadInput').value === SAY.reply ? { tap: '#threadSend', read: 600, after: bump } : { type: '#threadInput', text: SAY.reply, read: 1200 }) : { tap: '#replyBtn', read: 5000 };
     if (t.today === 1) return th.open ? { tap: '#threadMin', read: 8000, after: bump } : { wait: 200 };
-    return t.act < 2 ? { tap: '[data-nav=activity]', read: 3200 } : { tap: '[data-case=person]', read: 3200 };
+    return askFor(SAY.slow, 1, 3600);
   }
   if (S.view === 'activity') {
     if (t.act === 0) return { tap: '[data-exp=llano]', read: 8000, after: function () { t.act = 1; save(); } };
     return { tap: '[data-dive=llano]', read: 8000, after: function () { t.act = 2; save(); } };
   }
   if (S.view === 'case') return handle(S.caseId);
-  /* after the first decision, open the note about it once, read it, and close it */
-  if (S.view === 'inbox' && D.person != null && !t.done) return $('doneMore') && $('done').classList.contains('show') ? { tap: '#doneMore', read: 3600, after: function () { t.done = 1; save(); } } : (t.done = 2, { wait: 200 });
-  if (S.view === 'inbox' && t.done === 1) return !$('doneBox').hidden ? { tap: '#doneClose', read: 7500, after: function () { t.done = 2; save(); } } : (t.done = 2, { wait: 200 });
-  if (S.view === 'inbox') return D.person == null ? { tap: '[data-case=person]', read: 3000 } : D.milestone == null ? { tap: '[data-case=milestone]', read: 3600 } : t.ask < 1 ? askFor(SAY.slow, 1, 3600) : { tap: '[data-nav=work]', read: 3000 };
+  if (S.view === 'inbox') return D.person == null ? { tap: '[data-case=person]', read: 3000 } : D.milestone == null ? { tap: '[data-case=milestone]', read: 5000 } : t.act < 2 ? { tap: '[data-nav=activity]', read: 5000 } : { tap: '[data-nav=work]', read: 3000 };
   if (S.view === 'work') {
     if (t.work === 0) return { tap: '[data-filter=all]', read: 7500, after: function () { t.work = 1; save(); } };
     return { tap: '[data-deal=redmesa]', read: 3200 };
   }
-  if (S.view === 'deal' && S.dealId !== 'redmesa') return { tap: '[data-nav=inbox]', read: 8500 };
+  if (S.view === 'deal' && S.dealId !== 'redmesa') return { tap: '[data-nav=work]', read: 8500 };
   /* walk the record's tabs once, opening one bank account on the way */
   if (S.view === 'deal' && !$('doneBox').hidden) return { tap: '#doneClose', read: 6500 };
   if (S.view === 'deal' && S.tab === 'financials' && !t.acct) return { tap: '[data-acct=op]', read: 6000, after: function () { t.acct = 1; save(); } };
   if (S.view === 'deal' && S.tab !== 'documents') { const at = TABS.findIndex(function (x) { return x[0] === S.tab; }); return { tap: '[data-tab=' + TABS[at + 1][0] + ']', read: at ? 6000 : 9000 }; }
-  if (S.view === 'deal') return t.ask < 2 && $('ask').value !== SAY.report && !t.docs ? (t.docs = 1, { wait: 5000 }) : t.ask < 2 ? askFor(SAY.report, 2, 8000) : { tap: '[data-nav=results]', read: 3000 };
-  if (S.view === 'results' && S.drill == null) return { tap: '[data-drill="0"]', read: 8000 };
+  if (S.view === 'deal') return { tap: '[data-nav=results]', read: 6000 };
+  if (S.view === 'results') return S.drill == null ? { tap: '[data-drill="0"]', read: 8000 } : t.ask >= 3 ? { end: true, read: 5500 } : { tap: '[data-nav=today]', read: 8000 };
   return { end: true, read: 5500 };
 }
 
