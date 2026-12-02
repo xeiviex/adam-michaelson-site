@@ -198,24 +198,43 @@ function render(arrive) {
   if (S.scene !== 'web') return renderPhone();
   renderPath();
   const cur = TURNS[S.turn], v = VIEW[cur.id](), fresh1 = !typed.has(cur.id);
-  stream.innerHTML = TURNS.slice(0, S.turn).map(function (t) { const d = VIEW[t.id]().done; return d ? '<div class="past">' + check + '<span>' + d + '</span></div>' : ''; }).join('') +
+  stream.innerHTML = TURNS.slice(0, S.turn).map(function (t, i) { const d = VIEW[t.id]().done; return d ? '<div class="past' + (arrive === true && i === S.turn - 1 ? ' new' : '') + '">' + check + '<span>' + d + '</span></div>' : ''; }).join('') +
     (v.pre || '') + '<section class="turn' + (v.wide ? ' wide' : '') + '" id="turn"><div class="say">' + SPARK + '<p id="say"></p></div><div class="block' + (fresh1 ? ' hold' : '') + '" id="block">' + v.block + '</div></section>';
   const say = $('say'), block = $('block');
   if (!fresh1) { say.textContent = v.say; busy = false; }
   else {
     busy = true; typed.add(cur.id);
-    later(function () { typeInto(say, v.say, function () { block.classList.remove('hold'); later(function () { busy = false; }, 420); }); }, arrive ? 450 : 120);
+    later(function () { typeInto(say, v.say, function () { block.classList.remove('hold'); later(function () { busy = false; }, 420); }); }, arrive === true ? 620 : 120);
   }
-  if (arrive !== false) { const y = $('turn').getBoundingClientRect().top + window.scrollY - (window.innerWidth > 760 ? 136 : 152); window.scrollTo({ top: Math.max(0, y), behavior: reduced() || arrive === 'jump' ? 'auto' : 'smooth' }); }
+  if (arrive !== false) glide(arrive === true);
   if (cur.id === 'working') runWorking();
   if (cur.id === 'funding' && S.funded < 2) later(function () { S.funded += 1; save(); typed.delete('funding'); render(false); }, 2300);
+}
+/* Bring the new turn to its resting place under the header. The page is scrolled there at once and the conversation
+   is slid from where it was, so the movement is one even glide that this code controls, not the browser's scroll. */
+function glide(animate) {
+  const turn = $('turn'), rest = window.innerWidth > 760 ? 136 : 152;
+  const before = turn.getBoundingClientRect().top;
+  window.scrollTo(0, Math.max(0, window.scrollY + before - rest));
+  const moved = before - turn.getBoundingClientRect().top;
+  stream.style.transition = 'none'; stream.style.transform = '';
+  if (!animate || reduced() || Math.abs(moved) < 1) return;
+  stream.style.transform = 'translateY(' + moved + 'px)';
+  void stream.offsetHeight;
+  stream.style.transition = 'transform .62s cubic-bezier(.3,.7,.2,1)'; stream.style.transform = '';
 }
 function runWorking() {
   const items = stream.querySelectorAll('.work li');
   items.forEach(function (li, i) { later(function () { li.classList.add('on'); }, 900 + i * 950); later(function () { li.classList.add('ok'); }, 1700 + i * 950); });
   later(function () { advance(); }, 1900 + items.length * 950);
 }
-function advance() { S.turn = Math.min(TURNS.length - 1, S.turn + 1); save(); render(true); }
+/* The finished turn fades, then folds to its one-line summary as the next turn glides up into place. */
+function advance() {
+  const step = function () { S.turn = Math.min(TURNS.length - 1, S.turn + 1); save(); render(true); };
+  const old = $('turn');
+  if (!old || reduced()) return step();
+  busy = true; old.classList.add('leave'); later(step, 190);
+}
 
 /* ---------- the phone: a text message, then Face ID, then the hand-off to a browser ---------- */
 function renderPhone() {
