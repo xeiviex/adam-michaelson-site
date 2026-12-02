@@ -95,6 +95,10 @@ main { min-width: 0; padding: 32px 32px 160px; animation: arrive .5s ease-out; }
 .opts { display: grid; gap: 12px; max-width: var(--cw, 720px); }
 .opt { text-align: left; display: flex; gap: 12px; align-items: flex-start; padding: 16px; border: 1px solid var(--bz-border); border-radius: 16px; background: #fff; }
 .opt:hover { border-color: #c5cad3; }
+/* an option never shows a pressed state on its text or card; in auto-play only the radio itself is pressed */
+.opt.pressing { transform: none; filter: none; box-shadow: none !important; }
+.opt[aria-checked=true].pressing { box-shadow: 0 0 0 1px var(--bz-green) !important; }
+.opt.pressing .radio { box-shadow: 0 0 0 4px rgba(9,144,103,.28); }
 .opt[aria-checked=true] { border-color: var(--bz-green); box-shadow: 0 0 0 1px var(--bz-green); background: #f4faf7; }
 .radio { flex: none; width: 20px; height: 20px; margin-top: 2px; border-radius: 50%; border: 2px solid #c5cad3; }
 .opt[aria-checked=true] .radio { border-color: var(--bz-green); background: radial-gradient(var(--bz-green) 45%, transparent 50%); }
