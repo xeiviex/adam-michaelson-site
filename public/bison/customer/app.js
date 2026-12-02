@@ -214,7 +214,7 @@ function render(arrive) {
 /* Bring the new turn to its resting place under the header. The page is scrolled there at once and the conversation
    is slid from where it was, so the movement is one even glide that this code controls, not the browser's scroll. */
 function glide(animate) {
-  const turn = $('turn'), rest = window.innerWidth > 760 ? 136 : 152;
+  const turn = $('turn'), rest = window.innerWidth > 760 ? 92 : 112;
   const before = turn.getBoundingClientRect().top;
   window.scrollTo(0, Math.max(0, window.scrollY + before - rest));
   const moved = before - turn.getBoundingClientRect().top;
