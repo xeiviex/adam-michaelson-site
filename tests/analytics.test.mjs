@@ -294,4 +294,53 @@ test("/api/stats authentication and response", async () => {
   assert.equal(recentData.recent_visitors.length, 1);
   assert.equal(recentData.recent_visitors[0].visitor_id, "test-v1");
   assert.equal(recentData.query.hours, 2);
+  assert.equal(recentData.recent_visitors[0].page_timeline.length, 1);
+  assert.equal(recentData.recent_visitors[0].page_timeline[0].path, "/");
+  assert.equal(recentData.recent_visitors[0].page_timeline[0].seconds_on_page, null);
+});
+
+test("recent visitors query computes per-page durations and strictly enforces hours window", async () => {
+  const { db } = freshAnalyticsDb();
+  await ensureAnalyticsSchema(db);
+
+  const now = Date.now();
+  const isoAt = (offsetMs) => new Date(now + offsetMs).toISOString();
+
+  // Stale visitor 4 hours ago (same UTC day if > 04:00Z, must be excluded by hours=2)
+  const staleTs = isoAt(-4 * 3600 * 1000);
+  await db.prepare(
+    `INSERT INTO page_views (created_at, date, path, visitor_id, is_returning, referrer, referrer_source, country, city, device, is_bot, is_owner)
+     VALUES (?1, ?2, '/achieve/', 'stale-v', 0, NULL, 'direct', 'US', 'Chicago', 'desktop', 0, 0)`
+  ).bind(staleTs, staleTs.slice(0, 10)).run();
+
+  // Active multi-page visitor within the past 2 hours:
+  // /achieve/ (90s) -> /bio/ (30.5s) -> /product/ (exit / null)
+  const t1 = isoAt(-200 * 1000);
+  const t2 = isoAt(-110 * 1000);
+  const t3 = isoAt(-79.5 * 1000);
+  for (const [ts, p, ret, ref, src] of [
+    [t1, "/achieve/", 0, "https://www.linkedin.com/", "linkedin"],
+    [t2, "/bio/", 1, "https://adam-michaelson.com/achieve/", "internal"],
+    [t3, "/product/", 1, "https://adam-michaelson.com/bio/", "internal"]
+  ]) {
+    await db.prepare(
+      `INSERT INTO page_views (created_at, date, path, visitor_id, is_returning, referrer, referrer_source, country, city, device, is_bot, is_owner)
+       VALUES (?1, ?2, ?3, 'active-v', ?4, ?5, ?6, 'US', 'Charlotte', 'desktop', 0, 0)`
+    ).bind(ts, ts.slice(0, 10), p, ret, ref, src).run();
+  }
+
+  const stats = await getStats(db, { hours: 2, filter: "visitors_only" });
+  assert.equal(stats.recent_visitors.length, 1);
+
+  const v = stats.recent_visitors[0];
+  assert.equal(v.visitor_id, "active-v");
+  assert.equal(v.city, "Charlotte");
+  assert.equal(v.pageviews, 3);
+  assert.equal(v.journey, "/achieve/ -> /bio/ -> /product/");
+  assert.equal(v.total_dwell_seconds, 120.5);
+  assert.deepEqual(v.page_timeline, [
+    { path: "/achieve/", entered_at: t1, seconds_on_page: 90 },
+    { path: "/bio/", entered_at: t2, seconds_on_page: 30.5 },
+    { path: "/product/", entered_at: t3, seconds_on_page: null }
+  ]);
 });

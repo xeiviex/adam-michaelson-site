@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" data-no-scroll-hint>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bison internal portal, prototype | Adam Michaelson</title>
+<meta name="description" content="Prototype of the Bison internal portal. Sample data only.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="/bison/brand.css?v=4">
+<link rel="stylesheet" href="/bison/internal/internal.css?v=24">
+<link rel="stylesheet" href="/bison/proto.css?v=1">
+<link rel="icon" href="/favicon.ico" sizes="any">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <p class="brand"><img src="/bison/img/bison-logo.png" alt="Bison" width="98" height="36"><span>Team</span></p>
+  <form class="ask" id="askForm" role="search">
+    <span class="ask-mark"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.6L19.5 10.500l-5.600 1.900L12 18l-1.900-5.600L4.500 10.500l5.600-1.900z"/></svg></span>
+    <span class="ask-in"><input id="ask" autocomplete="off" aria-label="Ask the system anything"><span class="ask-hint" id="askHint" aria-hidden="true">Ask anything, find a deal, create a report, or change a rule</span></span>
+    <button type="button" class="ask-back" id="askBack" data-act="talkback" hidden></button>
+    <button type="submit" id="askSend" aria-label="Send" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4M5 9l5-5 5 5"/></svg></button>
+  </form>
+  <p class="who" id="me"></p>
+</header>
+<div class="lt">
+  <aside class="side"><nav aria-label="Sections"><ol class="nav" id="nav"></ol></nav></aside>
+  <main id="main"></main>
+</div>
+<div id="done" class="donetoast" role="status" aria-live="polite" hidden></div>
+<div id="doneBox" class="donebox" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:24px">This prototype needs JavaScript.</p></noscript>
+<script type="module" src="/bison/internal/app.js?v=24"></script>
+</body>
+</html>

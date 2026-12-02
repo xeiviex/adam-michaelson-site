@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" data-no-scroll-hint>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bison data model, draft 4 | Adam Michaelson</title>
+<meta name="description" content="Draft entity relationship diagram for the Bison lending marketplace.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#06080b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/bison/erd/erd.css?v=4">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="nm" href="/">Adam Michaelson</a>
+    <p class="ctx"><a href="/bison/">Bison</a> / Data model</p>
+  </header>
+  <main>
+    <div class="intro">
+      <p class="kick">Draft 4 for discussion</p>
+      <h1>Bison data model</h1>
+      <p class="lede">The tables behind the loan origination core, grouped by area. Point at a table, or tap it, to see only what it connects to. Tap a linked table name to jump to it.</p>
+    </div>
+    <div class="bar">
+      <span id="count"></span>
+      <span class="key"><svg viewBox="0 0 34 12" aria-hidden="true"><path d="M9 6H28M9 6 1 2M9 6 1 10M31 2V10"/></svg>many rows here belong to one there</span>
+      <span class="key"><svg viewBox="0 0 34 12" aria-hidden="true"><path d="M1 6H33" stroke-dasharray="5 4"/></svg>optional</span>
+      <span class="key"><svg viewBox="0 0 34 12" aria-hidden="true"><path d="M1 6H33" stroke-dasharray="1.5 4" stroke-linecap="round"/></svg>operand, value or one of several</span>
+      <span class="sp"></span>
+      <button type="button" class="btn" id="all" aria-pressed="true">Show all lines</button>
+    </div>
+    <div class="gloss">
+      <p><b>Operand</b>: a constant, a business attribute, a calculation, or a field on the application.</p>
+      <p><b>Value</b>: a constant or a calculation.</p>
+      <p><b>One of</b>: the column can point at a row in any of the tables listed.</p>
+    </div>
+    <div id="canvas">
+      <svg id="under" aria-hidden="true"></svg>
+      <svg id="over" aria-hidden="true"></svg>
+    </div>
+    <section class="dec" aria-labelledby="dech">
+      <h2 id="dech">Decisions to confirm</h2>
+      <p>What changed in this draft, and what is still open.</p>
+      <ol id="decisions"></ol>
+    </section>
+  </main>
+</div>
+<noscript><p style="padding:24px">This diagram needs JavaScript.</p></noscript>
+<script type="module" src="/bison/erd/erd.js?v=4"></script>
+</body>
+</html>

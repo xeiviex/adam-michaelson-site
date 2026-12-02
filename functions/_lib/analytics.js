@@ -233,45 +233,106 @@ export async function getStats(db, { days = 30, hours = null, path = null, inclu
   // execute ONLY the recent visitors query to avoid scanning the entire database
   // and exceeding Cloudflare D1 free-tier read limits.
   if (numHours && numHours > 0) {
-    const recentRows = (await db.prepare(
+    const sinceIso = new Date(Date.now() - numHours * 3600000).toISOString();
+    const sinceDateForHours = sinceIso.slice(0, 10);
+
+    const recentEvents = (await db.prepare(
       `SELECT
          visitor_id,
+         created_at,
+         path,
          city,
          country,
          device,
-         COUNT(*) as pageviews,
-         MIN(created_at) as first_seen,
-         MAX(created_at) as last_seen,
-         GROUP_CONCAT(path, ' -> ') as journey,
-         GROUP_CONCAT(DISTINCT path) as unique_paths,
-         GROUP_CONCAT(DISTINCT referrer) as referrers,
-         GROUP_CONCAT(DISTINCT referrer_source) as referrer_sources,
-         MAX(is_returning) as is_returning
+         referrer,
+         referrer_source,
+         is_returning
        FROM page_views
        WHERE is_bot <= ?2
          AND is_owner >= ?3 AND is_owner <= ?4
-         AND created_at >= datetime('now', '-' || ?1 || ' hours')
-       GROUP BY visitor_id
-       ORDER BY last_seen DESC
-       LIMIT 50`
-    ).bind(numHours, maxBot, minOwner, maxOwner).all()).results || [];
+         AND date >= ?5
+         AND created_at >= ?1
+       ORDER BY created_at ASC, id ASC
+       LIMIT 1000`
+    ).bind(sinceIso, maxBot, minOwner, maxOwner, sinceDateForHours).all()).results || [];
 
-    const recentVisitors = recentRows.map(r => ({
-      visitor_id: r.visitor_id,
-      city: r.city || "Unknown",
-      country: r.country || "Unknown",
-      device: r.device || "desktop",
-      pageviews: Number(r.pageviews || 0),
-      first_seen: r.first_seen,
-      last_seen: r.last_seen,
-      journey: r.journey || "",
-      paths: (r.unique_paths || "").split(",").filter(Boolean),
-      referrers: (r.referrers || "").split(",").filter(Boolean),
-      referrer_sources: (r.referrer_sources || "").split(",").filter(Boolean),
-      is_returning: Number(r.is_returning || 0) === 1
-    }));
+    const byVisitor = new Map();
+    for (const row of recentEvents) {
+      let bucket = byVisitor.get(row.visitor_id);
+      if (!bucket) {
+        bucket = {
+          visitor_id: row.visitor_id,
+          city: row.city || "",
+          country: row.country || "",
+          device: row.device || "",
+          is_returning: false,
+          events: [],
+          pathSet: new Set(),
+          referrerSet: new Set(),
+          referrerSourceSet: new Set()
+        };
+        byVisitor.set(row.visitor_id, bucket);
+      }
+      if (!bucket.city && row.city) bucket.city = row.city;
+      if (!bucket.country && row.country) bucket.country = row.country;
+      if (!bucket.device && row.device) bucket.device = row.device;
+      if (Number(row.is_returning || 0) === 1) bucket.is_returning = true;
+      if (row.path) bucket.pathSet.add(row.path);
+      if (row.referrer) bucket.referrerSet.add(row.referrer);
+      if (row.referrer_source) bucket.referrerSourceSet.add(row.referrer_source);
+      bucket.events.push({ path: row.path, created_at: row.created_at });
+    }
+
+    const recentVisitors = Array.from(byVisitor.values())
+      .map((v) => {
+        const events = v.events;
+        const firstSeen = events[0]?.created_at || null;
+        const lastSeen = events[events.length - 1]?.created_at || null;
+        const firstMs = firstSeen ? Date.parse(firstSeen) : NaN;
+        const lastMs = lastSeen ? Date.parse(lastSeen) : NaN;
+        const totalDwellSeconds =
+          events.length > 1 && Number.isFinite(firstMs) && Number.isFinite(lastMs)
+            ? Math.max(0, Math.round((lastMs - firstMs) / 100) / 10)
+            : 0;
+
+        const pageTimeline = events.map((ev, idx) => {
+          let secondsOnPage = null;
+          if (idx < events.length - 1) {
+            const curMs = Date.parse(ev.created_at);
+            const nextMs = Date.parse(events[idx + 1].created_at);
+            if (Number.isFinite(curMs) && Number.isFinite(nextMs)) {
+              secondsOnPage = Math.max(0, Math.round((nextMs - curMs) / 100) / 10);
+            }
+          }
+          return {
+            path: ev.path,
+            entered_at: ev.created_at,
+            seconds_on_page: secondsOnPage
+          };
+        });
+
+        return {
+          visitor_id: v.visitor_id,
+          city: v.city || "Unknown",
+          country: v.country || "Unknown",
+          device: v.device || "desktop",
+          pageviews: events.length,
+          first_seen: firstSeen,
+          last_seen: lastSeen,
+          total_dwell_seconds: totalDwellSeconds,
+          journey: events.map((e) => e.path).join(" -> "),
+          paths: Array.from(v.pathSet),
+          page_timeline: pageTimeline,
+          referrers: Array.from(v.referrerSet),
+          referrer_sources: Array.from(v.referrerSourceSet),
+          is_returning: v.is_returning
+        };
+      })
+      .sort((a, b) => (b.last_seen || "").localeCompare(a.last_seen || ""))
+      .slice(0, 50);
 
     const totalViews = recentVisitors.reduce((sum, v) => sum + v.pageviews, 0);
+    const uniquePageViews = recentVisitors.reduce((sum, v) => sum + v.paths.length, 0);
     const uniqueVisitors = recentVisitors.length;
     const returningVisitors = recentVisitors.filter(v => v.is_returning).length;
 
@@ -279,7 +340,7 @@ export async function getStats(db, { days = 30, hours = null, path = null, inclu
       query: {
         days: null,
         hours: numHours,
-        since_date: null,
+        since_date: sinceIso,
         path: normPath,
         include_bots: includeBots,
         filter
@@ -287,7 +348,7 @@ export async function getStats(db, { days = 30, hours = null, path = null, inclu
       recent_visitors: recentVisitors,
       totals: {
         total_views: totalViews,
-        unique_page_views: totalViews,
+        unique_page_views: uniquePageViews,
         unique_visitors: uniqueVisitors,
         returning_visitors: returningVisitors,
         return_rate_pct: uniqueVisitors > 0 ? Math.round((returningVisitors / uniqueVisitors) * 1000) / 10 : 0
