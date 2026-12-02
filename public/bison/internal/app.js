@@ -115,7 +115,7 @@ const VIEW = {
     return { say: 'Good morning, ' + ME.first + '. I’m working ' + TOTALS.deals + ' deals. ' + (n ? plural(n, 'needs', 'need') + ' you; the rest are moving on their own.' : 'Nothing needs you right now.'),
       block: '<dl class="heads"><div><dt>Deals in progress</dt><dd>' + TOTALS.deals + '</dd></div><div><dt>Moving without a person</dt><dd>' + TOTALS.noTouch + '%</dd></div><div><dt>Application to offers, typical</dt><dd>' + TOTALS.minutes + ' min</dd></div></dl>' +
         '<section><h2>' + (n ? 'Needs you' : 'Nothing needs you') + '</h2>' + (n || S.reminders.length ? '<ul class="rows">' + open().map(caseRow).join('') + remRows() + '</ul>' : '<p class="fine">I’ll bring you in when a customer asks for a person, a risk needs judgment, or a rule calls for a final check.</p>') + '</section>' +
-        '<section><h2>Happening now</h2><ul class="feed" id="feed">' + feedRows() + '</ul></section>' };
+        '<section><div class="h2row"><h2>Happening now</h2><button class="more" data-act="go" data-to="activity">All activity ›</button></div><ul class="feed" id="feed">' + feedRows() + '</ul></section>' };
   },
   inbox: function () {
     const o = open(), done = CASES.filter(function (c) { return S.decided[c.id] != null; });

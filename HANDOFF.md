@@ -102,3 +102,4 @@ Trophy, balloons, streamers (party popper) and coins play as Lottie animations f
 - Bison internal: the live panel on a business record no longer types a headline; the "now" line in its log is the only current-activity text.
 - Bison internal, Activity: in an expanded row the journey bar sits directly under the row header, above the "Right now" log.
 - Bison internal, Activity: each row opens and closes with a caret (down when closed, up when open) instead of a "Details" capsule or an X.
+- Bison internal: Activity rows (strokes and the shaded expanded area) start 16px further left so the live dot pings inside the row; "Happening now" on Today has an "All activity" link to Activity.
