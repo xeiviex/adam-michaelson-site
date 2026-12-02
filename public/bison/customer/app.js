@@ -208,43 +208,56 @@ function renderPath() {
   const st = STAGES[t.stage];
   $('strip').innerHTML = '<span><b>Step ' + (t.stage + 1) + ' of ' + total + '</b> ' + st.name + (st.subs[t.sub] ? ' · ' + st.subs[t.sub] : '') + '</span><i style="--p:' + ((t.stage + (st.subs.length ? (t.sub + 1) / st.subs.length : 1)) / total * 100) + '%"></i>';
 }
+/* arrive: 'jump' starts the conversation afresh at this turn; true adds the turn below what is already there and
+   scrolls it up into place; false redraws the current turn where it stands (a choice was made inside it). */
 function render(arrive) {
   typeGen++;
   document.documentElement.dataset.scene = S.scene;
   if (S.scene !== 'web') return renderPhone();
   renderPath();
-  const cur = TURNS[S.turn], v = VIEW[cur.id](), fresh1 = !typed.has(cur.id);
-  stream.innerHTML = TURNS.slice(0, S.turn).map(function (t, i) { const d = cur.stage === 4 && t.stage < 4 ? '' : VIEW[t.id]().done; return d ? '<div class="past' + (arrive === true && i === S.turn - 1 ? ' new' : '') + '">' + check + '<span>' + d + '</span></div>' : ''; }).join('') +
-    (v.pre || '') + '<section class="turn' + (v.wide ? ' wide' : '') + '" id="turn"><div class="say">' + SPARK + '<p id="say"></p></div><div class="block' + (fresh1 ? ' hold' : '') + '" id="block">' + v.block + '</div></section>';
+  const cur = TURNS[S.turn], v = VIEW[cur.id](), fresh1 = !typed.has(cur.id), old = $('turn');
+  const html = '<section class="turn' + (v.wide ? ' wide' : '') + (arrive === true ? ' in' : '') + '" id="turn"><div class="say">' + SPARK + '<p id="say"></p></div><div class="block' + (fresh1 ? ' hold' : '') + '" id="block">' + v.block + '</div></section>';
+  if (arrive === true && old) { settle(old); stream.insertAdjacentHTML('beforeend', (v.pre || '') + html); }
+  else if (arrive === false && old) old.outerHTML = html;
+  else stream.innerHTML = (v.pre || '') + html;
   const say = $('say'), block = $('block');
   if (!fresh1) { say.textContent = v.say; busy = false; }
   else {
     busy = true; typed.add(cur.id);
-    later(function () { typeInto(say, v.say, function () { block.classList.remove('hold'); later(function () { busy = false; }, 420); }); }, arrive === true ? 620 : 120);
+    later(function () { typeInto(say, v.say, function () { block.classList.remove('hold'); later(function () { busy = false; }, 420); }); }, arrive === true ? 700 : 120);
   }
   if (arrive !== false) glide(arrive === true);
-  if (cur.id === 'working') later(runWorking, reduced() ? 0 : 950); // once the line has typed and the block is showing
-  if (cur.id === 'funding' && S.funded < 2) later(function () { S.funded += 1; save(); if (S.funded === 2) typed.delete('funding'); render(S.funded === 2 ? 'jump' : false); }, 2300);
+  if (cur.id === 'working') later(runWorking, reduced() ? 0 : 1050); // once the line has typed and the block is showing
+  if (cur.id === 'funding' && S.funded < 2) later(function () { S.funded += 1; save(); if (S.funded === 2) typed.delete('funding'); render(false); }, 2300);
   if (cur.id === 'funding' && S.funded === 2 && fresh1) later(cheer, reduced() ? 0 : 1250);
 }
-/* Bring the new turn to its resting place under the header. The page is scrolled there at once and the conversation
-   is slid from where it was, so the movement is one even glide that this code controls, not the browser's scroll. */
+/* A finished turn stays exactly as it was left, but can no longer be used: it is now part of the conversation above. */
+function settle(turn) {
+  turn.removeAttribute('id'); turn.classList.remove('in'); turn.classList.add('was');
+  turn.querySelectorAll('[id]').forEach(function (n) { n.removeAttribute('id'); });
+  turn.querySelectorAll('button, input').forEach(function (n) { n.disabled = true; delete n.dataset.act; });
+  turn.querySelectorAll('.typing').forEach(function (n) { n.classList.remove('typing'); });
+}
+/* Scroll the conversation up until the new turn rests under the header. The finished turn is seen travelling up and
+   out; the new one rises into view beneath it. The easing is this code's own, so it is the same in every browser. */
+let glideGen = 0;
 function glide(animate) {
-  const turn = $('turn'), rest = window.innerWidth > 760 ? 92 : 112;
-  const before = turn.getBoundingClientRect().top;
-  window.scrollTo(0, Math.max(0, window.scrollY + before - rest));
-  const moved = before - turn.getBoundingClientRect().top;
-  stream.style.transition = 'none'; stream.style.transform = '';
-  if (!animate || reduced() || Math.abs(moved) < 1) return;
-  stream.style.transform = 'translateY(' + moved + 'px)';
-  void stream.offsetHeight;
-  stream.style.transition = 'transform .62s cubic-bezier(.3,.7,.2,1)'; stream.style.transform = '';
+  const turn = $('turn'), rest = window.innerWidth > 760 ? 92 : 112, my = ++glideGen;
+  const from = window.scrollY, to = Math.max(0, from + turn.getBoundingClientRect().top - rest);
+  if (!animate || reduced() || Math.abs(to - from) < 2) return window.scrollTo(0, to);
+  const dur = Math.max(520, Math.min(950, 380 + Math.abs(to - from) * 0.75)), t0 = performance.now();
+  (function tick(t) {
+    if (my !== glideGen) return;
+    const k = Math.min(1, (t - t0) / dur), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    window.scrollTo(0, from + (to - from) * e);
+    if (k < 1) requestAnimationFrame(tick);
+  })(t0);
 }
 /* About five seconds: the application goes out, each lender reviews it, and the offers come back one by one. */
 function runWorking() {
-  const now = $('relayNow'), rows = stream.querySelectorAll('.relay-list li');
-  if (!now) return;
-  stream.querySelector('.relay').classList.add('go');
+  const now = $('relayNow'); if (!now) return;
+  const turn = $('turn'), rows = turn.querySelectorAll('.relay-list li');
+  turn.querySelector('.relay').classList.add('go');
   const tell = function (t) { now.classList.add('swap'); later(function () { now.textContent = t; now.classList.remove('swap'); }, 180); };
   rows.forEach(function (li, i) {
     later(function () { li.dataset.s = 'sent'; }, 500 + i * 180);
@@ -256,7 +269,6 @@ function runWorking() {
   later(function () { tell('Three offers are ready.'); }, 4100);
   later(function () { advance(); }, 4700);
 }
-/* The finished turn fades, then folds to its one-line summary as the next turn glides up into place. */
 /* Funded: the amount counts up while confetti and fireworks go off, once. */
 function cheer() {
   const n = $('fundAmt'); if (!n) return;
@@ -265,11 +277,14 @@ function cheer() {
   const to = +n.dataset.to, t0 = performance.now(), dur = 1500;
   (function tick(t) { if (!n.isConnected) return; const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); n.textContent = money(Math.round(to * e / 1000) * 1000); if (k < 1) requestAnimationFrame(tick); else n.textContent = money(to); })(t0);
 }
-function advance() {
+/* The action just taken shows as done (its button takes a tick), stays put for a beat, and then the conversation
+   scrolls up to make room for the next turn. Nothing fades out. */
+function advance(el) {
   const step = function () { S.turn = Math.min(TURNS.length - 1, S.turn + 1); save(); render(true); };
-  const old = $('turn');
-  if (!old || reduced()) return step();
-  busy = true; old.classList.add('leave'); later(step, 190);
+  if (reduced() || !$('turn')) return step();
+  busy = true;
+  if (el && el.classList) el.classList.add('chosen');
+  later(step, el ? 420 : 160);
 }
 
 /* ---------- the phone: a text message, then Face ID, then the hand-off to a browser ---------- */
@@ -314,12 +329,12 @@ function ask(text) {
 const ACTS = {
   openlink: function () { S.scene = 'faceid'; save(); $('sheet').classList.add('up'); },
   faceid: function () { faceThen(handoff); },
-  next: function () { advance(); },
+  next: function (d, el) { advance(el); },
   note: function (d) { toast(d.msg); },
   pref: function (d) { const i = S.prefs.indexOf(d.pref); if (i >= 0) S.prefs.splice(i, 1); else if (S.prefs.length < 2) S.prefs.push(d.pref); else S.prefs[1] = d.pref; S.cfg = {}; save(); render(false); },
   term: function (d) { const o = OFFERS.find(function (x) { return x.id === d.offer; }); cfgFor(o).term = +d.t; save(); render(false); },
   quickpay: function () { S.quickpay = !S.quickpay; save(); render(false); },
-  pick: function (d) { const o = OFFERS.find(function (x) { return x.id === d.offer; }), c = cfgFor(o); S.pick = { offer: o.id, amount: c.amount, term: c.term }; advance(); },
+  pick: function (d, el) { const o = OFFERS.find(function (x) { return x.id === d.offer; }), c = cfgFor(o); S.pick = { offer: o.id, amount: c.amount, term: c.term }; advance(el); },
   doc: function (d) { S.docs[d.doc] = true; save(); render(false); },
   sign: function () { faceThen(function () { S.signed = true; S.funded = 0; busy = false; advance(); }); },
   same: function () { S.same = true; save(); typed.delete('more'); render(false); },
@@ -327,7 +342,7 @@ const ACTS = {
   asksend: function () { ask($('askInput').value); },
   path: function () { $('life').classList.toggle('open'); },
   menu: function (d) {
-    if (d.to === 'account' || d.to === 'more') { if (turnId() !== d.to) { S.turn = at(d.to); save(); render(true); } return; }
+    if (d.to === 'account' || d.to === 'more') { if (turnId() !== d.to) { S.turn = at(d.to); save(); render('jump'); } return; }
     if (d.to === 'history') { if (turnId() !== 'account') { S.turn = at('account'); save(); render('jump'); } const h = $('hist'); if (h) { h.open = true; h.scrollIntoView({ block: 'center', behavior: reduced() ? 'auto' : 'smooth' }); } return; }
     toast(d.name + ' opens here in the full product.');
   }
@@ -335,7 +350,7 @@ const ACTS = {
 document.addEventListener('click', function (ev) {
   const b = ev.target.closest('[data-act]');
   if (!b || b.disabled) return;
-  ACTS[b.dataset.act](b.dataset);
+  ACTS[b.dataset.act](b.dataset, b);
 });
 document.addEventListener('input', function (ev) {
   const t = ev.target;
@@ -344,13 +359,13 @@ document.addEventListener('input', function (ev) {
     const fin = financed(), low = fin < MIN_DEAL; $('fin').textContent = money(fin); $('low').hidden = !low; $('neednext').disabled = low; S.cfg = {};
   } else if (t.dataset.r) {
     const o = OFFERS.find(function (x) { return x.id === t.dataset.r; }), c = cfgFor(o); c.amount = +t.value;
-    const q = quote(o, c.amount, c.term), card = stream.querySelector('.offer[data-offer="' + o.id + '"]'), set = function (k, v) { card.querySelector('[data-o="' + k + '"]').textContent = v; };
+    const q = quote(o, c.amount, c.term), card = $('turn').querySelector('.offer[data-offer="' + o.id + '"]'), set = function (k, v) { card.querySelector('[data-o="' + k + '"]').textContent = v; };
     set('payment', money(q.payment)); set('amount', money(c.amount)); set('cost', money(q.totalCost)); set('rate', pct(q.rate)); set('apr', pct(q.apr));
   } else if (t.id === 'askInput') { $('askSend').disabled = !t.value.trim(); return; } else return;
   save();
 });
 /* The recommendation depends on every offer, so weigh them again once a slider is let go. */
-document.addEventListener('change', function (ev) { if (ev.target.dataset.r) { const id = ev.target.dataset.r; render(false); const n = stream.querySelector('[data-r="' + id + '"]'); if (n) n.focus({ preventScroll: true }); } });
+document.addEventListener('change', function (ev) { if (ev.target.dataset.r) { const id = ev.target.dataset.r; render(false); const n = $('turn').querySelector('[data-r="' + id + '"]'); if (n) n.focus({ preventScroll: true }); } });
 $('askForm').addEventListener('submit', function (e) { e.preventDefault(); ask($('askInput').value); });
 
 /* ---------- auto-play: the one thing a person would do next ---------- */
