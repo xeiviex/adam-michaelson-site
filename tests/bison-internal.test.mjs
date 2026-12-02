@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { NAV, TOTALS, CASES, DEALS, STAGES, DEAL, BIZ, KPIS, AUTO } from '../public/bison/internal/data.js';
+import { NAV, TOTALS, CASES, DEALS, STAGES, DEAL, BIZ, KPIS, AUTO, FUNNEL, AT, LIVE, LIVE_TEAM } from '../public/bison/internal/data.js';
 
 test('bison internal: the score equals its base plus every factor', function () {
   const pts = BIZ.score.factors.reduce(function (a, f) { return a + f[1]; }, 0);
@@ -29,7 +29,7 @@ test('bison internal: the headline figures agree with each other', function () {
   assert.equal(Math.round((1 - AUTO.touched / AUTO.deals) * 100), TOTALS.noTouch);
   assert.equal(AUTO.why.reduce(function (a, w) { return a + w.n; }, 0), AUTO.touched);
   assert.equal(KPIS.length, 6);
-  assert.equal(NAV.length, 4);
+  assert.equal(NAV.length, 5);
   for (const v of BIZ.values) assert.equal(v.length, 4, 'each fact needs a source and a date');
 });
 
@@ -55,4 +55,11 @@ test('bison internal: answers from any agent are trimmed to what the portal know
   assert.equal(tidy({ say: 'x', go: { view: 'case', case: 'nope' } }).go, undefined);
   assert.equal(tidy({ say: 'x', go: { view: 'work', filter: 'DROP' } }).go.filter, 'all');
   assert.equal(tidy({ say: 'x', blocks: [{ type: 'script' }, { type: 'report', columns: ['a'], rows: [['1']] }] }).blocks.length, 1);
+});
+
+test('bison internal: every business has a place on the journey, and live activity names real businesses', function () {
+  for (const d of DEALS) { assert.ok(FUNNEL[AT[d.id]], d.biz); if (STAGES.includes(FUNNEL[AT[d.id]])) assert.equal(FUNNEL[AT[d.id]], d.stage, d.biz); }
+  for (const id of Object.keys(LIVE)) { assert.ok(DEALS.some(function (d) { return d.id === id; }), id); assert.ok(LIVE[id].lines.length >= 3 && LIVE[id].who && LIVE[id].by, id); }
+  assert.ok(LIVE_TEAM.lines.length >= 3);
+  assert.deepEqual(tidy(local('global', 'what is happening right now?')).go, { view: 'activity' });
 });

@@ -3,13 +3,16 @@
    Red Mesa Well Services is the same fictional customer as in the customer portal, seen from Bison's side. */
 
 export const ME = { name: 'Maya Torres', first: 'Maya', role: 'Specialist', initials: 'MT' };
-export const NAV = [{ id: 'today', name: 'Today' }, { id: 'inbox', name: 'Inbox' }, { id: 'work', name: 'Work' }, { id: 'results', name: 'Results' }];
+export const NAV = [{ id: 'today', name: 'Today' }, { id: 'inbox', name: 'Inbox' }, { id: 'activity', name: 'Activity' }, { id: 'work', name: 'Work' }, { id: 'results', name: 'Results' }];
 export const TOTALS = { deals: 47, noTouch: 91, minutes: 4 };
 
-/* The only things that reach a person. Each has the system's reason, its summary, the evidence, and the options with
+/* The only things that reach a person. `tone` is the colour reserved for that kind of case everywhere it appears:
+   blue when a person was asked for, green for a milestone approval, red for fraud risk, yellow when the system
+   could not decide.
+    Each has the system's reason, its summary, the evidence, and the options with
    what each would set in motion. `rec` is the option the system recommends. */
 export const CASES = [
-  { id: 'person', kind: 'A person was asked for', biz: 'Red Mesa Well Services', wait: '2 min',
+  { id: 'person', tone: 'blue', kind: 'A person was asked for', biz: 'Red Mesa Well Services', wait: '2 min',
     title: 'Dana Whitfield asked to talk to someone',
     why: 'A customer can ask for a person at any point. I never refuse or delay that.',
     summary: 'Dana is comparing three equipment offers for $1,116,000. She told me lowest total cost matters most, then no personal guarantee. I recommended Caprock Bank, which costs least but asks for a guarantee. She opened the guarantee explanation twice, then asked for a person.',
@@ -21,7 +24,7 @@ export const CASES = [
       { label: 'Offer her a time', then: 'I’ll text her three times today and book the one she picks.' },
       { label: 'Reply in the chat yourself', then: 'I’ll hand you the conversation. She’ll see your name.' }],
     after: ['Call connected and logged: 6 minutes', 'Summary written: Dana will go with Caprock Bank once her partner agrees to the guarantee', 'Check-in set for tomorrow at 10 am', 'The deal is back with me'] },
-  { id: 'milestone', kind: 'Milestone approval', biz: 'Cimarron Hot Oil', wait: '18 min',
+  { id: 'milestone', tone: 'green', kind: 'Milestone approval', biz: 'Cimarron Hot Oil', wait: '18 min',
     title: 'Approve funding of $3,400,000',
     why: 'Unsecured funding above $2,500,000 always gets a final human check. That is a rule Bison set, not a doubt I have.',
     summary: 'Everything has passed. This raises Cimarron’s QuickPay line from $3.0M to $3.4M, unsecured. They have used the line for 14 months with no late repayments, invoicing is up 31%, and every fraud and verification check is clean.',
@@ -32,7 +35,7 @@ export const CASES = [
       { label: 'Ask a question first', then: 'I’ll hold funding and send your question to the customer.' },
       { label: 'Decline', then: 'I’ll stop the increase and explain why to the customer.' }],
     after: ['Funds released: line raised to $3,400,000', 'Customer told by text', 'Live product record updated', 'Your approval recorded with your name and the time'] },
-  { id: 'fraud', kind: 'Elevated fraud risk', biz: 'Stonewall Chemical', wait: '41 min',
+  { id: 'fraud', tone: 'red', kind: 'Elevated fraud risk', biz: 'Stonewall Chemical', wait: '41 min',
     title: 'Possible fraud on a new application',
     why: 'The fraud score is 71 and the limit is 60, so I stopped and asked.',
     summary: 'Three things don’t fit. The bank account is in a different name from the applicant, the same device has been used on three other applications this month, and the business address is a mail drop.',
@@ -43,7 +46,7 @@ export const CASES = [
       { label: 'Clear it', then: 'I’ll continue the application and record that you cleared it.' },
       { label: 'Stop the application', then: 'I’ll close it and add the device and account to the watch list.' }],
     after: ['Request sent to the applicant', 'Application on hold', 'I’ll bring it back when the documents arrive, or in 5 days if they don’t'] },
-  { id: 'unsure', kind: 'I couldn’t decide', biz: 'High Plains Crane', wait: '1 hr',
+  { id: 'unsure', tone: 'yellow', kind: 'I couldn’t decide', biz: 'High Plains Crane', wait: '1 hr',
     title: 'Two numbers disagree by $300,000',
     why: 'The quote and the application give different prices, and the gap is too large for me to choose one on my own.',
     summary: 'The seller’s quote says $1,940,000. The customer typed $1,640,000. Which lenders match depends on which is right.',
@@ -126,3 +129,17 @@ export const AUTO = { deals: 378, touched: 34,
     { name: 'I couldn’t decide', n: 7, deals: ['High Plains Crane, today', 'Llano Wireline, May 19', 'Kiowa Water Transfer, May 6'] },
     { name: 'Elevated fraud risk', n: 4, deals: ['Stonewall Chemical, today', 'Dry Creek Roustabout, May 14', 'Caprock Hauling, April 29'] }
   ] };
+
+/* The journey every business is on, and where each one stands on it (an index into FUNNEL). */
+export const FUNNEL = ['Invited', 'Application', 'Offers', 'Closing', 'Funding', 'Servicing'];
+export const AT = { tallgrass: 0, kiowa: 1, stonewall: 1, highplains: 1, redmesa: 2, llano: 2, basinedge: 3, tejas: 3, cimarron: 4, wolfcamp: 4, arbuckle: 5 };
+/* Businesses with something happening this minute. `by` is who is acting: the customer, the system, or someone at
+   Bison. `lines` is what is happening, in order; the portal types them in one after another, as they would arrive. */
+export const LIVE = {
+  llano: { by: 'Customer', who: 'Ray Ortiz, owner', lines: ['Ray Ortiz is comparing three offers', 'Moved the Ironline Capital term to 60 months', 'Opened “What is a personal guarantee?”', 'Looking at the Caprock Bank offer again'] },
+  redmesa: { by: 'Customer', who: 'Dana Whitfield, owner', lines: ['Dana Whitfield asked to talk to someone', 'Still on the offers screen, waiting', 'Re-reading the Caprock Bank guarantee terms'] },
+  kiowa: { by: 'System', who: 'The system', lines: ['Reading bank statement 9 of 12', 'Average monthly deposits so far: $612,000', 'Reading bank statement 10 of 12', 'No returned payments found so far'] },
+  basinedge: { by: 'System', who: 'The system', lines: ['Checking proof of insurance', 'Policy dates cover the whole loan term', 'The lender is named on the policy', 'Preparing the agreement for signature'] }
+};
+/* What Red Mesa's live activity becomes once someone at Bison has picked up Dana's request. */
+export const LIVE_TEAM = { by: 'Team', who: 'Maya Torres, specialist', lines: ['Maya Torres is on a call with Dana Whitfield', 'Her offers and the guarantee terms are on Maya’s screen', 'Call in progress'] };
