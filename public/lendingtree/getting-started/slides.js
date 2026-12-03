@@ -338,9 +338,9 @@ const LIFE = ['Lead', 'MQL', 'Application', 'Offers and quotes', 'Review and sel
    app.js turns it, pauses it while it is held, and lets a tap open the one tapped. */
 const EMB_MARK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="9.5" y="9.5" width="8.5" height="8.5" rx="2.2" fill="var(--acc)"/></svg>';
 const VTS = [
-  { url: VT_A, title: 'LendingTree full lifecycle', sub: 'The whole journey on LendingTree’s own surfaces.', mark: '<img src="/lendingtree/img/lt-leaf.png" alt="">', q: 'path=insurance' },
-  { url: VT_B, title: 'Inside ChatGPT', sub: 'The same journey in ChatGPT, Muse or Grok.', mark: '<img src="/lendingtree/img/chatgpt-mark.png" alt="">', q: 'path=insurance' },
-  { url: VT_C, title: 'Embedded in a partner', sub: 'Financing and insurance inside a car marketplace’s checkout.', mark: EMB_MARK, q: 'stage=insurance' },
+  { url: VT_A, title: 'LendingTree full lifecycle', short: 'Full lifecycle', sub: 'The whole journey on LendingTree’s own surfaces.', mark: '<img src="/lendingtree/img/lt-leaf.png" alt="">', q: 'path=insurance' },
+  { url: VT_B, title: 'Inside ChatGPT', short: 'Inside ChatGPT', sub: 'The same journey in ChatGPT, Muse or Grok.', mark: '<img src="/lendingtree/img/chatgpt-mark.png" alt="">', q: 'path=insurance' },
+  { url: VT_C, title: 'Embedded in a partner', short: 'Embedded', sub: 'Financing and insurance inside a car marketplace’s checkout.', mark: EMB_MARK, q: 'stage=insurance' },
 ];
 const visiontypes = `
 <div class="car hs a" style="--d:.2" data-car>
@@ -667,7 +667,7 @@ const RAW = [
   { id: 'integration', name: 'Calibrate this plan', title: 'Calibrate this plan', sub: 'Two weeks of stakeholder interviews, then a readout', draw: integration, details: D.integration },
   { id: 'team', name: 'Team leadership', title: 'Team leadership', sub: 'A clear chain of command, and a team that keeps getting stronger', draw: team, details: D.team, links: [['/product/', 'How I do product']] },
   { id: 'time', name: 'My time', title: 'My time', sub: 'Balance carefully, delegate everything I can', draw: time, details: D.time },
-  { id: 'visiontypes', name: 'Visiontypes', title: 'Visiontypes', sub: 'Where this could go, across the whole customer lifecycle', draw: visiontypes, links: VTS.map((v) => [v.url, v.title]) },
+  { id: 'visiontypes', name: 'Visiontypes', title: 'Visiontypes', sub: 'Where this could go, across the whole customer lifecycle', draw: visiontypes, links: VTS.map((v) => [v.url, v.title, '', v.short]) }, /* a link's fourth entry is its shorter name for phones */
   { id: 'economics', name: 'The economics', title: 'The economics', sub: 'Selling leads against being paid on outcomes', draw: econ, details: D.economics, topics: ECON_TOPICS, links: [[MODEL, 'Open the model', 'pri']] },
   { id: 'take', name: 'What this will take', title: 'What this will take', sub: 'A lot, in two parts: the technology, and taking it to market', draw: take, details: D.take },
   { id: 'outcomes', name: 'Year-one outcomes', title: 'Year-one outcomes', sub: 'My commitments', draw: outcomes, details: D.outcomes },

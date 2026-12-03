@@ -404,3 +404,11 @@ dialog.dlg:has(.db table) .db p, dialog.dlg:has(.db table) .db ul, dialog.dlg:ha
 /* TEMPORARY, for recording: a held slide shows only its title and subtitle until the next step forward (see HOLD in app.js) */
 .slide.held .vis, .slide.held .rail { visibility: hidden; }
 .slide.held .sh { animation: gs-fade .6s both; }
+
+/* a slide's top buttons can carry a shorter name for phones, so a row of them fits on one line */
+.rail .ls { display: none; }
+@media (max-width: 760px) {
+  .rail .lf { display: none; } .rail .ls { display: inline; }
+  .rail:has(.ls) { flex-wrap: nowrap; justify-content: space-between; gap: 6px; }
+  .rail:has(.ls) a.btn { flex: 0 1 auto; min-width: 0; white-space: nowrap; padding-inline: clamp(8px, 2.6vw, 14px); font-size: clamp(11.5px, 3.3vw, 14px); }
+}
