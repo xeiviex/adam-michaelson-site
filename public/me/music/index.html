@@ -23,7 +23,7 @@
 <style>.chapter{grid-template-columns:minmax(0,1fr);row-gap:20px}.chapter .body{max-width:none}.chapter .body>p{max-width:68ch}
 .gallery.two{grid-template-columns:1fr 1fr;align-items:start}.yt-row{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
 @media (max-width:720px){.gallery.two,.yt-row{grid-template-columns:1fr}}
-.yt{margin:0}.yt-frame{position:relative;aspect-ratio:16/9;background:#05070b;border-radius:6px;overflow:hidden}.yt-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.yt figcaption{margin-top:10px;font-size:.9rem;line-height:1.5;color:var(--muted)}.cap-pair{grid-column:1/-1;margin:0 0 14px}.cap-pair.half{grid-column:auto;margin:0}.cap-imgs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cap-imgs .ph{--ar:1/1}.cap-pair figcaption{margin-top:10px;font-size:.9rem;line-height:1.5;color:var(--muted);max-width:62ch}</style>
+.yt{margin:0}.yt-frame{position:relative;aspect-ratio:16/9;background:#05070b;border-radius:6px;overflow:hidden}.yt-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.yt figcaption{margin-top:10px;font-size:.9rem;line-height:1.5;color:var(--muted)}.cap-pair{grid-column:1/-1;margin:0 0 14px}.cap-pair.half{grid-column:auto;margin:0}.cap-imgs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cap-imgs .ph{--ar:1/1}.cap-pair figcaption{margin-top:10px;font-size:.9rem;line-height:1.5;color:var(--muted);max-width:62ch}.madrigal-story{margin:0 0 14px;font-size:.9rem;line-height:1.5;color:var(--muted);max-width:62ch}.madrigal-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.madrigal-grid figure{margin:0}.madrigal-grid figcaption{margin-top:10px;font-size:.9rem;line-height:1.5;color:var(--muted)}@media(max-width:640px){.madrigal-grid{grid-template-columns:1fr}}</style>
 </head>
 <body data-accent="indigo">
 <header class="sbar"><div class="in">
@@ -44,10 +44,19 @@
       <p>Singing with other people is its own kind of magic.</p>
       <div class="gallery two">
         <div class="ph zoom" style="--ar:3/2" data-label="Me singing in high school (photo, video or audio)"><img src="/me/music/photos/choir-high-school.jpg" alt="Singing in a choir in high school" loading="lazy" decoding="async"></div>
-        <figure class="cap-pair half">
-          <div class="ph zoom" style="--ar:3/2" data-label="My transcription of Valle che de lamenti by de Wert"><img src="/me/music/photos/choir-transcription.jpg" alt="Original 1588 part books of Valle che de’ lamenti miei se’ piena by Giaches de Wert beside Adam’s modern transcription for five voices" loading="lazy" decoding="async"></div>
-          <figcaption>Years ago, I fell in love with a madrigal from the 1500s and I wanted to sing it with my friends, but I couldn’t find the music. Eventually, I found that the London Library (in the UK) had the original manuscript, so I wrote to them and asked them to send a copy. They did, and I had a fun time transcribing from the old notation to modern music notation. We performed the piece in a state-wide competition and won a superior rating!</figcaption>
-        </figure>
+        <div class="cap-pair madrigal">
+          <p class="madrigal-story">Years ago, I fell in love with a madrigal from the 1500s and I wanted to sing it with my friends, but I couldn’t find the music. Eventually, I found that the London Library (in the UK) had the original manuscript, so I wrote to them and asked them to send a copy. They did, and I had a fun time transcribing from the old notation to modern music notation. We performed the piece in a state-wide competition and won a superior rating!</p>
+          <div class="madrigal-grid">
+            <figure>
+              <div class="ph zoom" style="--ar:4/3" data-label="Facsimile of Valle che de lamenti from the British Library"><img src="/me/music/photos/choir-facsimile.jpg" alt="Photocopy of the British Library facsimile of Giaches de Wert’s Il nono libro de madrigali (Venice, 1588), showing the title page and the alto part book" loading="lazy" decoding="async"></div>
+              <figcaption>Here’s the facsimile I received from the British Library of the original manuscript.</figcaption>
+            </figure>
+            <figure>
+              <div class="ph zoom" style="--ar:4/3" data-label="My handwritten transcription of Valle che de lamenti"><img src="/me/music/photos/choir-transcription-handwritten.jpg" alt="Adam’s handwritten transcription of Valle che de’ lamenti in modern music notation" loading="lazy" decoding="async"></div>
+              <figcaption>This is the transcription I rendered as I deciphered the ancient notation and converted it into modern music notation.</figcaption>
+            </figure>
+          </div>
+        </div>
         <figure class="cap-pair">
           <div class="cap-imgs">
             <div class="ph zoom " data-label="Conducting a choir: photo 1"><img src="/me/music/photos/choir-conducting-1.jpg" alt="Adam conducting a choir with one arm raised" loading="lazy" decoding="async"></div>
