@@ -70,6 +70,7 @@ export function siteSection(publicDir, route, heading) {
   for (const dir of pagesUnder(base)) {
     const html = readFileSync(join(dir, "index.html"), "utf8");
     const rel = dir.slice(publicDir.length).replace(/\\/g, "/") || "/";
+    if (/\/archive$/.test(rel)) continue; // superseded pages kept only for Adam's audit
     const text = htmlToText(html);
     if (!text) continue;
     let wording = [];
@@ -93,4 +94,21 @@ export function recommendationsSection(publicDir, heading) {
   if (!quotes.length) return "";
   const lines = quotes.map((x) => `- "${x.q}" — ${x.name}, ${x.role}`);
   return `## ${heading} \\[PUBLIC\\]\n${lines.join("\n")}\n`;
+}
+
+/** Adam's favorite music: his stated favorites plus the artists most represented in the /me/music playlist (the playlist is script data, so it is not in the page text). */
+export function musicSection(publicDir, heading) {
+  const file = join(publicDir, "me", "music", "index.html");
+  if (!existsSync(file)) return "";
+  const m = readFileSync(file, "utf8").match(/var DATA = `([^`]*)`/);
+  const counts = new Map();
+  for (const line of (m ? m[1] : "").split("\n")) {
+    const f = line.split("|");
+    if (f.length >= 4 && f[1].trim()) counts.set(f[1].trim(), (counts.get(f[1].trim()) || 0) + 1);
+  }
+  const top = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 20).map(([a]) => a);
+  return `## ${heading} \\[PUBLIC\\]
+- My all-time favorite band has always been Toad the Wet Sprocket.
+- If asked who my favorite bands are, give a short list of my top ones: Anberlin, The Cars, Barcelona, The Midnight, and others, and also mention that my favorite has always been Toad the Wet Sprocket.
+${top.length ? `- Artists most represented in my "VERY favorites" playlist (adam-michaelson.com/me/music): ${top.join(", ")}.\n` : ""}`;
 }
