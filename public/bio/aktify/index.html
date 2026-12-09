@@ -9,23 +9,22 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/bio/bio.css?v=4">
-<link rel="stylesheet" href="/bio/career.css?v=29">
-<link rel="stylesheet" href="/bio/aktify/chat.css?v=9">
-<link rel="stylesheet" href="/bio/aktify/nlu.css?v=3">
+<link rel="stylesheet" href="/bio/career.css?v=21">
 <script>document.documentElement.classList.add('js');</script>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/site-bar.css?v=2">
 </head>
 <body class="career">
 
-<header class="sbar"><div class="in">
-  <a class="nm" href="/">Adam Michaelson</a>
-  <div class="sb-r"><nav class="trail" aria-label="Breadcrumb"><a href="/bio/">Executive Bio</a></nav><nav class="chapters" aria-label="Career chapters"><a href="/bio/altabank/" title="Alta Bank · 2001–2005"><span class="sr">Alta Bank</span></a><a href="/bio/optum/" title="Optum Insight · 2006–2008"><span class="sr">Optum Insight</span></a><a href="/bio/workfront/" title="Workfront · 2008–2011"><span class="sr">Workfront</span></a><a href="/bio/lendio1/" title="Lendio (part 1) · 2012–2016"><span class="sr">Lendio (part 1)</span></a><a href="/bio/bamboohr/" title="BambooHR · 2016–2019"><span class="sr">BambooHR</span></a><a href="/bio/aktify/" aria-current="page" title="Aktify · 2019–2021"><span class="sr">Aktify</span></a><a href="/bio/lendio2/" title="Lendio (part 2) · 2022–2026"><span class="sr">Lendio (part 2)</span></a></nav><span class="count">Chapter 6 of 7</span></div>
-</div></header>
+<header class="topbar">
+  <div class="wrap">
+    <a class="more" href="/bio/"><span class="arrow" aria-hidden="true">←</span> Executive Bio</a>
+    <nav class="chapters" aria-label="Career chapters"><a href="/bio/altabank/" title="Alta Bank · 2001–2005"><span class="sr">Alta Bank</span></a><a href="/bio/optum/" title="Optum Insight · 2006–2008"><span class="sr">Optum Insight</span></a><a href="/bio/workfront/" title="Workfront · 2008–2011"><span class="sr">Workfront</span></a><a href="/bio/lendio1/" title="Lendio (part 1) · 2012–2016"><span class="sr">Lendio (part 1)</span></a><a href="/bio/bamboohr/" title="BambooHR · 2016–2019"><span class="sr">BambooHR</span></a><a href="/bio/aktify/" aria-current="page" title="Aktify · 2019–2021"><span class="sr">Aktify</span></a><a href="/bio/lendio2/" title="Lendio (part 2) · 2022–Dec 2026"><span class="sr">Lendio (part 2)</span></a></nav>
+    <span class="count">Chapter 6 of 7</span>
+  </div>
+</header>
 
 <nav class="dots" aria-label="Sections"><a href="#overview" data-label="Overview"><span class="sr">Overview</span></a><a href="#charter" data-label="The charter"><span class="sr">The charter</span></a><a href="#approach" data-label="The approach"><span class="sr">The approach</span></a><a href="#outcomes" data-label="Output & outcomes"><span class="sr">Output & outcomes</span></a><a href="#next" data-label="Learnings & what’s next"><span class="sr">Learnings & what’s next</span></a></nav>
 
@@ -55,33 +54,6 @@
       </div>
     </section>
 
-    <section class="panel chat-panel" id="chat-demo" data-label="How the agent works">
-      <div class="wrap">
-        <p class="chat-lede">At Aktify, we were building conversational AI before Anthropic and OpenAI took LLMs mainstream. We trained hundreds of agents, each one an expert in a specific client’s industry, domain, customers, and offerings. We connected them to client scheduling systems and used Twilio to power SMS, voice AI, and human-in-the-loop handoffs. The result: a 50% lift in conversion over human-only customer interactions.</p>
-        <figure class="chat-tile">
-            <div class="chat-stage" aria-hidden="true">
-              <div class="chat-card booked"><i><svg viewBox="0 0 24 24" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg></i><div><b>Appointment booked</b><small>Tomorrow at 12:00 PM</small></div></div>
-              <div class="chat-device"><i class="chat-btn b-action"></i><i class="chat-btn b-up"></i><i class="chat-btn b-down"></i><i class="chat-btn b-power"></i>
-              <div class="chat-phone">
-                <div class="chat-notch"></div>
-                <div class="chat-status"><span>9:41</span><span><svg viewBox="0 0 24 24" fill="#000"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg><svg viewBox="0 0 24 24" fill="#000"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg></span></div>
-                <div class="chat-head">
-                  <div class="chat-back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 19l-7-7 7-7"/></svg>Messages</div>
-                  <div class="chat-contact"><div class="chat-avatar">PR</div><p class="chat-name">Peak Roofing</p></div>
-                </div>
-                <div class="chat-msgs"></div>
-                <div class="chat-input"><span>Text Message</span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg></div>
-                <div class="chat-home"></div>
-              </div>
-              </div>
-              <div class="chat-card stat"><div><b>50%+</b></div><small>response<br>rate</small></div>
-              <div class="chat-card transfer"><i><svg viewBox="0 0 24 24" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/></svg></i><div><b>Lead transferred</b><small>Connected to sales rep</small></div></div>
-            </div>
-            <figcaption class="sr">An animated text conversation with a roofing company’s AI agent: it greets a customer, learns about hail damage, offers 2pm or 3:30pm, confirms a 2pm visit, then shows “Appointment booked” and “Lead transferred” notices.</figcaption>
-        </figure>
-      </div>
-    </section>
-
     <section class="panel" id="charter" data-label="The charter">
       <div class="wrap split">
         <div class="copy">
@@ -96,21 +68,19 @@
           <li><strong>The users</strong> people talking to those agents, any hour of the day.</li>
         </ul>
         </div>
-        <div class="media-col">
         <div class="media media-collage">
-          <figure class="photo ph-1">
-            <img src="/bio/photos/aktify-charter-customer-chat.webp" alt="Over the shoulder of a customer typing in a chat conversation on their phone while standing on a city sidewalk" width="887" height="1774" loading="lazy" style="object-position: 50% 60%">
-            <figcaption class="sr">A customer chatting with a client’s website agent on their phone</figcaption>
+          <figure class="ph ph-1">
+            <svg class="ph-icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            <figcaption><span class="ph-tag">Photo placeholder</span>A customer chatting with a client’s website agent on their phone</figcaption>
           </figure>
-          <figure class="photo ph-2">
-            <img src="/bio/photos/aktify-charter-call-center.webp" alt="A headset-wearing call-center agent takes a call at her desk in an open office, taking notes" width="1145" height="1374" loading="lazy" style="object-position: 50% 30%">
-            <figcaption class="sr">A call-center agent taking a call transferred by the AI agent</figcaption>
+          <figure class="ph ph-2">
+            <svg class="ph-icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            <figcaption><span class="ph-tag">Photo placeholder</span>A clinic front desk and website using an Aktify agent</figcaption>
           </figure>
-          <figure class="photo ph-3">
-            <img src="/bio/photos/aktify-charter-review.webp" alt="Two call-center colleagues and a manager discuss call handoff notes in an open office" width="1145" height="1374" loading="lazy" style="object-position: 50% 30%">
-            <figcaption class="sr">Sales and service colleagues discussing call handoff notes</figcaption>
+          <figure class="ph ph-3">
+            <svg class="ph-icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            <figcaption><span class="ph-tag">Photo placeholder</span>Sales and service teams reviewing agent conversations</figcaption>
           </figure>
-        </div>
         </div>
       </div>
     </section>
@@ -125,13 +95,11 @@
         <p>Second, I assembled a team of affordable experts. I recruited “NLU analysts” from the linguistics departments at BYU and the University of Utah: graduates in a niche field who were not sure how they would use their degrees. The model flagged conversations it handled poorly, aggregated them, and sent them to the linguists to say how the conversation should have gone.</p>
           
         </div>
-        <div class="media-col">
-        <div class="media media-single media-fit">
-          <figure class="photo ph-1" style="aspect-ratio: 3 / 2">
-            <img src="/bio/photos/aktify-approach-nlu-team.webp" alt="A team of young NLU analysts works at shared desks in an open tech office, some on laptops and monitors showing code, others talking through a conversation together" width="1536" height="1024" loading="lazy" style="object-position: 50% 50%">
-            <figcaption class="sr">The product, design, and NLU analyst team reviewing flagged conversations</figcaption>
+        <div class="media media-single">
+          <figure class="ph ph-1">
+            <svg class="ph-icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            <figcaption><span class="ph-tag">Photo placeholder</span>The product, design, and NLU analyst team reviewing flagged conversations</figcaption>
           </figure>
-        </div>
         </div>
       </div>
     </section>
@@ -152,25 +120,23 @@
         </ul>
         </div>
         <div class="media media-montage">
-          <figure class="photo ph-2">
-            <img src="/bio/photos/aktify-outcomes-nlu-analysts.webp" alt="Two NLU analysts review a flagged conversation on a screen together" width="1122" height="1402" loading="lazy" style="object-position: 50% 40%">
-            <figcaption class="sr">NLU analysts reviewing conversations</figcaption>
+          <figure class="ph ph-1">
+            <svg class="ph-icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            <figcaption><span class="ph-tag">Photo placeholder</span>The model-training management tool</figcaption>
           </figure>
-          <figure class="photo ph-3">
-            <img src="/bio/photos/aktify-outcomes-agent-chat.webp" alt="A home-security sales chat in which the agent answers product questions and resolves a customer’s concerns" width="1122" height="1402" loading="lazy" style="object-position: 50% 40%">
-            <figcaption class="sr">An agent conversation in a client’s experience</figcaption>
+          <figure class="ph ph-2">
+            <svg class="ph-icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            <figcaption><span class="ph-tag">Photo placeholder</span>NLU analysts reviewing conversations</figcaption>
           </figure>
-          <figure class="photo ph-4 photo-contain">
-            <img src="/bio/photos/aktify-outcomes-org-chart.webp" alt="Org chart: Adam above four teams, UX, AI PM, Analytics and NLU, each shown with a stack of team members" width="1536" height="1024" loading="lazy" style="object-position: 50% 50%">
-            <figcaption class="sr">The Aktify product team</figcaption>
+          <figure class="ph ph-3">
+            <svg class="ph-icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            <figcaption><span class="ph-tag">Photo placeholder</span>An agent conversation in a client’s experience</figcaption>
+          </figure>
+          <figure class="ph ph-4">
+            <svg class="ph-icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            <figcaption><span class="ph-tag">Photo placeholder</span>The Aktify product team</figcaption>
           </figure>
         </div>
-        <div class="nlu-block">
-          <div class="nlu-head"><h3>Model training</h3><p>We took a variety of manual processes and spreadsheets and turned it into an agent-fed flow for our NLU team to focus on the intents that needed work. Then our models would take their training and generate thousands of similar permutations and then train the models automatically with the human / augmented input.</p></div>
-          <div class="nlu-tile" role="img" aria-label="Looping walkthrough of the NLU analyst tool: a dashboard of tasks, a grid of intents grouped by sentiment, a group, filter and sort panel, and an intent record with caller phrases and agent responses for a Medical Guardian campaign"><div class="nlu-stage" aria-hidden="true"></div></div>
-          <div class="nlu-steps" aria-label="Jump to a screen"><button type="button" data-go="dash">Dashboard</button><button type="button" data-go="grid">Intent grid</button><button type="button" data-go="rec">Intent record</button></div>
-        </div>
-        <p class="photo-note">The tool walkthrough is a redesigned mock-up with illustrative data.</p>
       </div>
     </section>
 
@@ -183,18 +149,16 @@
           <p>My favorite result came from a nationwide chain of rehabilitation clinics with an agent on its website. Analysts saw people reach out in the middle of the night, some in real crisis. Trained for that context, the agent could stay with them through the night and hand them to a human who could help.</p>
         <p>With the training infrastructure, the human-in-the-loop process, and the strategy in place, and the business profitable, I had delivered what I came for. Trent Miskin and Brock Blake had been trying to bring me back to Lendio, and the timing finally worked.</p>
           <a class="next-card" href="/bio/lendio2/">
-            <span class="next-label">Next · Lendio (part 2) · 2022–2026</span>
+            <span class="next-label">Next · Lendio (part 2) · 2022–Dec 2026</span>
             <span class="next-teaser">Back as SVP of Product to bring banks into the marketplace, which became lender SaaS, embedded lending, and Forward Flow.</span>
             <span class="more">Continue to the next chapter <span class="arrow" aria-hidden="true">→</span></span>
           </a>
         </div>
-        <div class="media-col">
         <div class="media media-single">
-          <figure class="photo ph-1">
-            <img src="/bio/photos/aktify-learnings-late-night.webp" alt="A woman sitting in a dark room late at night, tearful, her face lit by the phone she is texting on" width="1024" height="1536" loading="lazy" style="object-position: 50% 30%">
-            <figcaption class="sr">A person reaching out late at night</figcaption>
+          <figure class="ph ph-1">
+            <svg class="ph-icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            <figcaption><span class="ph-tag">Photo placeholder</span>The moment the milestone landed: the team, together</figcaption>
           </figure>
-        </div>
         </div>
       </div>
     </section>
@@ -208,7 +172,5 @@
 </footer>
 
 <script src="/bio/career.js?v=2"></script>
-<script src="/bio/aktify/chat.js?v=7"></script>
-<script src="/bio/aktify/nlu.js?v=1"></script>
 </body>
 </html>
