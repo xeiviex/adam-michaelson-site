@@ -537,7 +537,7 @@ export const pages = [
       ],
       next: {
         slug: 'lendio2',
-        label: 'Lendio (part 2) · 2022–2026',
+        label: 'Lendio (part 2) · 2022–Dec 2026',
         teaser: 'Back as SVP of Product to bring banks into the marketplace, which became lender SaaS, embedded lending, and Forward Flow.',
       },
     },
@@ -551,7 +551,7 @@ export const pages = [
     accent: 'blue',
     logo: '/bio/logos/lendio.png',
     site: 'https://www.lendio.com',
-    years: '2022–2026',
+    years: '2022–Dec 2026',
     role: 'SVP of Product',
     facts: 'Fintech · 300 employees · $100M in annual revenue',
     about:
