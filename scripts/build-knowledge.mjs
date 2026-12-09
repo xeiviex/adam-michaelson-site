@@ -18,7 +18,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { blockedNames, allowedFullNames, redact } from "../functions/_lib/nameguard.js";
 import { filterPage, assertNoLeak, markdownToBlocks } from "./lib/knowledge-filter.mjs";
-import { siteSection, recommendationsSection } from "./lib/site-pages.mjs";
+import { siteSection, recommendationsSection, musicSection } from "./lib/site-pages.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -90,6 +90,11 @@ if (fromDir) {
 for (const [route, heading] of SITE_ROUTES) {
   const sec = siteSection(join(root, "public"), route, heading);
   if (sec) { sections.push(sec); console.log(`  site pages /${route}: ${sec.length} chars`); }
+}
+
+{
+  const mus = musicSection(join(root, "public"), "My favorite music and bands (adam-michaelson.com/me/music)");
+  if (mus) { sections.push(mus); console.log(`  music: ${mus.length} chars`); }
 }
 
 {

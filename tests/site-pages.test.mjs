@@ -26,3 +26,10 @@ test('siteSection picks up a route and its sub-pages automatically, tagged publi
   assert.match(s, /### Deep dive \(adam-michaelson\.com\/topic\/deep\)\nSub page copy/);
   assert.equal(siteSection(pub, 'missing', 'x'), '');
 });
+
+test('musicSection states the favorite band and lists playlist artists', async () => {
+  const { musicSection } = await import('../scripts/lib/site-pages.mjs');
+  const s = musicSection(new URL('../public', import.meta.url).pathname, 'Music');
+  assert.match(s, /Toad the Wet Sprocket/);
+  assert.match(s, /Anberlin/);
+});
