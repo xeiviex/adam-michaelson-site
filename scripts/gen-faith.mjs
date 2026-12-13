@@ -20,14 +20,14 @@ const C = [
       'If all else fails, I fall back on these core beliefs which can never be taken from me.',
     ] },
   { slug: 'god', kicker: 'Circle 1', title: 'God and Spirit', hook: 'Look up',
-    line: 'I choose to believe that goodness and light come from a God who made me, and that I can connect with Him through the Spirit.',
+    line: 'I choose to believe that goodness and light come from a God who created me, loves me, and speaks to me through the Spirit.',
     body: [
       'Influenced by my upbringing and my conscience, I choose to believe that the force of goodness and light comes from a God who is actually the creator of all things including me.',
       'Further, I believe that I am a child of God (in some way) and that I am loved and cherished as an intended heir to something more than I now understand.',
       'I believe that I am able to connect with God through a sixth sense that I call “the Spirit”. This is an extension to or amplification of my conscience. I am able to perceive truths about God and I am able to receive revelation from God by virtue of this Spirit. I choose to tune my mind and heart to this Spirit and I choose to follow the promptings I receive.',
     ] },
   { slug: 'jesus-christ', kicker: 'Circle 2', title: 'Jesus Christ', hook: 'Come and see',
-    line: 'I believe Jesus Christ is the Son of God, the Savior and Redeemer of the world, and the central figure in God’s plan.',
+    line: 'I believe Jesus Christ is the Son of God and the Savior of the world, and that he shows us the way to become like our heavenly parents.',
     body: [
       'Because of my upbringing and as validated through the Spirit, I believe in the teachings of Jesus: that we are children of heavenly parents who are “perfect” and who sent Jesus to show us the way to become like them.',
       'Sin and mortality are essential obstacles that require intervention on my behalf. I believe that Jesus Christ was not only a great teacher of valuable principles, but that he truly was the Son (or chosen vessel) of God, the Savior and Redeemer of the world. Only through him will I be able to receive my inheritance that God intends for me. Jesus Christ is the central figure in God’s plan. With this belief comes the concepts of atonement, repentance, forgiveness, renewal, and resurrection. By extension, I believe in the scriptures as testaments of Christ and his gospel.',
