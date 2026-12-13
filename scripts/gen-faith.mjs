@@ -67,7 +67,7 @@ const C = [
           bible: [['Deuteronomy 30:19', SCR + 'ot/deut/30?lang=eng&id=p19#p19']],
           lds: [['2 Nephi 10:23', SCR + 'bofm/2-ne/10?lang=eng&id=p23#p23']] } },
     ] },
-  { slug: 'god', pos: '50% 58%', kicker: 'Circle 1', title: 'God and Spirit', hook: 'Look up', alt: 'Adam seen from behind, sitting on a mountainside at night and looking toward a mountain under a sky full of stars',
+  { slug: 'god', order: ['other', 'bible', 'lds', 'secular'], pos: '50% 58%', kicker: 'Circle 1', title: 'God and Spirit', hook: 'Look up', alt: 'Adam seen from behind, sitting on a mountainside at night and looking toward a mountain under a sky full of stars',
     line: 'I choose to believe that goodness and light come from a God who created me, loves me, and speaks to me through the Spirit.',
     body: [
       'Influenced by my upbringing and my conscience, I choose to believe that the force of goodness and light comes from a God who is actually the creator of all things including me.',
@@ -188,7 +188,8 @@ writeFileSync(`${ROOT}/option-2/index.html`, landing(2));
 C.forEach((c, i) => {
   const prev = C[i - 1], next = C[i + 1];
   // each block is a row: the text on the left, its references in the margin on the right of a vertical rule
-  const ORDER = ['secular', 'other', 'bible', 'lds'];
+  // each page can set its own reference order; the default is the core page's
+  const ORDER = c.order || ['secular', 'other', 'bible', 'lds'];
   const flat = (r) => Array.isArray(r) ? r : r ? ORDER.flatMap((k) => r[k] || []) : [];
   const refs = (x, r = flat(x)) => `<aside class="refs"${r.length ? ' aria-label="References"' : ' aria-hidden="true"'}>${r.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`).join('')}</aside>`;
   const body = c.body.map((b) => typeof b === 'string' ? `      <div class="txt"><p>${b}</p></div>${refs()}`
