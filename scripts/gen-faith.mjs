@@ -5,7 +5,8 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 const ROOT = new URL('../public/me/faith', import.meta.url).pathname;
 
 // Innermost first. body: a string is a paragraph; { p, refs } is a paragraph with references in the margin beside it
-// (secular ones first, then scripture and conference talks)
+// refs is { secular, other, bible, lds }, each a list of [label, link]. They always print in that order:
+// the secular ones, then the non-Christian one, then the Bible one, with the Latter-day Saint one last.
 // (scripture and general conference links go to churchofjesuschrist.org); { lead, items } is a labeled list.
 const SCR = 'https://www.churchofjesuschrist.org/study/scriptures/';
 const GC = 'https://www.churchofjesuschrist.org/study/general-conference/';
@@ -14,19 +15,23 @@ const C = [
     line: 'I believe there’s a force of goodness and light in the universe, and that it overcomes the darkness.',
     body: [
       { p: 'There is a force of goodness and light that transcends (and brings meaning to) the universe. There is also a force of darkness that exists opposite to the light. The force of goodness and light overcomes the force of evil and darkness.',
-        refs: [['Leonardo da Vinci, Notebooks: “Darkness is absence of light.”', 'https://sacred-texts.com/aor/dv/0123.htm'],
-          ['Plato, Republic, Book VI: the sun as “the child of the good”', 'https://classics.mit.edu/Plato/republic.7.vi.html'],
-          ['Niels Bohr, physicist: “Opposites are complementary” (Contraria sunt complementa)', 'https://nbarchive.ku.dk/outreach/bohr-quotations/'],
-          ['John 1:5', SCR + 'nt/john/1?lang=eng&id=p5#p5'], ['2 Nephi 2:11', SCR + 'bofm/2-ne/2?lang=eng&id=p11#p11'],
-          ['The Buddha, Dhammapada 146: shrouded in darkness, why not look for a light?', 'https://www.wisdomlib.org/buddhism/book/dhammapada-illustrated/d/doc1084368.html']] },
+        refs: {
+          secular: [['Leonardo da Vinci, Notebooks: “Darkness is absence of light.”', 'https://sacred-texts.com/aor/dv/0123.htm'],
+            ['Plato, Republic, Book VI: the sun as “the child of the good”', 'https://classics.mit.edu/Plato/republic.7.vi.html'],
+            ['Niels Bohr, physicist: “Opposites are complementary” (Contraria sunt complementa)', 'https://nbarchive.ku.dk/outreach/bohr-quotations/']],
+          other: [['The Buddha, Dhammapada 146: shrouded in darkness, why not look for a light?', 'https://www.wisdomlib.org/buddhism/book/dhammapada-illustrated/d/doc1084368.html']],
+          bible: [['John 1:5', SCR + 'nt/john/1?lang=eng&id=p5#p5']],
+          lds: [['2 Nephi 2:11', SCR + 'bofm/2-ne/2?lang=eng&id=p11#p11']] } },
       { p: 'All elements and aspects of the universe (including the striving within humanity) are representations and/or manifestations of these forces.',
-        refs: [['Carl Sagan, Cosmos: “We’re made of star stuff.”', 'https://quoteinvestigator.com/2013/06/22/starstuff/'],
-          ['Albert Einstein, 1905: “The mass of a body is a measure of its energy-content.”', 'https://www.fourmilab.ch/etexts/einstein/E_mc2/www/'],
-          ['Marcus Aurelius, Meditations 4.40: “Constantly regard the universe as one living being, having one substance and one soul.”', 'https://lexundria.com/m_aur_med/4.40/lg'],
-          ['Psalm 19:1', SCR + 'ot/ps/19?lang=eng&id=p1#p1'],
-          ['Doctrine and Covenants 88:13', SCR + 'dc-testament/dc/88?lang=eng&id=p13#p13']] },
+        refs: {
+          secular: [['Carl Sagan, Cosmos: “We’re made of star stuff.”', 'https://quoteinvestigator.com/2013/06/22/starstuff/'],
+            ['Albert Einstein, 1905: “The mass of a body is a measure of its energy-content.”', 'https://www.fourmilab.ch/etexts/einstein/E_mc2/www/'],
+            ['Marcus Aurelius, Meditations 4.40: “Constantly regard the universe as one living being, having one substance and one soul.”', 'https://lexundria.com/m_aur_med/4.40/lg']],
+          other: [['Lao Tzu, Tao Te Ching 42: all things carry yin and embrace yang', 'https://sacred-texts.com/tao/ltw2/tao42.htm']],
+          bible: [['Psalm 19:1', SCR + 'ot/ps/19?lang=eng&id=p1#p1']],
+          lds: [['Doctrine and Covenants 88:13', SCR + 'dc-testament/dc/88?lang=eng&id=p13#p13']] } },
       { p: 'Choice is essential to human existence. Somehow and for some reason, I am able to choose how I feel, what I believe, and how I act. I do not believe that I am some puppet on a string. I believe that I am truly free to choose.',
-        refs: [['Joshua 24:15', SCR + 'ot/josh/24?lang=eng&id=p15#p15'], ['2 Nephi 2:27', SCR + 'bofm/2-ne/2?lang=eng&id=p27#p27']] },
+        refs: { bible: [['Joshua 24:15', SCR + 'ot/josh/24?lang=eng&id=p15#p15']], lds: [['2 Nephi 2:27', SCR + 'bofm/2-ne/2?lang=eng&id=p27#p27']] } },
       'I recognize and discern goodness and light by virtue of my conscience. To my knowledge, the essence of my conscience (my ability to discern the most basic factors of good and evil) has not changed since I was born. These essentials are as follows:',
       { lead: 'Goodness and light are', items: ['Honor', 'Peace', 'Love'] },
       { lead: 'Evil and darkness are', items: ['Fear', 'Conflict', 'Selfishness'] },
@@ -155,7 +160,9 @@ writeFileSync(`${ROOT}/option-2/index.html`, landing(2));
 C.forEach((c, i) => {
   const prev = C[i - 1], next = C[i + 1];
   // each block is a row: the text on the left, its references in the margin on the right of a vertical rule
-  const refs = (r) => `<aside class="refs"${r && r.length ? ' aria-label="References"' : ' aria-hidden="true"'}>${(r || []).map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`).join('')}</aside>`;
+  const ORDER = ['secular', 'other', 'bible', 'lds'];
+  const flat = (r) => Array.isArray(r) ? r : r ? ORDER.flatMap((k) => r[k] || []) : [];
+  const refs = (x, r = flat(x)) => `<aside class="refs"${r.length ? ' aria-label="References"' : ' aria-hidden="true"'}>${r.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`).join('')}</aside>`;
   const body = c.body.map((b) => typeof b === 'string' ? `      <div class="txt"><p>${b}</p></div>${refs()}`
     : b.p ? `      <div class="txt"><p>${b.p}</p></div>${refs(b.refs)}`
     : `      <div class="txt list"><p>${b.lead}</p><ul>${b.items.map((x) => `<li>${x}</li>`).join('')}</ul></div>${refs()}`).join('\n');
