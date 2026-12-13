@@ -22,6 +22,7 @@ const C = [
       { p: 'All elements and aspects of the universe (including the striving within humanity) are representations and/or manifestations of these forces.',
         refs: [['Carl Sagan, Cosmos: “We’re made of star stuff.”', 'https://quoteinvestigator.com/2013/06/22/starstuff/'],
           ['Albert Einstein, 1905: “The mass of a body is a measure of its energy-content.”', 'https://www.fourmilab.ch/etexts/einstein/E_mc2/www/'],
+          ['Marcus Aurelius, Meditations 4.40: “Constantly regard the universe as one living being, having one substance and one soul.”', 'https://lexundria.com/m_aur_med/4.40/lg'],
           ['Doctrine and Covenants 88:13', SCR + 'dc-testament/dc/88?lang=eng&id=p13#p13']] },
       { p: 'Choice is essential to human existence. Somehow and for some reason, I am able to choose how I feel, what I believe, and how I act. I do not believe that I am some puppet on a string. I believe that I am truly free to choose.',
         refs: [['Joshua 24:15', SCR + 'ot/josh/24?lang=eng&id=p15#p15'], ['2 Nephi 2:27', SCR + 'bofm/2-ne/2?lang=eng&id=p27#p27']] },
