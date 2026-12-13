@@ -50,8 +50,11 @@
     items.forEach(function (li, n) { li.classList.toggle('hot', n === i); });
     rings.forEach(function (r, n) { r.classList.toggle('hot', n === i); });
     groups.forEach(function (g, n) { g.classList.toggle('hot', n === i); });
-    // each circle's picture fades in behind the rings with it, and out again
-    [].forEach.call(root.querySelectorAll('.bg img'), function (im) { im.classList.toggle('on', +im.dataset.i === i); });
+    // each circle's picture shows with it. Behind the circles it fades out again; the banner keeps the last one.
+    [].forEach.call(document.querySelectorAll('.pics'), function (box) {
+      if (i < 0 && box.hasAttribute('data-keep')) return;
+      [].forEach.call(box.querySelectorAll('img'), function (im) { im.classList.toggle('on', +im.dataset.i === i); });
+    });
   }
   items.forEach(function (li, i) {
     li.addEventListener('mouseenter', function () { if (!playing) hot(i); });
