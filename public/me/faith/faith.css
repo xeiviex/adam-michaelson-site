@@ -22,6 +22,10 @@
 .js .circles.seq .beliefs li.on .k, .js .circles.seq .beliefs li.on h2, .js .circles.seq .beliefs li.read p, .js .circles.seq .beliefs li.read .more { opacity: 1; }
 .js .circles.seq .beliefs li.read .more { transition-delay: .5s; }
 
+/* between loops everything fades out together */
+.circles .rings, .circles .beliefs li, .circles .leaders { transition: opacity .9s ease; }
+.circles.fade .rings, .circles.fade .beliefs li, .circles.fade .leaders { opacity: 0; }
+
 /* Lines from each ring out to its title */
 .leaders { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 .leaders path { fill: none; stroke: rgba(220, 203, 63, .38); stroke-width: 1; stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke .3s, stroke-dashoffset .7s ease; }

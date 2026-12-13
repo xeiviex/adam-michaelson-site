@@ -61,7 +61,7 @@
     r.addEventListener('mouseenter', function () { if (!playing) hot(i); });
     r.addEventListener('mouseleave', function () { if (!playing) hot(-1); });
     r.addEventListener('click', function () {
-      if (playing) return finish();
+      if (!stopped) return showAll();
       hot(i);
       if (window.matchMedia('(max-width: 820px)').matches) items[i].scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
       else items[i].querySelector('.more').focus();
@@ -81,14 +81,30 @@
     })();
   }
   function settle() { items.forEach(function (li) { var t = li.querySelector('.t'); t.textContent = t.textContent; t.classList.remove('typing'); }); }
+  // All five are showing. Unless the reader has stopped it, hold, fade out, and play again.
+  var stopped = false;
   function finish() {
     timers.forEach(clearTimeout); timers = []; playing = false;
     settle();
     items.forEach(function (li) { li.classList.add('on', 'read'); });
     rings.forEach(function (r) { r.classList.add('on'); });
     groups.forEach(function (g) { g.classList.add('on'); });
-    hot(-1); skip.hidden = true;
-    later(function () { root.classList.remove('seq'); }, 900);
+    hot(-1);
+    if (stopped) { skip.hidden = true; later(function () { root.classList.remove('seq'); }, 900); }
+    else later(again, 7000);
+  }
+  function showAll() { stopped = true; finish(); }
+  function again() {
+    // someone is reading or about to click: wait
+    if (root.querySelector('.beliefs li:hover, .ring:hover') || root.contains(document.activeElement)) return later(again, 3000);
+    root.classList.add('fade');
+    later(function () {
+      items.forEach(function (li) { li.classList.remove('on', 'read'); });
+      rings.forEach(function (r) { r.classList.remove('on'); });
+      groups.forEach(function (g) { g.classList.remove('on'); });
+      playing = true;
+      later(function () { root.classList.remove('fade'); play(0); }, 700);
+    }, 1000);
   }
   function play(i) {
     if (i >= items.length) return finish();
@@ -107,6 +123,7 @@
   if (reduce) return;
   root.classList.add('seq');
   playing = true; skip.hidden = false;
-  skip.addEventListener('click', finish);
+  skip.addEventListener('click', showAll);
+  root.querySelector('.beliefs').addEventListener('focusin', function () { if (!stopped) showAll(); });
   later(function () { play(0); }, 1500); // the page title fades in first
 })();
