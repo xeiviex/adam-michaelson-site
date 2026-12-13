@@ -16,6 +16,7 @@ const C = [
       { p: 'There is a force of goodness and light that transcends (and brings meaning to) the universe. There is also a force of darkness that exists opposite to the light. The force of goodness and light overcomes the force of evil and darkness.',
         refs: [['Leonardo da Vinci, Notebooks: “Darkness is absence of light.”', 'https://sacred-texts.com/aor/dv/0123.htm'],
           ['Plato, Republic, Book VI: the sun as “the child of the good”', 'https://classics.mit.edu/Plato/republic.7.vi.html'],
+          ['Niels Bohr, physicist: “Opposites are complementary” (Contraria sunt complementa)', 'https://nbarchive.ku.dk/outreach/bohr-quotations/'],
           ['John 1:5', SCR + 'nt/john/1?lang=eng&id=p5#p5'], ['2 Nephi 2:11', SCR + 'bofm/2-ne/2?lang=eng&id=p11#p11'],
           ['Dieter F. Uchtdorf, “The Hope of God’s Light,” April 2013', GC + '2013/04/the-hope-of-gods-light?lang=eng']] },
       { p: 'All elements and aspects of the universe (including the striving within humanity) are representations and/or manifestations of these forces.',
