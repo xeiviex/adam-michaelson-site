@@ -1,0 +1,167 @@
+// Builds /me/faith/ (the concentric circles) and one detail page per circle.
+// Run: node scripts/gen-faith.mjs
+// The wording of each detail page is Adam's "Concentric Circles" document, kept as he wrote it.
+import { writeFileSync, mkdirSync } from 'node:fs';
+const ROOT = new URL('../public/me/faith', import.meta.url).pathname;
+
+// Innermost first. body: a string is a paragraph, an object is a labeled list.
+const C = [
+  { slug: 'core', pos: '50% 46%', kicker: 'My core', title: 'Goodness and light', hook: 'Step inside', alt: 'A nebula in deep space with one large bright star among many small ones',
+    line: 'I believe there’s a force of goodness and light in the universe, and that it overcomes the darkness.',
+    body: [
+      'There is a force of goodness and light that transcends (and brings meaning to) the universe. There is also a force of darkness that exists opposite to the light. The force of goodness and light overcomes the force of evil and darkness.',
+      'All elements and aspects of the universe (including the striving within humanity) are representations and/or manifestations of these forces.',
+      'Choice is essential to human existence. Somehow and for some reason, I am able to choose how I feel, what I believe, and how I act. I do not believe that I am some puppet on a string. I believe that I am truly free to choose.',
+      'I recognize and discern goodness and light by virtue of my conscience. To my knowledge, the essence of my conscience (my ability to discern the most basic factors of good and evil) has not changed since I was born. These essentials are as follows:',
+      { lead: 'Goodness and light are', items: ['Honor', 'Peace', 'Love'] },
+      { lead: 'Evil and darkness are', items: ['Fear', 'Conflict', 'Selfishness'] },
+      'I choose to seek, follow and promote goodness and light, wherever it comes from. I choose to avoid or dispel darkness and evil.',
+      'At my core is a belief that there is more to this universe and existence than meets the mortal eye. All things are eternal from state to state. Therefore, I will continue to exist in some form beyond this life.',
+      'If all else fails, I fall back on these core beliefs which can never be taken from me.',
+    ] },
+  { slug: 'god', pos: '50% 58%', kicker: 'Circle 1', title: 'God and Spirit', hook: 'Look up', alt: 'Adam seen from behind, sitting on a mountainside at night and looking toward a mountain under a sky full of stars',
+    line: 'I choose to believe that goodness and light come from a God who created me, loves me, and speaks to me through the Spirit.',
+    body: [
+      'Influenced by my upbringing and my conscience, I choose to believe that the force of goodness and light comes from a God who is actually the creator of all things including me.',
+      'Further, I believe that I am a child of God (in some way) and that I am loved and cherished as an intended heir to something more than I now understand.',
+      'I believe that I am able to connect with God through a sixth sense that I call “the Spirit”. This is an extension to or amplification of my conscience. I am able to perceive truths about God and I am able to receive revelation from God by virtue of this Spirit. I choose to tune my mind and heart to this Spirit and I choose to follow the promptings I receive.',
+    ] },
+  { slug: 'jesus-christ', pos: '50% 64%', kicker: 'Circle 2', title: 'Jesus Christ', hook: 'Come and see', alt: 'A stable seen from a distance at night, light coming from inside, with a bright star in the sky above it',
+    line: 'I believe Jesus Christ is the Son of God and the Savior of the world, and that he shows us the way to become like our heavenly parents.',
+    body: [
+      'Because of my upbringing and as validated through the Spirit, I believe in the teachings of Jesus: that we are children of heavenly parents who are “perfect” and who sent Jesus to show us the way to become like them.',
+      'Sin and mortality are essential obstacles that require intervention on my behalf. I believe that Jesus Christ was not only a great teacher of valuable principles, but that he truly was the Son (or chosen vessel) of God, the Savior and Redeemer of the world. Only through him will I be able to receive my inheritance that God intends for me. Jesus Christ is the central figure in God’s plan. With this belief comes the concepts of atonement, repentance, forgiveness, renewal, and resurrection. By extension, I believe in the scriptures as testaments of Christ and his gospel.',
+    ] },
+  { slug: 'restoration', pos: '50% 42%', kicker: 'Circle 3', title: 'Restoration', hook: 'Hear the story', alt: 'A boy kneeling in a grove, seen from behind, raising a hand against a pillar of light above him',
+    line: 'I believe God calls prophets to reveal God’s nature and guide us, that Joseph Smith was called to restore the fullness of the gospel of Jesus Christ, and that revelation continues today.',
+    body: [
+      'Because of my upbringing and as validated by the Spirit, I choose to believe that Joseph Smith was called by God to initiate the restoration of the fullness of the gospel. I believe the Book of Mormon to be of God. And I believe that The Church of Jesus Christ of Latter-day Saints is literally the Kingdom of God on Earth today.',
+      'I believe that Joseph and all prophets both ancient and subsequent to him, although thoroughly flawed, were and are guided (sometimes unknowingly) toward goodness and light. Moreover, the church that exists today is the result of God’s guidance. I believe that God allows humans to be significantly independent even in endeavors as critical and impactful as this restoration; therefore, much of the history and decisions have been made unilaterally by human choice as allowed by God, but the ultimate direction and unfolding of the kingdom of God in the past 200 years has been under the guidance of God and Jesus Christ.',
+    ] },
+  { slug: 'expansion', pos: '50% 36%', kicker: 'Circle 4', title: 'Expansion', hook: 'Keep exploring', alt: 'A wide view from a high ridge at first light, range after range rolling out to the horizon',
+    line: 'I want to stay open to goodness wherever it comes from, and patient with what I don’t yet understand.',
+    body: [
+      'I hope that I am open to goodness wherever it comes from. I do not want to be closed off to new ideas or revealed truth. I want to be a good listener and an appreciator of all that is good, beautiful, and uplifting.',
+      'I believe that goodness can be found all over the world in virtually all people, cultures, and throughout the annals of history. The same is true for lies, evil, and darkness.',
+      'While I do believe that Jesus Christ is the only way and that the restored Church is true, I also believe that God manifests himself in many ways and through all his children. That being the case, I am inclined to listen for and seek out the beauty and truth in all things.',
+      'Also, I reserve the right to choose to believe that some things are not right. I do not believe that everything is true and good. In fact, I believe in balance to the extent that there is probably (at least) as much falsehood as there is truth in the world. There is probably as much evil and darkness as there is goodness and light. Therefore, I am careful to listen to my conscience, to the Spirit, as I consider what I hear, learn and experience in the world. I trust my conscience and the Spirit to confirm the truth.',
+      'Finally, I am patient. I believe that sometimes I need to wait to know if something is right or wrong, truth or error. Sometimes I must withhold judgment until I can get more information or wisdom or for when the Spirit can more clearly tell me whether something is right. Until I have absolute certainty, I will put it on a shelf. And from time to time, I will take it off the shelf and review, analyze and ponder it again. If I still cannot get certainty, I will put it back on the shelf for later review.',
+    ] },
+];
+
+const R = [58, 116, 174, 232, 290]; // ring radii in a 600 x 600 box
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const rings = (active = -1) => R.map((r, i) => ({ r, i })).reverse()
+  .map(({ r, i }) => `<circle class="ring${i === active ? ' hot' : ''}" data-i="${i}" cx="300" cy="300" r="${r}" pathLength="1"/>`).join('');
+
+const head = (title, desc, trail) => `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${esc(title)} | Adam Michaelson</title>
+<meta name="description" content="${esc(desc)}">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" content="${esc(title)} | Adam Michaelson">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:image" content="https://adam-michaelson.com/home-portrait.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Inter:wght@300;400;500;600&family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/me/me.css?v=8">
+<link rel="stylesheet" href="/me/faith/faith.css?v=4">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/site-bar.css?v=2">
+</head>
+<body data-accent="yellow">
+<header class="sbar"><div class="in">
+  <a class="nm" href="/">Adam Michaelson</a>
+  <nav class="trail" aria-label="Breadcrumb">${trail}</nav>
+</div></header>
+<div class="wrap">
+`;
+const foot = (script) => `  <footer><span>Adam Michaelson · Eagle Mountain, Utah</span><span><a href="/">Home</a> · <a href="/bio/">Work with me</a> · <a href="/me/">Get to know me</a></span></footer>
+</div>
+<script src="${script}"></script>
+</body>
+</html>
+`;
+
+// ---- the circles
+const DESC = 'I’m a member of The Church of Jesus Christ of Latter-day Saints. What I believe builds outward from a core, one circle at a time.';
+const INTRO = 'What I believe builds outward from a core, one circle at a time. Start at the center and go as far out as you’re curious.';
+// Two arrangements of the pictures, both live while the owner chooses:
+//   1 (/me/faith/)           a banner across the top that changes with the circles and fades to black below
+//   2 (/me/faith/option-2/)  the pictures faint behind the circles
+const pics = (on) => C.map((c, i) => `<img data-i="${i}"${on && i === 0 ? ' class="on"' : ''} src="/me/faith/photos/${c.slug}.jpg" alt="" decoding="async" style="object-position:${c.pos}" onerror="this.remove()">`).join('');
+const landing = (opt) => head('My core beliefs: concentric circles', DESC, '<a href="/me/">Get to know me</a>') + (opt === 1 ? `
+  <header class="hero rv">
+    <div class="pics" data-keep aria-hidden="true">${pics(true)}</div>
+    <div class="hero-txt">
+      <span class="eyebrow">Faith</span>
+      <h1>My core beliefs: concentric circles</h1>
+      <p class="intro">${INTRO}</p>
+    </div>
+  </header>` : `
+  <header class="page-head circles-head rv">
+    <span class="eyebrow">Faith</span>
+    <h1>My core beliefs: concentric circles</h1>
+    <p class="intro">${INTRO}</p>
+  </header>`) + `
+  <section class="circles" id="circles" aria-label="My core beliefs, from the center out">${opt === 2 ? `
+    <div class="bg pics" aria-hidden="true">${pics(false)}</div>` : ''}
+    <div class="rings"><svg viewBox="0 0 600 600" aria-hidden="true" focusable="false">${rings()}</svg></div>
+    <ol class="beliefs">
+${C.map((c, i) => `      <li data-i="${i}">
+        <span class="k">${c.kicker}</span>
+        <h2 aria-label="${esc(c.title)}"><span class="t">${c.title}</span></h2>
+        <p>${c.line}</p>
+        <a class="more" href="/me/faith/${c.slug}/" aria-label="${c.hook}: ${esc(c.title)}">${c.hook} &rarr;</a>
+      </li>`).join('\n')}
+    </ol>
+    <svg class="leaders" aria-hidden="true" focusable="false"></svg>
+    <button class="skip" type="button" hidden>Show all</button>
+  </section>
+  <nav class="pager" aria-label="More about me">
+    <a class="prev" href="/me/family/"><small>&lsaquo; Previous</small><b>Family</b></a>
+    <a class="next" href="/me/music/"><small>Next &rsaquo;</small><b>Music</b></a>
+  </nav>
+  <nav class="opt" aria-label="Compare the two layouts">${opt === 1 ? '<b>Option 1: banner</b><a href="/me/faith/option-2/">Option 2: behind the circles</a>' : '<a href="/me/faith/">Option 1: banner</a><b>Option 2: behind the circles</b>'}</nav>
+` + foot('/me/faith/faith.js?v=4');
+writeFileSync(`${ROOT}/index.html`, landing(1));
+mkdirSync(`${ROOT}/option-2`, { recursive: true });
+writeFileSync(`${ROOT}/option-2/index.html`, landing(2));
+
+// ---- one page per circle
+C.forEach((c, i) => {
+  const prev = C[i - 1], next = C[i + 1];
+  const body = c.body.map((b) => typeof b === 'string' ? `      <p>${b}</p>`
+    : `      <div class="list"><p>${b.lead}</p><ul>${b.items.map((x) => `<li>${x}</li>`).join('')}</ul></div>`).join('\n');
+  const p = head(c.title, c.line, '<a href="/me/">Get to know me</a><a href="/me/faith/">Faith</a>') + `
+  <header class="page-head belief-head rv">
+    <div>
+      <span class="eyebrow">${c.kicker}</span>
+      <h1>${c.title}</h1>
+      <p class="intro">${c.line}</p>
+    </div>
+    <a class="mini" href="/me/faith/" aria-label="Back to all the circles"><svg viewBox="0 0 600 600" aria-hidden="true" focusable="false">${rings(i)}</svg></a>
+  </header>
+  <figure class="belief-hero rv"><img src="/me/faith/photos/${c.slug}.jpg" alt="${esc(c.alt)}" decoding="async" style="object-position:${c.pos}" onerror="this.parentNode.remove()"></figure>
+  <section class="belief rv">
+    <div class="prose">
+${body}
+    </div>
+  </section>
+  <nav class="pager" aria-label="More circles">
+    ${prev ? `<a class="prev" href="/me/faith/${prev.slug}/"><small>&lsaquo; One circle in</small><b>${prev.title}</b></a>` : `<a class="prev" href="/me/faith/"><small>&lsaquo; Back to</small><b>All the circles</b></a>`}
+    ${next ? `<a class="next" href="/me/faith/${next.slug}/"><small>One circle out &rsaquo;</small><b>${next.title}</b></a>` : `<a class="next" href="/me/faith/"><small>Back to &rsaquo;</small><b>All the circles</b></a>`}
+  </nav>
+` + foot('/me/me.js?v=1');
+  mkdirSync(`${ROOT}/${c.slug}`, { recursive: true });
+  writeFileSync(`${ROOT}/${c.slug}/index.html`, p);
+});
+console.log('faith: wrote the circles page and', C.length, 'detail pages');
