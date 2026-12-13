@@ -11,7 +11,7 @@ const ROOT = new URL('../public/me/faith', import.meta.url).pathname;
 const SCR = 'https://www.churchofjesuschrist.org/study/scriptures/';
 const GC = 'https://www.churchofjesuschrist.org/study/general-conference/';
 const C = [
-  { slug: 'core', pos: '50% 46%', kicker: 'My core', title: 'Goodness and light', hook: 'Step inside', alt: 'A nebula in deep space with one large bright star among many small ones',
+  { slug: 'core', sky: true, pos: '50% 46%', kicker: 'My core', title: 'Goodness and light', hook: 'Step inside', alt: 'A nebula in deep space with one large bright star among many small ones',
     line: 'I believe there’s a force of goodness and light in the universe, and that it overcomes the darkness.',
     body: [
       { p: 'There is a force of goodness and light that transcends (and brings meaning to) the universe. There is also a force of darkness that exists opposite to the light. The force of goodness and light overcomes the force of evil and darkness.',
@@ -115,7 +115,7 @@ const head = (title, desc, trail) => `<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Inter:wght@300;400;500;600&family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/me/me.css?v=8">
-<link rel="stylesheet" href="/me/faith/faith.css?v=6">
+<link rel="stylesheet" href="/me/faith/faith.css?v=7">
 <script>document.documentElement.classList.add('js');</script>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -212,7 +212,12 @@ ${body}
     ${next ? `<a class="next" href="/me/faith/${next.slug}/"><small>One circle out &rsaquo;</small><b>${next.title}</b></a>` : `<a class="next" href="/me/faith/"><small>Back to &rsaquo;</small><b>All the circles</b></a>`}
   </nav>
 ` + foot('/me/me.js?v=1');
+  // The core page sits on a moving night sky: a vertical Milky Way panorama that scrolls with the page,
+  // with twinkling stars drawn over it (public/me/faith/sky.js).
+  const page = !c.sky ? p : p
+    .replace('<body data-accent="yellow">', '<body data-accent="yellow" class="sky">\n<div class="skybg" aria-hidden="true"><img src="/me/faith/photos/sky.jpg" alt="" decoding="async"><canvas></canvas></div>')
+    .replace('<script src="/me/me.js?v=1"></script>', '<script src="/me/me.js?v=1"></script>\n<script src="/me/faith/sky.js?v=1"></script>');
   mkdirSync(`${ROOT}/${c.slug}`, { recursive: true });
-  writeFileSync(`${ROOT}/${c.slug}/index.html`, p);
+  writeFileSync(`${ROOT}/${c.slug}/index.html`, page);
 });
 console.log('faith: wrote the circles page and', C.length, 'detail pages');
