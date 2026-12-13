@@ -122,3 +122,16 @@
   .mini { width: 72px; margin-top: 6px; }
 }
 @media (prefers-reduced-motion: reduce) { .ring, .leaders path { transition: none; } }
+
+/* The core page: a night sky behind everything. The panorama gives the Milky Way's glow and moves with the scroll;
+   sky.js draws crisp twinkling stars over it. */
+body.sky { background: #000; }
+.skybg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: #000; }
+.skybg img { position: absolute; left: 50%; top: 0; width: max(100vw, 46vh); max-width: none; transform: translate3d(-50%, 0, 0); opacity: .62; will-change: transform; }
+.skybg canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.skybg::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 70% 90% at 42% 50%, rgba(0,0,0,.5), rgba(0,0,0,.12) 75%, rgba(0,0,0,0)); }
+.sky .sbar { background: rgba(0,0,0,.72); }
+.sky .page-head, .sky .prose { text-shadow: 0 1px 14px #000, 0 0 3px rgba(0,0,0,.9); }
+.sky .prose .refs { background: rgba(0,0,0,.35); }
+.sky .belief-hero { box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+.sky .belief, .sky .pager, .sky footer { border-color: rgba(220,203,63,.18); }
