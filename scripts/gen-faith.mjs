@@ -4,13 +4,19 @@
 import { writeFileSync, mkdirSync } from 'node:fs';
 const ROOT = new URL('../public/me/faith', import.meta.url).pathname;
 
-// Innermost first. body: a string is a paragraph, an object is a labeled list.
+// Innermost first. body: a string is a paragraph; { p, refs } is a paragraph with references under it
+// (scripture and general conference links go to churchofjesuschrist.org); { lead, items } is a labeled list.
+const SCR = 'https://www.churchofjesuschrist.org/study/scriptures/';
+const GC = 'https://www.churchofjesuschrist.org/study/general-conference/';
 const C = [
   { slug: 'core', pos: '50% 46%', kicker: 'My core', title: 'Goodness and light', hook: 'Step inside', alt: 'A nebula in deep space with one large bright star among many small ones',
     line: 'I believe there’s a force of goodness and light in the universe, and that it overcomes the darkness.',
     body: [
-      'There is a force of goodness and light that transcends (and brings meaning to) the universe. There is also a force of darkness that exists opposite to the light. The force of goodness and light overcomes the force of evil and darkness.',
-      'All elements and aspects of the universe (including the striving within humanity) are representations and/or manifestations of these forces.',
+      { p: 'There is a force of goodness and light that transcends (and brings meaning to) the universe. There is also a force of darkness that exists opposite to the light. The force of goodness and light overcomes the force of evil and darkness.',
+        refs: [['John 1:5', SCR + 'nt/john/1?lang=eng&id=p5#p5'], ['2 Nephi 2:11', SCR + 'bofm/2-ne/2?lang=eng&id=p11#p11'],
+          ['Dieter F. Uchtdorf, “The Hope of God’s Light,” April 2013', GC + '2013/04/the-hope-of-gods-light?lang=eng']] },
+      { p: 'All elements and aspects of the universe (including the striving within humanity) are representations and/or manifestations of these forces.',
+        refs: [['Doctrine and Covenants 88:13', SCR + 'dc-testament/dc/88?lang=eng&id=p13#p13']] },
       'Choice is essential to human existence. Somehow and for some reason, I am able to choose how I feel, what I believe, and how I act. I do not believe that I am some puppet on a string. I believe that I am truly free to choose.',
       'I recognize and discern goodness and light by virtue of my conscience. To my knowledge, the essence of my conscience (my ability to discern the most basic factors of good and evil) has not changed since I was born. These essentials are as follows:',
       { lead: 'Goodness and light are', items: ['Honor', 'Peace', 'Love'] },
@@ -69,7 +75,7 @@ const head = (title, desc, trail) => `<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Inter:wght@300;400;500;600&family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/me/me.css?v=8">
-<link rel="stylesheet" href="/me/faith/faith.css?v=4">
+<link rel="stylesheet" href="/me/faith/faith.css?v=5">
 <script>document.documentElement.classList.add('js');</script>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -139,7 +145,9 @@ writeFileSync(`${ROOT}/option-2/index.html`, landing(2));
 // ---- one page per circle
 C.forEach((c, i) => {
   const prev = C[i - 1], next = C[i + 1];
+  const refs = (r) => `<p class="refs"><span>See</span> ${r.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`).join('<i aria-hidden="true">·</i>')}</p>`;
   const body = c.body.map((b) => typeof b === 'string' ? `      <p>${b}</p>`
+    : b.p ? `      <div class="para"><p>${b.p}</p>${refs(b.refs)}</div>`
     : `      <div class="list"><p>${b.lead}</p><ul>${b.items.map((x) => `<li>${x}</li>`).join('')}</ul></div>`).join('\n');
   const p = head(c.title, c.line, '<a href="/me/">Get to know me</a><a href="/me/faith/">Faith</a>') + `
   <header class="page-head belief-head rv">
