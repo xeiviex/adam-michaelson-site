@@ -96,20 +96,23 @@
 .mini svg { display: block; width: 100%; height: auto; overflow: visible; }
 .mini .ring { cursor: inherit; }
 .belief { border-top: 1px solid var(--line); padding-block: 56px 72px; }
-.prose { max-width: 66ch; display: flex; flex-direction: column; gap: 22px; }
-.prose p { font-size: 1.12rem; line-height: 1.7; }
-.prose .para { display: flex; flex-direction: column; gap: 8px; }
-.prose p.refs { font-size: .88rem; line-height: 1.5; color: var(--muted); display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; }
-.prose p.refs span { font-family: var(--label); font-size: .68rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
-.prose p.refs a { color: var(--accent-text); text-decoration: none; border-bottom: 1px solid transparent; }
-.prose p.refs a:hover, .prose p.refs a:focus-visible { border-color: var(--accent-text); }
-.prose p.refs i { font-style: normal; color: var(--muted); }
+/* text on the left (about 80%), references in the right margin behind a vertical rule */
+.prose { display: grid; grid-template-columns: minmax(0, 4fr) minmax(170px, 1fr); }
+.prose .txt { padding: 12px clamp(24px, 3.5vw, 48px) 12px 0; }
+.prose .txt p { font-size: 1.12rem; line-height: 1.7; max-width: 74ch; }
+.prose .refs { border-left: 1px solid var(--line); padding: 16px 0 12px clamp(14px, 1.8vw, 24px); display: flex; flex-direction: column; gap: 10px; font-size: .84rem; line-height: 1.45; }
+.prose .refs a { color: var(--accent-text); text-decoration: none; }
+.prose .refs a:hover, .prose .refs a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
 .prose .list { display: flex; flex-direction: column; gap: 8px; }
 .prose .list p { font-family: var(--serif); font-size: 1.35rem; color: var(--ink); }
 .prose ul { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; }
 .prose ul li { font-size: 1.02rem; color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 6px 16px; }
 
 @media (max-width: 820px) {
+  .prose { grid-template-columns: 1fr; }
+  .prose .txt { padding-right: 0; }
+  .prose .refs { margin: 0 0 10px; padding-block: 2px; }
+  .prose .refs:empty { display: none; }
   .circles { grid-template-columns: 1fr; gap: 40px; padding-block: 40px 72px; }
   .rings { max-width: 340px; width: 100%; margin-inline: auto; }
   .leaders { display: none; }
