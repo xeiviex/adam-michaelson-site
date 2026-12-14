@@ -86,7 +86,7 @@ const C = [
           lds: [['Moroni 10:5', SCR + 'bofm/moro/10?lang=eng&id=p5#p5']],
           secular: [['William James, The Varieties of Religious Experience, 1902: such experiences feel like real knowing, insight into truth the intellect alone cannot reach', 'https://www.gutenberg.org/ebooks/621']] } },
     ] },
-  { slug: 'jesus-christ', order: ['bible', 'bom', 'dcpgp', 'prophet'], pos: '50% 64%', kicker: 'Circle 2', title: 'Jesus Christ', hook: 'Come and see', alt: 'A stable seen from a distance at night, light coming from inside, with a bright star in the sky above it',
+  { slug: 'jesus-christ', bg: 'easter', order: ['bible', 'bom', 'dcpgp', 'prophet'], pos: '50% 64%', kicker: 'Circle 2', title: 'Jesus Christ', hook: 'Come and see', alt: 'A stable seen from a distance at night, light coming from inside, with a bright star in the sky above it',
     line: 'I believe Jesus Christ is the Son of God and the Savior of the world, and that he shows us the way to become like our heavenly parents.',
     body: [
       { p: 'Because of my upbringing and as validated through the Spirit, I believe in the teachings of Jesus: that we are children of heavenly parents who are “perfect” and who sent Jesus to show us the way to become like them. I believe Jesus is the divine Son of God. He came into the world as a mortal, born of Mary. He gave his life for us, and he rose again. Because of what he did for us, we can all live again.',
@@ -137,7 +137,7 @@ const head = (title, desc, trail) => `<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Inter:wght@300;400;500;600&family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/me/me.css?v=8">
-<link rel="stylesheet" href="/me/faith/faith.css?v=9">
+<link rel="stylesheet" href="/me/faith/faith.css?v=10">
 <script>document.documentElement.classList.add('js');</script>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
