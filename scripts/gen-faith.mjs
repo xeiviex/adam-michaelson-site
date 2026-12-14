@@ -139,7 +139,9 @@ const C = [
           restoration: [['Doctrine and Covenants 9:8–9: if it is right your bosom shall burn within you; if not, ye shall have a stupor of thought', SCR + 'dc-testament/dc/9?lang=eng&id=p8-p9#p8']],
           prophet: [['Russell M. Nelson, Revelation for the Church, Revelation for Our Lives (April 2018): it will not be possible to survive spiritually without the guiding, directing, comforting, and constant influence of the Holy Ghost', GC + '2018/04/revelation-for-the-church-revelation-for-our-lives?lang=eng']] } },
 
-      'Finally, I am patient. I believe that sometimes I need to wait to know if something is right or wrong, truth or error. Sometimes I must withhold judgment until I can get more information or wisdom or for when the Spirit can more clearly tell me whether something is right. Until I have absolute certainty, I will put it on a shelf. And from time to time, I will take it off the shelf and review, analyze and ponder it again. If I still cannot get certainty, I will put it back on the shelf for later review.',
+      { p: 'Finally, I am patient. I believe that sometimes I need to wait to know if something is right or wrong, truth or error. Sometimes I must withhold judgment until I can get more information or wisdom or for when the Spirit can more clearly tell me whether something is right. Until I have absolute certainty, I will put it on a shelf. And from time to time, I will take it off the shelf and review, analyze and ponder it again. If I still cannot get certainty, I will put it back on the shelf for later review.',
+        refs: { secular: [['Rainer Maria Rilke, Letters to a Young Poet: be patient toward all that is unsolved in your heart and try to love the questions themselves', 'https://www.gutenberg.org/ebooks/author/1209']] } },
+
     ] },
 ];
 
