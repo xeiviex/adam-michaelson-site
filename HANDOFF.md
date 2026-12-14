@@ -113,4 +113,4 @@ Trophy, balloons, streamers (party popper) and coins play as Lottie animations f
 - Bison internal: clicking a record tab swaps only `#tabBody`, the selected tab and the system's line (`ACTS.tab`); the head, live panel and tab row are not redrawn.
 - Bison internal: radio options (`.opt`) have no pressed state on the card or text; in auto-play only the radio circle gets the press ring.
 
-- Expansion refs approved: P1 Mill On Liberty; 1 Thess 5:21; D&C 88:118; Brigham Young (all truth wherever found). P2 Solzhenitsyn (line through every heart); Acts 10:34–35; Alma 29:8.
+- Expansion refs approved: P1 Mill On Liberty; 1 Thess 5:21; D&C 88:118; Brigham Young (all truth wherever found). P2 Solzhenitsyn (line through every heart); Acts 10:34–35; Alma 29:8; 1978 First Presidency statement (P2 complete).
