@@ -100,10 +100,11 @@ const C = [
           dcpgp: [['Doctrine and Covenants 19:16', SCR + 'dc-testament/dc/19?lang=eng&id=p16#p16']],
           prophet: [['Joseph Smith, 1838: the fundamental principles of our religion are the testimony of Christ’s death, burial and resurrection; all else is an appendage to it', 'https://www.churchofjesuschrist.org/study/manual/teachings-of-presidents-of-the-church-joseph-smith/chapter-3?lang=eng']] } },
     ] },
-  { slug: 'restoration', pos: '50% 42%', kicker: 'Circle 3', title: 'Restoration', hook: 'Hear the story', alt: 'A boy kneeling in a grove, seen from behind, raising a hand against a pillar of light above him',
+  { slug: 'restoration', order: ['bom', 'pgp', 'prophet', 'bible'], pos: '50% 42%', kicker: 'Circle 3', title: 'Restoration', hook: 'Hear the story', alt: 'A boy kneeling in a grove, seen from behind, raising a hand against a pillar of light above him',
     line: 'I believe God calls prophets to reveal God’s nature and guide us, that Joseph Smith was called to restore the fullness of the gospel of Jesus Christ, and that revelation continues today.',
     body: [
-      'Because of my upbringing and as validated by the Spirit, I choose to believe that Joseph Smith was called by God to initiate the restoration of the fullness of the gospel. I believe the Book of Mormon to be of God. And I believe that The Church of Jesus Christ of Latter-day Saints is literally the Kingdom of God on Earth today.',
+      { p: 'Because of my upbringing and as validated by the Spirit, I choose to believe that Joseph Smith was called by God to initiate the restoration of the fullness of the gospel. I believe the Book of Mormon to be of God. And I believe that The Church of Jesus Christ of Latter-day Saints is literally the Kingdom of God on Earth today.',
+        refs: { bom: [['2 Nephi 3:15', SCR + 'bofm/2-ne/3?lang=eng&id=p15#p15']] } },
       'I believe that Joseph and all prophets both ancient and subsequent to him, although thoroughly flawed, were and are guided (sometimes unknowingly) toward goodness and light. Moreover, the church that exists today is the result of God’s guidance. I believe that God allows humans to be significantly independent even in endeavors as critical and impactful as this restoration; therefore, much of the history and decisions have been made unilaterally by human choice as allowed by God, but the ultimate direction and unfolding of the kingdom of God in the past 200 years has been under the guidance of God and Jesus Christ.',
     ] },
   { slug: 'expansion', pos: '50% 36%', kicker: 'Circle 4', title: 'Expansion', hook: 'Keep exploring', alt: 'A wide view from a high ridge at first light, range after range rolling out to the horizon',
