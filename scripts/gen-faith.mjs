@@ -114,7 +114,7 @@ const C = [
           pgp: [['Doctrine and Covenants 1:24', SCR + 'dc-testament/dc/1?lang=eng&id=p24#p24']],
           prophet: [['Dieter F. Uchtdorf, “Come, Join with Us,” October 2013', GC + '2013/10/come-join-with-us?lang=eng']] } },
     ] },
-  { slug: 'expansion', pos: '50% 36%', kicker: 'Circle 4', title: 'Expansion', hook: 'Keep exploring', alt: 'A wide view from a high ridge at first light, range after range rolling out to the horizon',
+  { slug: 'expansion', order: ['secular', 'bible', 'restoration', 'prophet'], pos: '50% 36%', kicker: 'Circle 4', title: 'Expansion', hook: 'Keep exploring', alt: 'A wide view from a high ridge at first light, range after range rolling out to the horizon',
     line: 'I want to stay open to goodness wherever it comes from, and patient with what I don’t yet understand.',
     body: [
       'I hope that I am open to goodness wherever it comes from. I do not want to be closed off to new ideas or revealed truth. I want to be a good listener and an appreciator of all that is good, beautiful, and uplifting.',
