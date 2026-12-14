@@ -141,3 +141,9 @@ body.sky { background: #000; }
 .bg-dawn .prose .txt p, .bg-dawn .page-head .intro { color: #f4f1ea; }
 .bg-dawn .prose .refs { background: rgba(0,0,0,.45); }
 .bg-dawn .skybg::after { background: radial-gradient(ellipse 60% 70% at 38% 45%, rgba(0,0,0,.35), rgba(0,0,0,.08) 75%, rgba(0,0,0,0)); }
+
+/* Jesus Christ: the star over Bethlehem at the top, the empty tomb at sunrise at the bottom; easter.js adds the light. */
+.bg-easter .skybg img { opacity: .62; }
+.bg-easter .skybg::after { background: radial-gradient(ellipse 60% 70% at 38% 45%, rgba(0,0,0,.38), rgba(0,0,0,.08) 75%, rgba(0,0,0,0)); }
+.bg-easter .prose .txt p, .bg-easter .page-head .intro { color: #f4f1ea; }
+.bg-easter .prose .refs { background: rgba(0,0,0,.45); }
