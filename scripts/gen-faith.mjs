@@ -90,7 +90,8 @@ const C = [
     line: 'I believe Jesus Christ is the Son of God and the Savior of the world, and that he shows us the way to become like our heavenly parents.',
     body: [
       { p: 'Because of my upbringing and as validated through the Spirit, I believe in the teachings of Jesus: that we are children of heavenly parents who are “perfect” and who sent Jesus to show us the way to become like them. I believe Jesus is the divine Son of God. He came into the world as a mortal, born of Mary. He gave his life for us, and he rose again. Because of what he did for us, we can all live again.',
-        refs: { bible: [['John 3:16', SCR + 'nt/john/3?lang=eng&id=p16#p16']] } },
+        refs: { bible: [['John 3:16', SCR + 'nt/john/3?lang=eng&id=p16#p16']],
+          prophet: [['“The Living Christ: The Testimony of the Apostles,” 2000', SCR + 'the-living-christ-the-testimony-of-the-apostles?lang=eng']] } },
       'Sin and mortality are essential obstacles that require intervention on my behalf. I believe that Jesus Christ was not only a great teacher of valuable principles, but that he truly was the Son (or chosen vessel) of God, the Savior and Redeemer of the world. Only through him will I be able to receive my inheritance that God intends for me. Jesus Christ is the central figure in God’s plan. With this belief comes the concepts of atonement, repentance, forgiveness, renewal, and resurrection. By extension, I believe in the scriptures as testaments of Christ and his gospel.',
     ] },
   { slug: 'restoration', pos: '50% 42%', kicker: 'Circle 3', title: 'Restoration', hook: 'Hear the story', alt: 'A boy kneeling in a grove, seen from behind, raising a hand against a pillar of light above him',
