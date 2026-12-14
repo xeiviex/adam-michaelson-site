@@ -116,3 +116,5 @@ Trophy, balloons, streamers (party popper) and coins play as Lottie animations f
 - Expansion refs approved: P1 Mill On Liberty; 1 Thess 5:21; D&C 88:118; Brigham Young (all truth wherever found). P2 Solzhenitsyn (line through every heart); Acts 10:34–35; Alma 29:8; 1978 First Presidency statement (P2 complete). P3 Keats, Grecian Urn; John 14:6; Acts 17:27–28 (5th, approved); 2 Nephi 29:12; Hinckley (P3 complete). P4 Feynman, Cargo Cult Science; 1 John 4:1; D&C 9:8–9; Nelson April 2018 (P4 complete). P5 Rilke, Letters to a Young Poet; Psalm 27:14; 2 Nephi 28:30; Holland Lord, I Believe (P5 complete). EXPANSION REFERENCES COMPLETE.
 
 - Restoration background: 'grove' (Sacred Grove, dark woods to pillar of light), grove.js from easter.js, SUN {x:.504,y:.685}. AI-generated.
+
+- Atonement page /me/faith/atonement/ (/faith/atonement) PUBLISHED Dec 13 with Adam's OK; text verbatim from scripts/faith-content/atonement.txt (two typo fixes).
