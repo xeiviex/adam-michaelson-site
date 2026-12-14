@@ -91,6 +91,8 @@ const C = [
     body: [
       { p: 'Because of my upbringing and as validated through the Spirit, I believe in the teachings of Jesus: that we are children of heavenly parents who are “perfect” and who sent Jesus to show us the way to become like them. I believe Jesus is the divine Son of God. He came into the world as a mortal, born of Mary. He gave his life for us, and he rose again. Because of what he did for us, we can all live again.',
         refs: { bible: [['John 3:16', SCR + 'nt/john/3?lang=eng&id=p16#p16']],
+          bom: [['Mosiah 3:8', SCR + 'bofm/mosiah/3?lang=eng&id=p8#p8']],
+          dcpgp: [['Doctrine and Covenants 76:22–24', SCR + 'dc-testament/dc/76?lang=eng&id=p22-p24#p22']],
           prophet: [['“The Living Christ: The Testimony of the Apostles,” 2000', SCR + 'the-living-christ-the-testimony-of-the-apostles?lang=eng']] } },
       'Sin and mortality are essential obstacles that require intervention on my behalf. I believe that Jesus Christ was not only a great teacher of valuable principles, but that he truly was the Son (or chosen vessel) of God, the Savior and Redeemer of the world. Only through him will I be able to receive my inheritance that God intends for me. Jesus Christ is the central figure in God’s plan. With this belief comes the concepts of atonement, repentance, forgiveness, renewal, and resurrection. By extension, I believe in the scriptures as testaments of Christ and his gospel.',
     ] },
