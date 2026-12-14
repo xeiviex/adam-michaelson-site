@@ -11,7 +11,7 @@ const ROOT = new URL('../public/me/faith', import.meta.url).pathname;
 const SCR = 'https://www.churchofjesuschrist.org/study/scriptures/';
 const GC = 'https://www.churchofjesuschrist.org/study/general-conference/';
 const C = [
-  { slug: 'core', sky: true, pos: '50% 46%', kicker: 'My core', title: 'Goodness and light', hook: 'Step inside', alt: 'A nebula in deep space with one large bright star among many small ones',
+  { slug: 'core', bg: 'sky', pos: '50% 46%', kicker: 'My core', title: 'Goodness and light', hook: 'Step inside', alt: 'A nebula in deep space with one large bright star among many small ones',
     line: 'I believe there’s a force of goodness and light in the universe, and that it overcomes the darkness.',
     body: [
       { p: 'There is a force of goodness and light that transcends (and brings meaning to) the universe. There is also a force of darkness that exists opposite to the light. The force of goodness and light overcomes the force of evil and darkness.',
@@ -67,7 +67,7 @@ const C = [
           bible: [['Deuteronomy 30:19', SCR + 'ot/deut/30?lang=eng&id=p19#p19']],
           lds: [['2 Nephi 10:23', SCR + 'bofm/2-ne/10?lang=eng&id=p23#p23']] } },
     ] },
-  { slug: 'god', order: ['other', 'bible', 'lds', 'secular'], pos: '50% 58%', kicker: 'Circle 1', title: 'God and Spirit', hook: 'Look up', alt: 'Adam seen from behind, sitting on a mountainside at night and looking toward a mountain under a sky full of stars',
+  { slug: 'god', bg: 'dawn', order: ['other', 'bible', 'lds', 'secular'], pos: '50% 58%', kicker: 'Circle 1', title: 'God and Spirit', hook: 'Look up', alt: 'Adam seen from behind, sitting on a mountainside at night and looking toward a mountain under a sky full of stars',
     line: 'I choose to believe that goodness and light come from a God who created me, loves me, and speaks to me through the Spirit.',
     body: [
       { p: 'Influenced by my upbringing and my conscience, I choose to believe that the force of goodness and light comes from a God who is actually the creator of all things including me.',
@@ -86,7 +86,7 @@ const C = [
           lds: [['Moroni 10:5', SCR + 'bofm/moro/10?lang=eng&id=p5#p5']],
           secular: [['William James, The Varieties of Religious Experience, 1902: such experiences feel like real knowing, insight into truth the intellect alone cannot reach', 'https://www.gutenberg.org/ebooks/621']] } },
     ] },
-  { slug: 'jesus-christ', pos: '50% 64%', kicker: 'Circle 2', title: 'Jesus Christ', hook: 'Come and see', alt: 'A stable seen from a distance at night, light coming from inside, with a bright star in the sky above it',
+  { slug: 'jesus-christ', order: ['bible', 'bom', 'dcpgp', 'prophet'], pos: '50% 64%', kicker: 'Circle 2', title: 'Jesus Christ', hook: 'Come and see', alt: 'A stable seen from a distance at night, light coming from inside, with a bright star in the sky above it',
     line: 'I believe Jesus Christ is the Son of God and the Savior of the world, and that he shows us the way to become like our heavenly parents.',
     body: [
       'Because of my upbringing and as validated through the Spirit, I believe in the teachings of Jesus: that we are children of heavenly parents who are “perfect” and who sent Jesus to show us the way to become like them.',
@@ -129,7 +129,7 @@ const head = (title, desc, trail) => `<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Inter:wght@300;400;500;600&family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/me/me.css?v=8">
-<link rel="stylesheet" href="/me/faith/faith.css?v=7">
+<link rel="stylesheet" href="/me/faith/faith.css?v=9">
 <script>document.documentElement.classList.add('js');</script>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -227,11 +227,11 @@ ${body}
     ${next ? `<a class="next" href="/me/faith/${next.slug}/"><small>One circle out &rsaquo;</small><b>${next.title}</b></a>` : `<a class="next" href="/me/faith/"><small>Back to &rsaquo;</small><b>All the circles</b></a>`}
   </nav>
 ` + foot('/me/me.js?v=1');
-  // The core page sits on a moving night sky: a vertical Milky Way panorama that scrolls with the page,
-  // with twinkling stars drawn over it (public/me/faith/sky.js).
-  const page = !c.sky ? p : p
-    .replace('<body data-accent="yellow">', '<body data-accent="yellow" class="sky">\n<div class="skybg" aria-hidden="true"><img src="/me/faith/photos/sky.jpg" alt="" decoding="async"><canvas></canvas></div>')
-    .replace('<script src="/me/me.js?v=1"></script>', '<script src="/me/me.js?v=1"></script>\n<script src="/me/faith/sky.js?v=1"></script>');
+  // Some circle pages sit on a moving background: a tall panorama (photos/<bg>.jpg) that scrolls from its top to its
+  // bottom as the page does, with a canvas animation over it (<bg>.js): the night sky on the core page, dawn on God and Spirit.
+  const page = !c.bg ? p : p
+    .replace('<body data-accent="yellow">', `<body data-accent="yellow" class="sky bg-${c.bg}">\n<div class="skybg" aria-hidden="true"><img src="/me/faith/photos/${c.bg}.jpg" alt="" decoding="async"><canvas></canvas></div>`)
+    .replace('<script src="/me/me.js?v=1"></script>', `<script src="/me/me.js?v=1"></script>\n<script src="/me/faith/${c.bg}.js?v=2"></script>`);
   mkdirSync(`${ROOT}/${c.slug}`, { recursive: true });
   writeFileSync(`${ROOT}/${c.slug}/index.html`, page);
 });
