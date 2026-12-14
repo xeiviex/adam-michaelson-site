@@ -100,7 +100,7 @@ const C = [
           dcpgp: [['Doctrine and Covenants 19:16', SCR + 'dc-testament/dc/19?lang=eng&id=p16#p16']],
           prophet: [['Joseph Smith, 1838: the fundamental principles of our religion are the testimony of Christ’s death, burial and resurrection; all else is an appendage to it', 'https://www.churchofjesuschrist.org/study/manual/teachings-of-presidents-of-the-church-joseph-smith/chapter-3?lang=eng']] } },
     ] },
-  { slug: 'restoration', order: ['bom', 'pgp', 'prophet', 'bible'], pos: '50% 42%', kicker: 'Circle 3', title: 'Restoration', hook: 'Hear the story', alt: 'A boy kneeling in a grove, seen from behind, raising a hand against a pillar of light above him',
+  { slug: 'restoration', bg: 'grove', order: ['bom', 'pgp', 'prophet', 'bible'], pos: '50% 42%', kicker: 'Circle 3', title: 'Restoration', hook: 'Hear the story', alt: 'A boy kneeling in a grove, seen from behind, raising a hand against a pillar of light above him',
     line: 'I believe God calls prophets to reveal God’s nature and guide us, that Joseph Smith was called to restore the fullness of the gospel of Jesus Christ, and that revelation continues today.',
     body: [
       { p: 'Because of my upbringing and as validated by the Spirit, I choose to believe that Joseph Smith was called by God to initiate the restoration of the fullness of the gospel. I believe the Book of Mormon to be of God. And I believe that The Church of Jesus Christ of Latter-day Saints is literally the Kingdom of God on Earth today.',
@@ -168,7 +168,7 @@ const head = (title, desc, trail) => `<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Inter:wght@300;400;500;600&family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/me/me.css?v=8">
-<link rel="stylesheet" href="/me/faith/faith.css?v=12">
+<link rel="stylesheet" href="/me/faith/faith.css?v=13">
 <script>document.documentElement.classList.add('js');</script>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">

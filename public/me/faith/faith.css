@@ -149,6 +149,11 @@ body.sky { background: #000; }
 .bg-easter .skybg::after { background: radial-gradient(ellipse 60% 70% at 38% 45%, rgba(0,0,0,.38), rgba(0,0,0,.08) 75%, rgba(0,0,0,0)); }
 .bg-easter .prose .txt p, .bg-easter .page-head .intro { color: #f4f1ea; }
 .bg-easter .prose .refs { background: rgba(0,0,0,.45); }
+/* Restoration: the Sacred Grove, dark woods before dawn down to the pillar of light; grove.js adds the light. */
+.bg-grove .skybg img { opacity: .62; }
+.bg-grove .skybg::after { background: radial-gradient(ellipse 60% 70% at 38% 45%, rgba(0,0,0,.38), rgba(0,0,0,.08) 75%, rgba(0,0,0,0)); }
+.bg-grove .prose .txt p, .bg-grove .page-head .intro { color: #f4f1ea; }
+.bg-grove .prose .refs { background: rgba(0,0,0,.45); }
 
 /* While the circles play, one label at a time sits beside the rings: each circle's name, sentence and link
    appear with it and fade out when the next circle comes. After "Show all" (or with motion turned off) the full list shows. */
