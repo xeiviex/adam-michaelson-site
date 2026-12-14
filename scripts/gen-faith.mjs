@@ -137,7 +137,7 @@ const head = (title, desc, trail) => `<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Inter:wght@300;400;500;600&family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/me/me.css?v=8">
-<link rel="stylesheet" href="/me/faith/faith.css?v=10">
+<link rel="stylesheet" href="/me/faith/faith.css?v=12">
 <script>document.documentElement.classList.add('js');</script>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -145,7 +145,7 @@ const head = (title, desc, trail) => `<!DOCTYPE html>
 <link rel="manifest" href="/site.webmanifest">
 <link rel="stylesheet" href="/site-bar.css?v=2">
 </head>
-<body data-accent="yellow">
+<body data-accent="purple">
 <header class="sbar"><div class="in">
   <a class="nm" href="/">Adam Michaelson</a>
   <nav class="trail" aria-label="Breadcrumb">${trail}</nav>
@@ -199,7 +199,7 @@ ${C.map((c, i) => `      <li data-i="${i}">
     <a class="next" href="/me/music/"><small>Next &rsaquo;</small><b>Music</b></a>
   </nav>
   <nav class="opt" aria-label="Compare the two layouts">${opt === 1 ? '<b>Option 1: banner</b><a href="/me/faith/option-2/">Option 2: behind the circles</a>' : '<a href="/me/faith/">Option 1: banner</a><b>Option 2: behind the circles</b>'}</nav>
-` + foot('/me/faith/faith.js?v=4');
+` + foot('/me/faith/faith.js?v=5');
 writeFileSync(`${ROOT}/index.html`, landing(1));
 mkdirSync(`${ROOT}/option-2`, { recursive: true });
 writeFileSync(`${ROOT}/option-2/index.html`, landing(2));
@@ -238,7 +238,7 @@ ${body}
   // Some circle pages sit on a moving background: a tall panorama (photos/<bg>.jpg) that scrolls from its top to its
   // bottom as the page does, with a canvas animation over it (<bg>.js): the night sky on the core page, dawn on God and Spirit.
   const page = !c.bg ? p : p
-    .replace('<body data-accent="yellow">', `<body data-accent="yellow" class="sky bg-${c.bg}">\n<div class="skybg" aria-hidden="true"><img src="/me/faith/photos/${c.bg}.jpg" alt="" decoding="async"><canvas></canvas></div>`)
+    .replace('<body data-accent="purple">', `<body data-accent="purple" class="sky bg-${c.bg}">\n<div class="skybg" aria-hidden="true"><img src="/me/faith/photos/${c.bg}.jpg" alt="" decoding="async"><canvas></canvas></div>`)
     .replace('<script src="/me/me.js?v=1"></script>', `<script src="/me/me.js?v=1"></script>\n<script src="/me/faith/${c.bg}.js?v=2"></script>`);
   mkdirSync(`${ROOT}/${c.slug}`, { recursive: true });
   writeFileSync(`${ROOT}/${c.slug}/index.html`, page);

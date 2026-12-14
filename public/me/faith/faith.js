@@ -1,6 +1,7 @@
 // /me/faith — the concentric circles.
-// Draws a line from each ring to its title, plays the rings in one at a time from the core outward
-// (ring, then the title types out, then its sentence and link), and links hover between ring and title.
+// Plays the rings in one at a time from the core outward. While it plays, only the current circle's label shows,
+// beside the rings (its title types out, then its sentence and link), and it fades out as the next one comes in.
+// "Show all", a click on a ring, or tabbing to a link stops it and shows the full list. Hover links ring and title.
 (function () {
   var root = document.getElementById('circles');
   if (!root) return;
@@ -95,7 +96,7 @@
     rings.forEach(function (r) { r.classList.add('on'); });
     groups.forEach(function (g) { g.classList.add('on'); });
     hot(-1);
-    if (stopped) { skip.hidden = true; later(function () { root.classList.remove('seq'); }, 900); }
+    if (stopped) { skip.hidden = true; current(-1); root.classList.remove('seq'); layout(); hot(-1); }
     else later(again, 7000);
   }
   function showAll() { stopped = true; finish(); }
@@ -104,6 +105,7 @@
     if (root.querySelector('.beliefs li:hover, .ring:hover') || root.contains(document.activeElement)) return later(again, 3000);
     root.classList.add('fade');
     later(function () {
+      current(-1);
       items.forEach(function (li) { li.classList.remove('on', 'read'); });
       rings.forEach(function (r) { r.classList.remove('on'); });
       groups.forEach(function (g) { g.classList.remove('on'); });
@@ -111,9 +113,13 @@
       later(function () { root.classList.remove('fade'); play(0); }, 700);
     }, 1000);
   }
+  function current(i) {
+    items.forEach(function (li, n) { li.classList.toggle('cur', n === i); });
+    groups.forEach(function (g, n) { g.classList.toggle('cur', n === i); });
+  }
   function play(i) {
     if (i >= items.length) return finish();
-    hot(i);
+    hot(i); current(i); layout();
     rings[i].classList.add('on');
     later(function () { groups[i].classList.add('on'); }, 500);
     later(function () {
@@ -126,7 +132,7 @@
     }, 950);
   }
   if (reduce) return;
-  root.classList.add('seq');
+  root.classList.add('seq'); layout();
   playing = true; skip.hidden = false;
   skip.addEventListener('click', showAll);
   root.querySelector('.beliefs').addEventListener('focusin', function () { if (!stopped) showAll(); });
