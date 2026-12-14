@@ -105,8 +105,11 @@ const C = [
     body: [
       { p: 'Because of my upbringing and as validated by the Spirit, I choose to believe that Joseph Smith was called by God to initiate the restoration of the fullness of the gospel. I believe the Book of Mormon to be of God. And I believe that The Church of Jesus Christ of Latter-day Saints is literally the Kingdom of God on Earth today.',
         refs: { bom: [['2 Nephi 3:15', SCR + 'bofm/2-ne/3?lang=eng&id=p15#p15']],
+          pgp: [['Joseph Smith—History 1:33', SCR + 'pgp/js-h/1?lang=eng&id=p33#p33']],
+          bible: [['Acts 3:21', SCR + 'nt/acts/3?lang=eng&id=p21#p21']],
           prophet: [['“The Restoration of the Fulness of the Gospel of Jesus Christ: A Bicentennial Proclamation to the World,” 2020', 'https://www.churchofjesuschrist.org/study/scriptures/the-restoration-of-the-fulness-of-the-gospel-of-jesus-christ?lang=eng']] } },
-      'I believe that Joseph and all prophets both ancient and subsequent to him, although thoroughly flawed, were and are guided (sometimes unknowingly) toward goodness and light. Moreover, the church that exists today is the result of God’s guidance. I believe that God allows humans to be significantly independent even in endeavors as critical and impactful as this restoration; therefore, much of the history and decisions have been made unilaterally by human choice as allowed by God, but the ultimate direction and unfolding of the kingdom of God in the past 200 years has been under the guidance of God and Jesus Christ.',
+      { p: 'I believe that Joseph and all prophets both ancient and subsequent to him, although thoroughly flawed, were and are guided (sometimes unknowingly) toward goodness and light. Moreover, the church that exists today is the result of God’s guidance. I believe that God allows humans to be significantly independent even in endeavors as critical and impactful as this restoration; therefore, much of the history and decisions have been made unilaterally by human choice as allowed by God, but the ultimate direction and unfolding of the kingdom of God in the past 200 years has been under the guidance of God and Jesus Christ.',
+        refs: { bible: [['2 Corinthians 4:7', SCR + 'nt/2-cor/4?lang=eng&id=p7#p7']] } },
     ] },
   { slug: 'expansion', pos: '50% 36%', kicker: 'Circle 4', title: 'Expansion', hook: 'Keep exploring', alt: 'A wide view from a high ridge at first light, range after range rolling out to the horizon',
     line: 'I want to stay open to goodness wherever it comes from, and patient with what I don’t yet understand.',
