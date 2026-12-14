@@ -141,7 +141,8 @@ const C = [
 
       { p: 'Finally, I am patient. I believe that sometimes I need to wait to know if something is right or wrong, truth or error. Sometimes I must withhold judgment until I can get more information or wisdom or for when the Spirit can more clearly tell me whether something is right. Until I have absolute certainty, I will put it on a shelf. And from time to time, I will take it off the shelf and review, analyze and ponder it again. If I still cannot get certainty, I will put it back on the shelf for later review.',
         refs: { secular: [['Rainer Maria Rilke, Letters to a Young Poet: be patient toward all that is unsolved in your heart and try to love the questions themselves', 'https://www.gutenberg.org/ebooks/author/1209']],
-          bible: [['Psalm 27:14: Wait on the Lord: be of good courage, and he shall strengthen thine heart', SCR + 'ot/ps/27?lang=eng&id=p14#p14']] } },
+          bible: [['Psalm 27:14: Wait on the Lord: be of good courage, and he shall strengthen thine heart', SCR + 'ot/ps/27?lang=eng&id=p14#p14']],
+          restoration: [['2 Nephi 28:30: line upon line, precept upon precept, here a little and there a little', SCR + 'bofm/2-ne/28?lang=eng&id=p30#p30']] } },
 
     ] },
 ];
