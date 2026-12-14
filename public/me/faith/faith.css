@@ -167,3 +167,19 @@ body.sky { background: #000; }
   .js .circles.seq .beliefs p { font-size: .92rem; line-height: 1.45; }
   .js .circles.seq .beliefs .k { font-size: .66rem; }
 }
+
+/* a link from a circle page to a deeper page */
+.prose a.deeper { display: inline-block; font-family: var(--serif); font-size: 1.35rem; color: var(--accent-text); text-decoration: none; border-bottom: 1px solid transparent; padding-block: 4px; }
+.prose a.deeper:hover, .prose a.deeper:focus-visible { border-color: var(--accent-text); }
+
+/* /me/faith/atonement */
+.atone-sub { font-family: var(--serif); font-size: clamp(1.4rem, 2.6vw, 1.9rem); letter-spacing: .04em; color: var(--accent-text); }
+.atone { border-top: 1px solid var(--line); padding-block: 48px 72px; max-width: 72ch; display: flex; flex-direction: column; gap: 22px; }
+.atone p { font-size: 1.12rem; line-height: 1.75; }
+.atone a { color: var(--accent-text); text-decoration: none; border-bottom: 1px solid rgba(164,99,242,.35); }
+.atone a:hover, .atone a:focus-visible { border-color: var(--accent-text); }
+.atone-points { list-style: none; counter-reset: pt; display: flex; flex-direction: column; gap: 34px; margin-top: 18px; }
+.atone-points li { counter-increment: pt; position: relative; padding-left: clamp(52px, 7vw, 76px); }
+.atone-points li::before { content: counter(pt); position: absolute; left: 0; top: -.2em; font-family: var(--serif); font-size: clamp(2.2rem, 4vw, 3rem); line-height: 1; color: var(--accent-text); opacity: .85; }
+.atone-points li::after { content: ''; position: absolute; left: clamp(14px, 2vw, 22px); top: 3.1rem; bottom: -24px; width: 1px; background: var(--line); }
+.atone-points li:last-child::after { display: none; }

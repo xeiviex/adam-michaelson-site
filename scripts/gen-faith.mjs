@@ -1,7 +1,7 @@
 // Builds /me/faith/ (the concentric circles) and one detail page per circle.
 // Run: node scripts/gen-faith.mjs
 // The wording of each detail page is Adam's "Concentric Circles" document, kept as he wrote it.
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 const ROOT = new URL('../public/me/faith', import.meta.url).pathname;
 
 // Innermost first. body: a string is a paragraph; { p, refs } is a paragraph with references in the margin beside it
@@ -99,6 +99,7 @@ const C = [
           bom: [['2 Nephi 2:8', SCR + 'bofm/2-ne/2?lang=eng&id=p8#p8']],
           dcpgp: [['Doctrine and Covenants 19:16', SCR + 'dc-testament/dc/19?lang=eng&id=p16#p16']],
           prophet: [['Joseph Smith, 1838: the fundamental principles of our religion are the testimony of Christ’s death, burial and resurrection; all else is an appendage to it', 'https://www.churchofjesuschrist.org/study/manual/teachings-of-presidents-of-the-church-joseph-smith/chapter-3?lang=eng']] } },
+      { more: ['A closer look at the Atonement', '/me/faith/atonement/'] },
     ] },
   { slug: 'restoration', order: ['bom', 'pgp', 'prophet', 'bible'], pos: '50% 42%', kicker: 'Circle 3', title: 'Restoration', hook: 'Hear the story', alt: 'A boy kneeling in a grove, seen from behind, raising a hand against a pillar of light above him',
     line: 'I believe God calls prophets to reveal God’s nature and guide us, that Joseph Smith was called to restore the fullness of the gospel of Jesus Christ, and that revelation continues today.',
@@ -139,7 +140,7 @@ const head = (title, desc, trail) => `<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Inter:wght@300;400;500;600&family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/me/me.css?v=8">
-<link rel="stylesheet" href="/me/faith/faith.css?v=12">
+<link rel="stylesheet" href="/me/faith/faith.css?v=13">
 <script>document.documentElement.classList.add('js');</script>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -216,6 +217,7 @@ C.forEach((c, i) => {
   const refs = (x, r = flat(x)) => `<aside class="refs"${r.length ? ' aria-label="References"' : ' aria-hidden="true"'}>${r.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`).join('')}</aside>`;
   const body = c.body.map((b) => typeof b === 'string' ? `      <div class="txt"><p>${b}</p></div>${refs()}`
     : b.p ? `      <div class="txt"><p>${b.p}</p></div>${refs(b.refs)}`
+    : b.more ? `      <div class="txt"><a class="deeper" href="${b.more[1]}">${b.more[0]} &rarr;</a></div>${refs()}`
     : `      <div class="txt list"><p>${b.lead}</p><ul>${b.items.map((x) => `<li>${x}</li>`).join('')}</ul></div>${refs()}`).join('\n');
   const p = head(c.title, c.line, '<a href="/me/">Get to know me</a><a href="/me/faith/">Faith</a>') + `
   <header class="page-head belief-head rv">
@@ -245,4 +247,43 @@ ${body}
   mkdirSync(`${ROOT}/${c.slug}`, { recursive: true });
   writeFileSync(`${ROOT}/${c.slug}/index.html`, page);
 });
-console.log('faith: wrote the circles page and', C.length, 'detail pages');
+// ---- /me/faith/atonement: Adam's exposition, word for word from scripts/faith-content/atonement.txt.
+// Scripture references in the text become links to churchofjesuschrist.org; nothing else is changed.
+{
+  const BOOKS = { '1 John': 'nt/1-jn', '1 Peter': 'nt/1-pet', '2 Nephi': 'bofm/2-ne', '3 Nephi': 'bofm/3-ne', Moses: 'pgp/moses',
+    Matthew: 'nt/matt', Alma: 'bofm/alma', Isaiah: 'ot/isa', Hebrews: 'nt/heb', Abraham: 'pgp/abr', Ephesians: 'nt/eph', Luke: 'nt/luke',
+    Philippians: 'nt/philip', Revelation: 'nt/rev', 'D&amp;C': 'dc-testament/dc', Ether: 'bofm/ether', John: 'nt/john', Romans: 'nt/rom' };
+  const names = Object.keys(BOOKS).sort((a, b) => b.length - a.length).map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+  const refRe = new RegExp('(' + names + ') (\\d+)(?::(\\d+)(?:-(\\d+))?)?', 'g');
+  const link = (t) => t.replace(refRe, (m, book, ch, v1, v2) => {
+    const id = v1 ? `&id=p${v1}${v2 ? '-p' + v2 : ''}#p${v1}` : '';
+    return `<a href="${SCR}${BOOKS[book]}/${ch}?lang=eng${id}" target="_blank" rel="noopener">${m}</a>`;
+  });
+  const enc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const lines = readFileSync(new URL('./faith-content/atonement.txt', import.meta.url), 'utf8').split('\n').map((l) => l.trim()).filter((l) => l && !/^_+$/.test(l));
+  const [title, subtitle, ...rest] = lines;
+  const paras = rest.filter((l) => !l.startsWith('•')).map((l) => `      <p>${link(enc(l))}</p>`).join('\n');
+  const points = rest.filter((l) => l.startsWith('•')).map((l) => `        <li><p>${link(enc(l.replace(/^•\s*/, '')))}</p></li>`).join('\n');
+  const desc = 'Adam Michaelson on the Atonement of Jesus Christ: at-one-ment, and how it makes us one with him and with God.';
+  const page = head(title, desc, '<a href="/me/">Get to know me</a><a href="/me/faith/">Faith</a><a href="/me/faith/jesus-christ/">Jesus Christ</a>') + `
+  <header class="page-head atone-head rv">
+    <span class="eyebrow">Jesus Christ · A closer look</span>
+    <h1>${enc(title)}</h1>
+    <p class="intro atone-sub">${enc(subtitle)}</p>
+  </header>
+  <figure class="belief-hero rv"><img src="/me/faith/photos/atonement.jpg" alt="An ancient stone olive press among old olive trees at night, lit by a single oil lamp" decoding="async" style="object-position:50% 62%"></figure>
+  <article class="atone">
+${paras}
+      <ol class="atone-points">
+${points}
+      </ol>
+  </article>
+  <nav class="pager" aria-label="More">
+    <a class="prev" href="/me/faith/jesus-christ/"><small>&lsaquo; Back to</small><b>Jesus Christ</b></a>
+    <a class="next" href="/me/faith/"><small>Back to &rsaquo;</small><b>All the circles</b></a>
+  </nav>
+` + foot('/me/me.js?v=1');
+  mkdirSync(`${ROOT}/atonement`, { recursive: true });
+  writeFileSync(`${ROOT}/atonement/index.html`, page);
+}
+console.log('faith: wrote the circles page,', C.length, 'detail pages and the atonement page');
