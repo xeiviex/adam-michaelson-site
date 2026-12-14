@@ -112,3 +112,5 @@ Trophy, balloons, streamers (party popper) and coins play as Lottie animations f
 - Bison internal, walkthrough order (owner: primary flows first): Today → handle the person case → Inbox → handle the milestone case → Activity (expand, Dive in) → Work → Red Mesa record tabs → Results (drill) → back to Today for the reminder thread → the three ask-bar questions → end on Results. The walkthrough no longer opens "See what I did" on the done note (the interaction stays).
 - Bison internal: clicking a record tab swaps only `#tabBody`, the selected tab and the system's line (`ACTS.tab`); the head, live panel and tab row are not redrawn.
 - Bison internal: radio options (`.opt`) have no pressed state on the card or text; in auto-play only the radio circle gets the press ring.
+
+- Expansion refs approved: P1 Mill On Liberty; 1 Thess 5:21; D&C 88:118; Brigham Young (all truth wherever found). P2 Solzhenitsyn (line through every heart); Acts 10:34–35.
