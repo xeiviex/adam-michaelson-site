@@ -33,10 +33,6 @@ body[data-accent="purple"] { --accent: #a463f2; --accent-hover: #b985f6; --accen
 .belief-hero { margin: 0 calc(50% - 50vw) 8px; aspect-ratio: 21 / 9; border-radius: 0; overflow: hidden; background: var(--panel-2); }
 .belief-hero img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
-/* between loops everything fades out together */
-.circles .rings, .circles .beliefs li, .circles .leaders { transition: opacity .9s ease; }
-.circles.fade .rings, .circles.fade .beliefs li, .circles.fade .leaders { opacity: 0; }
-
 /* Lines from each ring out to its title */
 .leaders { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 .leaders path { fill: none; stroke: rgba(164, 99, 242, .38); stroke-width: 1; stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke .3s, stroke-dashoffset .7s ease; }
@@ -136,23 +132,8 @@ body.sky { background: #000; }
 .bg-grove .skybg::after { background: radial-gradient(ellipse 60% 70% at 38% 45%, rgba(0,0,0,.38), rgba(0,0,0,.08) 75%, rgba(0,0,0,0)); }
 .bg-grove .prose .txt p, .bg-grove .page-head .intro { color: #f4f1ea; }
 
-/* While the circles play, one label at a time sits beside the rings: each circle's name, sentence and link
-   appear with it and fade out when the next circle comes. After "Show all" (or with motion turned off) the full list shows. */
-.js .circles.seq { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto; gap: clamp(16px, 4vw, 64px); align-items: center; }
-.js .circles.seq .rings { grid-column: 1; grid-row: 1; position: static; align-self: center; max-width: 520px; width: 100%; justify-self: end; }
-.js .circles.seq .beliefs { display: grid; grid-column: 2; grid-row: 1; align-self: center; }
-.js .circles.seq .beliefs li, .js .circles.seq .beliefs li[data-i] { grid-area: 1 / 1; align-self: center; align-items: flex-start; text-align: left; padding: 0; max-width: 40ch;
-  opacity: 0; visibility: hidden; transition: opacity .6s ease, visibility 0s linear .6s; }
-.js .circles.seq .beliefs li.cur { opacity: 1; visibility: visible; transition: opacity .6s ease .15s, visibility 0s; }
-.js .circles.seq .leaders g:not(.cur) { opacity: 0; }
-.js .circles.seq .leaders g { transition: opacity .5s ease; }
-@media (max-width: 820px) {
-  .js .circles.seq { grid-template-columns: 44% minmax(0, 1fr); gap: 16px; padding-block: 28px 72px; min-height: 0; }
-  .js .circles.seq .rings { max-width: none; margin: 0; }
-  .js .circles.seq .beliefs h2 { font-size: 1.3rem; }
-  .js .circles.seq .beliefs p { font-size: .92rem; line-height: 1.45; }
-  .js .circles.seq .beliefs .k { font-size: .66rem; }
-}
+/* While the circles build in, each circle and its label appear directly in their final place and stay;
+   the current one is highlighted and its picture shows behind. Nothing moves when it finishes. */
 
 /* a link from a circle page to a deeper page */
 .prose a.deeper { display: inline-block; font-family: var(--serif); font-size: 1.35rem; color: var(--accent-text); text-decoration: none; border-bottom: 1px solid transparent; padding-block: 4px; }
