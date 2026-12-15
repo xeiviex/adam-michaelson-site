@@ -169,7 +169,7 @@ const head = (title, desc, trail) => `<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Inter:wght@300;400;500;600&family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/me/me.css?v=8">
-<link rel="stylesheet" href="/me/faith/faith.css?v=15">
+<link rel="stylesheet" href="/me/faith/faith.css?v=16">
 <script>document.documentElement.classList.add('js');</script>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -220,7 +220,7 @@ ${C.map((c, i) => `      <li data-i="${i}">
     <a class="prev" href="/me/family/"><small>&lsaquo; Previous</small><b>Family</b></a>
     <a class="next" href="/me/music/"><small>Next &rsaquo;</small><b>Music</b></a>
   </nav>
-` + foot('/me/faith/faith.js?v=6');
+` + foot('/me/faith/faith.js?v=7');
 writeFileSync(`${ROOT}/index.html`, landing());
 
 // ---- one page per circle

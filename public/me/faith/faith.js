@@ -1,7 +1,7 @@
 // /me/faith — the concentric circles.
-// Builds the rings in one at a time from the core outward; each stays in its final spot. As each appears, its picture shows behind the circles and
-// its label (title typed out, then sentence and link) shows beside them, then fades as the next comes in. At the end all five settle into the full layout.
-// "Show all", a click on a ring, or tabbing to a link stops it and shows the full list. Hover links ring and title.
+// Builds the rings in one at a time from the core outward. Each circle and its label appear directly in their final place and stay;
+// the current one is highlighted (title typed out) and its picture shows behind the circles. When the last one is in, nothing moves.
+// "Show all", a click on a ring, or tabbing to a link finishes it at once. Hover links ring, title and picture.
 (function () {
   var root = document.getElementById('circles');
   if (!root) return;
@@ -87,8 +87,8 @@
     })();
   }
   function settle() { items.forEach(function (li) { var t = li.querySelector('.t'); t.textContent = t.textContent; t.classList.remove('typing'); }); }
-  // All five are showing, each built into its place. Fade the one-at-a-time view into the full layout and stay there.
-  var stopped = false;
+  // All five are showing, each built into its place. Nothing moves: just drop the highlight and the picture.
+  var stopped = false, userScrolled = false;
   function settleAll() {
     timers.forEach(clearTimeout); timers = []; playing = false; stopped = true;
     settle();
@@ -98,13 +98,9 @@
     hot(-1); skip.hidden = true; current(-1);
     root.classList.remove('seq'); layout(); hot(-1);
   }
-  function finish() {
-    if (stopped) return;
-    timers.forEach(clearTimeout); timers = []; playing = false;
-    root.classList.add('fade');
-    later(function () { settleAll(); setTimeout(function () { root.classList.remove('fade'); }, 60); }, 1000);
-  }
+  function finish() { settleAll(); }
   function showAll() { settleAll(); }
+  ['wheel', 'touchmove', 'keydown'].forEach(function (e) { window.addEventListener(e, function () { userScrolled = true; }, { passive: true }); });
   function current(i) {
     items.forEach(function (li, n) { li.classList.toggle('cur', n === i); });
     groups.forEach(function (g, n) { g.classList.toggle('cur', n === i); });
@@ -112,6 +108,7 @@
   function play(i) {
     if (i >= items.length) return finish();
     hot(i); current(i); layout();
+    if (!userScrolled && window.matchMedia('(max-width: 820px)').matches) items[i].scrollIntoView({ behavior: 'smooth', block: 'center' });
     rings[i].classList.add('on');
     later(function () { groups[i].classList.add('on'); }, 500);
     later(function () {
@@ -119,7 +116,7 @@
       type(i, function () {
         items[i].classList.add('read');
         var words = items[i].querySelector('p').textContent.split(/\s+/).length;
-        later(function () { play(i + 1); }, 1400 + words * 130); // time to read the sentence
+        later(function () { play(i + 1); }, 1200 + words * 110); // time to read the sentence
       });
     }, 950);
   }
