@@ -202,6 +202,7 @@ a:focus-visible { outline: 1px solid #fff; outline-offset: 4px; border-radius: 2
 .role-head:hover .role-logo, .role-head:focus-visible .role-logo { opacity: 0.8; }
 .role-head h3 { display: flex; align-items: center; gap: 10px; }
 .role-logo { display: block; height: 30px; width: auto; max-width: 100%; transition: opacity 0.25s ease; }
+.role-logo.on-chip { height: 24px; box-sizing: content-box; background: #f4f6fa; padding: 6px 12px; border-radius: 6px; }
 .role-part { font-size: 13px; font-weight: 500; color: var(--faint); letter-spacing: 0; }
 .section-where { border-top: 2px solid rgba(255, 255, 255, 0.4); margin-top: clamp(10px, 2vw, 20px); }
 .role h3 { font-size: 19px; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); }
