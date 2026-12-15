@@ -32,3 +32,13 @@ test('CTO and CPTO answers bring in the technical background', () => {
 test('intro chat does not carry the fit-title rules', () => {
   assert.doesNotMatch(text('intro'), /ROLE TITLE ONLY/);
 });
+
+test('faith questions are answered from the faith pages, in layers, with the approved opening line', () => {
+  for (const mode of ['intro', 'fit']) {
+    const x = text(mode);
+    assert.match(x, /adam-michaelson\.com\/me\/faith and its sub-pages/);
+    assert.match(x, /begin the answer with exactly this sentence: "I'm a lifelong member of the Church of Jesus Christ of Latter-day Saints, also known as the Mormons\."/);
+    assert.match(x, /personal beliefs and not as an official statement for the Church/);
+    assert.match(x, /never preachy and never pressuring/);
+  }
+});
