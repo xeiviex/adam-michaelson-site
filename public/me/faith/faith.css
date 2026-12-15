@@ -119,6 +119,8 @@ body.sky { background: #000; }
 .sky .belief, .sky .pager, .sky footer { border-color: rgba(164,99,242,.18); }
 
 /* God and Spirit: dawn. The night at the top of the panorama gives way to sunrise at the bottom; dawn.js adds rays. */
+.bg-core .skybg img { width: auto; min-width: 100vw; height: 100vh; height: 100lvh; opacity: .5; }
+.bg-core .skybg::after { background: radial-gradient(ellipse 80% 90% at 40% 50%, rgba(0,0,0,.5), rgba(0,0,0,.2) 80%, rgba(0,0,0,.1)); }
 .bg-dawn .skybg img { opacity: .6; }
 .bg-dawn .prose .txt p, .bg-dawn .page-head .intro { color: #f4f1ea; }
 .bg-dawn .skybg::after { background: radial-gradient(ellipse 60% 70% at 38% 45%, rgba(0,0,0,.35), rgba(0,0,0,.08) 75%, rgba(0,0,0,0)); }
