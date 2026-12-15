@@ -19,7 +19,7 @@ body[data-accent="purple"] { --accent: #a463f2; --accent-hover: #b985f6; --accen
 .beliefs .more:hover, .beliefs .more:focus-visible { border-color: var(--accent-text); }
 .beliefs li.hot .k, .beliefs li.hot h2 { color: var(--accent-text); }
 .beliefs .t .rest { visibility: hidden; }
-.beliefs .t.typing .done::after { content: ''; display: inline-block; width: 2px; height: .9em; margin-left: 3px; vertical-align: -.08em; background: var(--accent); }
+.beliefs .t.typing .done::after { content: ''; display: inline-block; width: 0; height: .9em; margin-left: 0; vertical-align: -.08em; box-shadow: 4px 0 0 1px var(--accent); } /* takes no width, so right-aligned titles don't shift when it goes */
 .js .circles.seq .beliefs li .k, .js .circles.seq .beliefs li h2, .js .circles.seq .beliefs li p, .js .circles.seq .beliefs li .more { opacity: 0; transition: opacity .7s ease, color .3s; }
 .js .circles.seq .beliefs li.on .k, .js .circles.seq .beliefs li.on h2, .js .circles.seq .beliefs li.read p, .js .circles.seq .beliefs li.read .more { opacity: 1; }
 .js .circles.seq .beliefs li.read .more { transition-delay: .5s; }
