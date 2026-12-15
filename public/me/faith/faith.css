@@ -179,7 +179,7 @@ body.sky { background: #000; }
 
 /* /me/faith/atonement */
 .atone-sub { font-family: var(--serif); font-size: clamp(1.4rem, 2.6vw, 1.9rem); letter-spacing: .04em; color: var(--accent-text); }
-.atone { border-top: 1px solid var(--line); padding-block: 48px 72px; max-width: 72ch; display: flex; flex-direction: column; gap: 22px; }
+.atone { border-top: 1px solid var(--line); padding-block: 48px 72px; display: flex; flex-direction: column; gap: 22px; }
 .atone p { font-size: 1.12rem; line-height: 1.75; }
 .atone a { color: var(--accent-text); text-decoration: none; border-bottom: 1px solid rgba(164,99,242,.35); }
 .atone a:hover, .atone a:focus-visible { border-color: var(--accent-text); }
