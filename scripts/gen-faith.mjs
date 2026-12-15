@@ -169,7 +169,7 @@ const head = (title, desc, trail) => `<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Inter:wght@300;400;500;600&family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/me/me.css?v=8">
-<link rel="stylesheet" href="/me/faith/faith.css?v=14">
+<link rel="stylesheet" href="/me/faith/faith.css?v=15">
 <script>document.documentElement.classList.add('js');</script>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -194,26 +194,16 @@ const foot = (script) => `  <footer><span>Adam Michaelson · Eagle Mountain, Uta
 // ---- the circles
 const DESC = 'I’m a member of The Church of Jesus Christ of Latter-day Saints. What I believe builds outward from a core, one circle at a time.';
 const INTRO = 'What I believe builds outward from a core, one circle at a time. Start at the center and go as far out as you’re curious.';
-// Two arrangements of the pictures, both live while the owner chooses:
-//   1 (/me/faith/)           a banner across the top that changes with the circles and fades to black below
-//   2 (/me/faith/option-2/)  the pictures faint behind the circles
+// Each circle builds in one at a time and stays; its picture shows faintly behind the circles as it appears.
 const pics = (on) => C.map((c, i) => `<img data-i="${i}"${on && i === 0 ? ' class="on"' : ''} src="/me/faith/photos/${c.slug}.jpg" alt="" decoding="async" style="object-position:${c.pos}" onerror="this.remove()">`).join('');
-const landing = (opt) => head('My core beliefs: concentric circles', DESC, '<a href="/me/">Get to know me</a>') + (opt === 1 ? `
-  <header class="hero rv">
-    <div class="pics" data-keep aria-hidden="true">${pics(true)}</div>
-    <div class="hero-txt">
-      <span class="eyebrow">Faith</span>
-      <h1>My core beliefs: concentric circles</h1>
-      <p class="intro">${INTRO}</p>
-    </div>
-  </header>` : `
+const landing = () => head('My core beliefs: concentric circles', DESC, '<a href="/me/">Get to know me</a>') + `
   <header class="page-head circles-head rv">
     <span class="eyebrow">Faith</span>
     <h1>My core beliefs: concentric circles</h1>
     <p class="intro">${INTRO}</p>
-  </header>`) + `
-  <section class="circles" id="circles" aria-label="My core beliefs, from the center out">${opt === 2 ? `
-    <div class="bg pics" aria-hidden="true">${pics(false)}</div>` : ''}
+  </header>
+  <section class="circles" id="circles" aria-label="My core beliefs, from the center out">
+    <div class="bg pics" aria-hidden="true">${pics(false)}</div>
     <div class="rings"><svg viewBox="0 0 600 600" aria-hidden="true" focusable="false">${rings()}</svg></div>
     <ol class="beliefs">
 ${C.map((c, i) => `      <li data-i="${i}">
@@ -230,11 +220,8 @@ ${C.map((c, i) => `      <li data-i="${i}">
     <a class="prev" href="/me/family/"><small>&lsaquo; Previous</small><b>Family</b></a>
     <a class="next" href="/me/music/"><small>Next &rsaquo;</small><b>Music</b></a>
   </nav>
-  <nav class="opt" aria-label="Compare the two layouts">${opt === 1 ? '<b>Option 1: banner</b><a href="/me/faith/option-2/">Option 2: behind the circles</a>' : '<a href="/me/faith/">Option 1: banner</a><b>Option 2: behind the circles</b>'}</nav>
-` + foot('/me/faith/faith.js?v=5');
-writeFileSync(`${ROOT}/index.html`, landing(1));
-mkdirSync(`${ROOT}/option-2`, { recursive: true });
-writeFileSync(`${ROOT}/option-2/index.html`, landing(2));
+` + foot('/me/faith/faith.js?v=6');
+writeFileSync(`${ROOT}/index.html`, landing());
 
 // ---- one page per circle
 C.forEach((c, i) => {

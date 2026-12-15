@@ -1,6 +1,6 @@
 // /me/faith — the concentric circles.
-// Plays the rings in one at a time from the core outward. While it plays, only the current circle's label shows,
-// beside the rings (its title types out, then its sentence and link), and it fades out as the next one comes in.
+// Builds the rings in one at a time from the core outward; each stays in its final spot. As each appears, its picture shows behind the circles and
+// its label (title typed out, then sentence and link) shows beside them, then fades as the next comes in. At the end all five settle into the full layout.
 // "Show all", a click on a ring, or tabbing to a link stops it and shows the full list. Hover links ring and title.
 (function () {
   var root = document.getElementById('circles');
@@ -87,32 +87,24 @@
     })();
   }
   function settle() { items.forEach(function (li) { var t = li.querySelector('.t'); t.textContent = t.textContent; t.classList.remove('typing'); }); }
-  // All five are showing. Unless the reader has stopped it, hold, fade out, and play again.
+  // All five are showing, each built into its place. Fade the one-at-a-time view into the full layout and stay there.
   var stopped = false;
-  function finish() {
-    timers.forEach(clearTimeout); timers = []; playing = false;
+  function settleAll() {
+    timers.forEach(clearTimeout); timers = []; playing = false; stopped = true;
     settle();
     items.forEach(function (li) { li.classList.add('on', 'read'); });
     rings.forEach(function (r) { r.classList.add('on'); });
     groups.forEach(function (g) { g.classList.add('on'); });
-    hot(-1);
-    if (stopped) { skip.hidden = true; current(-1); root.classList.remove('seq'); layout(); hot(-1); }
-    else later(again, 7000);
+    hot(-1); skip.hidden = true; current(-1);
+    root.classList.remove('seq'); layout(); hot(-1);
   }
-  function showAll() { stopped = true; finish(); }
-  function again() {
-    // someone is reading or about to click: wait
-    if (root.querySelector('.beliefs li:hover, .ring:hover') || root.contains(document.activeElement)) return later(again, 3000);
+  function finish() {
+    if (stopped) return;
+    timers.forEach(clearTimeout); timers = []; playing = false;
     root.classList.add('fade');
-    later(function () {
-      current(-1);
-      items.forEach(function (li) { li.classList.remove('on', 'read'); });
-      rings.forEach(function (r) { r.classList.remove('on'); });
-      groups.forEach(function (g) { g.classList.remove('on'); });
-      playing = true;
-      later(function () { root.classList.remove('fade'); play(0); }, 700);
-    }, 1000);
+    later(function () { settleAll(); setTimeout(function () { root.classList.remove('fade'); }, 60); }, 1000);
   }
+  function showAll() { settleAll(); }
   function current(i) {
     items.forEach(function (li, n) { li.classList.toggle('cur', n === i); });
     groups.forEach(function (g, n) { g.classList.toggle('cur', n === i); });

@@ -33,23 +33,6 @@ body[data-accent="purple"] { --accent: #a463f2; --accent-hover: #b985f6; --accen
 .belief-hero { margin: 0 0 8px; aspect-ratio: 21 / 9; border-radius: 6px; overflow: hidden; background: var(--panel-2); }
 .belief-hero img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
-/* Option 1: a banner across the top that changes with the circles and fades to black below */
-.hero { position: relative; width: 100vw; margin-left: calc(50% - 50vw); height: clamp(260px, 40vh, 440px); display: flex; align-items: flex-end; overflow: hidden; background: #000; }
-.hero .pics img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.8s ease; }
-.hero .pics img.on { opacity: 1; }
-.hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,.2) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,.3) 58%, rgba(0,0,0,.82) 86%, #000 100%); pointer-events: none; }
-.hero-txt { position: relative; z-index: 1; width: 100%; max-width: calc(1120px + 2 * clamp(16px, 5vw, 64px)); margin: 0 auto; padding: 0 clamp(16px, 5vw, 64px) 14px; text-shadow: 0 1px 18px rgba(0,0,0,.8); }
-.hero-txt h1 { font-size: clamp(2rem, 4.6vw, 3.1rem); line-height: 1.05; margin-block: 10px 12px; }
-.hero-txt .intro { font-size: 1.05rem; color: var(--ink); }
-.hero + .circles { border-top: 0; padding-top: 12px; }
-
-/* which of the two layouts this is, and a way across (temporary, while choosing) */
-.opt { position: fixed; right: 14px; bottom: 14px; z-index: 50; display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(11,14,21,.92); border: 1px solid var(--line); font-size: .78rem; }
-.opt a, .opt b { padding: 6px 12px; border-radius: 999px; text-decoration: none; font-weight: 500; color: var(--muted); white-space: nowrap; }
-.opt b { background: var(--accent); color: var(--on-accent); }
-.opt a:hover, .opt a:focus-visible { color: var(--ink); }
-@media (max-width: 560px) { .opt { left: 14px; right: 14px; justify-content: center; font-size: .72rem; } .opt a, .opt b { padding: 6px 9px; } }
-
 /* between loops everything fades out together */
 .circles .rings, .circles .beliefs li, .circles .leaders { transition: opacity .9s ease; }
 .circles.fade .rings, .circles.fade .beliefs li, .circles.fade .leaders { opacity: 0; }
