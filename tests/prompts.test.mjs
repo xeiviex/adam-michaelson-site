@@ -40,5 +40,8 @@ test('faith questions are answered from the faith pages, in layers, with the app
     assert.match(x, /begin the answer with exactly this sentence: "I'm a lifelong member of the Church of Jesus Christ of Latter-day Saints, also known as the Mormons\."/);
     assert.match(x, /personal beliefs and not as an official statement for the Church/);
     assert.match(x, /never preachy and never pressuring/);
+    assert.match(x, /churchofjesuschrist\.org/);
+    assert.match(x, /Terryl and Fiona Givens/);
+    assert.match(x, /never invent a quotation, scripture reference, title, date or page/);
   }
 });
