@@ -54,17 +54,18 @@ body[data-accent="purple"] { --accent: #a463f2; --accent-hover: #b985f6; --accen
   .circles .rings { align-self: start; position: sticky; top: 96px; }
 }
 @media (min-width: 1080px) {
-  .circles { grid-template-columns: minmax(0, 1fr) clamp(340px, 30vw, 400px) minmax(0, 1fr); grid-template-rows: repeat(3, auto); gap: 18px clamp(28px, 3vw, 44px); padding-block: 28px 64px; }
-  .rings { grid-column: 2; grid-row: 1 / 4; align-self: center; }
+  .circles { grid-template-columns: minmax(0, 1fr) clamp(340px, 30vw, 400px) minmax(0, 1fr); grid-template-rows: repeat(6, auto); gap: 18px clamp(28px, 3vw, 44px); padding-block: 28px 64px; }
+  .rings { grid-column: 2; grid-row: 1 / 7; align-self: center; }
   .beliefs { display: contents; }
   .beliefs li { grid-column: 3; max-width: none; align-self: center; gap: 5px; }
   /* left, top to bottom: Goodness and light, God and Spirit. Right: Jesus Christ, Restoration, Expansion. */
   .beliefs li[data-i="0"], .beliefs li[data-i="1"] { grid-column: 1; align-items: flex-end; text-align: right; }
-  .beliefs li[data-i="0"] { grid-row: 1; }
-  .beliefs li[data-i="1"] { grid-row: 2; }
-  .beliefs li[data-i="2"] { grid-row: 1; }
-  .beliefs li[data-i="3"] { grid-row: 2; }
-  .beliefs li[data-i="4"] { grid-row: 3; }
+  /* six rows: the three on the right take two each; the two on the left sit stacked on the middle line, so the pair is centered against the three */
+  .beliefs li[data-i="0"] { grid-row: 2 / 4; align-self: end; padding-bottom: 20px; }
+  .beliefs li[data-i="1"] { grid-row: 4 / 6; align-self: start; padding-top: 20px; }
+  .beliefs li[data-i="2"] { grid-row: 1 / 3; }
+  .beliefs li[data-i="3"] { grid-row: 3 / 5; }
+  .beliefs li[data-i="4"] { grid-row: 5 / 7; }
   .beliefs h2 { font-size: 1.55rem; }
   .beliefs p { font-size: .95rem; line-height: 1.5; }
   .beliefs .more { font-size: .9rem; padding-block: 2px; }
