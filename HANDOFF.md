@@ -52,6 +52,10 @@ Updated 2026-10-08.
 - Chat knowledge: `scripts/build-knowledge.mjs` now also reads `/lendingtree1` (the archive text). The deck itself is rendered by script, so its copy is not in chat knowledge.
 - Tests: `node --test tests/lendingtree-deck.test.mjs` (deck data, archive parity, link resolution). Twelve other tests (achieve, chat-endpoint) already failed before this change.
 
+## Achieve1 and FDR enrollment prototypes (2026-12-17)
+- `/achieve1/` (Achieve) and `/fdr/` (Freedom Debt Relief) are one engine in `public/dex/` (`dex.js` flow and UI, `dex.css` design system, `brands.js` colors, phones and legal text per brand, `model.js` estimate math). `/achieve/` is untouched. The pages only set `window.DEX = { brand }` and the two color variables; FDR is blue #25408F with red #D2242A accent, logo at `public/fdr/logo.png`.
+- Six stages: get started, verify you, your debts, your budget, your program, enroll. `public/dex/FLOW.md` maps the current FDR flow from the owner's screenshots, lists what was consolidated or fixed, the required junctures and the disclosure inventory. Achieve legal text is FDR's with the name swapped, placeholder only. Auto-play is on by default (any tap, key or question takes control); `?auto=0` and `?stage=debts|budget|program|enroll`. Test: `node --test tests/dex-model.test.mjs`. To be bundled into Google Drive folders once the owner approves the final version; nothing is in Drive yet.
+
 ## Design system rules (Achieve prototype)
 - **Minimum spacing.** Spacing tokens live in `:root` in `public/achieve/firsttake/achieve.css`: `--space-min: 12px` (the least gap allowed between any two stacked components, such as a selector and the label of the next group) and `--space-section: 20px` (between question groups).
 - Give a component its own `margin-top` (use the tokens) so it keeps its gap wherever it is placed. Do not zero a margin with `:first-child` unless the selector says what it is first inside (for example `.card > .qgroup:first-child`). A bare `.thing:first-child { margin-top: 0 }` removes the gap when the component is wrapped after another one.
