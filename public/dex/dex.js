@@ -458,7 +458,7 @@ step('debts', async () => {
 });
 step('debts', async () => {
   S.liv = true;
-  await livSay([`Hi ${esc(firstName())}, I'm ${B.assistant}, and I'll be your guide from here. I have your file and everything you've shared so far.`, `You're looking at about <b>${money(debtTotal())}</b> across <b>${(D().debts || FOUND).length} accounts</b>. I won't ask you the same things twice.`]);
+  await livSay([`Hi ${esc(firstName())}, I'm ${B.assistant}, and I'll be your guide from here. I have your file and everything you've shared so far.`, `You're looking at about <b>${money(debtTotal())}</b> across <b>${(D().debts || FOUND).length} accounts</b>. Let's see what we can do to help.`]);
   /* the moment the debts are confirmed: say plainly what a debt relief plan is, and how it compares */
   { const mp0 = M.minPath(debtTotal());
     await livSay([`Good news: based on what you've shared, these debts look like a fit for a debt relief plan. Final approval comes later, after one more identity check.`,
