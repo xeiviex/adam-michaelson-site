@@ -163,6 +163,8 @@ button, input, select, textarea { font-family: inherit; }
 .frow span:first-child { color: var(--mut); }
 .frow b { text-align: right; }
 .cmp { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid var(--line-d); border-radius: 12px; overflow: hidden; font-size: 14px; }
+.cmp { table-layout: fixed; }
+.cmp th:nth-child(1), .cmp td:nth-child(1) { width: 38%; } .cmp th:nth-child(2), .cmp td:nth-child(2) { width: 33%; } .cmp th:nth-child(3), .cmp td:nth-child(3) { width: 29%; }
 .cmp th, .cmp td { padding: 11px 12px; text-align: left; border-top: 1px solid var(--line); }
 .cmp thead th { border-top: 0; font-size: 12.5px; color: var(--mut); font-weight: 600; vertical-align: bottom; }
 .cmp thead th img { height: 22px; width: auto; display: block; }
