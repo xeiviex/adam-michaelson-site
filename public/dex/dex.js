@@ -74,7 +74,7 @@ document.body.innerHTML = `
   </aside>
 </div>
 <div class="road-back" id="roadBack"></div>
-<div class="dev" id="dev"><div class="dev-menu" id="devMenu" hidden></div><button class="dev-main" id="devBtn" type="button" aria-expanded="false"><span class="ico" id="devIc"></span><span>Prototype</span></button></div>
+<div class="dev" id="dev"><div class="dev-menu" id="devMenu" hidden></div><button class="dev-main dev-play" id="devPlay" type="button" aria-label="Pause auto-play"><span class="ico" id="devPlayIc"></span></button><button class="dev-main dev-lbl" id="devBtn" type="button" aria-expanded="false"><span class="ico" id="devIc"></span><span>Prototype</span></button></div>
 <div class="modal" id="humanModal" hidden><div class="modal-box" id="humanBox"></div></div>
 <canvas id="confetti" aria-hidden="true"></canvas>`;
 const put = (id, n, s, w) => { const e = document.getElementById(id); if (e) e.innerHTML = icon(n, s, w); };
@@ -200,6 +200,7 @@ async function ask(spec) {
     if (btn) btn.addEventListener('click', go);
     built.submit = go; card._submit = go; card._sample = built.sample; card._cancel = () => resolve(null);
     card.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); go(); } });
+    S.cur = { card, btn, built, g };
     autoRun(card, btn, built, g);
   });
   if (g !== S.gen || result === null) return null;
@@ -712,10 +713,24 @@ $('#humanBtn').addEventListener('click', openHuman);
 $('#humanModal').addEventListener('click', (e) => { if (e.target.id === 'humanModal') e.currentTarget.hidden = true; });
 
 /* ---------- prototype menu ---------- */
-function syncDev() { const sw = $('#devAuto'); if (sw) sw.textContent = 'Auto-play: ' + (S.auto ? 'on' : 'off'); }
+function syncDev() {
+  const sw = $('#devAuto'); if (sw) sw.textContent = 'Auto-play: ' + (S.auto ? 'on' : 'off');
+  const ic = $('#devPlayIc'), b = $('#devPlay');
+  if (ic) ic.innerHTML = icon(S.auto ? 'pause' : 'play', 16, 2.4);
+  if (b) { b.setAttribute('aria-label', S.auto ? 'Pause auto-play' : 'Play auto-play'); b.title = S.auto ? 'Pause auto-play' : 'Play auto-play'; }
+}
+/* play: turn auto-play on and carry on with whatever card is waiting */
+function setAuto(on) {
+  if (S.auto === on) return; S.auto = on; syncDev();
+  if (on && S.cur && S.cur.g === S.gen && document.contains(S.cur.card)) autoRun(S.cur.card, S.cur.btn, S.cur.built, S.cur.g);
+}
+$('#devPlay').addEventListener('click', () => setAuto(!S.auto));
+/* leaving the page or tab stops auto-play; it stays stopped until play is pressed */
+document.addEventListener('visibilitychange', () => { if (document.hidden) setAuto(false); });
+window.addEventListener('pagehide', () => setAuto(false));
 function buildDev() {
   const m = $('#devMenu'); m.innerHTML = '<p>Prototype controls. Not part of the product.</p>';
-  m.append(h('button', { class: 'sw', id: 'devAuto', type: 'button', onclick: () => { S.auto = !S.auto; syncDev(); } }, ''));
+  m.append(h('button', { class: 'sw', id: 'devAuto', type: 'button', onclick: () => setAuto(!S.auto) }, ''));
   m.append(h('p', { style: { marginTop: '6px' } }, 'Jump to a stage (fills sample answers before it)'));
   STAGES.forEach((s, i) => m.append(h('button', { type: 'button', onclick: () => { m.hidden = true; reset(s.id === 'start' ? null : s.id); } }, (i + 1) + '. ' + s.label)));
   m.append(h('button', { type: 'button', onclick: () => { m.hidden = true; reset(null); } }, 'Start over'));
