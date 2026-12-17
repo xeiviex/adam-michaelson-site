@@ -295,7 +295,7 @@ step('start', async () => {
 });
 step('start', async () => {
   const v = await ask({
-    q: 'Who should we show your estimate to?', sub: 'Checking your options will not affect your credit score.', summary: (v) => v.first + ' ' + v.last + ' · ' + v.phone,
+    q: 'Your basic info', sub: 'Checking your options will not affect your credit score.', summary: (v) => v.first + ' ' + v.last + ' · ' + v.phone,
     build: () => {
       const f1 = fld('first', 'First name', { ac: 'given-name' }), f2 = fld('last', 'Last name', { ac: 'family-name' });
       const f3 = fld('phone', 'Mobile phone', { type: 'tel', ac: 'tel', ph: '(___) ___-____', fmt: fmtPhone, mode: 'tel' }), f4 = fld('email', 'Email address', { type: 'email', ac: 'email', ph: 'example@email.com' });
