@@ -109,7 +109,7 @@ These are the rules behind every choice. When the spec is silent, decide by thes
 | 2 | Verify you | about you (address, DOB, credit authorization), identity check |
 | 3 | Your debts | review debts, add someone (optional), goal |
 | 4 | Your budget | income and expenses, budget summary |
-| 5 | Your program | your offer, what to expect |
+| 5 | Your program | your plan (internal id `offer`), what to expect |
 | 6 | Enroll | confirm identity (SSN), agreement and e-sign, bank and first deposit, welcome |
 
 ---
@@ -487,7 +487,7 @@ step('start', async () => {
 
 ### 10.5 Stage 5: Your program
 
-**Step 12. Offer (`offer`)**
+**Step 12. Your plan (`offer`)** (user-facing wording is "plan": the stage goal reads "Review your personalized plan" and the path-nav label is "Your plan". "Offer" stays as the internal name in code, API and database.)
 - Header figure: "Estimated monthly deposit" with the amount on a white chip, "/month."
 - Segmented control for **program length** (3 options from `termOptions`), labeled "Fastest" and "Lowest payment" on the ends. Changing it recomputes monthly, total, savings and budget fit **without moving the layout** (fixed column widths in the comparison table).
 - Rows: estimated program length; estimated total you'll pay with "{monthly} × {months}. Fees included, 0% interest."; estimated savings vs full balance.
