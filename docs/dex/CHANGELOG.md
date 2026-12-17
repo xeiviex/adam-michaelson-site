@@ -17,3 +17,5 @@ Running list of changes made during Adam's QA. SPEC.md is NOT edited per change 
 - #367 "Plan, not a loan" at first look, "I was hoping for a loan" route, "Is this a loan?" chip, acknowledgement line. In spec. Flag: LEGAL-07.
 
 ## New since SPEC v0.1 (not yet in spec)
+- Click feedback on every tappable element (press scale + brand ring + expanding ripple at the click point); auto-play shows the same press on the button for ~0.3s before it clicks so viewers see what was clicked. Reduced motion: no ripple, no scale. Spec: add to section 7 (motion rules).
+- Phone audit (390 and 360 wide, both brands, all stages): no horizontal overflow, path nav tucks into a "Your path" strip that opens a bottom sheet, no console errors. Touch targets enlarged: suggestion chips, remove-debt buttons, header phone link. Spec: add the 44px minimum touch-target rule to section 17.

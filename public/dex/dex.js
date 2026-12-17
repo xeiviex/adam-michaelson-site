@@ -225,6 +225,7 @@ async function autoRun(card, btn, built, g) {
   await built.sample();
   await sleep(reduced() ? 0 : 900);
   if (!S.auto || g !== S.gen) return;
+  if (btn) { tapFx(btn); await sleep(reduced() ? 0 : 320); if (g !== S.gen) return; }
   (btn || { click: built.submit }).click();
 }
 
@@ -757,6 +758,19 @@ buildDev();
 $('#devBtn').addEventListener('click', () => { const m = $('#devMenu'); m.hidden = !m.hidden; $('#devBtn').setAttribute('aria-expanded', String(!m.hidden)); });
 document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#dev')) $('#devMenu').hidden = true; if (S.auto && e.isTrusted && e.target.closest('.card, .dock, .chip, .opt')) { S.auto = false; syncDev(); } }, true);
 document.addEventListener('keydown', (e) => { if (S.auto && e.isTrusted && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { S.auto = false; syncDev(); } }, true);
+
+/* ---------- click feedback: a press and a ring, so it is clear what was clicked (real clicks and auto-play alike) ---------- */
+const TAPPABLE = 'button, a[href], .chip, .opt, label.check, label.opt, summary, .seg > *, [role=button]';
+function tapFx(el, x, y) {
+  if (!el || el._fx && performance.now() - el._fx < 450) return; el._fx = performance.now();
+  el.classList.add('tap'); setTimeout(() => el.classList.remove('tap'), 260);
+  if (reduced()) return;
+  const r = el.getBoundingClientRect();
+  const cx = x || r.left + r.width / 2, cy = y || r.top + r.height / 2;
+  const rip = h('span', { class: 'rip', 'aria-hidden': 'true', style: { left: cx + 'px', top: cy + 'px' } });
+  document.body.append(rip); setTimeout(() => rip.remove(), 700);
+}
+document.addEventListener('click', (e) => { const t = e.target.closest && e.target.closest(TAPPABLE); if (t && !t.disabled) tapFx(t, e.clientX, e.clientY); }, true);
 
 /* ---------- confetti, in the brand's two colors ---------- */
 function confetti() {
