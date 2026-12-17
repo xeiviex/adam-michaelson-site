@@ -19,3 +19,4 @@ Running list of changes made during Adam's QA. SPEC.md is NOT edited per change 
 ## New since SPEC v0.1 (not yet in spec)
 - Click feedback on every tappable element (press scale + brand ring + expanding ripple at the click point); auto-play shows the same press on the button for ~0.3s before it clicks so viewers see what was clicked. Reduced motion: no ripple, no scale. Spec: add to section 7 (motion rules).
 - Phone audit (390 and 360 wide, both brands, all stages): no horizontal overflow, path nav tucks into a "Your path" strip that opens a bottom sheet, no console errors. Touch targets enlarged: suggestion chips, remove-debt buttons, header phone link. Spec: add the 44px minimum touch-target rule to section 17.
+- Liv intro bubble: last sentence changed from "I won't ask you the same things twice." to "Let's see what we can do to help." Spec: none (copy only).
