@@ -477,6 +477,7 @@ step('start', async () => {
 ### 10.4 Stage 4: Your budget
 
 **Step 10. Budget (`budget`)**
+- The assistant opens with a short **why** (required): the budget is asked so the plan fits what the person can really afford; an unaffordable deposit is the most common reason people don't finish; estimates are fine and editable later. Do not remove or shorten this to a bare instruction.
 - One card, one screen: employment status (select), take-home pay per month, other income, housing, transportation, food, utilities, other living expenses, other debt payments (not in this program).
 - A **running total** at the bottom updates live: income − living = "left each month." Monthly amounts only (no month/year duplicate fields).
 - Validation: numeric, ≥ 0, formatted with $ and thousands separators; empty = 0 for optional rows.
