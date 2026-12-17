@@ -119,7 +119,25 @@ function scrollToEl(el, frac) {
   const top = Math.max(0, el.getBoundingClientRect().top - stream.getBoundingClientRect().top + stream.scrollTop - stream.clientHeight * (frac == null ? 0.14 : frac));
   stream.scrollTo({ top, behavior: smooth() });
 }
-const follow = () => { const last = tail.previousElementSibling; if (last) scrollToEl(last, 0.18); };
+/* follow(): keep the newest element at a fixed spot while things above/below it animate (card collapse, font shrink,
+   fade-ins). The target is re-measured every frame for ~1.2s, so there is no late correction when layout settles. */
+let fUntil = 0, fRun = false;
+const stopFollow = () => { fUntil = 0; };
+['wheel', 'touchstart', 'keydown'].forEach((ev) => stream.addEventListener(ev, stopFollow, { passive: true }));
+function follow() {
+  fUntil = performance.now() + 1200;
+  if (fRun) return; fRun = true;
+  const step = () => {
+    const last = tail.previousElementSibling;
+    if (last && performance.now() < fUntil) {
+      const top = Math.max(0, last.getBoundingClientRect().top - stream.getBoundingClientRect().top + stream.scrollTop - stream.clientHeight * 0.18);
+      const d = top - stream.scrollTop;
+      stream.scrollTop = reduced() || Math.abs(d) < 1 ? top : stream.scrollTop + d * 0.16;
+      requestAnimationFrame(step);
+    } else fRun = false;
+  };
+  requestAnimationFrame(step);
+}
 
 /* ---------- conversation primitives ---------- */
 const turnEl = (cls) => { const t = h('section', { class: 'turn ' + (cls || '') }); stream.insertBefore(t, tail); return t; };
@@ -193,7 +211,7 @@ async function ask(spec) {
     else { const a = h('div', { class: 'ans' }, h('div', { class: 'bubble' }, text)); t.append(a); requestAnimationFrame(() => a.classList.add('in')); }
   } else if (S.liv) { /* silent card */ }
   await sleep(reduced() ? 0 : 350);
-  setTimeout(() => card.remove(), 500);
+  setTimeout(() => card.remove(), 480);
   return result;
 }
 /* auto-play: fills a card the way a person would, then presses its button */
