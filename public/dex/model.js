@@ -1,0 +1,42 @@
+/* The numbers behind the estimate and offer. Pure functions, no DOM. All figures are illustrative.
+   Calibrated so a $38,800 balance gives about $1,003/mo in minimums, 48 months at about $644/mo, and $30,912 total. */
+export const money = (n) => '$' + Math.round(Number(n) || 0).toLocaleString('en-US');
+export const num = (s) => Number(String(s == null ? '' : s).replace(/[^0-9.]/g, '')) || 0;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+export const SETTLE_RATE = 30912 / 38800; // total program cost as a share of enrolled debt, fees included
+
+/* What happens if you only pay minimums: payments shrink as the balance falls; capped at 40 years. */
+export function minPath(debt) {
+  const apr = 0.19 / 12;
+  let bal = debt, months = 0, paid = 0;
+  const first = Math.round(debt * (0.01 + apr));
+  while (bal > 1 && months < 480) {
+    const interest = bal * apr;
+    const pay = Math.min(bal + interest, Math.max(35, interest + bal * 0.01));
+    bal -= pay - interest; paid += pay; months++;
+  }
+  return { monthly: first, years: Math.min(40, Math.round(months / 12)), capped: months >= 480, total: Math.round(paid) };
+}
+
+export const recTerm = (debt) => clamp(Math.round(debt / 808), 24, 48);
+export function program(debt, term) {
+  const t = term || recTerm(debt);
+  const total = Math.round(debt * SETTLE_RATE);
+  return { term: t, total, monthly: Math.round(total / t), savings: Math.max(0, debt - total) };
+}
+export function termOptions(debt) {
+  const r = recTerm(debt);
+  return [...new Set([Math.max(24, r - 12), Math.max(24, r - 6), r])].sort((a, b) => a - b);
+}
+/* A first look before anything is verified: a range, not a promise. */
+export function ballpark(debt) {
+  const r = recTerm(debt), p = program(debt, r);
+  const lo = Math.max(24, r - 12), hi = 48;
+  return { months: [lo, hi], monthly: [Math.round(p.total / hi), Math.round(p.total / lo)], total: p.total };
+}
+export function budget(b) {
+  const income = num(b.income) + num(b.other);
+  const living = num(b.housing) + num(b.transport) + num(b.food) + num(b.utilities) + num(b.misc) + num(b.otherdebt);
+  return { income, living, left: income - living };
+}
