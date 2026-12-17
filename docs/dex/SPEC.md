@@ -434,7 +434,7 @@ step('start', async () => {
 - API: `POST /eligibility` → `[DB-02]`. If unavailable → stop card "We can't enroll people in {state} online right now," with a person and an alternative `[LEGAL-02]` (confirm wording and states with compliance).
 
 **Step 3. Contact (`contact`)**
-- Question: "Who should we show your estimate to?" Sub: "Checking your options will not affect your credit score."
+- Question: "Your basic info" (neutral title: the step collects contact details and consents, not just who sees the estimate). Sub: "Checking your options will not affect your credit score."
 - Fields: first name, last name, mobile phone (formatted), email.
 - Two **unchecked, optional** checkboxes with full legal text beside them: SMS consent, calls consent (autodialer/prerecorded voice). Text: "Consent is not a condition for purchase." Stored in `consent` with `text_shown` `[DB-03]`.
 - Same step states plainly, in a short card: **no upfront fees** and **credit impact** (see 10.5 wording).
