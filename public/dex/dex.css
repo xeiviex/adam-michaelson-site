@@ -57,7 +57,7 @@ button, input, select, textarea { font-family: inherit; }
 
 /* the conversation */
 .turn { margin: 0 auto 38px; }
-.stream > .turn:first-of-type { margin-top: 110px; }
+.stream > .turn:first-of-type, .stream > .msg:first-child { margin-top: 110px; }
 .q .qt { font-size: 24px; line-height: 1.3; font-weight: 600; letter-spacing: -.01em; transition: font-size .5s, color .5s; }
 .qt.typing::after { content: ''; display: inline-block; width: 2px; height: 1em; margin-left: 3px; background: var(--ind); vertical-align: -3px; animation: blink 1s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }

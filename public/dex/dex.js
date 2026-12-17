@@ -128,7 +128,9 @@ function follow() {
   fUntil = performance.now() + 1200;
   if (fRun) return; fRun = true;
   const step = () => {
-    const last = tail.previousElementSibling;
+    let last = tail.previousElementSibling;
+    /* a card that follows the assistant's message: keep the message in view too */
+    if (last && last.classList.contains('turn') && last.previousElementSibling && last.previousElementSibling.classList.contains('msg')) last = last.previousElementSibling;
     if (last && performance.now() < fUntil) {
       const top = Math.max(0, last.getBoundingClientRect().top - stream.getBoundingClientRect().top + stream.scrollTop - stream.clientHeight * 0.18);
       const d = top - stream.scrollTop;
@@ -478,7 +480,7 @@ step('debts', async () => {
 step('budget', async () => {
   S.liv = true;
   const v = await ask({
-    q: 'Let’s look at your monthly budget. Estimates are fine, and you can change them later.',
+    q: ['Let’s look at your monthly budget.', 'I ask so your plan fits what you can really afford each month. A deposit you can’t keep up with is the most common reason people don’t finish, so we size yours to what’s left after your living costs.', 'Estimates are fine, and you can change them later.'],
     summary: (v) => 'Take-home ' + money(M.num(v.income) + M.num(v.other)) + ' · expenses ' + money(M.budget(v).living),
     build: () => {
       const defs = { employ: null };
