@@ -443,6 +443,8 @@ step('start', async () => {
 
 **Step 4. First look (`first`)**
 - Card: "Here's a first look": estimated monthly deposit **range**, program length **range**, total estimate. Under it the short estimate disclosure (section 15). A sentence says it is refined after the credit check.
+- **"This is a plan, not a loan" (required):** one or two positive lines directly under the figures: "Instead of borrowing more, we negotiate with your creditors to settle for less than you owe, and you make one monthly deposit sized to your budget." Rationale: leads who expect a loan are the top retention problem; saying it at the moment of good news, before any credit pull, lets loan-seekers self-select out early. Wording needs compliance review `[LEGAL-07]`.
+- **"I was hoping for a loan" link** under the button: opens "Talk to a person" with a loan-specific note (a specialist explains whether a loan or a debt relief plan fits better and can route to lending `[INT-11]`). Never a dead end.
 - Source: `firstLook` from `[INT-09]` (placeholder logic in section 11).
 - Button: "Check my credit" is NOT here; this card only continues to Stage 2.
 
@@ -504,6 +506,7 @@ step('start', async () => {
 
 **Step 13. What to expect (`expect`)**
 - Plain-language cards, in this order: how it works (one monthly deposit into your own account; we negotiate; you approve every settlement; debts resolved one by one), **credit impact** (settling for less than owed will likely lower your score for a while), **risks** (creditors may continue collection or sue; not all clients complete the program, often because they can't keep up deposits; tax implications may apply), **no upfront fees** (fee only after a settlement you approved).
+- The acknowledgement text opens with "I understand this is a debt relief plan, not a loan."
 - Required acknowledgement checkbox: "I have read and understand this." Stored `consent.kind = 'risk_ack'` `[DB-03]`. Cannot continue without it.
 
 ### 10.6 Stage 6: Enroll
@@ -596,7 +599,7 @@ Rules: the offer **must** carry `pricingVersion`; the snapshot shown is stored `
 
 **Role:** answer questions about cost, timing, credit impact, what happens if payments stop, where money sits, eligibility and privacy, in context, without blocking the step. Not a decision-maker: it never approves, quotes outside the offer, or gives legal, tax or financial advice.
 
-**UI:** the dock is always present: "Ask a question…" field, 3 to 5 suggestion chips (What does it cost? How long will it take? How will this affect my credit? What if I can't keep up? Where does my money sit?), "Talk to a person," and under it the line "AI can make mistakes. Check important info." Answers appear as bot bubbles with a "Back to your step" link. From stage 3, the assistant also asks the step questions in bubbles ("Liv mode").
+**UI:** the dock is always present: "Ask a question…" field, 3 to 5 suggestion chips (Is this a loan? What does it cost? How long will it take? How will this affect my credit? What if I can't keep up? Where does my money sit?), "Talk to a person," and under it the line "AI can make mistakes. Check important info." Answers appear as bot bubbles with a "Back to your step" link. From stage 3, the assistant also asks the step questions in bubbles ("Liv mode").
 
 **Prototype behavior (reference):** a keyword-matched knowledge base (`KB`) returns canned answers using brand and offer values.
 
