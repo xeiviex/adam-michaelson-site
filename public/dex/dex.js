@@ -456,6 +456,19 @@ step('debts', async () => {
 step('debts', async () => {
   S.liv = true;
   await livSay([`Hi ${esc(firstName())}, I'm ${B.assistant}, and I'll be your guide from here. I have your file and everything you've shared so far.`, `You're looking at about <b>${money(debtTotal())}</b> across <b>${(D().debts || FOUND).length} accounts</b>. I won't ask you the same things twice.`]);
+  /* the moment the debts are confirmed: say plainly what a debt relief plan is, and how it compares */
+  { const mp0 = M.minPath(debtTotal());
+    await livSay([`Good news: based on what you've shared, these debts look like a fit for a debt relief plan. Final approval comes later, after one more identity check.`,
+      `Here is what that means. Instead of paying every creditor every month, you make <b>one monthly deposit</b> into an account you own. Our team negotiates with your creditors to settle each debt for <b>significantly less than the full balance</b>, and you approve every settlement before it is paid. The aim is to resolve what you owe for less, and sooner, than you would on your own.`]);
+    await ask({
+      summary: () => 'Got it',
+      build: () => ({ nodes: [h('div', { class: 'flabel' }, 'How a debt relief plan compares'), h('div', { class: 'expect' },
+        ex('debt', 'Paying minimums only', `About ${money(mp0.monthly)} a month for roughly ${mp0.years}${mp0.capped ? '+' : ''} years, and most of it goes to interest. You end up paying the full balance and more.`),
+        ex('card', 'A consolidation loan', 'Needs credit strong enough to qualify, and you still owe the full balance, plus interest on the new loan.'),
+        ex('check', `The ${B.name} plan`, 'One monthly deposit sized to your budget, with debts negotiated down. No upfront fees: we are paid only after a settlement you have approved.')),
+        h('div', { class: 'soft' }, 'Debt relief is not right for everyone. Settling will likely lower your credit score for a while, and results are not guaranteed. We will show your numbers before you decide anything.')],
+        btn: 'Got it, continue', get: () => ({}), sample: async () => { await sleep(reduced() ? 0 : 1200); } }),
+    }); }
   const v = await ask({
     q: 'What would you most like this to do for you?',
     summary: (v) => v.goal,

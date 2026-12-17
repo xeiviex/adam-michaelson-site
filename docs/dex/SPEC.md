@@ -470,6 +470,11 @@ step('start', async () => {
 - Question: "Is there a spouse or family member whose debts you'd like to include?" Choices: "Add someone" / "No thanks".
 - If added: first name, last name, DOB, and the **co-applicant authorization** text (`coappAuth`), consent stored `[DB-03]`. Second soft pull `[INT-02]`; debts merge into the table with a "joint/other applicant" tag.
 
+**Step 8b. Plan explainer (inside the `goal` sub-step, before the goal question)**
+- This is the first moment the debts are confirmed and the person is "pre-qualified" (state allowed, eligible unsecured debt at or above the minimum). **Never say "qualified" or "approved"**: final approval happens at underwriting (step 14). Say the debts "look like a fit" and that final approval comes after one more identity check `[LEGAL-07]`.
+- Liv explains in two short messages, then a "How a debt relief plan compares" card with three rows (paying minimums only, using the minimum-payment figures from the engine; a consolidation loan; the brand's plan) and a neutral caution line: not right for everyone, credit score will likely drop, results not guaranteed. Button "Got it, continue".
+- Required framing: one monthly deposit into an account the person owns; negotiated settlements for significantly less than the full balance; the person approves every settlement; no upfront fees. All comparative statements must be reviewed by compliance `[LEGAL-07]` (no guarantees, no claims about bankruptcy or other products beyond neutral facts).
+
 **Step 9. Goal (`goal`)**
 - Question: "What would you most like to do once you're debt-free?" Chips: Buy a home, Save for retirement, Pay for school, Start a business, Just breathe easier, Something else (free text). Stored `[DB-05]`. **No hardship questions.**
 - From here the assistant speaks in chat bubbles (Liv mode). It uses the goal in later copy.
@@ -679,6 +684,7 @@ Build each as an **interface + mock**. Vendor names are examples of the class of
 | LEGAL-03 | Thin-file / no-hit policy | credit result | | |
 | LEGAL-04 | Decline reasons that may be shown | underwriting | | |
 | LEGAL-05 | Assistant FAQ and prompt review | assistant | | |
+| LEGAL-07 | Pre-qualification wording and plan-comparison claims | plan explainer | | Compliance review |
 | OPS-01 | Post-enrollment next steps and SLAs | welcome | | |
 | OPS-02 | Agent-assisted completion | hand-off | | |
 
