@@ -328,9 +328,11 @@ step('start', async () => {
       nodes: [h('div', { class: 'fig main' }, h('div', { class: 'k' }, 'Estimated monthly deposit'), h('div', { class: 'v hl' }, money(bp.monthly[0]) + ' to ' + money(bp.monthly[1]), h('small', null, ' /month'))),
         h('div', { class: 'figrows' }, h('div', { class: 'frow' }, h('span', null, 'Estimated time to be debt free'), h('b', null, bp.months[0] + ' to ' + bp.months[1] + ' months')),
           h('div', { class: 'frow' }, h('span', null, 'Estimated total, fees included'), h('b', null, 'about ' + money(bp.total)))),
+        h('div', { class: 'soft' }, h('b', null, 'This is a plan, not a loan. '), 'Instead of borrowing more, we negotiate with your creditors to settle for less than you owe, and you make one monthly deposit sized to your budget.'),
         h('div', { class: 'mint' }, h('b', null, 'What this means for your credit. '), 'Checking your options is a soft check and will not affect your score. Settling debts for less than you owe will likely lower your credit score for a while, and creditors may contact you or take collection action during the program. We will go through this before you decide anything.'),
         h('p', { class: 'legal' }, L.estimate[1])],
       btn: 'Continue to refine my estimate', get: () => ({}), sample: async () => {},
+      secondary: h('div', { style: { textAlign: 'center', marginTop: '12px' } }, h('button', { class: 'lnk', type: 'button', onclick: () => openHuman({ loan: true }) }, 'I was hoping for a loan')),
     }),
   });
   subDone('first');
@@ -570,7 +572,7 @@ step('program', async () => {
           ex('check', 'You approve every settlement', 'Each offer comes to you for sign-off before any money moves.'),
           ex('info', 'What this does to your credit', 'Settling for less than you owe will likely lower your credit score, and creditors may contact you, report late payments or sue while you save. Settled accounts are resolved in full, including fees and interest.'),
           ex('shield', 'Not everyone finishes', `Programs take about ${o.term} months. Not all clients complete theirs, often because they cannot keep up deposits. Results are not guaranteed.`)),
-        h('label', { class: 'check' }, ack, h('span', null, `I have read and understand how the program works, including the effect on my credit and that results are not guaranteed. I understand I will review all program materials before I enroll.`))],
+        h('label', { class: 'check' }, ack, h('span', null, `I understand this is a debt relief plan, not a loan. I have read and understand how the program works, including the effect on my credit and that results are not guaranteed. I understand I will review all program materials before I enroll.`))],
         btn: 'Enroll in this program', get: () => (ack.checked ? {} : null), sample: async () => { await sleep(reduced() ? 0 : 1200); ack.checked = true; await sleep(reduced() ? 0 : 400); },
         secondary: h('div', { style: { textAlign: 'center', marginTop: '12px' } }, h('button', { class: 'lnk', type: 'button', onclick: openHuman }, 'I have questions. Talk to a person')) };
     },
@@ -701,7 +703,7 @@ const KB = [
   [/loan|consolidat/i, () => `${B.name} is not a loan. A loan swaps one debt for another. Debt relief aims to settle what you owe for less than the full balance. If a loan would fit you better, a specialist can talk that through with you.`],
   [/person|human|agent|speak|call|consultant|specialist|talk/i, () => `Of course. You can talk to a person any time with the button below, or call ${B.dc.phone}. Your progress here will not be lost.`],
 ];
-const SUGG = ['What does it cost?', 'How long will it take?', 'How will this affect my credit?', 'What if I can’t keep up?', 'Where does my money sit?'];
+const SUGG = ['Is this a loan?', 'What does it cost?', 'How long will it take?', 'How will this affect my credit?', 'What if I can’t keep up?', 'Where does my money sit?'];
 const sugg = $('#sugg');
 SUGG.forEach((s) => sugg.append(h('button', { type: 'button', onclick: () => ask2(s) }, s)));
 async function ask2(text) {
@@ -716,9 +718,9 @@ async function ask2(text) {
 $('#askForm').addEventListener('submit', (e) => { e.preventDefault(); S.auto = false; syncDev(); ask2($('#askInput').value); });
 
 /* ---------- talk to a person (never a dead end) ---------- */
-function openHuman() {
-  const d = B.dc;
-  $('#humanBox').innerHTML = `<h3>Talk to a person</h3><p class="sub in" style="margin:0 0 4px">A specialist can pick up right where you left off. Your progress stays saved.</p>
+function openHuman(opts) {
+  const d = B.dc; const loan = opts && opts.loan === true;
+  $('#humanBox').innerHTML = `<h3>Talk to a person</h3><p class="sub in" style="margin:0 0 4px">${loan ? `Hoping for a loan? A specialist can explain your options, including whether a loan or a debt relief plan fits you better, and can point you to lending if that is the better fit. Nothing is decided on this call.` : `A specialist can pick up right where you left off. Your progress stays saved.`}</p>
     <a class="btn tel-big" href="tel:${d.href}">Call ${d.phone}</a>
     ${d.hours ? '<b style="font-size:14px">Hours of operation</b>' + d.hours.map(([a, b]) => `<div class="hr"><span>${a}</span><b>${b}</b></div>`).join('') : ''}
     <button class="btn line" type="button" id="humanClose" style="margin-top:16px">Back to my enrollment</button>`;
