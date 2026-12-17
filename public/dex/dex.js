@@ -20,7 +20,7 @@ const STAGES = [
   { id: 'verify', label: 'Verify you', goal: 'Confirm who you are', subs: [['about', 'About you'], ['id', 'Identity check']] },
   { id: 'debts', label: 'Your debts', goal: 'Review what we found', subs: [['review', 'Review your debts'], ['coapp', 'Add someone (optional)'], ['goal', 'Your goal']] },
   { id: 'budget', label: 'Your budget', goal: 'See what fits', subs: [['budget', 'Income and expenses'], ['bsum', 'Budget summary']] },
-  { id: 'program', label: 'Your program', goal: 'Review your personalized offer', subs: [['offer', 'Your offer'], ['expect', 'What to expect']] },
+  { id: 'program', label: 'Your program', goal: 'Review your personalized plan', subs: [['offer', 'Your plan'], ['expect', 'What to expect']] },
   { id: 'enroll', label: 'Enroll', goal: 'Confirm, sign and fund', subs: [['ssn', 'Confirm identity'], ['sign', 'Agreement'], ['bank', 'Bank and first deposit'], ['welcome', 'Welcome']] },
 ];
 const SAMPLE = {
