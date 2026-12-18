@@ -635,7 +635,10 @@ step('enroll', async () => {
         sec('Program terms', `You agree to deposit ${money(o.monthly)} each month into your dedicated account for about ${o.term} months. We negotiate with your enrolled creditors and bring you each settlement offer for approval before any payment is made. Timing and amounts depend on your creditors.`),
         sec('Fees', 'Our fee is charged only when a debt is settled and you have approved the settlement. The estimated total you saw includes fees. Fees may vary by state.'),
         sec('Your dedicated account', 'An FDIC-insured account in your name that you control and can monitor at any time. Deposits are drawn from your bank account on the dates you choose.'),
-        sec('Risks', L.footer[0].split('. ').filter((s) => /creditworthiness|not available|guarantee|not all/i.test(s)).join('. ') + '.'),
+        sec('Risks', h('div', null, ...[
+          `This only works if you can make your monthly deposit of ${money(o.monthly)} for the whole program. If deposits get hard to keep up, tell us early so we can help. Not everyone finishes, and that is the most common reason.`,
+          `We cannot guarantee that your creditors will settle, or for what amount or how fast. Our service is not available in every state, and in some states your program is run through a law firm.`,
+          `Settling debts will likely lower your credit score for a while. Creditors may still contact you, and some may take legal action while you save. Late fees and interest can keep adding to your enrolled accounts until they are settled.`].map((t) => h('p', null, t)))),
         h('label', { class: 'check' }, c[0], h('span', null, 'I have read and understand the program agreement and all program materials.')),
         h('label', { class: 'check' }, c[1], h('span', null, 'I consent to sign electronically and to receive documents electronically (E-Sign Consent).')),
         h('label', { class: 'check' }, c[2], h('span', null, `I authorize ${B.name} to open a dedicated account for me and to set up the monthly deposits I choose next.`)),
@@ -650,19 +653,21 @@ step('enroll', async () => {
 });
 step('enroll', async () => {
   S.liv = true; const o = D().offer;
-  await livSay(['Signed. Now connect the bank account your deposits will come from, and pick your first deposit date.']);
-  const dates = []; const d0 = new Date(); d0.setDate(d0.getDate() + 5); while (dates.length < 4) { d0.setDate(d0.getDate() + 1); if (d0.getDay() > 0 && d0.getDay() < 6) dates.push(new Date(d0)); }
+  await livSay(['Nice! Almost there. Now connect the bank account your deposits will come from, and pick your first deposit date.']);
+  const dates = []; const d0 = new Date(); d0.setDate(d0.getDate() + 5); while (dates.length < 4) { d0.setDate(d0.getDate() + 1); if (d0.getDay() > 0 && d0.getDay() < 6 && !bankHoliday(d0)) dates.push(new Date(d0)); }
   const fmt = (d) => d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
   const v = await ask({
     summary: (v) => v.bank + ' · first deposit ' + v.date,
     build: () => {
-      const banks = ['Chase', 'Bank of America', 'Wells Fargo', 'US Bank', 'Another bank']; let bank = null, date = null;
-      const bb = banks.map((b) => h('button', { type: 'button', class: 'chip', onclick: (e) => { bank = b; bb.forEach((x) => x.classList.remove('on')); e.currentTarget.classList.add('on'); } }, b));
+      let bank = null, date = null;
+      const linkBox = h('div', { class: 'linked', hidden: true });
+      const connectBtn = h('button', { type: 'button', class: 'btn ghost', id: 'plaidBtn', onclick: async () => { const r = await plaidLink(); if (r) { bank = r; linkBox.hidden = false; connectBtn.hidden = true; linkBox.replaceChildren(h('span', { class: 'ico', html: icon('check', 18) }), h('span', { class: 'lk' }, h('b', null, r), h('small', null, 'Connected with Plaid')), h('button', { type: 'button', class: 'lnk', onclick: () => { bank = null; linkBox.hidden = true; connectBtn.hidden = false; connectBtn.click(); } }, 'Change')); card_sync(); } } }, h('span', { class: 'ico', html: icon('lock', 16) }), 'Connect your bank');
+      const card_sync = () => { const c = connectBtn.closest('.card'); if (c && c._sync) c._sync(); };
       const db = dates.map((d) => h('button', { type: 'button', class: 'opt', onclick: (e) => { date = fmt(d); db.forEach((x) => x.classList.remove('on')); e.currentTarget.classList.add('on'); } }, fmt(d)));
-      return { nodes: [h('div', null, h('div', { class: 'flabel' }, 'Your bank'), h('div', { class: 'chips' }, bb)), h('div', null, h('div', { class: 'flabel' }, 'First deposit date'), h('div', { class: 'choice' }, db)),
-        h('div', { class: 'mint secure' }, h('span', { class: 'ico', html: icon('lock', 18) }), `In this prototype no real bank connection is made. A live version would link securely and confirm your account automatically. Your deposit: ${money(o.monthly)} a month.`)],
+      return { nodes: [h('div', null, h('div', { class: 'flabel' }, 'Your bank'), connectBtn, linkBox), h('div', null, h('div', { class: 'flabel' }, 'First deposit date'), h('div', { class: 'choice' }, db), h('div', { class: 'hint' }, 'Weekends and bank holidays are skipped.')),
+        h('div', { class: 'mint secure' }, h('span', { class: 'ico', html: icon('lock', 18) }), `Your bank connection is secured by Plaid, so we never see or store your bank login. (In this prototype no real connection is made.) Your deposit: ${money(o.monthly)} a month.`)],
         btn: 'Confirm deposit plan', ready: () => !!(bank && date), get: () => (bank && date ? { bank, date } : null),
-        sample: async () => { await sleep(reduced() ? 0 : 500); bb[0].click(); await sleep(reduced() ? 0 : 500); db[0].click(); } };
+        sample: async () => { await sleep(reduced() ? 0 : 500); connectBtn.click(); await plaidAuto(); await sleep(reduced() ? 0 : 500); db[0].click(); } };
     },
   });
   if (!v) return; D().plan = v; subDone('bank');
@@ -672,15 +677,68 @@ step('enroll', async () => {
   subDone('welcome'); S.stageDone.push('enroll'); S.stage = STAGES.length; renderRoad();
   confetti();
   banner("You're enrolled");
-  await livSay([`Welcome, ${esc(firstName())}. You're enrolled in ${esc(B.name)}'s debt relief program.`, `Your first deposit of <b>${money(o.monthly)}</b> is scheduled for <b>${esc(p.date)}</b>. Between now and then we will set up your dashboard and introduce you to your team. Keep paying essentials, and tell us right away if you receive any legal papers.`]);
+  await livSay([`Welcome, ${esc(firstName())}. You're enrolled in ${esc(B.name)}'s debt relief program.`, `Your first deposit of <b>${money(o.monthly)}</b> is scheduled for <b>${esc(p.date)}</b>. Between now and then we will set up your dashboard and introduce you to your team. Tell us right away if you receive any legal papers.`]);
   const t = turnEl('');
   const hours = B.dc.hours ? h('div', { style: { marginTop: '8px' } }, B.dc.hours.map(([d, hrs]) => h('div', { class: 'hr', style: { display: 'flex', justifyContent: 'space-between', fontSize: '13.5px', color: 'var(--mut)', padding: '2px 0' } }, d, h('b', { style: { color: 'var(--ink)' } }, hrs)))) : null;
   t.append(h('div', { class: 'card in' }, h('div', { class: 'sec-title' }, 'What happens next'),
-    h('div', { class: 'expect', style: { marginTop: '14px' } }, ex('check', 'Today', 'Your agreement is signed and your account is being opened.'), ex('chat', 'Within a day', 'A specialist reaches out to welcome you and answer anything on your mind.'), ex('card', p.date, `Your first deposit of ${money(o.monthly)}.`), ex('star', 'Then', `Settlements begin, each one sent to you to approve before any money moves.`)),
+    h('div', { class: 'tl', style: { marginTop: '18px' } }, ...[['check', 'Today', 'Your agreement is signed and your account is being opened.'], ['chat', 'Within a day', 'A specialist reaches out to welcome you and answer anything on your mind.'], ['card', p.date, `Your first deposit of ${money(o.monthly)}.`], ['star', 'Then', 'Settlements begin, each one sent to you to approve before any money moves.'], ['sparkle', `About ${o.term} months`, 'Your enrolled debts are resolved and you are on your way to debt free. Timing depends on your creditors.']].map(([ic, t, d], i) => h('div', { class: 'tl-i' + (i === 0 ? ' now' : ''), style: { '--d': (i * 0.35) + 's' } }, h('span', { class: 'tl-dot' }, h('span', { class: 'ico', html: icon(ic, 15, 2) })), h('div', { class: 'tl-b' }, h('b', null, t), h('span', null, d))))),
+    h('button', { type: 'button', class: 'btn cta-big', id: 'dashBtn', onclick: dashHandoff }, 'Go to your dashboard', h('span', { class: 'ico', html: icon('up', 20, 2.4) })),
     h('div', { class: 'soft', style: { marginTop: '16px' } }, h('b', null, 'Questions? '), `Call ${B.dc.phone}.`, hours)));
   const foot = h('div', { class: 'foot' }, h('div', { class: 'legal' }, L.footer.map((x) => h('p', null, x)))); t.append(foot);
   follow();
 });
+
+/* ---------- bank holidays and the Plaid-style link (mock) ---------- */
+function bankHoliday(d) {
+  const y = d.getFullYear(), nth = (m, wd, n) => { const f = new Date(y, m, 1); return new Date(y, m, 1 + ((wd - f.getDay() + 7) % 7) + (n - 1) * 7); };
+  const last = (m, wd) => { const l = new Date(y, m + 1, 0); return new Date(y, m, l.getDate() - ((l.getDay() - wd + 7) % 7)); };
+  const obs = (m, day) => { const x = new Date(y, m, day); if (x.getDay() === 6) x.setDate(day - 1); if (x.getDay() === 0) x.setDate(day + 1); return x; };
+  const hs = [obs(0, 1), nth(0, 1, 3), nth(1, 1, 3), last(4, 1), obs(5, 19), obs(6, 4), nth(8, 1, 1), nth(9, 1, 2), obs(10, 11), nth(10, 4, 4), obs(11, 25)];
+  if (new Date(y + 1, 0, 1).getDay() === 6 && d.getMonth() === 11 && d.getDate() === 31) return true;
+  return hs.some((x) => x.getMonth() === d.getMonth() && x.getDate() === d.getDate());
+}
+const PL_BANKS = ['Chase', 'Bank of America', 'Wells Fargo', 'US Bank', 'Capital One', 'Citi', 'PNC', 'Truist'];
+let plRoot = null;
+function plaidLink() {
+  return new Promise((resolve) => {
+    let bank = null, acct = null;
+    const box = h('div', { class: 'pl-box', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Connect your bank' });
+    plRoot = h('div', { class: 'pl' }, box); document.body.append(plRoot); document.body.classList.add('modal-open');
+    const close = (r) => { plRoot.remove(); plRoot = null; document.body.classList.remove('modal-open'); resolve(r); };
+    const head = (t, sub) => [h('div', { class: 'pl-top' }, h('span', { class: 'pl-sec' }, h('span', { class: 'ico', html: icon('lock', 14) }), 'Secured by Plaid'), h('button', { type: 'button', class: 'pl-x', 'aria-label': 'Close', onclick: () => close(null) }, '×')), h('h3', null, t), sub ? h('p', { class: 'pl-sub' }, sub) : null];
+    const pick = () => {
+      const q = h('input', { class: 'inp', placeholder: 'Search for your bank', 'aria-label': 'Search banks' });
+      const list = h('div', { class: 'pl-list' });
+      const draw = () => list.replaceChildren(...PL_BANKS.filter((b) => b.toLowerCase().includes(q.value.toLowerCase())).map((b) => h('button', { type: 'button', class: 'pl-row', 'data-bank': b, onclick: () => { bank = b; login(); } }, h('span', { class: 'pl-logo' }, b[0]), b)));
+      q.addEventListener('input', draw); draw();
+      box.replaceChildren(...head('Select your bank', 'Plaid lets you connect your account without sharing your login with us.'), q, list);
+    };
+    const login = () => {
+      const u = h('input', { class: 'inp', id: 'pl_u', placeholder: 'Username', autocomplete: 'off' }), pw = h('input', { class: 'inp', id: 'pl_p', type: 'password', placeholder: 'Password', autocomplete: 'off' });
+      box.replaceChildren(...head('Sign in to ' + bank, 'Your credentials go straight to your bank. Nothing is shared with us.'), u, pw, h('button', { type: 'button', class: 'btn', id: 'pl_go', onclick: () => { box.replaceChildren(...head('Connecting…'), h('div', { class: 'pl-spin' })); setTimeout(accounts, reduced() ? 0 : 1100); } }, 'Sign in'), h('button', { type: 'button', class: 'lnk', onclick: pick }, 'Choose a different bank'));
+    };
+    const accounts = () => {
+      const opts = [['Checking', '4821'], ['Savings', '9037']].map(([n, l]) => h('button', { type: 'button', class: 'opt', 'data-acct': n, onclick: (e) => { acct = n + ' ••' + l; [...e.currentTarget.parentNode.children].forEach((x) => x.classList.remove('on')); e.currentTarget.classList.add('on'); } }, h('span', null, bank + ' ' + n, h('small', { class: 'pl-l' }, ' ••' + l))));
+      box.replaceChildren(...head('Choose an account', 'This is where your monthly deposits will come from.'), h('div', { class: 'choice' }, opts), h('button', { type: 'button', class: 'btn', id: 'pl_ok', onclick: () => { if (!acct) { opts.forEach((x) => x.classList.add('shake')); setTimeout(() => opts.forEach((x) => x.classList.remove('shake')), 500); return; } box.replaceChildren(...head('Connected'), h('div', { class: 'pl-done' }, h('span', { class: 'ico', html: icon('check', 30) })), h('p', { class: 'pl-sub' }, bank + ' ' + acct + ' is linked.')); setTimeout(() => close(bank + ' ' + acct), reduced() ? 0 : 900); } }, 'Continue'));
+    };
+    pick();
+  });
+}
+async function plaidAuto() {
+  const w = async (sel) => { for (let i = 0; i < 40 && !$(sel); i++) await sleep(100); return $(sel); };
+  const T = reduced() ? 0 : 600;
+  await sleep(T); (await w('.pl-row[data-bank]'))?.click();
+  await sleep(T); const u = await w('#pl_u'), pw = $('#pl_p');
+  if (u) { for (const ch of 'adam.demo') { u.value += ch; await sleep(reduced() ? 0 : 45); } for (const ch of '••••••••') { pw.value += ch; await sleep(reduced() ? 0 : 30); } }
+  await sleep(T); $('#pl_go')?.click();
+  const first = await w('.opt[data-acct]'); await sleep(T); first?.click(); await sleep(T); $('#pl_ok')?.click();
+  for (let i = 0; i < 40 && plRoot; i++) await sleep(100);
+}
+
+function dashHandoff() {
+  const box = h('div', { class: 'pl-box', role: 'dialog', 'aria-modal': 'true' }, h('h3', null, 'Handing off to your dashboard'), h('p', { class: 'pl-sub' }, 'In the live product this opens your personal dashboard, where you track deposits, see settlement offers and message your specialist. This prototype ends here.'), h('button', { type: 'button', class: 'btn', onclick: () => { r.remove(); document.body.classList.remove('modal-open'); } }, 'Close'));
+  const r = h('div', { class: 'pl' }, box); document.body.append(r); document.body.classList.add('modal-open');
+}
 
 /* ---------- running the flow ---------- */
 async function run(from) {
