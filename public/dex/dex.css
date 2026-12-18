@@ -375,3 +375,4 @@ button:active:not(:disabled), .chip:active, .opt:active { transform: scale(.97);
 @media (prefers-reduced-motion: reduce) { .tl-i { animation: none; opacity: 1; transform: none; } }
 .btn.cta-big { width: 100%; margin-top: 22px; min-height: 60px; font-size: 18px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
 .btn.cta-big .ico { transform: rotate(90deg); }
+.btn.is-off:focus, .btn.is-off:focus-visible, .btn.is-off:active { outline: none; box-shadow: none; }
