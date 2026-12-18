@@ -2,7 +2,7 @@
 
 **Audience:** a coding assistant (GitHub Copilot or similar) and the engineers using it.
 **Use:** paste this whole document as the prompt, or feed it section by section. Every `[INT-xx]` and `[DB-xx]` tag is a **placeholder** for an integration or database call that is not yet defined. Build each as an interface plus a mock, never as a guess at a real vendor API. The registry is in section 14.
-**Status:** v1.0, 2026-12-18. Full refresh after Adam's QA rounds (PRs #357 to #383); the day-by-day log is `docs/dex/CHANGELOG.md`. A working front-end prototype exists and is the visual and behavioral reference (section 2). Figures in it are illustrative. **Section 21 lists every integration, database and calculation call point in one place.**
+**Status:** v1.0, 2026-12-18. A working front-end prototype exists and is the visual and behavioral reference (section 2); figures in it are illustrative. **Section 20 lists every integration, database and calculation call point in one place.**
 
 ---
 
@@ -26,8 +26,9 @@
 17. Non-functional requirements
 18. Test plan and acceptance criteria
 19. Open questions
-20. Appendix: prototype-only controls
-21. Call-point map: where each step calls a service, the database, or a calculation
+20. Call-point map: where each step calls a service, the database, or a calculation
+21. Behavior and copy register (details that are easy to miss)
+22. Assets, styling and file bundle
 
 ---
 
@@ -53,7 +54,7 @@ Debt relief enrollment today is a long form with a chat window bolted on. Resear
 
 ## 2. What exists today (the reference prototype)
 
-A static, no-build front end that demonstrates the whole flow with sample data. Treat it as the **source of truth for look, copy structure and behavior**. Production must keep the same experience but replace every sample with a real service.
+A static, no-build front end that demonstrates the whole flow. Treat it as the **source of truth for look, copy structure and behavior**. Production must keep the same experience, backed by real services.
 
 | Item | Path (repository `xeiviex/adam-michaelson-site`) |
 |---|---|
@@ -64,7 +65,6 @@ A static, no-build front end that demonstrates the whole flow with sample data. 
 | Original Achieve prototype (do not modify) | `public/achieve/` |
 | QA change log | `docs/dex/CHANGELOG.md` |
 
-Prototype URL switches: `?auto=0` turns auto-play off; `?stage=verify|debts|budget|program|enroll` starts mid-flow with sample answers.
 
 **Production may use any framework** (React/TypeScript recommended) as long as the experience, copy structure, data contracts and disclosures in this document are preserved.
 
@@ -103,7 +103,6 @@ These are the rules behind every choice. When the spec is silent, decide by thes
 | C8 | **Backend API** | Session, lead, eligibility, credit, identity, debts, budget, offer, enrollment, e-sign, bank, handoff |
 | C9 | **Integration adapters** | Credit bureau, identity questions, SMS/dialer, e-sign, dedicated account, bank link, payments, LLM, CRM, analytics (all behind interfaces) |
 | C10 | **Brand configuration** | Colors, logo, phone numbers, assistant name, minimum debt, legal text |
-| C11 | **Prototype controls (dev only)** | Auto-play, jump to stage, start over. Disabled in production |
 
 ### The six stages and their steps
 
@@ -171,9 +170,9 @@ fdr:      { color: '#25408F', accent: '#D2242A', phone: '(888) 332-8180',
 
 ### 6.1 Brand routing by lead source (required)
 
-Every lead that originates from an **Achieve property or ad campaign must land in the Achieve-branded experience**, and every lead from a **Freedom Debt Relief property or ad campaign must land in the FDR-branded experience**. The brand is chosen once, at entry, from the lead source (owning property or domain, ad campaign, UTM parameters, referrer or partner id) and then stays fixed for the whole session, including emails, texts, hand-off to a person and the dashboard. A person must never see the other brand's logo, colors, phone numbers or legal text. `POST /v1/sessions` takes `leadSource` and resolves `brand` server-side from the mapping table `[DB-10]`; unattributed traffic uses a default brand that is still to be decided (open question 11). The prototype simply has two URLs (`/achieve1/`, `/fdr/`).
+Every lead that originates from an **Achieve property or ad campaign must land in the Achieve-branded experience**, and every lead from a **Freedom Debt Relief property or ad campaign must land in the FDR-branded experience**. The brand is chosen once, at entry, from the lead source (owning property or domain, ad campaign, UTM parameters, referrer or partner id) and then stays fixed for the whole session, including emails, texts, hand-off to a person and the dashboard. A person must never see the other brand's logo, colors, phone numbers or legal text. `POST /v1/sessions` takes `leadSource` and resolves `brand` server-side from the mapping table `[DB-10]`; unattributed traffic uses a default brand that is still to be decided (open question 11).
 
-> **Placeholder:** the Achieve legal text in the prototype is the FDR text with the name swapped. It is **not approved copy**. `[LEGAL-01]`: replace with Achieve-approved language before launch.
+> **Placeholder:** the Achieve legal text in the reference is the FDR text with the name swapped. It is **not approved copy**. `[LEGAL-01]`: replace with Achieve-approved language before launch.
 
 ---
 
@@ -204,7 +203,6 @@ Same system for both brands. Colors derive from two brand variables.
 **Components:** question (typed in, character by character), card (white, 14px radius, soft brand-tinted shadow), answer bubble (brand color, right-aligned, replaces the card after submit), stage banner, working animation (checklist with spinner then check), stop card (blocking message with next actions), info cards, comparison table, segmented control, slider, chips, confetti on completion (brand's two colors).
 
 **Interaction rules**
-- **Click feedback:** every tappable element shows a press (slight scale and a brand ring) and an expanding ripple from the click point, so it is always clear what was clicked. Auto-play (dev only) shows the same press for about 0.3s before it clicks. Reduced motion: no ripple, no scale.
 - **Disabled-until-ready buttons:** any button that needs something first (the what-to-expect checkbox, the three agreement checkboxes plus a typed name of at least 3 characters, a connected bank plus a deposit date, a goal pick, a state, a 9-digit SSN, identity answers) renders gray (`.btn.is-off`, no shadow, `aria-disabled=true`, no focus ring) and turns brand-colored the moment the requirement is met. Clicking it while gray still explains what is missing with an inline error.
 - **Touch targets:** at least 44px high on phones for buttons, chips, remove buttons and the header phone link (small chips may be 34px minimum with spacing).
 - **Plaid-style modal** (bank link) and **dashboard hand-off note** use one overlay pattern: centered 400px card, dimmed page, focus trapped, close button, Escape closes.
@@ -417,12 +415,12 @@ export type AssistantAsk = { req: { text: string }; res: { answer: string; sugge
 
 ### 10.0 Step engine
 
-Each step is an async function that **asks**, **waits for a valid submit**, **persists**, and returns. The engine renders the question (typed in), the card, then folds the card into an answer bubble. Auto-play (dev only) fills a card with sample data then submits.
+Each step is an async function that **asks**, **waits for a valid submit**, **persists**, and returns. The engine renders the question (typed in), the card, then folds the card into an answer bubble.
 
 ```js
 // reference: public/dex/dex.js
 async function ask(spec) {
-  // spec: { q, sub, lead, build(api) -> { nodes, get(), sample(), btn, secondary }, summary(values) }
+  // spec: { q, sub, lead, build(api) -> { nodes, get(), btn, secondary }, summary(values) }
   // 1. type the question (spec.q), fade in spec.sub
   // 2. build the card; focus first field
   // 3. wait for submit; get() returns the values or null (invalid -> shake + inline error)
@@ -509,7 +507,7 @@ step('start', async () => {
   2. **"How a debt relief plan compares"**: three rows (paying minimums only, a consolidation loan, the brand's plan) in plain words, ending with "No upfront fees: we are paid only after a settlement you have approved."
   3. A soft caution box: "Every situation is different, so we will look at yours together. Settling debts will likely lower your credit score for a while, and we cannot promise specific results. You will see your real numbers before you decide anything."
   4. Button **"Let's explore"**; the answer bubble repeats "Let's explore".
-- The loan comparison is **illustrative only**; production must source rate and term assumptions from the pricing service `[INT-09]` (never hard-coded), and every comparative claim needs compliance approval `[LEGAL-07]`. A pictorial alternate (status quo as monotony, loan as a circle, debt-free as liberation) was prototyped and rejected in favor of the bar chart.
+- The loan comparison is **illustrative only**; production must source rate and term assumptions from the pricing service `[INT-09]` (never hard-coded), and every comparative claim needs compliance approval `[LEGAL-07]`.
 
 **Step 9. Goal (`goal`)**
 - Question: "What would you most like to do once you're debt-free?" Chips: Buy a home, Save for retirement, Pay for school, Start a business, Just breathe easier, Something else (free text). Stored `[DB-05]`. **No hardship questions.**
@@ -562,7 +560,7 @@ step('start', async () => {
 
 **Step 16. Bank and first deposit (`bank`)**
 - Liv: "Nice! Almost there. Now connect the bank account your deposits will come from, and pick your first deposit date."
-- **Connect your bank with Plaid `[INT-07]`.** A "Connect your bank" button opens the provider's hosted link flow (production: Plaid Link). Prototype mock, same four screens as the real flow: *Select your bank* (searchable list) → *Sign in to {bank}* (credentials go to the bank, never to us) → *Choose an account* (checking or savings, masked number) → *Connected*. After linking the card shows "{bank} {account} ••1234, Connected with Plaid" with a Change link. **Never collect routing or account numbers in our own fields.** Production exchanges the Link `public_token` on the server for an access token, calls Auth (account and routing) and Balance (optional sufficiency check), and stores only tokens/refs `[DB-09][DB-07]`.
+- **Connect your bank with Plaid `[INT-07]`.** A "Connect your bank" button opens the provider's hosted link flow (Plaid Link), with these four screens: *Select your bank* (searchable list) → *Sign in to {bank}* (credentials go to the bank, never to us) → *Choose an account* (checking or savings, masked number) → *Connected*. After linking the card shows "{bank} {account} ••1234, Connected with Plaid" with a Change link. **Never collect routing or account numbers in our own fields.** The server exchanges the Link `public_token` for an access token, calls Auth (account and routing) and Balance (optional sufficiency check), and stores only tokens/refs `[DB-09][DB-07]`.
 - **First deposit date:** radio list of the next 4 eligible dates, starting about 5 days out. **Skip weekends and bank holidays** (US federal reserve holidays: New Year's Day, MLK Day, Presidents Day, Memorial Day, Juneteenth, Independence Day, Labor Day, Columbus Day, Veterans Day, Thanksgiving, Christmas, with Saturday holidays observed Friday and Sunday holidays observed Monday). Production reads the holiday calendar from the processor or a business-calendar service `[INT-16]` and also applies the processor's cutoff times `[INT-08]`. Note under the list: "Weekends and bank holidays are skipped."
 - Note in a green box: the bank connection is secured by Plaid, we never see or store the bank login, and the monthly deposit amount.
 - ACH authorization checkbox stored `[DB-03]`; schedule via processor `[INT-08]`; open the dedicated account `[INT-06]`. The "Confirm deposit plan" button is disabled until a bank is connected and a date picked.
@@ -572,16 +570,16 @@ step('start', async () => {
 - Confetti in the brand's two colors and a "You're enrolled" banner. Liv: "Welcome, {firstName}. You're enrolled in {brand}'s debt relief program." and "Your first deposit of {monthly} is scheduled for {date}. Between now and then we will set up your dashboard and introduce you to your team. Tell us right away if you receive any legal papers." (The earlier line "Keep paying essentials" was removed as confusing: **the client does not keep paying enrolled debts**. Deposits go to the dedicated account and settlements are paid from it only after the client approves each one.)
 - **"What happens next" is an animated vertical timeline:** Today (agreement signed, account being opened); Within a day (a specialist reaches out) `[OPS-01]`; {first deposit date} (first deposit of {monthly}); Then (settlements begin, each sent to the client to approve before any money moves); About {term} months (enrolled debts resolved, timing depends on creditors).
 - Questions card with the consultant phone number and hours.
-- **Large primary CTA "Go to your dashboard".** In production this **hands off to the client dashboard** (a separate product): create or link the dashboard identity, pass the session and enrollment ids, sign the user in with a one-time token, and land on the first dashboard screen `[INT-15]`. The prototype shows a note explaining the hand-off.
+- **Large primary CTA "Go to your dashboard".** In production this **hands off to the client dashboard** (a separate product): create or link the dashboard identity, pass the session and enrollment ids, sign the user in with a one-time token, and land on the first dashboard screen `[INT-15]`.
 - Full footer legal (section 15). Send confirmation email/SMS `[INT-01][INT-14]`.
 
-> The 17 steps above match the 17 sub-steps in the prototype's path nav. Numeric limits in this spec that are not from the prototype (identity retries, vendor timeouts, assistant timeout) are proposals to confirm.
+> The 17 steps above match the 17 sub-steps in the path nav. Numeric limits in this spec that are not from the reference (identity retries, vendor timeouts, assistant timeout) are proposals to confirm.
 
 ---
 
 ## 11. Estimate and offer engine
 
-**Placeholder.** The prototype uses a calibrated toy model. Production must call the pricing service `[INT-09]`. Keep the model package as the **fallback and the test oracle**, and keep its function signatures as the service contract.
+**Placeholder.** The reference model is calibrated, simple logic. Production must call the pricing service `[INT-09]`. Keep the model package as the **fallback and the test oracle**, and keep its function signatures as the service contract.
 
 ```js
 // packages/model (reference: public/dex/model.js). Pure functions, no DOM. All figures illustrative.
@@ -626,7 +624,7 @@ export function budget(b) {
 }
 ```
 
-Also in the prototype: `loanTotal(debt, apr = 0.15, months = 60)` returns the illustrative consolidation loan used in the payback chart (standard amortization: `payment = P*r/(1-(1+r)^-n)`, `total = payment*n`).
+Also in the reference model: `loanTotal(debt, apr = 0.15, months = 60)` returns the illustrative consolidation loan used in the payback chart (standard amortization: `payment = P*r/(1-(1+r)^-n)`, `total = payment*n`).
 
 ### 11.1 Calculation inputs and where they come from
 
@@ -636,7 +634,7 @@ Every number the UI shows is a function of a few inputs. In production the input
 |---|---|---|---|
 | First look range | stated debt, state, brand | stated debt `[DB-01]`; state rules and fee rules `[DB-02]`; pricing `[INT-09]` | Step 4 |
 | Confirmed debt (`eligibleCents`) | tradelines, user edits, co-applicant tradelines, secured/excluded flags | bureau `[INT-02]` stored in `[DB-04]` | Steps 7 to 16 (the only total used after step 7) |
-| Minimums-only path (`minPath`) | per-account balance, APR, minimum payment rule | balances `[DB-04]`; **real per-account APR and minimum-payment terms from the bureau tradeline `[INT-02]`** (the prototype assumes about 19% APR) | Step 8b chart, step 12 comparison table |
+| Minimums-only path (`minPath`) | per-account balance, APR, minimum payment rule | balances `[DB-04]`; **real per-account APR and minimum-payment terms from the bureau tradeline `[INT-02]`** (the reference model assumes about 19% APR) | Step 8b chart, step 12 comparison table |
 | Illustrative consolidation loan (`loanTotal`) | confirmed debt, assumed APR and term | **rate and term assumptions from pricing/compliance `[INT-09][LEGAL-07]`**, ideally by credit tier; never hard-coded | Step 8b chart |
 | Program estimate (`program`) | confirmed debt, term, settlement rate, fee schedule | settlement rate and fees by state and brand `[INT-09][DB-02]`; **historical settlement and completion data `[DATA-01]`** | Steps 8b, 12, 13, 15, 16, 17 |
 | Term options and recommended term | confirmed debt, minimum and maximum program length | pricing `[INT-09]` | Step 12 |
@@ -670,7 +668,7 @@ Rules: the offer **must** carry `pricingVersion`; the snapshot shown is stored `
 
 **UI:** the dock is always present: "Ask a question…" field, 3 to 5 suggestion chips (Is this a loan? What does it cost? How long will it take? How will this affect my credit? What if I can't keep up? Where does my money sit?), "Talk to a person," and under it the line "AI can make mistakes. Check important info." Answers appear as bot bubbles with a "Back to your step" link. From stage 3, the assistant also asks the step questions in bubbles ("Liv mode").
 
-**Prototype behavior (reference):** a keyword-matched knowledge base (`KB`) returns canned answers using brand and offer values.
+**Reference behavior:** a keyword-matched knowledge base (`KB`) returns canned answers using brand and offer values; production replaces it with the assistant service below.
 
 ```js
 const KB = [
@@ -743,7 +741,7 @@ Build each as an **interface + mock**. Vendor names are examples of the class of
 | INT-13 | Income verification (optional, later) | budget | payroll/bank income provider | Not in v1 |
 | INT-14 | Transactional email and SMS | welcome, resume links | ESP, SMS | Respect consent flags |
 | INT-15 | Client dashboard hand-off (identity link, one-time sign-in token, deep link) | welcome CTA "Go to your dashboard" | internal dashboard / identity provider | Separate product; pass session and enrollment ids |
-| INT-16 | Business calendar (bank holidays) and processor cutoffs | first deposit dates | processor or calendar service | Prototype hard-codes US federal reserve holidays |
+| INT-16 | Business calendar (bank holidays) and processor cutoffs | first deposit dates | processor or calendar service | Reference code hard-codes US federal reserve holidays |
 | DB-01 | Lead and session store | every step | PostgreSQL | |
 | DB-02 | State rules and eligibility config | state step | config table | Ops-managed |
 | DB-03 | Consent ledger (append only) | every consent | | Text shown + version |
@@ -755,13 +753,13 @@ Build each as an **interface + mock**. Vendor names are examples of the class of
 | DB-09 | Sensitive data vault (SSN, DOB, bank) | credit, SSN, bank | tokenization service | Define retention |
 | DB-10 | Lead source to brand routing | session creation | config table | Section 6.1; default brand for unattributed traffic TBD |
 | DATA-01 | Company outcome data: settlement rates, completion rates, credit-score recovery | pricing, what to expect, savings footnote | analytics warehouse | Replaces blog figures; needed to back "recover within a year or so" |
-| LEGAL-01 | Achieve-approved legal copy | all disclosures | | Prototype copy is placeholder |
+| LEGAL-01 | Achieve-approved legal copy | all disclosures | | Reference copy is placeholder |
 | LEGAL-02 | State availability and wording | state step | | |
 | LEGAL-03 | Thin-file / no-hit policy | credit result | | |
 | LEGAL-04 | Decline reasons that may be shown | underwriting | | |
 | LEGAL-05 | Assistant FAQ and prompt review | assistant | | |
 | LEGAL-07 | Pre-qualification wording, plan-comparison claims, payback chart assumptions, credit-impact framing | plan explainer, what to expect | | Compliance review |
-| LEGAL-08 | Exact scope of legal support per brand (negotiation only vs court representation) | what to expect | | Prototype says "legal partners can help negotiate"; Achieve scope unconfirmed |
+| LEGAL-08 | Exact scope of legal support per brand (negotiation only vs court representation) | what to expect | | Copy says "legal partners can help negotiate"; Achieve scope unconfirmed |
 | OPS-01 | Post-enrollment next steps and SLAs | welcome | | |
 | OPS-02 | Agent-assisted completion | hand-off | | |
 
@@ -825,7 +823,7 @@ export interface LegalText {
 | "AI can make mistakes. Check important info." | Under the question bar | On every screen |
 | Cookie / session replay notice, Privacy Policy, Terms links | Site-level | Add per brand `[LEGAL-01]` |
 
-Prototype text for FDR was transcribed from the current flow's screenshots; Achieve text is a name swap and is placeholder only. **Do not ship either without legal sign-off.**
+Reference text for FDR was transcribed from the current flow's screenshots; Achieve text is a name swap and is placeholder only. **Do not ship either without legal sign-off.**
 
 ---
 
@@ -893,16 +891,7 @@ Funnel dashboard: stage-to-stage conversion, median time per step, drop-off at f
 
 ---
 
-## 20. Appendix: prototype-only controls (do not ship)
-
-- **Prototype menu** (bottom left): play/pause auto-play, jump to a stage, start over. Auto-play fills each card with sample data and presses the button; any tap, key press or question takes control; it stops when the tab is hidden.
-- **URL parameters:** `?auto=0`, `?stage=<id>`.
-- **Sample data:** Jordan Rivera, Lehi UT, four sample credit cards totalling $38,800. Test-only.
-- In production these are removed or gated behind a non-production flag, and sample data is never bundled.
-
----
-
-## 21. Call-point map: where each step calls a service, the database, or a calculation
+## 20. Call-point map: where each step calls a service, the database, or a calculation
 
 Read this table first when planning the back end. "Calc" means a function in `packages/model` that must be backed by real inputs in production (section 11.1).
 
@@ -931,14 +920,14 @@ Read this table first when planning the back end. "Calc" means a function in `pa
 
 ---
 
-## 22. Prototype detail register (every nuance of the live prototype)
+## 21. Behavior and copy register (details that are easy to miss)
 
-The code in `public/dex/` is the source of truth. This register lists behavior that is easy to miss. Reproduce it unless a section above says otherwise.
+The reference code in `public/dex/` is the source of truth. This register lists behavior and copy that are easy to miss.
 
 **Shell and navigation**
 - Header: brand logo (left, links to the page), "{Stage label}: n of m steps" text, tap-to-call phone link (phone icon and number; icon only on small phones), 4px progress bar under the header (minimum visible width 4%).
 - Path nav (right column on desktop): "Your path to a debt solution", animated percent (tween 700ms), thin progress bar, six stages. Done stages show a check and are green; the current stage shows its sub-steps with done markers; later stages show their number. Percent = (completed stages + done sub-steps of current / its total) / 6.
-- Phone: a strip under the header ("{pct}% · Stage n of 6" and "Your path") opens the path as a bottom sheet with a backdrop and close button. Prototype menu pill sits bottom-left (play/pause and menu).
+- Phone: a strip under the header ("{pct}% · Stage n of 6" and "Your path") opens the path as a bottom sheet with a backdrop and close button.
 - Stage banners appear between stages: "Your debts are confirmed", "Your budget is set", "Your program is chosen", "You're enrolled".
 - Working cards (checklist with spinner then check, fades out): after About you ("Verifying your information", "Running a soft credit check", "Finding your accounts"), after Identity ("Matching your answers", "Pulling your accounts from your credit report"), at underwriting (step 14).
 - Stream: the newest element sits about 14% below the top; a gradient mask fades the top edge; the first message has top margin so it never sits under the mask; `follow()` re-measures every frame for 1.2s after an animation starts.
@@ -947,8 +936,7 @@ The code in `public/dex/` is the source of truth. This register lists behavior t
 **Forms and validation (exact)**
 - Phone: formats as (###) ###-####, 10 digits required. Email: simple RFC check. ZIP: 5 digits. DOB: MM/DD/YYYY auto-formatted, month 1 to 12, day 1 to 31, year 1900 to (this year minus 18). SSN: masked password field with ###-##-#### formatting and show/hide, 9 digits required. Money fields: $ prefix, thousands separators, numeric keypad.
 - Errors are inline under the field (red, `aria-live`), the field border turns red, and the card shakes. Required: first and last name; state; income and employment on the budget step.
-- Sample data (prototype only): Jordan Rivera, Lehi UT 84043, DOB 03/14/1984, (801) 555-0142, $25,000 stated debt, four sample cards (Chase $13,300, Bank of America $12,500, Wells Fargo $3,000, US Bank $10,000), budget $5,000 take-home, housing $2,000, transport $400, food $350, utilities $250.
-- Stop state in the prototype: NJ is treated as unavailable (production reads `[DB-02]`). Stop card: "We can't enroll you online just yet" plus a "Talk to a person" button.
+- Stop state (unavailable state): production reads `[DB-02]`. Stop card: "We can't enroll you online just yet" plus a "Talk to a person" button.
 
 **Exact button labels:** Continue (debt, state), See my estimate, Continue to refine my estimate, Check my credit (no score impact), Verify me, These look right, Continue (co-applicant, goal, budget), Let's explore, Looks right, show me my program, This works for me (plan), Enroll in this program, Confirm (SSN), Sign agreement, Confirm deposit plan, Go to your dashboard.
 
@@ -958,17 +946,16 @@ The code in `public/dex/` is the source of truth. This register lists behavior t
 
 **Plan step:** program length control with three options; monthly amount on a white chip; changing length recomputes without any layout shift (fixed table columns 38/33/29%, tabular numerals).
 
-**Assistant dock:** suggestion chips: Is this a loan? / What does it cost? / How long will it take? / How will this affect my credit? / What if I can't keep up? / Where does my money sit? Typing a question stops auto-play. The keyword knowledge base covers: fees, timeline, credit, failing to keep up, what to do meanwhile (collectors, lawsuits: "Your housing, utilities and food are not part of the program, so keep paying those. A specialist will confirm what to do for each enrolled account"), where money sits, privacy, eligibility and minimum, why we ask, loan vs relief, talk to a person; anything else gets a graceful "I'm a prototype" answer and a person. Answers type in at about 9ms per character and end with a "Back to your step" link.
+**Assistant dock:** suggestion chips: Is this a loan? / What does it cost? / How long will it take? / How will this affect my credit? / What if I can't keep up? / Where does my money sit? The keyword knowledge base covers: fees, timeline, credit, failing to keep up, what to do meanwhile (collectors, lawsuits: "Your housing, utilities and food are not part of the program, so keep paying those. A specialist will confirm what to do for each enrolled account"), where money sits, privacy, eligibility and minimum, why we ask, loan vs relief, talk to a person; anything else gets a graceful "I only know the basics" answer and a person. Answers type in at about 9ms per character and end with a "Back to your step" link.
 
 **Talk to a person modal:** consultant phone as a large tap-to-call button, hours table (FDR only), "Back to my enrollment" closes it, backdrop click closes it. With `loan: true` the intro changes to the loan-specific note.
 
-**Auto-play (dev only):** on by default; fills each card the way a person would (typing, slider sweep, chip clicks), shows a 0.3s press on the button, then clicks. Stops on any user interaction, on tab hidden and on page hide, and stays stopped until Play is pressed. Reduced motion removes the delays.
 
-**Prototype copy that is placeholder or needs approval:** Achieve legal text (name swap), all dollar figures, loan assumptions, "within a year or so" credit recovery, "our legal partners can help negotiate", the identity questions, bank list in the link flow.
+**Copy that is placeholder or needs approval:** Achieve legal text (name swap), all dollar figures, loan assumptions, "within a year or so" credit recovery, "our legal partners can help negotiate", the identity questions, bank list in the link flow.
 
 ---
 
-## 23. Assets, styling and file bundle
+## 22. Assets, styling and file bundle
 
 Each brand folder uploaded to Google Drive is **self-contained**: everything needed to run that brand without the other folder or the website repository.
 
@@ -987,18 +974,18 @@ Each brand folder uploaded to Google Drive is **self-contained**: everything nee
 - **Colors:** two brand variables `--ind` (primary) and `--acc` (accent). Achieve `#3300ff` and `#38aa3a`; FDR `#25408F` and `#D2242A`. Everything else is derived with `color-mix()` (section 7). Fixed neutrals: ink `#1f2120`, muted `#666877`, lines `#e4e5ee` and `#d3d5e2`, tint `#f6f7fb`, ok `#38aa3a`, bad `#c8321a`. Disabled buttons: background `#d8dae6`, text `#8a8ea3`.
 - **FDR favicon:** the sunrise (red rays) from the FDR logo on a transparent background: `favicon.png` (256px), `favicon-32.png` (32px) and `apple-touch-icon.png` (180px, white background), linked in the FDR `index.html`. Achieve uses its mark (`mark.png`).
 - **Logos:** header height 54px desktop and 42px phone for FDR (`--logo-h`, `--logo-hm`); Achieve uses its default height. Logos are PNG; production should use SVG.
-- **CSS:** `dex.css` is the complete design system (about 380 lines): tokens, shell and layout, path nav and bottom sheet, cards and answer bubbles, form fields, chips and option lists, slider, tables and figures, comparison table, payback chart (`.pb*`), working checklist, timeline (`.tl*`), Plaid-style modal (`.pl*`), modals, assistant dock, prototype pill, click effects (`.tap`, `.rip`), disabled buttons (`.btn.is-off`), mobile rules and reduced-motion rules.
+- **CSS:** `dex.css` is the complete design system (about 380 lines): tokens, shell and layout, path nav and bottom sheet, cards and answer bubbles, form fields, chips and option lists, slider, tables and figures, comparison table, payback chart (`.pb*`), working checklist, timeline (`.tl*`), Plaid-style modal (`.pl*`), modals, assistant dock, disabled buttons (`.btn.is-off`), mobile rules and reduced-motion rules.
 - **Brand config** (`brands.js`) holds colors, logos, phone numbers, assistant name, minimum debt and **all legal text per brand** (footer, estimate disclosure, SMS, calls, credit authorization, co-applicant authorization). It is reproduced in Appendix A of this document.
 - **No build step:** plain ES modules; serve the folder statically (for example `python3 -m http.server`) and open `index.html`. Paths in the bundle's `index.html` are relative so it runs from any folder.
 
 ### Appendix A: `brands.js` (brand configuration and legal text, verbatim)
 
 ```js
-/* Brand configuration for the two prototypes. The flow, copy structure, layout and components are identical;
+/* Brand configuration for the two brands. The flow, copy structure, layout and components are identical;
    only the color pair, logo, phone numbers and brand-specific legal text differ.
    LEGAL: the Freedom Debt Relief text is transcribed from the current flow's screenshots (Dec 2026). The Achieve text is the
    same substance with the brand name swapped and the FDR-only registration number removed. It is placeholder copy for the
-   prototype and must be replaced by Achieve's own approved language before anything real is built. */
+   reference and must be replaced by Achieve's own approved language before anything real is built. */
 
 const legalFor = (n, reg) => ({
   footer: [
