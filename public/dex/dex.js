@@ -705,7 +705,7 @@ function plaidLink() {
     const box = h('div', { class: 'pl-box', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Connect your bank' });
     plRoot = h('div', { class: 'pl' }, box); document.body.append(plRoot); document.body.classList.add('modal-open');
     const close = (r) => { plRoot.remove(); plRoot = null; document.body.classList.remove('modal-open'); resolve(r); };
-    const head = (t, sub) => [h('div', { class: 'pl-top' }, h('span', { class: 'pl-sec' }, h('span', { class: 'ico', html: icon('lock', 14) }), 'Secured by Plaid'), h('button', { type: 'button', class: 'pl-x', 'aria-label': 'Close', onclick: () => close(null) }, '×')), h('h3', null, t), sub ? h('p', { class: 'pl-sub' }, sub) : null];
+    const head = (t, sub) => [h('div', { class: 'pl-top' }, h('span', { class: 'pl-sec' }, h('span', { class: 'ico', html: icon('lock', 14) }), 'Secured by Plaid'), h('button', { type: 'button', class: 'pl-x', 'aria-label': 'Close', onclick: () => close(null) }, '×')), h('h3', null, t), sub ? h('p', { class: 'pl-sub' }, sub) : null].filter(Boolean);
     const pick = () => {
       const q = h('input', { class: 'inp', placeholder: 'Search for your bank', 'aria-label': 'Search banks' });
       const list = h('div', { class: 'pl-list' });
