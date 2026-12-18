@@ -19,7 +19,13 @@ export function minPath(debt) {
   return { monthly: first, years: Math.min(40, Math.round(months / 12)), capped: months >= 480, total: Math.round(paid) };
 }
 
-export const recTerm = (debt) => clamp(Math.round(debt / 808), 24, 48);
+/* An illustrative consolidation loan: fixed payments at an assumed rate and term (a real rate depends on credit). */
+export function loanTotal(debt, apr, months) {
+  const a = apr || 0.15, n = months || 60, r = a / 12;
+  const pmt = (debt * r) / (1 - Math.pow(1 + r, -n));
+  return { monthly: Math.round(pmt), total: Math.round(pmt * n), apr: a, months: n };
+}
+export const recTerm =(debt) => clamp(Math.round(debt / 808), 24, 48);
 export function program(debt, term) {
   const t = term || recTerm(debt);
   const total = Math.round(debt * SETTLE_RATE);

@@ -315,3 +315,18 @@ button:active:not(:disabled), .chip:active, .opt:active { transform: scale(.97);
 .rip { position: fixed; z-index: 60; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; pointer-events: none; border: 2px solid var(--ind); background: var(--ind-a); animation: rip .6s cubic-bezier(.2, .7, .2, 1) forwards; }
 @keyframes rip { from { transform: scale(.6); opacity: .9; } to { transform: scale(5.5); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .rip { display: none; } .tap { transform: none; } }
+
+/* payback comparison */
+.pbwrap { margin-bottom: 18px; }
+.pb { margin-top: 12px; }
+.pbh { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 15px; }
+.pbh small { display: block; font-size: 12px; color: var(--mut); font-weight: 400; }
+.pba { font-size: 17px; white-space: nowrap; }
+.pbt { height: 14px; margin-top: 6px; border-radius: 7px; background: var(--tint); overflow: hidden; }
+.pbt i { display: block; height: 100%; width: 0; border-radius: 7px; background: #b9bccb; transition: width .9s cubic-bezier(.2, .8, .2, 1); }
+.pb.loan .pbt i { background: #9da1b5; }
+.pb.plan .pbt { height: 18px; } .pb.plan .pbt i { background: var(--ind); }
+.pb.plan .pbh, .pb.plan .pba { color: var(--ind); }
+.pbsave { display: flex; gap: 8px; align-items: flex-start; margin-top: 14px; padding: 10px 12px; border-radius: 10px; background: var(--mint); color: var(--mint-ink); font-size: 14px; font-weight: 600; }
+.pbsave .ico { margin-top: 2px; }
+@media (prefers-reduced-motion: reduce) { .pbt i { transition: none; } }
