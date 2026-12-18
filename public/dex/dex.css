@@ -330,3 +330,7 @@ button:active:not(:disabled), .chip:active, .opt:active { transform: scale(.97);
 .pbsave { display: flex; gap: 8px; align-items: flex-start; margin-top: 14px; padding: 10px 12px; border-radius: 10px; background: var(--mint); color: var(--mint-ink); font-size: 14px; font-weight: 600; }
 .pbsave .ico { margin-top: 2px; }
 @media (prefers-reduced-motion: reduce) { .pbt i { transition: none; } }
+
+/* gated button: looks disabled until its requirement is met */
+.btn.is-off { background: #d8dae6; color: #8a8ea3; box-shadow: none; cursor: not-allowed; }
+.btn.is-off:hover { filter: none; }
