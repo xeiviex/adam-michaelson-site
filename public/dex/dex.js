@@ -4,7 +4,7 @@
 import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc } from './dom.js';
 import * as M from './model.js';
 import { BRANDS } from './brands.js';
-import { openHub } from './hub.js';
+import { openHub, closeHub, hubAuto } from './hub.js';
 
 const B = BRANDS[window.DEX && window.DEX.brand] || BRANDS.achieve1;
 const L = B.legal;
@@ -821,7 +821,7 @@ async function plaidAuto() {
 }
 
 function dashHandoff() {
-  openHub({ B, data: D(), plaidLink, plaidAuto, firstName, auto: S.auto });
+  openHub({ B, data: D(), plaidLink, plaidAuto, firstName, setAuto });
 }
 
 /* ---------- running the flow ---------- */
@@ -840,6 +840,7 @@ async function run(from) {
   }
 }
 function reset(stage) {
+  closeHub();
   S.gen++; S.stageDone = []; S.subDone = []; S.stage = 0; S.liv = false; S.data = {}; lastPct = 0;
   $$('.turn, .msg, .stage-banner', stream).forEach((e) => e.remove());
   stream.scrollTop = 0;
@@ -905,7 +906,7 @@ function syncDev() {
 }
 /* play: turn auto-play on and carry on with whatever card is waiting */
 function setAuto(on) {
-  if (S.auto === on) return; S.auto = on; syncDev();
+  if (S.auto === on) return; S.auto = on; syncDev(); hubAuto(on);
   if (on && S.cur && S.cur.g === S.gen && document.contains(S.cur.card)) autoRun(S.cur.card, S.cur.btn, S.cur.built, S.cur.g);
 }
 $('#devPlay').addEventListener('click', () => setAuto(!S.auto));
@@ -922,7 +923,7 @@ function buildDev() {
 }
 buildDev();
 $('#devBtn').addEventListener('click', () => { const m = $('#devMenu'); m.hidden = !m.hidden; $('#devBtn').setAttribute('aria-expanded', String(!m.hidden)); });
-document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#dev')) $('#devMenu').hidden = true; if (S.auto && e.isTrusted && e.target.closest('.card, .dock, .chip, .opt')) { S.auto = false; syncDev(); } }, true);
+document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#dev')) $('#devMenu').hidden = true; if (S.auto && e.isTrusted && e.target.closest('.card, .dock, .chip, .opt, .hb')) { S.auto = false; syncDev(); hubAuto(false); } }, true);
 document.addEventListener('keydown', (e) => { if (S.auto && e.isTrusted && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { S.auto = false; syncDev(); } }, true);
 
 /* ---------- click feedback: a press and a ring, so it is clear what was clicked (real clicks and auto-play alike) ---------- */

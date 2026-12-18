@@ -126,16 +126,16 @@ function mountain(c, o) {
 /* ---------- shell ---------- */
 const NAV = [['home', 'Home', 'home'], ['climb', 'My climb', 'mountain'], ['accounts', 'Accounts', 'bank'], ['grow', 'Grow', 'chart']];
 export async function openHub(c) {
-  init(c);
+  init(c); H.auto = true; c.setAuto(true);
   if (!document.getElementById('hb-css')) document.head.append(h('link', { id: 'hb-css', rel: 'stylesheet', href: new URL('./hub.css', import.meta.url).href + '?v=2' }));
   await new Promise((r) => { const l = document.getElementById('hb-css'); if (l.sheet) r(); else { l.addEventListener('load', r); l.addEventListener('error', r); setTimeout(r, 1500); } });
   document.body.classList.add('modal-open');
   root = h('div', { class: 'hb hb-intro', id: 'hb' }); document.body.append(root);
-  root.addEventListener('pointerdown', (e) => { if (H.auto && e.isTrusted && !e.target.closest('.hb-pb')) setAuto(false); }, true);
+  root.addEventListener('pointerdown', (e) => { if (H.auto && e.isTrusted) setAuto(false); }, true);
   root.addEventListener('keydown', (e) => { if (H.auto && e.isTrusted && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) setAuto(false); }, true);
   await welcome();
 }
-function closeHub() { H.auto = false; H.gen++; root && root.remove(); root = null; sheets.length = 0; document.body.classList.remove('modal-open'); ctx.onExit && ctx.onExit(); }
+export function closeHub() { if (!root) return; H.auto = false; H.gen++; root && root.remove(); root = null; sheets.length = 0; document.body.classList.remove('modal-open'); ctx.onExit && ctx.onExit(); }
 
 /* ---------- welcome and onboarding ---------- */
 async function welcome() {
@@ -146,7 +146,7 @@ async function welcome() {
   const dots = h('div', { class: 'hbw-bars' }); let idx = 0;
   const body = h('div', { class: 'hbw-body' });
   const skip = h('button', { type: 'button', class: 'hbw-skip', onclick: () => finish() }, 'Skip');
-  wrap.append(h('div', { class: 'hbw-top' }, brandLogo, playBtn(), skip), dots, body);
+  wrap.append(h('div', { class: 'hbw-top' }, brandLogo, skip), dots, body);
   const next = h('button', { type: 'button', class: 'btn cta-big hbw-next', id: 'hbNext' }, 'Continue');
   const foot = h('div', { class: 'hbw-foot' }, next); wrap.append(foot);
 
@@ -221,13 +221,11 @@ function addLinked(r) {
 
 /* ---------- auto-play (same pattern as the enrollment flow: plays on its own, stops when the viewer takes over, play/pause pill) ---------- */
 const STOP = { stop: 1 };
-function playBtn() {
-  const b = h('button', { type: 'button', class: 'hb-pb', 'aria-label': 'Pause auto-play', onclick: () => setAuto(!H.auto) }); b.innerHTML = '<span class="ico"></span><span class="hb-pb-t"></span>'; setTimeout(syncPlay, 0); return b;
-}
-function syncPlay() { $$('.hb-pb').forEach((b) => { $('.ico', b).innerHTML = icon(H.auto ? 'pause' : 'play', 14, 2.6); $('.hb-pb-t', b).textContent = H.auto ? 'Auto-play' : 'Play tour'; b.setAttribute('aria-label', H.auto ? 'Pause auto-play' : 'Play auto-play'); b.classList.toggle('on', H.auto); }); }
-function setAuto(on) { if (!H || H.auto === on) return; H.auto = on; H.gen++; syncPlay(); if (on) runTour(); }
+/* the play/pause control is the same one the enrollment flow uses (the Prototype pill). The page's state is the source of truth. */
+export function hubAuto(on) { if (!H || !root) return; H.auto = on; H.gen++; if (on) runTour(); }
+function setAuto(on) { ctx.setAuto(on); }
 async function runTour() {
-  const g = ++H.gen; H.auto = true; syncPlay();
+  const g = ++H.gen; H.auto = true;
   const live = () => H && H.auto && g === H.gen && root;
   const w = async (ms) => { await sleep(reduced() ? 0 : ms); if (!live()) throw STOP; };
   const until = async (sel, n) => { for (let i = 0; i < (n || 50) && !$(sel, root); i++) await w(100); return $(sel, root); };
@@ -253,7 +251,7 @@ async function runTour() {
     async () => { await tab('grow', 1800); await click('[data-prod=savings]', 1800); await closeSheet(); },
     async () => { await click('.hb-demo-p button[data-scen="4"]', 600); await tab('home', 4200); },
   ];
-  try { while (H.ph < phases.length) { await phases[H.ph](); H.ph++; } H.auto = false; H.ph = 0; syncPlay(); } catch (e) { if (e !== STOP) throw e; }
+  try { while (H.ph < phases.length) { await phases[H.ph](); H.ph++; } H.ph = 0; ctx.setAuto(false); } catch (e) { if (e !== STOP) throw e; }
 }
 
 /* ---------- main shell ---------- */
@@ -282,7 +280,7 @@ function shell() {
   tabbar = h('nav', { class: 'hb-tabs', 'aria-label': 'Main' });
   const tabs = () => tabbar.replaceChildren(...[NAV[0], NAV[1], null, NAV[2], NAV[3]].map((t) => t ? h('button', { type: 'button', class: 'hb-tab' + (H.tab === t[0] ? ' on' : ''), 'data-tab': t[0], onclick: () => go(t[0]) }, ic(t[2], 23), h('span', null, t[1])) : h('button', { type: 'button', class: 'hb-fab', 'aria-label': 'Move money', id: 'hbMove', onclick: () => moveSheet() }, ic('swap', 24, 2.2))));
   shell.paint = () => { sideNav(); tabs(); };
-  const demo = h('div', { class: 'hb-demo' }, playBtn(), h('span', null, 'Jump ahead'), h('div', { class: 'hb-demo-p' }, SCEN.map(([l], i) => h('button', { type: 'button', 'data-scen': i, class: i === H.scen ? 'on' : '', onclick: () => { H.scen = i; $$('.hb-demo-p button').forEach((b, j) => b.classList.toggle('on', j === i)); render(); } }, l))));
+  const demo = h('div', { class: 'hb-demo' }, h('span', null, 'Jump ahead'), h('div', { class: 'hb-demo-p' }, SCEN.map(([l], i) => h('button', { type: 'button', 'data-scen': i, class: i === H.scen ? 'on' : '', onclick: () => { H.scen = i; $$('.hb-demo-p button').forEach((b, j) => b.classList.toggle('on', j === i)); render(); } }, l))));
   root.append(side, h('div', { class: 'hb-col' }, top, demo, scroller, tabbar));
   shell.paint(); render(true);
 }

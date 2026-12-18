@@ -416,3 +416,7 @@ input[type=range] { width: 100%; accent-color: var(--ind); height: 40px; margin:
 .hb-why-q { font-size: 17px; font-style: italic; line-height: 1.5; margin: 8px 0 12px; }
 .hb-why-r { display: flex; gap: 10px; align-items: center; font-size: 14px; padding: 6px 0; color: #43465a; }
 .hb-why-r .ico { color: var(--ind); flex: none; }
+
+/* the shared Prototype pill sits bottom-left on desktop and top-right on phones, over the hub too */
+.hb-side { padding-bottom: 70px; }
+@media (max-width: 899px) { .hb-top-r { margin-right: 112px; } .hbw-skip { margin-right: 112px; } }
