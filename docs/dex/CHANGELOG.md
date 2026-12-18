@@ -42,3 +42,8 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 - Assistant answer about meanwhile payments now says housing, utilities and food are not part of the program (no more "keep paying essentials").
 - FDR favicon: the sunrise rays from the logo (favicon.png, favicon-32.png, apple-touch-icon.png in public/fdr), linked in the FDR page. Spec asset list updated.
 - Spec cleaned of prototype-only features (click ripple, auto-play, prototype menu, URL switches, sample data); it describes the product to build, with the prototype referenced only as an example.
+
+## 2026-12-18 (evening): identity paths, co-applicant removed, hardship step
+- Identity check now has two paths: verified through the device (spinner, then a green check animation, "We've verified your identity", no questions) and the existing three questions. The prototype shows a toggle on the card to preview either one; production picks the path from signals (INT-03) and falls back to questions. Spec step 6 updated.
+- Removed the "add a spouse or family member" step (co-applicant) from the flow and the spec; out of scope for v1. Removed coappAuth legal text, API, consent kind and events.
+- New qualification step "Your situation" (hardship) after the debts are confirmed and before the plan explainer: one pick from seven qualifying reasons plus "Something else" (free text, flagged for a specialist). Research basis: job loss or reduced hours or income, medical, divorce or separation, unexpected major expense, disability, death or loss of a family member's income. LEGAL-09 added to confirm the list per brand and state. Principle 7 rewritten (hardship is one pick, not a story). Plan explainer wording now says "your situation and these debts look like a fit".

@@ -16,7 +16,6 @@ const legalFor = (n, reg) => ({
   sms: `I consent to receive text messages, including marketing and account notifications, from ${n} at any mobile telephone number I provide. Message and data rates may apply. Consent is not a condition for purchase. Reply HELP for help. Reply STOP to cancel. If you choose not to consent, you may call us to continue your inquiry. Your SMS opt-in will not be shared with third parties for marketing purposes.`,
   calls: `I consent to receive calls, including marketing and promotional messages, from ${n}, including through the use of an automatic telephone dialing system or an artificial or prerecorded voice, at any telephone number I provide.`,
   creditAuth: `By clicking “Check my credit” I hereby confirm my written authorization for ${n} to verify my identity and obtain my credit report in order for ${n} to confirm my outstanding unsecured debts and evaluate potential debt solutions. This is a soft inquiry and does not affect my credit score.`,
-  coappAuth: `By adding this person I confirm I have their permission, and that I am authorizing ${n} to verify their identity and obtain their credit report, as described above, to confirm outstanding unsecured debts and evaluate potential debt solutions.`,
 });
 
 export const BRANDS = {

@@ -18,7 +18,7 @@ const STATES = 'AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD M
 const STAGES = [
   { id: 'start', label: 'Get started', goal: 'Tell us about your debt', subs: [['debt', 'Debt amount'], ['state', 'Where you live'], ['contact', 'Contact details'], ['first', 'Your first look']] },
   { id: 'verify', label: 'Verify you', goal: 'Confirm your identity', subs: [['about', 'About you'], ['id', 'Identity check']] },
-  { id: 'debts', label: 'Your debts', goal: 'Review what we found', subs: [['review', 'Review your debts'], ['coapp', 'Add someone (optional)'], ['goal', 'Your goal']] },
+  { id: 'debts', label: 'Your debts', goal: 'Review what we found', subs: [['review', 'Review your debts'], ['hardship', 'Your situation'], ['goal', 'Your goal']] },
   { id: 'budget', label: 'Your budget', goal: 'See what fits', subs: [['budget', 'Income and expenses'], ['bsum', 'Budget summary']] },
   { id: 'program', label: 'Your program', goal: 'Review your personalized plan', subs: [['offer', 'Your plan'], ['expect', 'What to expect']] },
   { id: 'enroll', label: 'Enroll', goal: 'Confirm, sign and fund', subs: [['ssn', 'Confirm identity'], ['sign', 'Agreement'], ['bank', 'Bank and first deposit'], ['welcome', 'Welcome']] },
@@ -383,27 +383,47 @@ step('verify', async () => {
     ['Which of these cars have you owned or leased?', ['2009 Honda Civic', '2014 Ford Escape', '2017 Toyota Tacoma', '2020 Kia Soul', 'None of the above']],
   ];
   const v = await ask({
-    q: 'Quick identity check', sub: 'Three questions from your credit file. Choose “None of the above” if nothing fits. This keeps your information safe.',
-    summary: (v) => (v.skipped ? 'Verify me later' : 'Identity questions answered'),
+    q: 'Quick identity check', sub: 'We confirm it is really you before going any further. This keeps your information safe.',
+    summary: (v) => (v.device ? 'Verified through your device' : v.skipped ? 'Verify me later' : 'Identity questions answered'),
     build: () => {
       const picked = [null, null, null]; const groups = QS.map(([q, opts], qi) => {
         const btns = opts.map((o) => h('button', { type: 'button', class: 'opt', onclick: () => { picked[qi] = o; btns.forEach((b) => b.classList.toggle('on', b === btn(o))); } }, o));
         const btn = (o) => btns[opts.indexOf(o)];
         return h('div', null, h('div', { class: 'flabel', style: { color: 'var(--ink)', fontWeight: 600, fontSize: '15px' } }, q), h('div', { class: 'choice' }, btns));
       });
-      let skipped = false, self = null;
+      let skipped = false, self = null, mode = 'q', devDone = false, devRun = 0;
       const skip = h('button', { type: 'button', class: 'lnk', onclick: () => { skipped = true; self.submit(); } }, "I'm not sure. Let a specialist verify me later");
+      const skipWrap = h('div', { style: { textAlign: 'center', marginTop: '14px' } }, skip);
+      const qWrap = h('div', { class: 'idq', style: { display: 'grid', gap: '16px' } }, h('div', { class: 'help', style: { margin: 0 } }, 'Three questions from your credit file. Choose “None of the above” if nothing fits.'), ...groups);
+      const ring = h('div', { class: 'idv-ring' }, h('span', { class: 'idv-spin' }), h('span', { class: 'idv-ck', 'aria-hidden': 'true', html: '<svg viewBox="0 0 52 52"><circle class="idv-c" cx="26" cy="26" r="24"/><path class="idv-p" d="M15 27l8 8 15-17"/></svg>' }));
+      const devTitle = h('div', { class: 'idv-t' }, 'Checking your device…'), devSub = h('div', { class: 'idv-s' }, 'We are confirming that this phone belongs to you.');
+      const devWrap = h('div', { class: 'idv', hidden: true, 'aria-live': 'polite' }, ring, devTitle, devSub);
+      const syncCard = () => { const c = seg.closest('.card'); if (c && c._sync) c._sync(); };
+      const runDev = async () => {
+        const my = ++devRun; devDone = false; ring.classList.remove('ok'); devTitle.textContent = 'Checking your device…'; devSub.textContent = 'We are confirming that this phone belongs to you.'; syncCard();
+        await sleep(reduced() ? 0 : 1400); if (my !== devRun || mode !== 'd') return;
+        ring.classList.add('ok'); devTitle.textContent = 'We’ve verified your identity'; devSub.textContent = 'Confirmed through your device. No questions needed.'; devDone = true; syncCard();
+      };
+      const setMode = (m) => {
+        mode = m; qWrap.hidden = m !== 'q'; skipWrap.hidden = m !== 'q'; devWrap.hidden = m !== 'd'; devRun++;
+        segB.forEach((x) => x.classList.toggle('on', x.dataset.m === m));
+        const c = seg.closest('.card'), b = c && c.querySelector('.btns .btn, .btn'); if (b) b.firstChild.textContent = m === 'q' ? 'Verify me' : 'Continue';
+        if (m === 'd') runDev(); else syncCard();
+      };
+      const segB = [['q', 'Three questions'], ['d', 'Verified by device']].map(([m, l]) => h('button', { type: 'button', 'data-m': m, class: m === 'q' ? 'on' : '', onclick: () => setMode(m) }, l));
+      const seg = h('div', { class: 'seg idseg', role: 'group', 'aria-label': 'Identity verification method' }, segB);
       return self = {
-        nodes: groups, btn: 'Verify me',
-        secondary: h('div', { style: { textAlign: 'center', marginTop: '14px' } }, skip),
-        ready: () => skipped || picked.every((p) => p),
-        get: () => { if (!skipped && picked.some((p) => !p)) return null; return { idDone: true, skipped }; },
-        sample: async () => { const all = $$('.card .choice'); for (const c of all) { const b = c.lastElementChild; await sleep(reduced() ? 0 : 450); b.click(); } },
+        nodes: [h('div', null, h('div', { class: 'flabel' }, 'Verification method'), seg), qWrap, devWrap],
+        btn: 'Verify me',
+        secondary: skipWrap,
+        ready: () => (mode === 'd' ? devDone : skipped || picked.every((p) => p)),
+        get: () => { if (mode === 'd') return devDone ? { idDone: true, device: true } : null; if (!skipped && picked.some((p) => !p)) return null; return { idDone: true, skipped }; },
+        sample: async () => { if (mode === 'd') { for (let i = 0; i < 60 && !devDone; i++) await sleep(100); await sleep(reduced() ? 0 : 2200); return; } const all = $$('.card .idq .choice'); for (const c of all) { const b = c.lastElementChild; await sleep(reduced() ? 0 : 450); b.click(); } },
       };
     },
   });
-  if (!v) return; subDone('id');
-  await working(['Matching your answers', 'Pulling your accounts from your credit report']);
+  if (!v) return; D().idDevice = !!v.device; subDone('id');
+  await working([v.device ? 'Confirming your device' : 'Matching your answers', 'Pulling your accounts from your credit report']);
 });
 
 async function working(lines) {
@@ -446,29 +466,31 @@ step('debts', async () => {
   if (!v) return; D().debts = v.debts; D().total = v.total; subDone('review');
 });
 step('debts', async () => {
-  const v = await ask({
-    q: 'Would you like to add a spouse or family member to your program?', sub: 'This is optional. Adding someone can help if you share debts. They would also need to be verified.',
-    summary: (v) => (v.add ? 'Adding ' + v.name : 'No, just me'),
-    build: () => {
-      const f1 = fld('cf', 'First name'), f2 = fld('cl', 'Last name'), f3 = fld('cd', 'Date of birth', { ph: 'MM/DD/YYYY', fmt: fmtDob, mode: 'numeric' });
-      const form = h('div', { hidden: true, style: { display: 'grid', gap: '16px' } }, h('div', { class: 'row2' }, f1.wrap, f2.wrap), f3.wrap, consentBlock(L.coappAuth));
-      let add = false; const bYes = h('button', { type: 'button', class: 'chip', onclick: () => { add = true; form.hidden = false; bYes.classList.add('on'); bNo.classList.remove('on'); } }, 'Yes, add someone');
-      const bNo = h('button', { type: 'button', class: 'chip on', onclick: () => { add = false; form.hidden = true; bNo.classList.add('on'); bYes.classList.remove('on'); } }, 'No thanks');
-      return { nodes: [h('div', { class: 'chips' }, bNo, bYes), form], btn: 'Continue',
-        get: () => { if (!add) return { add: false }; let ok = true; [f1, f2].forEach((f) => { if (!f.inp.value.trim()) { f.bad('Required'); ok = false; } }); if (f3.inp.value.length !== 10) { f3.bad('Enter a date like 03/14/1984'); ok = false; } return ok ? { add: true, name: f1.inp.value.trim() } : null; },
-        sample: async () => { await sleep(reduced() ? 0 : 500); } };
-    },
-  });
-  if (!v) return; D().coapp = v; subDone('coapp');
   S.liv = true;
   banner('Your debts are confirmed');
+  await livSay([`Hi ${esc(firstName())}, I'm ${B.assistant}, and I'll be your guide from here. I have your file and everything you've shared so far.`, `You're looking at about <b>${money(debtTotal())}</b> across <b>${(D().debts || FOUND).length} accounts</b>. Let's see what we can do to help.`]);
+  await livSay([`Debt relief is built for people going through a financial hardship, so I need to ask one thing: what has made money tight lately? Pick the closest match. You do not have to share details.`]);
+  const v = await ask({
+    summary: (v) => v.reason,
+    build: () => {
+      const reasons = ['I lost my job or my hours were cut', 'My income dropped (pay cut, slower business, fewer shifts)', 'Medical bills, illness or injury', 'Divorce or separation', 'A family member’s income was lost, or a death in the family', 'A large unexpected expense (home or car repair, legal costs)', 'A disability or a change in my ability to work', 'Something else'];
+      let pick = null;
+      const otherInp = h('input', { class: 'inp', placeholder: 'Tell me in a few words', hidden: true, 'aria-label': 'Your situation' });
+      const opts = reasons.map((r) => h('button', { type: 'button', class: 'opt', onclick: (e) => { pick = r; opts.forEach((c) => c.classList.remove('on')); e.currentTarget.classList.add('on'); otherInp.hidden = r !== 'Something else'; if (r === 'Something else') otherInp.focus({ preventScroll: true }); } }, r));
+      return { nodes: [h('div', { class: 'choice' }, opts), otherInp], btn: 'Continue',
+        ready: () => !!pick && (pick !== 'Something else' || !!otherInp.value.trim()),
+        get: () => { if (!pick) return null; if (pick === 'Something else' && !otherInp.value.trim()) { otherInp.classList.add('bad'); return null; } return { reason: pick === 'Something else' ? otherInp.value.trim() : pick, other: pick === 'Something else' }; },
+        sample: async () => { await sleep(reduced() ? 0 : 500); opts[2].click(); } };
+    },
+  });
+  if (!v) return; D().hardship = v; subDone('hardship');
+  await livSay([`Thank you for telling me. That is one of the most common reasons people come to us, and it is exactly what a debt relief plan is meant for.${v.other ? ' A specialist will go over this with you later.' : ''}`]);
 });
 step('debts', async () => {
   S.liv = true;
-  await livSay([`Hi ${esc(firstName())}, I'm ${B.assistant}, and I'll be your guide from here. I have your file and everything you've shared so far.`, `You're looking at about <b>${money(debtTotal())}</b> across <b>${(D().debts || FOUND).length} accounts</b>. Let's see what we can do to help.`]);
   /* the moment the debts are confirmed: say plainly what a debt relief plan is, and how it compares */
   { const mp0 = M.minPath(debtTotal());
-    await livSay([`Good news: based on what you've shared, these debts look like a fit for a debt relief plan. Final approval comes later, after one more identity check.`,
+    await livSay([`Good news: based on what you've shared, your situation and these debts look like a fit for a debt relief plan. Final approval comes later, after one more identity check.`,
       `Here is what that means. Instead of paying every creditor every month, you make <b>one monthly deposit</b> into an account you own. Our team negotiates with your creditors to settle each debt for <b>significantly less than the full balance</b>, and you approve every settlement before it is paid. The aim is to resolve what you owe for less, and sooner, than you would on your own.`]);
     await ask({
       summary: () => 'Let’s explore',
@@ -761,7 +783,7 @@ function reset(stage) {
   stream.scrollTop = 0;
   let from = 0;
   if (stage) {
-    Object.assign(S.data, SAMPLE, { debts: FOUND.map((d) => ({ ...d })), total: 38800, coapp: { add: false } });
+    Object.assign(S.data, SAMPLE, { debts: FOUND.map((d) => ({ ...d })), total: 38800, hardship: { reason: 'Medical bills, illness or injury', other: false } });
     const idx = stageIdx(stage); for (let i = 0; i < idx; i++) { S.stageDone.push(STAGES[i].id); STAGES[i].subs.forEach(([id]) => S.subDone.push(id)); }
     S.stage = idx; from = flow.findIndex((f) => f.stage === stage);
     if (idx >= 3) { S.data.b = { employ: 'Full-time', income: '5000', other: '0', housing: '2000', transport: '400', food: '350', utilities: '250', misc: '0', otherdebt: '0' }; }
