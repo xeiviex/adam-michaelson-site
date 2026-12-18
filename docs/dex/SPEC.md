@@ -975,7 +975,7 @@ Each brand folder uploaded to Google Drive is **self-contained**: everything nee
 ```
 {Brand}/
   index.html            brand page (sets window.DEX = { brand }, the two brand colors, logo heights)
-  logo.png              brand logo (header and favicon); Achieve also mark.png
+  logo.png              brand logo (header); Achieve also mark.png (favicon); FDR also favicon.png, favicon-32.png, apple-touch-icon.png (sunrise)
   dex/                  shared engine copied into the bundle
     dex.js  dex.css  model.js  brands.js  dom.js  FLOW.md
   tests/dex-model.test.mjs   engine tests
@@ -985,6 +985,7 @@ Each brand folder uploaded to Google Drive is **self-contained**: everything nee
 - **Fonts:** Figtree 400 to 800 from Google Fonts (`<link>` in `index.html`). For production, self-host the font files.
 - **Icons:** inline SVG paths in `dom.js` (`icon(name, size, strokeWidth)`): check, up, x, edit, headset, phone, send, card, debt, home, bag, dots, lock, eye, upload, camera, file, info, plus, sparkle, mic, search, copy, thumb, refresh, share, clip, sidebar, chat, speaker, play, pause, menu, compose, list, shield, link, star. No icon font or external icon library.
 - **Colors:** two brand variables `--ind` (primary) and `--acc` (accent). Achieve `#3300ff` and `#38aa3a`; FDR `#25408F` and `#D2242A`. Everything else is derived with `color-mix()` (section 7). Fixed neutrals: ink `#1f2120`, muted `#666877`, lines `#e4e5ee` and `#d3d5e2`, tint `#f6f7fb`, ok `#38aa3a`, bad `#c8321a`. Disabled buttons: background `#d8dae6`, text `#8a8ea3`.
+- **FDR favicon:** the sunrise (red rays) from the FDR logo on a transparent background: `favicon.png` (256px), `favicon-32.png` (32px) and `apple-touch-icon.png` (180px, white background), linked in the FDR `index.html`. Achieve uses its mark (`mark.png`).
 - **Logos:** header height 54px desktop and 42px phone for FDR (`--logo-h`, `--logo-hm`); Achieve uses its default height. Logos are PNG; production should use SVG.
 - **CSS:** `dex.css` is the complete design system (about 380 lines): tokens, shell and layout, path nav and bottom sheet, cards and answer bubbles, form fields, chips and option lists, slider, tables and figures, comparison table, payback chart (`.pb*`), working checklist, timeline (`.tl*`), Plaid-style modal (`.pl*`), modals, assistant dock, prototype pill, click effects (`.tap`, `.rip`), disabled buttons (`.btn.is-off`), mobile rules and reduced-motion rules.
 - **Brand config** (`brands.js`) holds colors, logos, phone numbers, assistant name, minimum debt and **all legal text per brand** (footer, estimate disclosure, SMS, calls, credit authorization, co-applicant authorization). It is reproduced in Appendix A of this document.
