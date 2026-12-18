@@ -258,7 +258,7 @@ button, input, select, textarea { font-family: inherit; }
 .foot .links { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 12px; font-size: 13px; font-weight: 600; color: var(--ind); }
 
 /* prototype menu */
-.dev { position: fixed; left: 16px; bottom: 16px; z-index: 20; }
+.dev { position: fixed; left: 16px; bottom: 16px; z-index: 45; }
 .dev-main { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border: 1px solid var(--line-d); background: #fff; border-radius: 18px; font-size: 13px; font-weight: 600; color: var(--ink); cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
 .dev { display: flex; align-items: center; }
 .dev-play { border-radius: 18px 0 0 18px; padding: 0 10px; border-right: 0; } .dev-lbl { border-radius: 0 18px 18px 0; }
