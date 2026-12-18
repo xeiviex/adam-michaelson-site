@@ -17,7 +17,7 @@ const STATES = 'AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD M
 /* ---------- the journey, defined once ---------- */
 const STAGES = [
   { id: 'start', label: 'Get started', goal: 'Tell us about your debt', subs: [['debt', 'Debt amount'], ['state', 'Where you live'], ['contact', 'Contact details'], ['first', 'Your first look']] },
-  { id: 'verify', label: 'Verify you', goal: 'Confirm who you are', subs: [['about', 'About you'], ['id', 'Identity check']] },
+  { id: 'verify', label: 'Verify you', goal: 'Confirm your identity', subs: [['about', 'About you'], ['id', 'Identity check']] },
   { id: 'debts', label: 'Your debts', goal: 'Review what we found', subs: [['review', 'Review your debts'], ['coapp', 'Add someone (optional)'], ['goal', 'Your goal']] },
   { id: 'budget', label: 'Your budget', goal: 'See what fits', subs: [['budget', 'Income and expenses'], ['bsum', 'Budget summary']] },
   { id: 'program', label: 'Your program', goal: 'Review your personalized plan', subs: [['offer', 'Your plan'], ['expect', 'What to expect']] },
@@ -195,6 +195,11 @@ async function ask(spec) {
   if (built.after) card.append(h('div', { class: 'after' }, built.after));
   if (built.secondary) card.append(built.secondary);
   t.append(card);
+  /* a gated button looks disabled until its requirement is met (it still answers a click with a nudge) */
+  if (btn && built.ready) {
+    const sync = () => { const ok = !!built.ready(); btn.classList.toggle('is-off', !ok); btn.setAttribute('aria-disabled', String(!ok)); };
+    card._sync = sync; ['input', 'change', 'click', 'keyup'].forEach((ev) => card.addEventListener(ev, () => setTimeout(sync, 0))); sync();
+  }
   requestAnimationFrame(() => card.classList.add('in'));
   await sleep(reduced() ? 0 : 200); follow();
   const result = await new Promise((resolve) => {
@@ -223,6 +228,7 @@ async function autoRun(card, btn, built, g) {
   await sleep(reduced() ? 0 : 1100);
   if (!S.auto || g !== S.gen) return;
   await built.sample();
+  if (card._sync) card._sync();
   await sleep(reduced() ? 0 : 900);
   if (!S.auto || g !== S.gen) return;
   if (btn) { tapFx(btn); await sleep(reduced() ? 0 : 320); if (g !== S.gen) return; }
@@ -290,7 +296,7 @@ step('start', async () => {
   const v = await ask({
     q: 'Where do you live?', sub: 'Programs and consumer rules vary by state.', summary: (v) => v.state,
     build: () => { const f = stateSelect('state', 'State');
-      return { nodes: [f.wrap], btn: 'Continue', get: () => { if (!f.inp.value) { f.bad('Please choose your state'); return null; } return { state: f.inp.value }; }, sample: () => typeSample(f, SAMPLE.state) }; },
+      return { nodes: [f.wrap], btn: 'Continue', ready: () => !!f.inp.value, get: () => { if (!f.inp.value) { f.bad('Please choose your state'); return null; } return { state: f.inp.value }; }, sample: () => typeSample(f, SAMPLE.state) }; },
   });
   if (!v) return; Object.assign(D(), v);
   if (v.state === 'NJ') { await stopCard('state'); return 'stop'; }
@@ -390,6 +396,7 @@ step('verify', async () => {
       return self = {
         nodes: groups, btn: 'Verify me',
         secondary: h('div', { style: { textAlign: 'center', marginTop: '14px' } }, skip),
+        ready: () => skipped || picked.every((p) => p),
         get: () => { if (!skipped && picked.some((p) => !p)) return null; return { idDone: true, skipped }; },
         sample: async () => { const all = $$('.card .choice'); for (const c of all) { const b = c.lastElementChild; await sleep(reduced() ? 0 : 450); b.click(); } },
       };
@@ -494,6 +501,7 @@ step('debts', async () => {
       const otherInp = h('input', { class: 'inp', placeholder: 'Tell me in a few words', hidden: true, 'aria-label': 'Your goal' });
       const chips = goals.map((g) => h('button', { type: 'button', class: 'chip', onclick: (e) => { pick = g; chips.forEach((c) => c.classList.remove('on')); e.currentTarget.classList.add('on'); otherInp.hidden = g !== 'Something else'; if (g === 'Something else') otherInp.focus(); } }, g));
       return { nodes: [h('div', { class: 'chips' }, chips), otherInp], btn: 'Continue',
+        ready: () => !!pick && (pick !== 'Something else' || !!otherInp.value.trim()),
         get: () => { if (!pick) return null; if (pick === 'Something else' && !otherInp.value.trim()) return null; return { goal: pick === 'Something else' ? otherInp.value.trim() : pick }; },
         sample: async () => { await sleep(reduced() ? 0 : 400); chips[2].click(); } };
     },
@@ -588,7 +596,7 @@ step('program', async () => {
           ex('info', 'Your credit along the way', 'Settling for less than you owe will likely lower your score for a while. For many people it starts to recover within a year or so after accounts are resolved, depending on their credit history. While you save, creditors may still contact you, report late payments or take legal action. Our legal partners can help negotiate with creditors on your enrolled accounts, and a specialist will guide you on what to do. Once an account is settled, it is resolved in full, including fees and interest.'),
           ex('shield', 'Staying on track', `Programs take about ${o.term} months. Not everyone completes a program, most often because deposits become hard to keep up, and results are not guaranteed. That is why we size your deposit to your budget, and a specialist is there if things change.`)),
         h('label', { class: 'check' }, ack, h('span', null, `I understand this is a debt relief plan, not a loan. I have read and understand how the program works, including the effect on my credit and that results are not guaranteed. I understand I will review all program materials before I enroll.`))],
-        btn: 'Enroll in this program', get: () => (ack.checked ? {} : null), sample: async () => { await sleep(reduced() ? 0 : 1200); ack.checked = true; await sleep(reduced() ? 0 : 400); },
+        btn: 'Enroll in this program', ready: () => ack.checked, get: () => (ack.checked ? {} : null), sample: async () => { await sleep(reduced() ? 0 : 1200); ack.checked = true; await sleep(reduced() ? 0 : 400); },
         secondary: h('div', { style: { textAlign: 'center', marginTop: '12px' } }, h('button', { class: 'lnk', type: 'button', onclick: openHuman }, 'I have questions. Talk to a person')) };
     },
   });
@@ -600,12 +608,13 @@ const ex = (ic, t, s) => h('div', null, h('span', { class: 'ico', html: icon(ic,
 /* ---- Stage 6: enroll ---- */
 step('enroll', async () => {
   S.liv = true;
-  await livSay([`Last stretch. First I need to confirm who you are so underwriting can open your dedicated account. It takes about 5 minutes in all.`]);
+  await livSay([`Last stretch. First I need to confirm your identity so underwriting can open your dedicated account. It takes about 5 minutes in all.`]);
   const v = await ask({
     summary: () => 'Identity confirmed',
     build: () => {
       const f = fld('ssn', 'Social Security number', { type: 'password', mode: 'numeric', max: 11, ph: '___-__-____', ac: 'off', fmt: (s) => { const d = s.replace(/\D/g, '').slice(0, 9); return d.length > 5 ? d.slice(0, 3) + '-' + d.slice(3, 5) + '-' + d.slice(5) : d.length > 3 ? d.slice(0, 3) + '-' + d.slice(3) : d; } });
       return { nodes: [f.wrap, h('div', { class: 'mint secure' }, h('span', { class: 'ico', html: icon('lock', 18) }), 'Encrypted and used only to verify you and open your account. It is not stored in this prototype.')], btn: 'Confirm',
+        ready: () => f.inp.value.replace(/\D/g, '').length === 9,
         get: () => { if (f.inp.value.replace(/\D/g, '').length !== 9) { f.bad('Enter all 9 digits'); return null; } return {}; }, sample: () => typeSample(f, '999-00-1234') };
     },
   });
@@ -632,6 +641,7 @@ step('enroll', async () => {
         h('label', { class: 'check' }, c[2], h('span', null, `I authorize ${B.name} to open a dedicated account for me and to set up the monthly deposits I choose next.`)),
         h('div', null, h('div', { class: 'flabel' }, 'Type your full name to sign'), sig, err)],
         btn: 'Sign agreement',
+        ready: () => c.every((x) => x.checked) && sig.value.trim().length >= 3,
         get: () => { if (c.some((x) => !x.checked)) { err.textContent = 'Please check all three boxes'; return null; } if (sig.value.trim().length < 3) { err.textContent = 'Type your full name to sign'; return null; } return { sig: sig.value.trim() }; },
         sample: async () => { for (const x of c) { await sleep(reduced() ? 0 : 400); x.checked = true; } sig.focus({ preventScroll: true }); for (const ch of (D().first + ' ' + D().last)) { sig.value += ch; await sleep(reduced() ? 0 : 55); } } };
     },
@@ -651,7 +661,7 @@ step('enroll', async () => {
       const db = dates.map((d) => h('button', { type: 'button', class: 'opt', onclick: (e) => { date = fmt(d); db.forEach((x) => x.classList.remove('on')); e.currentTarget.classList.add('on'); } }, fmt(d)));
       return { nodes: [h('div', null, h('div', { class: 'flabel' }, 'Your bank'), h('div', { class: 'chips' }, bb)), h('div', null, h('div', { class: 'flabel' }, 'First deposit date'), h('div', { class: 'choice' }, db)),
         h('div', { class: 'mint secure' }, h('span', { class: 'ico', html: icon('lock', 18) }), `In this prototype no real bank connection is made. A live version would link securely and confirm your account automatically. Your deposit: ${money(o.monthly)} a month.`)],
-        btn: 'Confirm deposit plan', get: () => (bank && date ? { bank, date } : null),
+        btn: 'Confirm deposit plan', ready: () => !!(bank && date), get: () => (bank && date ? { bank, date } : null),
         sample: async () => { await sleep(reduced() ? 0 : 500); bb[0].click(); await sleep(reduced() ? 0 : 500); db[0].click(); } };
     },
   });
