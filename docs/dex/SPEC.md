@@ -39,7 +39,7 @@ Debt relief enrollment today is a long form with a chat window bolted on. Resear
 - **People give personal data before they see any value.** "See your estimate" does not show an estimate. It asks for more data. Abandonment concentrates there.
 - **The same facts are asked repeatedly** (name and phone twice; debts confirmed three times), and totals change silently ($25,000 entered, $28,800 reviewed, $38,800 quoted).
 - **Trust-critical facts arrive late:** credit impact and "no upfront fees" were dealbreakers or top-rated, yet appear deep in the flow.
-- **Hardship questions backfire.** "The debt is the debt." People do not want to explain how they got here.
+- **Hardship questions backfire when they are an interrogation.** "The debt is the debt." People do not want to explain how they got here, yet a qualifying hardship is a real eligibility requirement, so we ask once, as a single pick, with no story and nothing to upload.
 - **The budget is the biggest drop-off.** Six modal pages, contradictory fields, no running total. About 1 in 7 finished the conversational version.
 - **The flow dead-ends.** After the SSN form it sends people to "Talk to a Debt Consultant" with no way forward.
 - **Progress is invisible** until late in the flow.
@@ -48,7 +48,7 @@ Debt relief enrollment today is a long form with a chat window bolted on. Resear
 
 **Success looks like:** higher completion from first screen to funded account; fewer abandonments at the estimate and budget steps; fewer calls caused by confusion about fees and credit impact; every required disclosure and consent recorded and provable.
 
-**Out of scope for this spec:** marketing site, post-enrollment client portal, creditor negotiation and settlement operations, collections of the monthly deposits beyond scheduling the first one.
+**Out of scope for this spec (and for the first version):** adding a spouse or family member (co-applicant) to a program, marketing site, post-enrollment client portal, creditor negotiation and settlement operations, collections of the monthly deposits beyond scheduling the first one.
 
 ---
 
@@ -80,7 +80,7 @@ These are the rules behind every choice. When the spec is silent, decide by thes
 4. **One path, always visible.** Six stages with sub-steps and a percent bar, from the first screen, on every device.
 5. **No dead ends.** Every error, stop, or "not eligible" state offers a next action and a person. "Talk to a person" is on every screen.
 6. **Choices as choices.** If an answer is one of a few, show buttons. Free text only when needed.
-7. **No hardship interrogation.** Ask for a goal, not a story.
+7. **Hardship is one pick, not a story.** Qualification needs debt plus a hardship, so ask the hardship once, as a single choice with an "other", in warm words. Never ask for a narrative, never ask for documents in this flow.
 8. **Disclosures at the point of need,** and the full set closes the flow. Every consent is stored with the exact text shown.
 9. **The person is in control.** Skippable where optional, editable where factual, and the assistant answers questions without derailing the step.
 10. **Two brands, one product.** Nothing brand-specific lives outside brand configuration.
@@ -95,7 +95,7 @@ These are the rules behind every choice. When the spec is silent, decide by thes
 |---|---|---|
 | C1 | **Shell** | Header (logo, phone), progress path nav, scrolling conversation stream, assistant dock, footer legal, responsive layout |
 | C2 | **Flow engine** | Runs the ordered steps, persists answers, supports resume, jump-back and deep-link to a stage |
-| C3 | **Step cards** | One component per step (debt slider, state, contact, address and DOB, identity questions, debts table, co-applicant, goal chips, budget, offer, expectations, SSN, agreement, bank, welcome) |
+| C3 | **Step cards** | One component per step (debt slider, state, contact, address and DOB, identity verification (device or questions), debts table, hardship, goal chips, budget, offer, expectations, SSN, agreement, bank, welcome) |
 | C4 | **Estimate and offer engine** | First-look range, minimum-payment comparison, program options, budget fit |
 | C5 | **Assistant ("Liv")** | Answers questions in context, never blocks the flow, escalates to a person |
 | C6 | **Human hand-off** | "Talk to a person" modal, call or request a call back, with session context passed to the agent |
@@ -110,7 +110,7 @@ These are the rules behind every choice. When the spec is silent, decide by thes
 |---|---|---|
 | 1 | Get started | debt amount, state, contact details, first look |
 | 2 | Verify you (goal: "Confirm your identity") | about you (address, DOB, credit authorization), identity check |
-| 3 | Your debts | review debts, add someone (optional), goal |
+| 3 | Your debts | review debts, your situation (hardship), goal |
 | 4 | Your budget | income and expenses, budget summary |
 | 5 | Your program | your plan (internal id `offer`), what to expect |
 | 6 | Enroll | confirm identity (SSN), agreement and e-sign, bank and first deposit (Plaid-style link), welcome (timeline and dashboard hand-off) |
@@ -236,7 +236,7 @@ create table enrollment_session (
 create table applicant (
   id uuid primary key default gen_random_uuid(),
   session_id uuid references enrollment_session(id),
-  role text not null default 'primary',            -- primary | coapplicant
+  role text not null default 'primary',            -- primary (co-applicants are out of scope for v1)
   first_name text, last_name text, email text, phone text,
   address1 text, city text, state char(2), zip text,
   dob_token text,                                   -- [DB-09] tokenized, never plain
@@ -268,7 +268,7 @@ create table consent (
   id uuid primary key default gen_random_uuid(),
   session_id uuid references enrollment_session(id),
   applicant_id uuid references applicant(id),
-  kind text not null,       -- sms | calls | credit_auth | coapp_auth | estimate_ack | risk_ack | esign | agreement | dedicated_account | ach
+  kind text not null,       -- sms | calls | credit_auth | estimate_ack | risk_ack | esign | agreement | dedicated_account | ach
   text_version text not null, text_shown text not null,   -- exact copy displayed
   granted boolean not null, ip inet, user_agent text,
   created_at timestamptz default now()
@@ -290,7 +290,10 @@ create table budget (
   employment text, income_cents bigint, other_income_cents bigint default 0,
   housing_cents bigint, transport_cents bigint, food_cents bigint, utilities_cents bigint,
   misc_cents bigint, other_debt_cents bigint,
-  goal text
+  goal text,
+  hardship_reason text,                              -- one of the listed reasons, or free text when 'other'
+  hardship_is_other boolean default false,           -- 'other' text is confirmed by a specialist later
+  hardship_qualified boolean                         -- result of the qualification rule (section 10, step 8)
 );
 
 -- [DB-06] offer snapshots (what was shown, immutable)
@@ -369,8 +372,9 @@ export type GetDebts = { res: { debts: Debt[]; statedCents: number; foundCents: 
 export type Debt = { id: string; creditor: string; kind: string; balanceCents: number; source: 'credit_report'|'user_added'; included: boolean };
 // PUT /v1/sessions/:id/debts  body: { debts: Debt[] }  -> recomputes eligibleCents
 
-// POST /v1/sessions/:id/coapplicant   (step 8) optional  [INT-02]
-export type AddCoApplicant = { req: { firstName: string; lastName: string; dob: string; authorizationAccepted: true }; res: { debts: Debt[]; session: SessionSummary } };
+// PUT /v1/sessions/:id/hardship   (step 8)  [DB-05]
+export type PutHardship = { req: { reason: HardshipReason | 'other'; otherText?: string }; res: { qualified: boolean; needsSpecialistConfirmation: boolean; session: SessionSummary } };
+export type HardshipReason = 'job_loss_or_hours_cut'|'income_dropped'|'medical'|'divorce_or_separation'|'family_income_loss_or_death'|'unexpected_expense'|'disability_or_work_change';
 
 // PUT /v1/sessions/:id/goal    body: { goal: string }
 // PUT /v1/sessions/:id/budget  (step 10)  [DB-05]
@@ -482,8 +486,9 @@ step('start', async () => {
 - Working animation (checklist): "Confirming your identity", "Finding your accounts", "Checking eligible debts". Real call: `POST /credit-check` → soft pull `[INT-02]`. Soft inquiry only, no score impact.
 - Results: `ok` → continue; `no_hit` or `thin_file` → stop card offering a person and the option to enter debts manually `[LEGAL-03]` (confirm policy); `error` → retry once, then a person.
 
-**Step 6. Identity check (`id`)**
-- Question: "Let's confirm it's you." Three knowledge-based questions from the credit file, each with 4 to 5 options plus "None of these." `[INT-03]`.
+**Step 6. Identity check (`id`)** has two verification paths. The system picks the path from the device and credit-file signals `[INT-03]`; the person can always fall back to the questions.
+- **Path A, verified through the device (preferred when the signals allow):** no questions. The card shows "Checking your device…" with a spinner, then a large green circle with an animated check, the title "We've verified your identity" and "Confirmed through your device. No questions needed." The button reads "Continue" and is disabled until the check appears. The answer bubble reads "Verified through your device". The working list afterwards starts "Confirming your device". Production signals: phone-number-to-person match, carrier and SIM tenure, device and possession checks `[INT-03]`; the person's consent to the device check is part of the credit/identity authorization text `[LEGAL-01]`. Any mismatch or low confidence falls through to Path B.
+- **Path B, three questions from the credit file:** title "Quick identity check". Three knowledge-based questions from the credit file, each with 4 to 5 options plus "None of these." `[INT-03]`.
 - Questions are multiple choice (4 options plus "None of the above"); button **"Verify me"** is disabled until all three are answered. Skip link: "I'm not sure. Let a specialist verify me later" (summary bubble "Verify me later"). Skip: "I'll verify later with a specialist" → `identity_status = needs_specialist`; flow continues, enrollment is gated at step 13 (the SSN/underwriting step requires verified or specialist-cleared).
 - Failure (2 attempts) → stop card with a person.
 
@@ -494,14 +499,28 @@ step('start', async () => {
 - Reconciliation note (required, always shown): "You told us about {stated}. Your credit report shows {found}." The confirmed total is `eligibleCents` and is the only total used afterwards. Persist edits `[DB-04]`. Button **"These look right"**. Each row says "on your credit report" or "added by you"; the total updates live as balances are edited; adding a debt needs a creditor name and a balance. A soft note lists what cannot be included (mortgages, auto loans, federal student loans).
 - The assistant never re-asks whether the number is right.
 
-**Step 8. Add someone (`coapp`) optional**
-- Question: "Is there a spouse or family member whose debts you'd like to include?" Choices: "Add someone" / "No thanks".
-- If added: first name, last name, DOB, and the **co-applicant authorization** text (`coappAuth`), consent stored `[DB-03]`. Second soft pull `[INT-02]`; debts merge into the table with a "joint/other applicant" tag.
+**Step 8. Your situation (`hardship`): the qualification question**
+- Qualification for a debt relief plan needs **debt plus a financial hardship**: state available, confirmed unsecured debt at or above the brand minimum, and a qualifying hardship. This step captures the hardship. Research (2026-12-18, secondary sources; both brands' own pages are the authority): debt settlement programs, including Freedom Debt Relief's stated criteria, require a qualifying financial hardship, commonly job loss, reduced income, unexpected major expenses, medical bills, divorce or separation, disability or illness, and the death of a spouse or income earner. Companies report that a meaningful share of prospects (about 20% for one provider) do not show a qualifying hardship. Confirm the list and any documentation rules with legal `[LEGAL-09]`.
+- Placement: right after the debts are confirmed, before the plan explainer. The banner "Your debts are confirmed" shows here; the assistant (Liv) introduces herself and the debt total, then asks.
+- Liv: "Debt relief is built for people going through a financial hardship, so I need to ask one thing: what has made money tight lately? Pick the closest match. You do not have to share details."
+- Single choice, radio-style list (one pick), options in this order:
+  1. I lost my job or my hours were cut
+  2. My income dropped (pay cut, slower business, fewer shifts)
+  3. Medical bills, illness or injury
+  4. Divorce or separation
+  5. A family member's income was lost, or a death in the family
+  6. A large unexpected expense (home or car repair, legal costs)
+  7. A disability or a change in my ability to work
+  8. Something else (reveals a text field "Tell me in a few words"; the button stays disabled until it has text)
+- Button "Continue", disabled until a choice is made. Answer bubble shows the chosen reason.
+- **Rule:** options 1 to 7 qualify the person. "Something else" with text also moves forward but is flagged for a specialist to confirm later (`hardship_is_other`); a specialist decides whether it qualifies before final approval. Nothing here is verified or documented in this flow. If a brand decides some people can have no hardship, they get a stop card with a person, never a dead end `[LEGAL-09]`.
+- Liv replies: "Thank you for telling me. That is one of the most common reasons people come to us, and it is exactly what a debt relief plan is meant for." (for "Something else", it adds "A specialist will go over this with you later.")
+- API: `PUT /hardship` `[DB-05]`; the qualification result and the reason are stored with the offer snapshot context and passed to the specialist at hand-off `[INT-11]`.
 
 **Step 8b. Plan explainer (inside the `goal` sub-step, before the goal question)**
-- This is the first moment the debts are confirmed and the person is "pre-qualified" (state allowed, eligible unsecured debt at or above the minimum). **Never say "qualified" or "approved"**: final approval happens at underwriting (step 14). Say the debts "look like a fit" and that final approval comes after one more identity check `[LEGAL-07]`.
+- This is the first moment the debts are confirmed and the person is "pre-qualified" (state allowed, eligible unsecured debt at or above the minimum, and a qualifying hardship from step 8). **Never say "qualified" or "approved"**: final approval happens at underwriting (step 14). Say the debts "look like a fit" and that final approval comes after one more identity check `[LEGAL-07]`.
 - The assistant's intro ends with "Let's see what we can do to help." (Not "I won't ask you the same things twice.")
-- Liv explains in two short messages: the debts look like a fit; instead of paying every creditor every month the person makes one monthly deposit into an account they own, the team negotiates each debt for significantly less than the full balance, and the person approves every settlement.
+- Liv explains in two short messages: your situation and these debts look like a fit; instead of paying every creditor every month the person makes one monthly deposit into an account they own, the team negotiates each debt for significantly less than the full balance, and the person approves every settlement.
 - Then one card:
   1. **"What you would pay back in total" bar chart** (three horizontal bars scaled to the largest, animated left to right): *Paying minimums only* (years shown), *A consolidation loan* (labeled illustrative, with its assumed term and rate), *The {brand} plan* (estimated, fees included). Values come from the engine (section 11.1): `minPath(debt).total`, `loanTotal(debt).total`, `program(debt, recTerm).total`. A green savings line follows ("About $X less than paying minimums, and about $Y less than the loan above"), then a small legal line: illustration only, assumptions stated (about 19% APR on current accounts; loan 5 years at about 15% APR; plan figure is an estimate including fees), results vary and are not guaranteed.
   2. **"How a debt relief plan compares"**: three rows (paying minimums only, a consolidation loan, the brand's plan) in plain words, ending with "No upfront fees: we are paid only after a settlement you have approved."
@@ -511,7 +530,7 @@ step('start', async () => {
 
 **Step 9. Goal (`goal`)**
 - Question: "What would you most like to do once you're debt-free?" Chips: Buy a home, Save for retirement, Pay for school, Start a business, Just breathe easier, Something else (free text). Stored `[DB-05]`. **No hardship questions.**
-- From here the assistant speaks in chat bubbles (Liv mode). It uses the goal in later copy.
+- The assistant speaks in chat bubbles (Liv mode) from the hardship step onward. It uses the goal in later copy.
 
 ### 10.4 Stage 4: Your budget
 
@@ -633,7 +652,7 @@ Every number the UI shows is a function of a few inputs. In production the input
 | Calculation | Inputs | Source of each input | Output used in |
 |---|---|---|---|
 | First look range | stated debt, state, brand | stated debt `[DB-01]`; state rules and fee rules `[DB-02]`; pricing `[INT-09]` | Step 4 |
-| Confirmed debt (`eligibleCents`) | tradelines, user edits, co-applicant tradelines, secured/excluded flags | bureau `[INT-02]` stored in `[DB-04]` | Steps 7 to 16 (the only total used after step 7) |
+| Confirmed debt (`eligibleCents`) | tradelines, user edits, secured/excluded flags | bureau `[INT-02]` stored in `[DB-04]` | Steps 7 to 16 (the only total used after step 7) |
 | Minimums-only path (`minPath`) | per-account balance, APR, minimum payment rule | balances `[DB-04]`; **real per-account APR and minimum-payment terms from the bureau tradeline `[INT-02]`** (the reference model assumes about 19% APR) | Step 8b chart, step 12 comparison table |
 | Illustrative consolidation loan (`loanTotal`) | confirmed debt, assumed APR and term | **rate and term assumptions from pricing/compliance `[INT-09][LEGAL-07]`**, ideally by credit tier; never hard-coded | Step 8b chart |
 | Program estimate (`program`) | confirmed debt, term, settlement rate, fee schedule | settlement rate and fees by state and brand `[INT-09][DB-02]`; **historical settlement and completion data `[DATA-01]`** | Steps 8b, 12, 13, 15, 16, 17 |
@@ -727,8 +746,8 @@ Build each as an **interface + mock**. Vendor names are examples of the class of
 | Tag | What | Called when | Example class | Notes |
 |---|---|---|---|---|
 | INT-01 | CRM / lead capture, messaging triggers | contact step; each milestone | Salesforce, HubSpot | Create lead, upsert on resume |
-| INT-02 | Credit bureau soft pull (+ tradelines) | about-you step; co-applicant | TransUnion, Experian, Equifax | Soft inquiry only; filter unsecured |
-| INT-03 | Identity verification (knowledge-based questions) | identity step | LexisNexis, bureau KBA | Specialist fallback |
+| INT-02 | Credit bureau soft pull (+ tradelines) | about-you step | TransUnion, Experian, Equifax | Soft inquiry only; filter unsecured |
+| INT-03 | Identity verification: device and phone-based verification first, knowledge-based questions as fallback | identity step | device/phone identity provider, LexisNexis, bureau KBA | Specialist fallback; device path needs the person's consent |
 | INT-04 | SSN verification / underwriting | step 14 | bureau full pull + internal rules | Decision: approved / review / declined |
 | INT-05 | E-signature and document generation | step 15 | DocuSign, Adobe Sign | Store envelope id, signed PDFs |
 | INT-06 | Dedicated settlement account | step 16 | account/escrow provider | Open account, return masked ref |
@@ -759,6 +778,7 @@ Build each as an **interface + mock**. Vendor names are examples of the class of
 | LEGAL-04 | Decline reasons that may be shown | underwriting | | |
 | LEGAL-05 | Assistant FAQ and prompt review | assistant | | |
 | LEGAL-07 | Pre-qualification wording, plan-comparison claims, payback chart assumptions, credit-impact framing | plan explainer, what to expect | | Compliance review |
+| LEGAL-09 | Qualifying hardship list, whether documentation is ever required, and how "other" is decided, per brand and state | hardship step | | Research list in step 8 is a starting point only |
 | LEGAL-08 | Exact scope of legal support per brand (negotiation only vs court representation) | what to expect | | Copy says "legal partners can help negotiate"; Achieve scope unconfirmed |
 | OPS-01 | Post-enrollment next steps and SLAs | welcome | | |
 | OPS-02 | Agent-assisted completion | hand-off | | |
@@ -803,7 +823,7 @@ export interface LegalText {
   footer: string[];        // main disclosure, closes the flow; shown in full on the welcome screen
   estimate: string[];      // estimate disclosure (short form at first look, full at the offer)
   sms: string; calls: string;               // contact step checkboxes
-  creditAuth: string; coappAuth: string;    // credit authorizations
+  creditAuth: string;                       // credit authorization
 }
 ```
 
@@ -814,7 +834,6 @@ export interface LegalText {
 | SMS consent | Contact step | Optional, unchecked, full text, not a condition of purchase |
 | Calls consent (autodialer / prerecorded voice) | Contact step | Optional, unchecked, full text |
 | Credit report authorization (soft inquiry) | About-you step, above the button | Button label "Check my credit"; stored before the pull |
-| Co-applicant authorization | Add-someone step | Only if added; stored for that person |
 | Estimate disclosure (not actual amounts; assumptions; 29.99% for delinquent cards; military benefits SCRA/MLA) | First look (short), offer (full) | Text returned by pricing service with the offer |
 | Table footnotes 1, 2, 3 | Offer comparison | Always |
 | Risk acknowledgement | What to expect | Required checkbox |
@@ -829,7 +848,7 @@ Reference text for FDR was transcribed from the current flow's screenshots; Achi
 
 ## 16. Analytics and events
 
-Events (no PII; session id and brand on all): `session_started`, `step_viewed{step}`, `step_completed{step,ms}`, `step_error{step,code}`, `stop_shown{kind}`, `first_look_shown{monthlyRange}`, `credit_check_result{status}`, `identity_result{status}`, `debts_edited{delta}`, `coapplicant_added`, `budget_completed{left}`, `offer_viewed`, `term_changed{from,to}`, `risk_ack`, `underwriting_result{decision}`, `agreement_signed`, `bank_linked`, `enrolled`, `assistant_asked{chip|typed}`, `handoff_requested{reason,channel}`, `abandon{step}` (on page hide).
+Events (no PII; session id and brand on all): `session_started`, `step_viewed{step}`, `step_completed{step,ms}`, `step_error{step,code}`, `stop_shown{kind}`, `first_look_shown{monthlyRange}`, `credit_check_result{status}`, `identity_result{status}`, `debts_edited{delta}`, `budget_completed{left}`, `offer_viewed`, `term_changed{from,to}`, `risk_ack`, `underwriting_result{decision}`, `agreement_signed`, `bank_linked`, `enrolled`, `assistant_asked{chip|typed}`, `handoff_requested{reason,channel}`, `abandon{step}` (on page hide).
 
 Funnel dashboard: stage-to-stage conversion, median time per step, drop-off at first look, credit check, budget and SSN.
 
@@ -905,7 +924,7 @@ Read this table first when planning the back end. "Calc" means a function in `pa
 | 5 About you | none | `[DB-01]` address; `[DB-09]` DOB token; `[DB-03]` credit authorization | none | `[INT-02]` soft pull (returns tradelines and identity questions) |
 | 6 Identity check | questions from the pull | `[DB-01]` identity status | none | `[INT-03]` verify answers |
 | 7 Review debts | `[DB-04]` debts (from pull) | `[DB-04]` edits, additions, removals | confirmed total `eligibleCents` (unsecured only) | none |
-| 8 Co-applicant | none | `[DB-03]` co-applicant authorization; `[DB-04]` merged debts | merged total | `[INT-02]` second soft pull |
+| 8 Your situation (hardship) | none | `[DB-05]` hardship reason, qualification flag | qualification rule (state + debt minimum + hardship) | none |
 | 8b Plan explainer | `[DB-04]` confirmed debts, pricing | none | `minPath`, `loanTotal`, `program(recTerm)` via `[INT-09]` | `[INT-09]` |
 | 9 Goal | none | `[DB-05]` goal | none | none |
 | 10 to 11 Budget | none | `[DB-05]` budget | `budget()` (income, living, left) | `[INT-13]` optional income verification |
@@ -938,7 +957,7 @@ The reference code in `public/dex/` is the source of truth. This register lists 
 - Errors are inline under the field (red, `aria-live`), the field border turns red, and the card shakes. Required: first and last name; state; income and employment on the budget step.
 - Stop state (unavailable state): production reads `[DB-02]`. Stop card: "We can't enroll you online just yet" plus a "Talk to a person" button.
 
-**Exact button labels:** Continue (debt, state), See my estimate, Continue to refine my estimate, Check my credit (no score impact), Verify me, These look right, Continue (co-applicant, goal, budget), Let's explore, Looks right, show me my program, This works for me (plan), Enroll in this program, Confirm (SSN), Sign agreement, Confirm deposit plan, Go to your dashboard.
+**Exact button labels:** Continue (debt, state), See my estimate, Continue to refine my estimate, Check my credit (no score impact), Verify me, These look right, Continue (hardship, goal, budget), Let's explore, Looks right, show me my program, This works for me (plan), Enroll in this program, Confirm (SSN), Sign agreement, Confirm deposit plan, Go to your dashboard.
 
 **Goal step chips:** Get out of debt faster, Lower my monthly payments, Buy a home, Rebuild my savings, Something else (reveals a text field; the button stays disabled until it has text).
 
@@ -975,7 +994,7 @@ Each brand folder uploaded to Google Drive is **self-contained**: everything nee
 - **FDR favicon:** the sunrise (red rays) from the FDR logo on a transparent background: `favicon.png` (256px), `favicon-32.png` (32px) and `apple-touch-icon.png` (180px, white background), linked in the FDR `index.html`. Achieve uses its mark (`mark.png`).
 - **Logos:** header height 54px desktop and 42px phone for FDR (`--logo-h`, `--logo-hm`); Achieve uses its default height. Logos are PNG; production should use SVG.
 - **CSS:** `dex.css` is the complete design system (about 380 lines): tokens, shell and layout, path nav and bottom sheet, cards and answer bubbles, form fields, chips and option lists, slider, tables and figures, comparison table, payback chart (`.pb*`), working checklist, timeline (`.tl*`), Plaid-style modal (`.pl*`), modals, assistant dock, disabled buttons (`.btn.is-off`), mobile rules and reduced-motion rules.
-- **Brand config** (`brands.js`) holds colors, logos, phone numbers, assistant name, minimum debt and **all legal text per brand** (footer, estimate disclosure, SMS, calls, credit authorization, co-applicant authorization). It is reproduced in Appendix A of this document.
+- **Brand config** (`brands.js`) holds colors, logos, phone numbers, assistant name, minimum debt and **all legal text per brand** (footer, estimate disclosure, SMS, calls, credit authorization). It is reproduced in Appendix A of this document.
 - **No build step:** plain ES modules; serve the folder statically (for example `python3 -m http.server`) and open `index.html`. Paths in the bundle's `index.html` are relative so it runs from any folder.
 
 ### Appendix A: `brands.js` (brand configuration and legal text, verbatim)
@@ -999,7 +1018,6 @@ const legalFor = (n, reg) => ({
   sms: `I consent to receive text messages, including marketing and account notifications, from ${n} at any mobile telephone number I provide. Message and data rates may apply. Consent is not a condition for purchase. Reply HELP for help. Reply STOP to cancel. If you choose not to consent, you may call us to continue your inquiry. Your SMS opt-in will not be shared with third parties for marketing purposes.`,
   calls: `I consent to receive calls, including marketing and promotional messages, from ${n}, including through the use of an automatic telephone dialing system or an artificial or prerecorded voice, at any telephone number I provide.`,
   creditAuth: `By clicking “Check my credit” I hereby confirm my written authorization for ${n} to verify my identity and obtain my credit report in order for ${n} to confirm my outstanding unsecured debts and evaluate potential debt solutions. This is a soft inquiry and does not affect my credit score.`,
-  coappAuth: `By adding this person I confirm I have their permission, and that I am authorizing ${n} to verify their identity and obtain their credit report, as described above, to confirm outstanding unsecured debts and evaluate potential debt solutions.`,
 });
 
 export const BRANDS = {
