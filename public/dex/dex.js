@@ -465,12 +465,23 @@ step('debts', async () => {
       `Here is what that means. Instead of paying every creditor every month, you make <b>one monthly deposit</b> into an account you own. Our team negotiates with your creditors to settle each debt for <b>significantly less than the full balance</b>, and you approve every settlement before it is paid. The aim is to resolve what you owe for less, and sooner, than you would on your own.`]);
     await ask({
       summary: () => 'Let’s explore',
-      build: () => ({ nodes: [h('div', { class: 'flabel' }, 'How a debt relief plan compares'), h('div', { class: 'expect' },
+      build: () => {
+        const total = debtTotal(), lo = M.loanTotal(total), pl = M.program(total, M.recTerm(total)), mx = Math.max(mp0.total, lo.total, pl.total);
+        const loanNote = `${lo.months / 12} years at about ${Math.round(lo.apr * 100)}% APR`;
+        const bar = (name, sub, amt, cls) => h('div', { class: 'pb ' + cls }, h('div', { class: 'pbh' }, h('span', null, h('b', null, name), h('small', null, sub)), h('b', { class: 'pba' }, money(amt))), h('div', { class: 'pbt' }, h('i', { 'data-w': Math.max(6, Math.round((amt / mx) * 100)) })));
+        const chart = h('div', { class: 'pbwrap' }, h('div', { class: 'flabel' }, 'What you would pay back in total'),
+          bar('Paying minimums only', `about ${mp0.years}${mp0.capped ? '+' : ''} years`, mp0.total, 'min'),
+          bar('A consolidation loan', 'illustrative: ' + loanNote, lo.total, 'loan'),
+          bar(`The ${B.name} plan`, 'estimated, fees included', pl.total, 'plan'),
+          h('div', { class: 'pbsave' }, h('span', { class: 'ico', html: icon('check', 16, 2.6) }), `About ${money(Math.max(0, mp0.total - pl.total))} less than paying minimums, and about ${money(Math.max(0, lo.total - pl.total))} less than the loan above.`),
+          h('p', { class: 'legal' }, `Illustration only, based on about ${money(total)} of enrolled debt. Minimums assume about 19% APR on your accounts. The loan assumes ${loanNote}; your actual rate would depend on your credit. The plan figure is an estimate that includes fees. Results vary and are not guaranteed.`));
+        setTimeout(() => { Array.from(chart.querySelectorAll('.pbt i')).forEach((i, n) => setTimeout(() => { i.style.width = i.dataset.w + '%'; }, reduced() ? 0 : n * 220)); }, reduced() ? 0 : 500);
+        return { nodes: [chart, h('div', { class: 'flabel' }, 'How a debt relief plan compares'), h('div', { class: 'expect' },
         ex('debt', 'Paying minimums only', `About ${money(mp0.monthly)} a month for roughly ${mp0.years}${mp0.capped ? '+' : ''} years, and most of it goes to interest. You end up paying the full balance and more.`),
         ex('card', 'A consolidation loan', 'Needs credit strong enough to qualify, and you still owe the full balance, plus interest on the new loan.'),
         ex('check', `The ${B.name} plan`, 'One monthly deposit sized to your budget, with debts negotiated down. No upfront fees: we are paid only after a settlement you have approved.')),
         h('div', { class: 'soft' }, 'Every situation is different, so we will look at yours together. Settling debts will likely lower your credit score for a while, and we cannot promise specific results. You will see your real numbers before you decide anything.')],
-        btn: 'Let’s explore', get: () => ({}), sample: async () => { await sleep(reduced() ? 0 : 1200); } }),
+        btn: 'Let’s explore', get: () => ({}), sample: async () => { await sleep(reduced() ? 0 : 1200); } }; },
     }); }
   const v = await ask({
     q: 'What would you most like this to do for you?',
