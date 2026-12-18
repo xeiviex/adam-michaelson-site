@@ -409,3 +409,10 @@ input[type=range] { width: 100%; accent-color: var(--ind); height: 40px; margin:
 .hbw-top { gap: 8px; } .hbw-top .hb-pb { margin-left: auto; }
 .hb-tap { animation: hbtap .45s ease-out; }
 @keyframes hbtap { 0% { box-shadow: 0 0 0 0 var(--ind-m); transform: scale(1); } 40% { transform: scale(.95); } 100% { box-shadow: 0 0 0 14px transparent; transform: none; } }
+
+.hb-set.col { flex-direction: column; align-items: stretch; }
+.hb-set.col > span { display: flex; flex-direction: column; gap: 2px; }
+.hb-why { background: linear-gradient(160deg, #fff, var(--ind-t)); }
+.hb-why-q { font-size: 17px; font-style: italic; line-height: 1.5; margin: 8px 0 12px; }
+.hb-why-r { display: flex; gap: 10px; align-items: center; font-size: 14px; padding: 6px 0; color: #43465a; }
+.hb-why-r .ico { color: var(--ind); flex: none; }

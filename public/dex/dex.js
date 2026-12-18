@@ -19,9 +19,9 @@ const STATES = 'AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD M
 const STAGES = [
   { id: 'start', label: 'Get started', goal: 'Tell us about your debt', subs: [['debt', 'Debt amount'], ['state', 'Where you live'], ['contact', 'Contact details'], ['first', 'Your first look']] },
   { id: 'verify', label: 'Verify you', goal: 'Confirm your identity', subs: [['about', 'About you'], ['id', 'Identity check']] },
-  { id: 'debts', label: 'Your debts', goal: 'Review what we found', subs: [['review', 'Review your debts'], ['hardship', 'Your situation'], ['goal', 'Your goal']] },
+  { id: 'debts', label: 'Your debts', goal: 'Review what we found', subs: [['review', 'Review your debts'], ['hardship', 'Your situation'], ['why', 'Why it matters'], ['after', 'Life after debt']] },
   { id: 'budget', label: 'Your budget', goal: 'See what fits', subs: [['budget', 'Income and expenses'], ['bsum', 'Budget summary']] },
-  { id: 'program', label: 'Your program', goal: 'Review your personalized plan', subs: [['offer', 'Your plan'], ['expect', 'What to expect']] },
+  { id: 'program', label: 'Your program', goal: 'Review your personalized plan', subs: [['offer', 'Your plan'], ['expect', 'What to expect'], ['commit', 'Your commitment']] },
   { id: 'enroll', label: 'Enroll', goal: 'Confirm, sign and fund', subs: [['ssn', 'Confirm identity'], ['sign', 'Agreement'], ['bank', 'Bank and first deposit'], ['welcome', 'Welcome']] },
 ];
 const SAMPLE = {
@@ -265,6 +265,69 @@ const typeSample = async (f, text) => {
 const emailOk = (v) => /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v);
 const consentBlock = (...paras) => h('div', { class: 'consent' }, paras.map((p) => h('p', null, p)));
 
+/* ---- free-form questions: friction on purpose. The assistant reads the answer, files it under a category, and answers with validation.
+   In this prototype the "reading" is a keyword pass; in the product it is a model call (see spec). ---- */
+const FF = {
+  hardship: [
+    [/passed away|death|died|funeral|widow|lost (my|her|his) (husband|wife|mom|dad|partner|mother|father)/i, 'Loss of a family member', 'Losing someone you love is hard enough without the money worries that follow.'],
+    [/divorc|separat|break ?up|split up/i, 'Divorce or separation', 'A divorce or separation turns life, and the budget, upside down all at once.'],
+    [/disab|can.?t work|cannot work|unable to work|chronic/i, 'Disability or inability to work', 'Not being able to work the way you used to is a heavy thing to carry.'],
+    [/medic|hospital|surgery|cancer|illness|\bsick|injur|accident|doctor|treatment|diagnos|health/i, 'Medical bills or illness', 'Health problems are stressful enough without the bills that come with them.'],
+    [/\bjob\b|laid off|layoff|fired|let go|hours|unemploy|furlough|income|pay cut|commission|business|shifts/i, 'Job loss or lower income', 'Losing income is one of the hardest things to plan around.'],
+    [/repair|roof|furnace|transmission|legal|lawsuit|moving|unexpected|emergency|flood|storm|fire\b|tuition/i, 'A large unexpected expense', 'An expense nobody planned for can undo years of careful budgeting.'],
+  ],
+  why: [
+    [/stress|anxi|sleep|worry|worried|panic|overwhelm|peace|calm/i, 'Peace of mind', 'Peace of mind is worth a lot. Getting your nights back is a real goal.'],
+    [/kids|children|family|daughter|son\b|wife|husband|spouse|parents/i, 'My family', 'Doing this for the people you love is a strong reason to keep going.'],
+    [/free|freedom|breathe|burden|weight|trapped|stuck/i, 'Freedom', 'That feeling of being free of it is what we are going to work toward together.'],
+    [/future|retire|secure|stability|safe|savings|ahead/i, 'Security', 'Building something stable for the future is exactly what this is for.'],
+    [/proud|myself|control|dignity|confidence|respect/i, 'Taking control', 'Taking control back is powerful, and it starts with deciding to.'],
+  ],
+  after: [
+    [/home|house|mortgage|down payment/i, 'Buy a home', 'A home of your own is a wonderful thing to work toward.'],
+    [/vacation|trip|travel|beach|europe|disney|cruise|visit|hawaii/i, 'Travel', 'You will have earned that trip.'],
+    [/college|school|tuition|education|kids|children|daughter|son\b/i, 'Education for my kids', 'Helping your kids get ahead is a great reason to get yourself free first.'],
+    [/retire/i, 'Retirement', 'Starting on retirement is one of the best things a person can do for the future.'],
+    [/business|startup|own boss|my own company/i, 'Start a business', 'Being free of debt is how a lot of businesses get started.'],
+    [/\bcar\b|truck|vehicle/i, 'A new car', 'A car you chose, on your terms, will feel very different.'],
+    [/save|savings|emergency fund|invest/i, 'Build savings', 'Having a cushion changes how every month feels.'],
+  ],
+  commit: [
+    [/eating out|dining|restaurant|takeout|coffee|subscription|shopping|splurge|going out|entertainment|streaming|amazon/i, 'Everyday spending', 'Small things add up fast, and cutting them is one of the most powerful things you can do.'],
+    [/time|hours|evenings|weekend|side|gig|second job|overtime|extra work|sleep/i, 'Time and extra income', 'Giving up your time is a real sacrifice, and it moves things faster than almost anything.'],
+    [/credit card|new credit|borrow|loans?\b|financing/i, 'New credit', 'Staying away from new credit is the hardest and most important habit to build.'],
+    [/instant|gratification|wants|lifestyle|upgrade|phone|new things|treat|impulse/i, 'Instant gratification', 'Waiting for what you want is a muscle. You are about to build it.'],
+  ],
+};
+const FF_DEFAULT = { hardship: ['Other circumstances', 'Thank you for being open about that. Every situation is different, and yours matters.'], why: ['A change for the better', 'That is a good reason, and now it is on the record.'], after: ['A fresh start', 'A fresh start is a good place to aim.'], commit: ['A personal commitment', 'That is a real commitment, and it counts.'] };
+function classify(kind, text) {
+  const t = String(text || '').trim();
+  if (kind === 'hardship' && (/^\s*(nothing|none|no reason|n\/?a|nope|idk|not really|nothing happened|nothing really|nothing at all)\b/i.test(t) || /nothing (really )?(happened|changed)/i.test(t))) return { escape: true };
+  const hit = FF[kind].find(([re]) => re.test(t));
+  const [cat, line] = hit ? [hit[1], hit[2]] : FF_DEFAULT[kind];
+  return { cat, line, thin: t.length < 25 };
+}
+const quote1 = (t) => { const s = String(t).trim().replace(/\s+/g, ' '), f = s.split(/(?<=[.!?])\s/)[0]; return f.length > 100 ? f.slice(0, 97).replace(/\s+\S*$/, '') + '…' : f; };
+const longQ = (o) => ({
+  summary: (v) => v.text,
+  build: () => {
+    const ta = h('textarea', { class: 'inp ta', rows: '5', placeholder: o.ph, 'aria-label': o.label });
+    return { nodes: [ta, h('div', { class: 'ta-h' }, 'Take your time. A few sentences is perfect, and there are no wrong answers.')], btn: 'Continue',
+      ready: () => ta.value.trim().length >= 3, get: () => { const t = ta.value.trim(); return t.length >= 3 ? { text: t } : null; },
+      sample: async () => { ta.focus({ preventScroll: true }); for (const ch of o.sample) { ta.value += ch; ta.dispatchEvent(new Event('input', { bubbles: true })); await sleep(reduced() ? 0 : 20); } await sleep(reduced() ? 0 : 500); } };
+  },
+});
+/* asks a free-form question; a very short answer gets one gentle nudge to say more */
+async function freeform(kind, o) {
+  let nudged = false;
+  for (;;) {
+    const v = await ask(longQ(o)); if (!v) return null;
+    const c = classify(kind, v.text);
+    if (c.thin && !c.escape && !nudged) { nudged = true; await livSay([`Could you say a little more, ${esc(firstName())}? Even a sentence or two helps me understand.`]); continue; }
+    return { text: v.text, ...c };
+  }
+}
+
 /* ================= STEPS ================= */
 const flow = [];
 const step = (stage, fn) => flow.push({ stage, fn });
@@ -470,22 +533,18 @@ step('debts', async () => {
   S.liv = true;
   banner('Your debts are confirmed');
   await livSay([`Hi ${esc(firstName())}, I'm ${B.assistant}, and I'll be your guide from here. I have your file and everything you've shared so far.`, `You're looking at about <b>${money(debtTotal())}</b> across <b>${(D().debts || FOUND).length} accounts</b>. Let's see what we can do to help.`]);
-  await livSay([`Debt relief is built for people going through a financial hardship, so I need to ask one thing: what has made money tight lately? Pick the closest match. You do not have to share details.`]);
-  const v = await ask({
-    summary: (v) => v.reason,
-    build: () => {
-      const reasons = ['I lost my job or my hours were cut', 'My income dropped (pay cut, slower business, fewer shifts)', 'Medical bills, illness or injury', 'Divorce or separation', 'A family member’s income was lost, or a death in the family', 'A large unexpected expense (home or car repair, legal costs)', 'A disability or a change in my ability to work', 'Something else'];
-      let pick = null;
-      const otherInp = h('input', { class: 'inp', placeholder: 'Tell me in a few words', hidden: true, 'aria-label': 'Your situation' });
-      const opts = reasons.map((r) => h('button', { type: 'button', class: 'opt', onclick: (e) => { pick = r; opts.forEach((c) => c.classList.remove('on')); e.currentTarget.classList.add('on'); otherInp.hidden = r !== 'Something else'; if (r === 'Something else') otherInp.focus({ preventScroll: true }); } }, r));
-      return { nodes: [h('div', { class: 'choice' }, opts), otherInp], btn: 'Continue',
-        ready: () => !!pick && (pick !== 'Something else' || !!otherInp.value.trim()),
-        get: () => { if (!pick) return null; if (pick === 'Something else' && !otherInp.value.trim()) { otherInp.classList.add('bad'); return null; } return { reason: pick === 'Something else' ? otherInp.value.trim() : pick, other: pick === 'Something else' }; },
-        sample: async () => { await sleep(reduced() ? 0 : 500); opts[2].click(); } };
-    },
-  });
-  if (!v) return; D().hardship = v; subDone('hardship');
-  await livSay([`Thank you for telling me. That is one of the most common reasons people come to us, and it is exactly what a debt relief plan is meant for.${v.other ? ' A specialist will go over this with you later.' : ''}`]);
+  await livSay([`Debt relief is built for people going through a real financial hardship, so I want to understand yours. In your own words, what happened that made this situation hard to keep up with? Take your time. Whatever you write stays between us and your specialist.`]);
+  let hv = null;
+  for (;;) {
+    hv = await freeform('hardship', { label: 'What happened', ph: 'Tell me what happened…', sample: 'About a year ago I got sick and was out of work for months. The medical bills piled up, and I put everyday things on my cards just to get by. I have been trying to catch up ever since.' });
+    if (!hv) return;
+    if (!hv.escape) break;
+    await livSay([`I hear you, and I appreciate you being straight with me. Debt relief is designed for people whose finances have been hit by something specific, like a lost job, an illness or a major change at home. If nothing like that has happened, this may not be the right fit, and I would rather tell you now.`, `If something did happen, even something you feel is small, I would like to hear it. Or I can connect you with a specialist to talk it through.`]);
+    const r = await ask({ summary: () => 'I would like to add more', build: () => ({ nodes: [], btn: 'Let me explain', get: () => ({}), sample: async () => { await sleep(reduced() ? 0 : 800); }, secondary: h('div', { style: { textAlign: 'center', marginTop: '12px' } }, h('button', { class: 'lnk', type: 'button', onclick: openHuman }, 'Talk to a person instead')) }) });
+    if (!r) return;
+  }
+  D().hardship = { text: hv.text, cat: hv.cat, reason: hv.cat }; subDone('hardship');
+  await livSay([`Thank you for telling me that, ${esc(firstName())}. ${hv.line} <i>"${esc(quote1(hv.text))}"</i> That took some honesty, and it matters.`, `I have noted this as <b>${esc(hv.cat.toLowerCase())}</b>, which is exactly what a debt relief plan is built for. Your specialist will see your story too, so you will not have to repeat it.`]);
 });
 step('debts', async () => {
   S.liv = true;
@@ -516,24 +575,16 @@ step('debts', async () => {
         h('div', { class: 'soft' }, 'Every situation is different, so we will look at yours together. Settling debts will likely lower your credit score for a while, and we cannot promise specific results. You will see your real numbers before you decide anything.')],
         btn: 'Let’s explore', get: () => ({}), sample: async () => { await sleep(reduced() ? 0 : 1200); } }; },
     }); }
-  const v = await ask({
-    q: 'What would you most like this to do for you?',
-    summary: (v) => v.goal,
-    build: () => {
-      const goals = ['Get out of debt faster', 'Lower my monthly payments', 'Buy a home', 'Rebuild my savings', 'Something else']; let pick = null; let other = null;
-      const otherInp = h('input', { class: 'inp', placeholder: 'Tell me in a few words', hidden: true, 'aria-label': 'Your goal' });
-      const chips = goals.map((g) => h('button', { type: 'button', class: 'chip', onclick: (e) => { pick = g; chips.forEach((c) => c.classList.remove('on')); e.currentTarget.classList.add('on'); otherInp.hidden = g !== 'Something else'; if (g === 'Something else') otherInp.focus(); } }, g));
-      return { nodes: [h('div', { class: 'chips' }, chips), otherInp], btn: 'Continue',
-        ready: () => !!pick && (pick !== 'Something else' || !!otherInp.value.trim()),
-        get: () => { if (!pick) return null; if (pick === 'Something else' && !otherInp.value.trim()) return null; return { goal: pick === 'Something else' ? otherInp.value.trim() : pick }; },
-        sample: async () => { await sleep(reduced() ? 0 : 400); chips[2].click(); } };
-    },
-  });
-  if (!v) return; D().goal = v.goal; subDone('goal');
+  await livSay([`Before we look at numbers, I want to ask you something that matters more than the numbers.`, `Picture the day this is behind you. <b>What will getting out of debt do for you?</b> How will it change how you feel, and what will it make possible?`]);
+  const wy = await freeform('why', { label: 'Why this matters', ph: 'Getting out of debt will mean…', sample: 'It will mean I can finally breathe. I would stop lying awake at night worrying about the next payment, and I would feel like I am back in control of my own life.' });
+  if (!wy) return; D().why = { text: wy.text, theme: wy.cat }; subDone('why');
+  await livSay([`${wy.line} <i>"${esc(quote1(wy.text))}"</i> Hold on to that, ${esc(firstName())}. I will remind you of it along the way.`]);
+  await livSay([`Now the fun part. <b>When you are free of this debt, what is the first thing you will do?</b> A vacation, a home, helping your kids with college, saving for retirement, starting a business. Dream a little.`]);
+  const af = await freeform('after', { label: 'After debt', ph: 'The first thing I will do is…', sample: 'The first thing I want to do is start saving for a down payment on a home for my family. We have rented for years and I want my kids to have a place that is ours.' });
+  if (!af) return; D().after = { text: af.text, goal: af.cat }; D().goal = af.cat; subDone('after');
   const mp = M.minPath(debtTotal());
-  const g = D().goal.toLowerCase();
-  await livSay([`Thanks. That helps me aim this at what you want, not just at the balances.`, `Right now about <b>${money(mp.monthly)}</b> a month goes toward minimum payments, and most of that is interest. Next I need a quick look at your budget so any program fits your life. It takes about two minutes.`]);
-  banner('Your debts and goal are set');
+  await livSay([`${af.line} <i>"${esc(quote1(af.text))}"</i> That is what this is for, not just the balances.`, `Right now about <b>${money(mp.monthly)}</b> a month goes toward minimum payments, and most of that is interest. Next I need a quick look at your budget so any program fits your life. It takes about two minutes.`]);
+  banner('Your story is on the record');
   S.stageDone.push('debts'); S.stage = 3; renderRoad();
 });
 
@@ -624,7 +675,18 @@ step('program', async () => {
     },
   });
   if (!v) return; subDone('expect');
-  S.stageDone.push('program'); S.stage = 5; renderRoad(); banner('Your program is chosen');
+  await livSay([`One more thing, and it is the most important one. I will be honest with you, ${esc(firstName())}: this is not going to be easy. It will take about ${o.term} months, and it will ask something of you. Nothing good ever happened without a commitment to give something up.`, `<b>What are you willing to sacrifice to make this happen?</b> Time, money, small comforts, instant gratification. Tell me what you are ready to give up.`]);
+  const cm = await freeform('commit', { label: 'Your sacrifice', ph: 'To get this done, I am willing to…', sample: 'I am willing to stop eating out and cancel my subscriptions, and I will pick up extra weekend shifts. It is worth it to get my life back.' });
+  if (!cm) return; D().commit = { text: cm.text, kind: cm.cat };
+  await livSay([`${cm.line} <i>"${esc(quote1(cm.text))}"</i> That is a real commitment.`]);
+  const seal = await ask({
+    summary: () => 'I am committed',
+    build: () => ({ nodes: [h('div', { class: 'sec-title' }, 'Your commitment'),
+      h('div', { class: 'cmt' }, [['Why', D().why && D().why.text], ['What comes after', D().after && D().after.text], ['What I will give up', cm.text]].map(([k, t]) => h('div', { class: 'cmt-i' }, h('small', null, k), h('p', null, '“' + (t || '') + '”')))),
+      h('div', { class: 'soft' }, 'These are your words. We will bring them back whenever the climb gets hard.')], btn: 'I am in', get: () => ({}), sample: async () => { await sleep(reduced() ? 0 : 1800); } }),
+  });
+  if (!seal) return; subDone('commit');
+  S.stageDone.push('program'); S.stage = 5; renderRoad(); banner('You are committed');
 });
 const ex = (ic, t, s) => h('div', null, h('span', { class: 'ico', html: icon(ic, 16, 2) }), h('div', null, h('b', null, t), h('span', null, s)));
 
@@ -783,7 +845,7 @@ function reset(stage) {
   stream.scrollTop = 0;
   let from = 0;
   if (stage) {
-    Object.assign(S.data, SAMPLE, { debts: FOUND.map((d) => ({ ...d })), total: 38800, hardship: { reason: 'Medical bills, illness or injury', other: false } });
+    Object.assign(S.data, SAMPLE, { debts: FOUND.map((d) => ({ ...d })), total: 38800, hardship: { text: 'I got sick and was out of work for months, and the medical bills piled up.', cat: 'Medical bills or illness', reason: 'Medical bills or illness' }, why: { text: 'It will mean I can finally breathe and feel back in control.', theme: 'Peace of mind' }, after: { text: 'Save for a down payment on a home for my family.', goal: 'Buy a home' }, commit: { text: 'I will stop eating out and pick up extra weekend shifts.', kind: 'Everyday spending' }, goal: 'Buy a home' });
     const idx = stageIdx(stage); for (let i = 0; i < idx; i++) { S.stageDone.push(STAGES[i].id); STAGES[i].subs.forEach(([id]) => S.subDone.push(id)); }
     S.stage = idx; from = flow.findIndex((f) => f.stage === stage);
     if (idx >= 3) { S.data.b = { employ: 'Full-time', income: '5000', other: '0', housing: '2000', transport: '400', food: '350', utilities: '250', misc: '0', otherdebt: '0' }; }
