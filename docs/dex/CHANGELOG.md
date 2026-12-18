@@ -41,3 +41,4 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 ## After SPEC v1.0
 - Assistant answer about meanwhile payments now says housing, utilities and food are not part of the program (no more "keep paying essentials").
 - FDR favicon: the sunrise rays from the logo (favicon.png, favicon-32.png, apple-touch-icon.png in public/fdr), linked in the FDR page. Spec asset list updated.
+- Spec cleaned of prototype-only features (click ripple, auto-play, prototype menu, URL switches, sample data); it describes the product to build, with the prototype referenced only as an example.
