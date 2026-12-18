@@ -394,3 +394,11 @@ button:active:not(:disabled), .chip:active, .opt:active { transform: scale(.97);
 .idv-t { font-size: 20px; font-weight: 700; }
 .idv-s { color: var(--mut); font-size: 14.5px; margin-top: 4px; }
 @media (prefers-reduced-motion: reduce) { .idv-spin { animation: none; } .idv-ring.ok::after { animation: none; } .idv-ring.ok .idv-p { transition: none; } }
+
+/* free-form answers and commitment card */
+.inp.ta { height: auto; min-height: 132px; padding: 14px; line-height: 1.5; resize: vertical; font-family: inherit; }
+.ta-h { margin: 8px 2px 4px; font-size: 13px; color: var(--mut); }
+.cmt { display: grid; gap: 12px; margin: 14px 0; }
+.cmt-i { padding: 14px 16px; border-left: 4px solid var(--ind); background: var(--ind-t); border-radius: 0 12px 12px 0; }
+.cmt-i small { font-weight: 700; color: var(--mut); text-transform: uppercase; letter-spacing: .05em; font-size: 11.5px; }
+.cmt-i p { margin: 4px 0 0; font-size: 16px; line-height: 1.5; font-style: italic; }
