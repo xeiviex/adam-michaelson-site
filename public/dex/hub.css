@@ -420,3 +420,12 @@ input[type=range] { width: 100%; accent-color: var(--ind); height: 40px; margin:
 /* the shared Prototype pill sits bottom-left on desktop and top-right on phones, over the hub too */
 .hb-side { padding-bottom: 70px; }
 @media (max-width: 899px) { .hb-top-r { margin-right: 112px; } .hbw-skip { margin-right: 112px; } }
+
+/* official-style store badges */
+.hbw-store { display: block; position: relative; height: auto; padding: 0; background: none; border-radius: 0; }
+.hbw-store img { display: block; width: 100%; height: auto; }
+.hbw-store.got { background: none; }
+.hbw-got { display: none; position: absolute; top: -8px; right: -8px; width: 28px; height: 28px; border-radius: 50%; background: var(--ok); color: #fff; align-items: center; justify-content: center; border: 3px solid #fff; }
+.hbw-store.got .hbw-got { display: flex; }
+.hbw-stores { max-width: 300px; }
+.hbw-qr { max-width: 520px; } .hbw-qr .hbw-stores { max-width: 240px; gap: 8px; } .hbw-qr .hbw-store { height: auto; padding: 0; }
