@@ -759,7 +759,7 @@ async function plaidAuto() {
 }
 
 function dashHandoff() {
-  openHub({ B, data: D(), plaidLink, firstName });
+  openHub({ B, data: D(), plaidLink, plaidAuto, firstName, auto: S.auto });
 }
 
 /* ---------- running the flow ---------- */
