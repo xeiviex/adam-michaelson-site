@@ -56,7 +56,7 @@ function init(c) {
     debts, total, offer, monthly: offer.monthly, term: offer.term, extra: 0, depositDate: d.plan && d.plan.date,
     tab: 'home', scen: 0, bank, last, read: {}, todo: {}, docs: [], chat: [], notif: { sms: true, email: true, push: true },
     accts: [{ id: 'fund', bank, name: 'Checking', last, bal: 4218.37, type: 'checking' }],
-    tx: [], seq: 1,
+    tx: [], seq: 1, auto: c.auto !== false, gen: 0, ph: 0,
   };
   seedTx();
 }
@@ -130,19 +130,22 @@ export async function openHub(c) {
   await new Promise((r) => { const l = document.getElementById('hb-css'); if (l.sheet) r(); else { l.addEventListener('load', r); l.addEventListener('error', r); setTimeout(r, 1500); } });
   document.body.classList.add('modal-open');
   root = h('div', { class: 'hb hb-intro', id: 'hb' }); document.body.append(root);
+  root.addEventListener('pointerdown', (e) => { if (H.auto && e.isTrusted && !e.target.closest('.hb-pb')) setAuto(false); }, true);
+  root.addEventListener('keydown', (e) => { if (H.auto && e.isTrusted && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) setAuto(false); }, true);
   await welcome();
 }
-function closeHub() { root && root.remove(); root = null; sheets.length = 0; document.body.classList.remove('modal-open'); ctx.onExit && ctx.onExit(); }
+function closeHub() { H.auto = false; H.gen++; root && root.remove(); root = null; sheets.length = 0; document.body.classList.remove('modal-open'); ctx.onExit && ctx.onExit(); }
 
 /* ---------- welcome and onboarding ---------- */
 async function welcome() {
   const wrap = h('div', { class: 'hbw' }); root.append(wrap);
   const brandLogo = h('img', { class: 'hbw-logo', src: H.B.logo, alt: H.B.name });
   const slides = [];
+  const ids = ['hello', 'app', 'climb', 'bank', 'notif'];
   const dots = h('div', { class: 'hbw-bars' }); let idx = 0;
   const body = h('div', { class: 'hbw-body' });
   const skip = h('button', { type: 'button', class: 'hbw-skip', onclick: () => finish() }, 'Skip');
-  wrap.append(h('div', { class: 'hbw-top' }, brandLogo, skip), dots, body);
+  wrap.append(h('div', { class: 'hbw-top' }, brandLogo, playBtn(), skip), dots, body);
   const next = h('button', { type: 'button', class: 'btn cta-big hbw-next', id: 'hbNext' }, 'Continue');
   const foot = h('div', { class: 'hbw-foot' }, next); wrap.append(foot);
 
@@ -151,7 +154,9 @@ async function welcome() {
     h('div', { class: 'hbw-sun' }, ...Array.from({ length: 9 }, (_, i) => h('i', { style: `--r:${(i - 4) * 17}deg;--d:${(i * 0.07).toFixed(2)}s` }))),
     h('h1', null, `Welcome, ${esc(H.first)}.`), h('p', { class: 'hbw-lead' }, 'You just took the hardest step. This is your home for everything money, and the first thing it will help you do is get free of debt.'),
     h('div', { class: 'hbw-chips' }, ['Your climb', 'All your banks', 'Move money', 'Help any time'].map((t, i) => h('span', { style: `--d:${(0.5 + i * 0.12).toFixed(2)}s` }, t)))));
-  /* 1 climb */
+  /* 1 app */
+  slides.push(appSlide);
+  /* 2 climb */
   slides.push(() => { const c = calc(); return h('div', { class: 'hbw-s' }, h('div', { class: 'hbw-art' }, mountain(c, { id: 'w' })), h('h2', null, 'Your climb to debt free'), h('p', { class: 'hbw-lead' }, `${c.n} debts, ${c.n} camps. As each one is resolved you move up the mountain, and we line up the next. Your monthly deposit of ${usd0(H.monthly)} into your resolution account is what powers every step.`)); });
   /* 2 banks */
   slides.push(() => {
@@ -171,8 +176,7 @@ async function welcome() {
   const paint = () => {
     dots.replaceChildren(...slides.map((_, i) => h('i', { class: i < idx ? 'on' : i === idx ? 'cur' : '' })));
     const s = slides[idx](); s.classList.add('hbw-in'); body.replaceChildren(s);
-    next.firstChild && (next.textContent = idx === 0 ? "Let's take a look" : idx === total - 1 ? 'Take me to my home' : idx === 2 && H.accts.length > 1 ? 'Continue' : idx === 2 ? 'Skip for now' : 'Continue');
-    if (idx === 2) next.classList.toggle('ghost', false);
+    const id = ids[idx]; next.textContent = id === 'hello' ? "Let's take a look" : idx === total - 1 ? 'Take me to my home' : id === 'bank' ? (H.accts.length > 1 ? 'Continue' : 'Skip for now') : id === 'app' ? (H.todo.app ? 'Continue' : 'Maybe later') : 'Continue';
     skip.hidden = idx === total - 1;
   };
   const finish = () => { wrap.classList.add('out'); setTimeout(() => { wrap.remove(); shell(); }, reduced() ? 0 : 450); };
@@ -180,6 +184,28 @@ async function welcome() {
   let sx = null; body.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
   body.addEventListener('touchend', (e) => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (dx < -50 && idx < total - 1) { idx++; paint(); } else if (dx > 50 && idx > 0) { idx--; paint(); } });
   paint();
+  if (H.auto) setTimeout(() => runTour(), 300);
+}
+function qr() {
+  let seed = 7; const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+  const N = 21, cells = [], fin = (x, y) => (x < 7 && y < 7) || (x > 13 && y < 7) || (x < 7 && y > 13);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    let on = rnd() > 0.52;
+    if (fin(x, y)) { const lx = x % 14, ly = y % 14, ex = x < 7 ? x : x - 14, ey = y < 7 ? y : y - 14; const d = Math.max(Math.abs(ex - 3), Math.abs(ey - 3)); on = d === 3 || d <= 1; }
+    if (on) cells.push(`<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`);
+  }
+  return `<svg viewBox="0 0 21 21" width="132" height="132" fill="#1f2120" shape-rendering="crispEdges" role="img" aria-label="QR code to download the app">${cells.join('')}</svg>`;
+}
+function appSlide() {
+  const mobile = window.matchMedia('(max-width: 899px)').matches;
+  const store = (kind) => h('button', { type: 'button', class: 'hbw-store', 'data-store': kind, onclick: (e) => { H.todo.app = 1; e.currentTarget.classList.add('got'); e.currentTarget.lastChild.textContent = 'Opening ' + (kind === 'ios' ? 'App Store' : 'Google Play') + '…'; const nx = $('#hbNext'); if (nx) nx.textContent = 'Continue'; } },
+    h('span', { class: 'ico', html: kind === 'ios' ? '<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M16.400 12.700c0-2.400 2-3.500 2.100-3.600-1.100-1.700-2.900-1.900-3.500-1.900-1.500-.2-2.900.9-3.700.9s-1.900-.9-3.200-.8c-1.600 0-3.100 1-4 2.400-1.700 3-.4 7.400 1.200 9.800.8 1.200 1.800 2.500 3 2.400 1.200 0 1.700-.8 3.100-.8s1.900.8 3.200.7c1.300 0 2.100-1.200 2.900-2.400.9-1.400 1.300-2.700 1.300-2.800-.1 0-2.400-.9-2.400-3.900zM14 5.600c.7-.8 1.100-1.900 1-3-1 0-2.100.7-2.800 1.500-.6.700-1.100 1.800-1 2.900 1.100.1 2.100-.6 2.800-1.400z"/></svg>' : '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M4 3.500v17c0 .5.5.8 1 .5l15-8.500c.4-.2.400-.8 0-1L5 3c-.5-.3-1 0-1 .5z"/></svg>' }),
+    h('span', null, h('small', null, kind === 'ios' ? 'Download on the' : 'Get it on'), h('b', null, kind === 'ios' ? 'App Store' : 'Google Play')));
+  const sent = h('div', { class: 'hbw-sent', hidden: true });
+  const text = h('button', { type: 'button', class: 'hb-link', id: 'hbText', onclick: () => { sent.hidden = false; sent.textContent = 'Link sent to ' + (ctx.data.phone || 'your phone') + '.'; H.todo.app = 1; const nx = $('#hbNext'); if (nx) nx.textContent = 'Continue'; } }, ic('phone', 16, 2), 'Text me a download link');
+  const phone = h('div', { class: 'hbw-phone', 'aria-hidden': 'true' }, h('i', { class: 'hbw-notch' }), h('div', { class: 'hbw-ph-top' }, h('b', null, 'Hi, ' + H.first), h('span')), h('div', { class: 'hbw-ph-card' }, mountain(calc(), { id: 'p' })), h('div', { class: 'hbw-ph-row' }, h('i'), h('i'), h('i')), h('div', { class: 'hbw-ph-bar' }, h('i'), h('i'), h('b'), h('i'), h('i')));
+  return h('div', { class: 'hbw-s hbw-app' }, h('span', { class: 'hbw-star' }, ic('star', 14, 2), 'Most important step'), phone, h('h2', null, 'Get the app'), h('p', { class: 'hbw-lead' }, 'Your deposits, your climb, your messages and every settlement to approve, all in your pocket. Alerts come straight to your phone, and your chat with ' + H.B.assistant + ' picks up right where you left off.'),
+    h('div', { class: 'hbw-stores' }, mobile ? [store('ios'), store('android')] : h('div', { class: 'hbw-qr' }, h('div', { class: 'hbw-qrb', html: qr() }), h('div', null, h('b', null, 'Scan with your phone'), h('small', null, 'Opens the app store for your device'), h('div', { class: 'hbw-stores' }, store('ios'), store('android'))))), text, sent);
 }
 function addLinked(r) {
   const m = r.match(/^(.*) (Checking|Savings) ••(\d+)$/); if (!m) return;
@@ -188,6 +214,44 @@ function addLinked(r) {
   H.accts.push(a);
   const t = (d, desc, amt, cat) => H.tx.push({ id: H.seq++, acct: a.id, date: daysAgo(d), desc, amt, cat, status: 'Posted' });
   if (a.type === 'savings') { t(4, 'Interest paid', 8.42, 'Interest'); t(20, 'Transfer from checking', 250, 'Transfer'); } else { t(2, 'Target', -(52.18), 'Shopping'); t(6, 'Direct deposit', 1480, 'Income'); t(9, 'Lyft', -(14.9), 'Transportation'); }
+}
+
+
+/* ---------- auto-play (same pattern as the enrollment flow: plays on its own, stops when the viewer takes over, play/pause pill) ---------- */
+const STOP = { stop: 1 };
+function playBtn() {
+  const b = h('button', { type: 'button', class: 'hb-pb', 'aria-label': 'Pause auto-play', onclick: () => setAuto(!H.auto) }); b.innerHTML = '<span class="ico"></span><span class="hb-pb-t"></span>'; setTimeout(syncPlay, 0); return b;
+}
+function syncPlay() { $$('.hb-pb').forEach((b) => { $('.ico', b).innerHTML = icon(H.auto ? 'pause' : 'play', 14, 2.6); $('.hb-pb-t', b).textContent = H.auto ? 'Auto-play' : 'Play tour'; b.setAttribute('aria-label', H.auto ? 'Pause auto-play' : 'Play auto-play'); b.classList.toggle('on', H.auto); }); }
+function setAuto(on) { if (!H || H.auto === on) return; H.auto = on; H.gen++; syncPlay(); if (on) runTour(); }
+async function runTour() {
+  const g = ++H.gen; H.auto = true; syncPlay();
+  const live = () => H && H.auto && g === H.gen && root;
+  const w = async (ms) => { await sleep(reduced() ? 0 : ms); if (!live()) throw STOP; };
+  const until = async (sel, n) => { for (let i = 0; i < (n || 50) && !$(sel, root); i++) await w(100); return $(sel, root); };
+  const click = async (sel, ms) => { const el = await until(sel); if (el) { el.classList.add('hb-tap'); await w(260); el.click(); setTimeout(() => el.classList.remove('hb-tap'), 400); } await w(ms == null ? 700 : ms); return el; };
+  const type = async (sel, text) => { const el = await until(sel); if (!el) return; for (const ch of text) { el.value += ch; el.dispatchEvent(new Event('input', { bubbles: true })); await w(70); } };
+  const tab = async (id, dwell) => { const el = $$('[data-tab="' + id + '"]', root).find((e) => e.offsetParent); if (el) el.click(); await w(dwell || 2200); };
+  const closeSheet = async () => { const x = $$('.hb-sheet.on .hb-sh-x', root).pop(); if (x) x.click(); await w(500); };
+  const phases = [
+    async () => {
+      while ($('.hbw', root)) {
+        const cur = $$('.hbw-bars i', root).findIndex((i) => i.classList.contains('cur')), id = ['hello', 'app', 'climb', 'bank', 'notif'][cur];
+        await w(id === 'hello' ? 2600 : 2200);
+        if (id === 'app') await click('.hbw-store, #hbText', 1500);
+        if (id === 'bank' && H.accts.length < 2) { await click('#hbAddBank', 300); await ctx.plaidAuto(); await w(900); }
+        await click('#hbNext', 700);
+      }
+      await until('.hb-wrap'); await w(2600);
+    },
+    async () => { await click('.hb-demo-p button[data-scen="2"]', 2800); },
+    async () => { await click('#hbMove', 700); const mi = $$('.hb-mi', root)[0]; if (mi) mi.click(); await w(600); await type('#mvAmt', '250'); await w(500); await click('#mvGo', 900); await click('#mvConfirm', 1600); await click('.hb-ok .btn', 600); },
+    async () => { await tab('climb', 2600); const a = $('.hb-accel', root); if (a) { a.click(); await w(1800); await click('.hb-sheet.on .btn', 1500); } },
+    async () => { await tab('accounts', 2000); const sp = $$('.hb-seg button', root)[1]; if (sp) sp.click(); await w(2400); const ac = $$('.hb-seg button', root)[0]; if (ac) ac.click(); await w(600); const t = $('.hb-tx', root); if (t) t.click(); await w(1800); await closeSheet(); },
+    async () => { await tab('grow', 1800); await click('[data-prod=savings]', 1800); await closeSheet(); },
+    async () => { await click('.hb-demo-p button[data-scen="4"]', 600); await tab('home', 4200); },
+  ];
+  try { while (H.ph < phases.length) { await phases[H.ph](); H.ph++; } H.auto = false; H.ph = 0; syncPlay(); } catch (e) { if (e !== STOP) throw e; }
 }
 
 /* ---------- main shell ---------- */
@@ -216,7 +280,7 @@ function shell() {
   tabbar = h('nav', { class: 'hb-tabs', 'aria-label': 'Main' });
   const tabs = () => tabbar.replaceChildren(...[NAV[0], NAV[1], null, NAV[2], NAV[3]].map((t) => t ? h('button', { type: 'button', class: 'hb-tab' + (H.tab === t[0] ? ' on' : ''), 'data-tab': t[0], onclick: () => go(t[0]) }, ic(t[2], 23), h('span', null, t[1])) : h('button', { type: 'button', class: 'hb-fab', 'aria-label': 'Move money', id: 'hbMove', onclick: () => moveSheet() }, ic('swap', 24, 2.2))));
   shell.paint = () => { sideNav(); tabs(); };
-  const demo = h('div', { class: 'hb-demo' }, h('span', null, 'Prototype: jump ahead'), h('div', { class: 'hb-demo-p' }, SCEN.map(([l], i) => h('button', { type: 'button', 'data-scen': i, class: i === H.scen ? 'on' : '', onclick: () => { H.scen = i; $$('.hb-demo-p button').forEach((b, j) => b.classList.toggle('on', j === i)); render(); } }, l))));
+  const demo = h('div', { class: 'hb-demo' }, playBtn(), h('span', null, 'Jump ahead'), h('div', { class: 'hb-demo-p' }, SCEN.map(([l], i) => h('button', { type: 'button', 'data-scen': i, class: i === H.scen ? 'on' : '', onclick: () => { H.scen = i; $$('.hb-demo-p button').forEach((b, j) => b.classList.toggle('on', j === i)); render(); } }, l))));
   root.append(side, h('div', { class: 'hb-col' }, top, demo, scroller, tabbar));
   shell.paint(); render(true);
 }
@@ -308,7 +372,7 @@ function nextDebtCard(c, d) {
 }
 function todoCard() {
   const c = calc();
-  const items = [['bank', 'Connect your other banks', 'See everything in one place', H.accts.length > 1, async () => { const r = await ctx.plaidLink(); if (r) { addLinked(r); H.todo.bank = 1; toast('Bank connected'); render(); } }], ['phone', 'Book your welcome call', '15 minutes with your success team', H.todo.call, callSheet], ['file', 'Sign your welcome documents', 'Two short forms', H.todo.sign, signSheet], ['upload', 'Upload any collection letters', 'If you have received any', H.todo.doc, docsSheet]];
+  const items = [['phone', 'Download the app', 'Your climb and alerts in your pocket', H.todo.app, appSheet], ['bank', 'Connect your other banks', 'See everything in one place', H.accts.length > 1, async () => { const r = await ctx.plaidLink(); if (r) { addLinked(r); H.todo.bank = 1; toast('Bank connected'); render(); } }], ['phone', 'Book your welcome call', '15 minutes with your success team', H.todo.call, callSheet], ['file', 'Sign your welcome documents', 'Two short forms', H.todo.sign, signSheet], ['upload', 'Upload any collection letters', 'If you have received any', H.todo.doc, docsSheet]];
   const left = items.filter((i) => !i[3]).length;
   return h('section', { class: 'hb-sec' }, h('div', { class: 'hb-sec-h' }, h('h3', null, 'Your next steps'), h('span', { class: 'hb-cnt' }, left ? left + ' to go' : 'All done')),
     h('div', { class: 'hb-card hb-list' }, items.map(([i, t, d, done, fn]) => h('button', { type: 'button', class: 'hb-li' + (done ? ' done' : ''), onclick: fn }, h('span', { class: 'hb-li-i' }, done ? ic('check', 18, 3) : ic(i, 19)), h('span', { class: 'hb-li-b' }, h('b', null, t), h('small', null, d)), done ? null : ic('chevR', 18, 2.200)))));
@@ -493,6 +557,9 @@ function inboxSheet() {
 }
 function signSheet() {
   const s = sheet('Sign your documents', h('div', null, h('p', { class: 'hb-fine' }, 'Two short forms finish setting up your resolution account.'), ['Resolution account agreement', 'Authorization to settle on your behalf'].map((t) => h('div', { class: 'hb-doc' }, ic('file', 20), h('span', null, t), h('em', null, 'Ready'))), h('button', { type: 'button', class: 'btn', id: 'signGo', onclick: () => { H.todo.sign = 1; H.read.sign = true; s.set('Signed', ok('You are all signed', 'Copies are saved in your documents.', 'Done', () => { s.close(); render(); })); } }, 'Sign both documents')));
+}
+function appSheet() {
+  const s = sheet('Get the app', h('div', null, h('div', { class: 'hb-art3' }, ic('phone', 44, 1.4)), h('p', { class: 'hb-lead' }, 'Deposits, your climb, chat and settlements to approve, in your pocket. Your chat and alerts stay in sync with the web.'), h('div', { class: 'hbw-qrb center', html: qr() }), h('button', { type: 'button', class: 'btn', id: 'appGo', onclick: () => { H.todo.app = 1; s.set('Link sent', ok('Link sent', 'We texted a download link to ' + (ctx.data.phone || 'your phone') + '.', 'Done', () => { s.close(); render(); })); } }, 'Text me a download link')));
 }
 function callSheet() {
   const slots = ['Tomorrow, 10:00 AM', 'Tomorrow, 2:30 PM', 'Friday, 9:00 AM', 'Friday, 4:00 PM']; let pick = null;
