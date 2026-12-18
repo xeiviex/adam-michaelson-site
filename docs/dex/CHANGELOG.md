@@ -3,7 +3,7 @@
 Running list of changes made during Adam's QA. SPEC.md is NOT edited per change any more; it gets one full refresh when the whole prototype is approved. Each line: PR, what changed, and any compliance flag. "In spec" means SPEC.md v0.1 already reflects it (items up to #367 were edited in as they happened).
 
 ## To fold into SPEC.md at the refresh
-(none yet; add new entries below, newest last)
+SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date go under "After SPEC v1.0".
 
 ## Already reflected in SPEC.md (for the record)
 - #358 Scroll-follow tracks layout every frame (no late vertical jump). Spec section 7 motion rules.
@@ -37,3 +37,6 @@ Running list of changes made during Adam's QA. SPEC.md is NOT edited per change 
 - SPEC NOTE (add in final spec pass): Brand routing by lead source. Every lead that originates from an Achieve property or ad campaign must land in the Achieve-branded enrollment experience, and every lead from a Freedom Debt Relief property or ad campaign must land in the FDR-branded experience. The brand is chosen at entry from the lead source (owning property or domain, ad campaign, UTM parameters, referrer or partner ID) and then stays fixed for the whole session, including emails, texts and the dashboard handoff. Placeholder INT: lead-source-to-brand mapping table, with a default brand for unattributed traffic (to be decided).
 - Fixed stray "null" text in the Plaid-style modal (Connecting and Connected screens).
 - Removed blue focus outline from disabled-looking buttons.
+
+## After SPEC v1.0
+- Assistant answer about meanwhile payments now says housing, utilities and food are not part of the program (no more "keep paying essentials").
