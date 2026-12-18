@@ -4,6 +4,7 @@
 import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc } from './dom.js';
 import * as M from './model.js';
 import { BRANDS } from './brands.js';
+import { openHub } from './hub.js';
 
 const B = BRANDS[window.DEX && window.DEX.brand] || BRANDS.achieve1;
 const L = B.legal;
@@ -699,12 +700,12 @@ step('enroll', async () => {
   subDone('welcome'); S.stageDone.push('enroll'); S.stage = STAGES.length; renderRoad();
   confetti();
   banner("You're enrolled");
-  await livSay([`Welcome, ${esc(firstName())}. You're enrolled in ${esc(B.name)}'s debt relief program.`, `Your first deposit of <b>${money(o.monthly)}</b> is scheduled for <b>${esc(p.date)}</b>. Between now and then we will set up your dashboard and introduce you to your team. Tell us right away if you receive any legal papers.`]);
+  await livSay([`Welcome, ${esc(firstName())}. You're enrolled in ${esc(B.name)}'s debt relief program.`, `Your first deposit of <b>${money(o.monthly)}</b> is scheduled for <b>${esc(p.date)}</b>. Between now and then we will set up your account and introduce you to your team. Tell us right away if you receive any legal papers.`]);
   const t = turnEl('');
   const hours = B.dc.hours ? h('div', { style: { marginTop: '8px' } }, B.dc.hours.map(([d, hrs]) => h('div', { class: 'hr', style: { display: 'flex', justifyContent: 'space-between', fontSize: '13.5px', color: 'var(--mut)', padding: '2px 0' } }, d, h('b', { style: { color: 'var(--ink)' } }, hrs)))) : null;
   t.append(h('div', { class: 'card in' }, h('div', { class: 'sec-title' }, 'What happens next'),
     h('div', { class: 'tl', style: { marginTop: '18px' } }, ...[['check', 'Today', 'Your agreement is signed and your account is being opened.'], ['chat', 'Within a day', 'A specialist reaches out to welcome you and answer anything on your mind.'], ['card', p.date, `Your first deposit of ${money(o.monthly)}.`], ['star', 'Then', 'Settlements begin, each one sent to you to approve before any money moves.'], ['sparkle', `About ${o.term} months`, 'Your enrolled debts are resolved and you are on your way to debt free. Timing depends on your creditors.']].map(([ic, t, d], i) => h('div', { class: 'tl-i' + (i === 0 ? ' now' : ''), style: { '--d': (i * 0.35) + 's' } }, h('span', { class: 'tl-dot' }, h('span', { class: 'ico', html: icon(ic, 15, 2) })), h('div', { class: 'tl-b' }, h('b', null, t), h('span', null, d))))),
-    h('button', { type: 'button', class: 'btn cta-big', id: 'dashBtn', onclick: dashHandoff }, 'Go to your dashboard', h('span', { class: 'ico', html: icon('up', 20, 2.4) })),
+    h('button', { type: 'button', class: 'btn cta-big', id: 'dashBtn', onclick: dashHandoff }, 'Go to your account', h('span', { class: 'ico', html: icon('up', 20, 2.4) })),
     h('div', { class: 'soft', style: { marginTop: '16px' } }, h('b', null, 'Questions? '), `Call ${B.dc.phone}.`, hours)));
   const foot = h('div', { class: 'foot' }, h('div', { class: 'legal' }, L.footer.map((x) => h('p', null, x)))); t.append(foot);
   follow();
@@ -758,8 +759,7 @@ async function plaidAuto() {
 }
 
 function dashHandoff() {
-  const box = h('div', { class: 'pl-box', role: 'dialog', 'aria-modal': 'true' }, h('h3', null, 'Handing off to your dashboard'), h('p', { class: 'pl-sub' }, 'In the live product this opens your personal dashboard, where you track deposits, see settlement offers and message your specialist. This prototype ends here.'), h('button', { type: 'button', class: 'btn', onclick: () => { r.remove(); document.body.classList.remove('modal-open'); } }, 'Close'));
-  const r = h('div', { class: 'pl' }, box); document.body.append(r); document.body.classList.add('modal-open');
+  openHub({ B, data: D(), plaidLink, firstName });
 }
 
 /* ---------- running the flow ---------- */
