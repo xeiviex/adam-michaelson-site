@@ -35,6 +35,17 @@ const FOUND = [
   { name: 'US Bank', kind: 'Credit card', amt: 10000, found: true },
 ];
 
+/* simple illustrations for the alternate comparison: monotony, going in circles, liberated */
+const ART = {
+  treadmill: '<svg viewBox="0 0 120 80" fill="none" aria-hidden="true"><path d="M8 62h104" stroke="#c6c9d6" stroke-width="2" stroke-dasharray="4 5"/>' +
+    [0, 1, 2, 3, 4, 5, 6].map((i) => `<rect x="${10 + i * 15}" y="38" width="11" height="18" rx="3" fill="#9da1b5" opacity="${(1 - i * 0.11).toFixed(2)}"/>`).join('') +
+    '<path d="M10 28h96M98 22l8 6-8 6" stroke="#9da1b5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  loop: '<svg viewBox="0 0 120 80" fill="none" aria-hidden="true"><path d="M86 22a30 30 0 0 0-52 6" stroke="#9da1b5" stroke-width="4" stroke-linecap="round"/><path d="M34 58a30 30 0 0 0 52-6" stroke="#9da1b5" stroke-width="4" stroke-linecap="round"/>' +
+    '<path d="M27 21l7 8 9-6M93 59l-7-8-9 6" stroke="#9da1b5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="60" cy="40" r="10" fill="#e4e5ee"/><text x="60" y="45" text-anchor="middle" font-size="14" font-weight="700" fill="#7b7f95">$</text></svg>',
+  free: '<svg viewBox="0 0 120 80" fill="none" aria-hidden="true"><g stroke="#f2b01e" stroke-width="3" stroke-linecap="round"><path d="M98 8v5M112 22h-5M84 22h5M108 12l-3.5 3.5M88 12l3.5 3.5"/></g><circle cx="98" cy="22" r="8" fill="#f2b01e"/>' +
+    '<rect x="20" y="40" width="40" height="30" rx="6" fill="var(--ind)"/><path d="M28 40V28a12 12 0 0 1 24 0v3" stroke="var(--ind)" stroke-width="6" stroke-linecap="round"/><circle cx="40" cy="53" r="4" fill="#fff"/><path d="M40 56v6" stroke="#fff" stroke-width="3" stroke-linecap="round"/>' +
+    '<path d="M66 40q5-6 10 0q5-6 10 0M78 54q4-5 8 0q4-5 8 0" stroke="var(--ind)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+};
 const KEY = 'dex-' + B.id;
 const S = { data: {}, stageDone: [], subDone: [], auto: true, stage: 0, liv: false, gen: 0 };
 const params = new URLSearchParams(location.search);
@@ -469,13 +480,25 @@ step('debts', async () => {
         const total = debtTotal(), lo = M.loanTotal(total), pl = M.program(total, M.recTerm(total)), mx = Math.max(mp0.total, lo.total, pl.total);
         const loanNote = `${lo.months / 12} years at about ${Math.round(lo.apr * 100)}% APR`;
         const bar = (name, sub, amt, cls) => h('div', { class: 'pb ' + cls }, h('div', { class: 'pbh' }, h('span', null, h('b', null, name), h('small', null, sub)), h('b', { class: 'pba' }, money(amt))), h('div', { class: 'pbt' }, h('i', { 'data-w': Math.max(6, Math.round((amt / mx) * 100)) })));
-        const chart = h('div', { class: 'pbwrap' }, h('div', { class: 'flabel' }, 'What you would pay back in total'),
-          bar('Paying minimums only', `about ${mp0.years}${mp0.capped ? '+' : ''} years`, mp0.total, 'min'),
+        const yrs = `about ${mp0.years}${mp0.capped ? '+' : ''} years`;
+        const barsView = h('div', { class: 'pbview' },
+          bar('Paying minimums only', yrs, mp0.total, 'min'),
           bar('A consolidation loan', 'illustrative: ' + loanNote, lo.total, 'loan'),
-          bar(`The ${B.name} plan`, 'estimated, fees included', pl.total, 'plan'),
+          bar(`The ${B.name} plan`, 'estimated, fees included', pl.total, 'plan'));
+        /* alternate view: three pictures (monotony, going in circles, liberated) */
+        const pic = (cls, svg, title, amt, sub, cap) => h('div', { class: 'pic ' + cls }, h('div', { class: 'pic-art', html: svg }), h('b', { class: 'pic-t' }, title), h('div', { class: 'pic-n' }, money(amt)), h('small', null, sub), h('p', null, cap));
+        const picsView = h('div', { class: 'pbview pics', hidden: true },
+          pic('min', ART.treadmill, 'Stay the course', mp0.total, yrs, 'The same payment, month after month, mostly interest.'),
+          pic('loan', ART.loop, 'Another loan', lo.total, 'illustrative: ' + loanNote, 'Swap one debt for another and you still owe it all.'),
+          pic('plan', ART.free, 'Freedom from debt', pl.total, `the ${B.name} plan, estimated, fees included`, 'Settle for less and move on sooner.'));
+        const tog = h('div', { class: 'pbtog', role: 'group', 'aria-label': 'View' });
+        const setView = (v) => { barsView.hidden = v !== 'bars'; picsView.hidden = v !== 'pics'; Array.from(tog.children).forEach((b) => b.classList.toggle('on', b.dataset.v === v)); if (v === 'bars') growBars(); };
+        [['bars', 'Bars'], ['pics', 'Pictures']].forEach(([v, l]) => tog.append(h('button', { type: 'button', 'data-v': v, onclick: () => setView(v) }, l)));
+        const chart = h('div', { class: 'pbwrap' }, h('div', { class: 'pbtop' }, h('div', { class: 'flabel' }, 'What you would pay back in total'), tog), barsView, picsView,
           h('div', { class: 'pbsave' }, h('span', { class: 'ico', html: icon('check', 16, 2.6) }), `About ${money(Math.max(0, mp0.total - pl.total))} less than paying minimums, and about ${money(Math.max(0, lo.total - pl.total))} less than the loan above.`),
           h('p', { class: 'legal' }, `Illustration only, based on about ${money(total)} of enrolled debt. Minimums assume about 19% APR on your accounts. The loan assumes ${loanNote}; your actual rate would depend on your credit. The plan figure is an estimate that includes fees. Results vary and are not guaranteed.`));
-        setTimeout(() => { Array.from(chart.querySelectorAll('.pbt i')).forEach((i, n) => setTimeout(() => { i.style.width = i.dataset.w + '%'; }, reduced() ? 0 : n * 220)); }, reduced() ? 0 : 500);
+        function growBars() { Array.from(chart.querySelectorAll('.pbt i')).forEach((i, n) => { i.style.width = '0'; setTimeout(() => { i.style.width = i.dataset.w + '%'; }, reduced() ? 0 : 450 + n * 220); }); }
+        setView(params.get('compare') === 'alt' ? 'pics' : 'bars');
         return { nodes: [chart, h('div', { class: 'flabel' }, 'How a debt relief plan compares'), h('div', { class: 'expect' },
         ex('debt', 'Paying minimums only', `About ${money(mp0.monthly)} a month for roughly ${mp0.years}${mp0.capped ? '+' : ''} years, and most of it goes to interest. You end up paying the full balance and more.`),
         ex('card', 'A consolidation loan', 'Needs credit strong enough to qualify, and you still owe the full balance, plus interest on the new loan.'),
