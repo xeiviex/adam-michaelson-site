@@ -207,7 +207,7 @@ async function welcome() {
     const list = h('div', { class: 'hbw-banks' });
     const draw = () => list.replaceChildren(...H.accts.map((a) => h('div', { class: 'hbw-bank' }, bankMark(a.bank), h('span', null, h('b', null, a.bank + ' ' + a.name), h('small', null, '••' + a.last)), h('span', { class: 'hbw-ok' }, ic('check', 14, 3)))));
     draw();
-    const add = h('button', { type: 'button', class: 'btn ghost', id: 'hbAddBank', style: {width:'fit-content',maxWidth:'100%',marginInline:'auto',paddingInline:'20px'}, onclick: async () => { const r = await ctx.plaidLink(); if (r) { addLinked(r); draw(); } } }, ic('plus', 18, 2.4), 'Connect another bank');
+    const add = h('button', { type: 'button', class: 'btn ghost', id: 'hbAddBank', style: {width:'fit-content',maxWidth:'100%',marginInline:'auto',paddingInline:'20px'}, onclick: async () => { const r = await ctx.plaidLink(); if (r) { addLinked(r); draw(); $('#hbNext',root).textContent='Continue'; } } }, ic('plus', 18, 2.4), 'Connect another bank');
     return h('div', { class: 'hbw-s' }, h('div', { class: 'hbw-art hbw-art2' }, ic('bank', 56, 1.4)), h('h2', null, 'Bring all your banks together'), h('p', { class: 'hbw-lead' }, 'Connect every account you use, at any bank, to see the whole picture and move money between them. Your logins stay with your bank.'), list, add);
   });
   /* 3 notifications */
@@ -267,7 +267,7 @@ const STOP = { stop: 1 };
 export const hubOpen = () => !!root && !!H;
 export const hubScenes = () => SCEN.map(([l], i) => [l, i === H.scen]);
 export function setScen(i) { if (!H || !root) return; H.camp = null; H.scen = i; if (scroller) render(); }
-export function hubAuto(on) { if (!H || !root) return; H.auto = on; H.gen++; if (on) runTour(); }
+export function hubAuto(on) { if (!H || !root) return; H.auto = on; H.gen++; if (on) runTour(); else {const strip=$('.hb-story',root);if(strip)strip.hidden=true;} }
 function setAuto(on) { ctx.setAuto(on); }
 async function runTour() {
   const g = ++H.gen; H.auto = true;
@@ -275,11 +275,18 @@ async function runTour() {
   const w = async (ms) => { await sleep(ms*1.28); if (!live()) throw STOP; };
   const until = async (sel, n) => { for (let i = 0; i < (n || 50) && !$(sel, root); i++) await w(100); return $(sel, root); };
   const press=async el=>{
+    const panel=el.closest('.hb-sh');
+    if(panel&&!reduced()){
+      await new Promise(requestAnimationFrame);
+      await new Promise(requestAnimationFrame);
+      await Promise.allSettled(panel.getAnimations().filter(a=>a.transitionProperty).map(a=>a.finished));
+      if(!live())throw STOP;
+    }
     if(!await preview(el,live)){if(live())ctx.setAuto(false);throw STOP}
     el.classList.add('hb-tap');
     try{await w(220);el.click()}finally{setTimeout(()=>el.classList.remove('hb-tap'),400)}
   };
-  const click = async (sel, ms) => { const el = await until(sel); if (el) await press(el); await w(ms == null ? 700 : ms); return el; };
+  const click = async (sel, ms) => { const el = await until(sel); if(!el)throw STOP; await press(el); await w(ms == null ? 700 : ms); return el; };
   const type = async (sel, text) => { const el = await until(sel); if (!el||!await preview(el,live,150)) return; for (const ch of text) { el.value += ch; el.dispatchEvent(new Event('input', { bubbles: true })); await w(70); } };
   const tab = async (id, dwell) => { const el = $$('[data-tab="' + id + '"]', root).find((e) => e.offsetParent); if (el) await press(el); await w(dwell || 2200); };
   const closeSheet = async () => { await until('.hb-sheet.on .hb-sh-x'); const x = $$('.hb-sheet.on .hb-sh-x', root).pop(); if (x) await press(x); await w(500); };
@@ -328,21 +335,123 @@ async function runTour() {
         const cur = $$('.hbw-bars i', root).findIndex((i) => i.classList.contains('cur')), id = ['hello', 'app', 'climb', 'bank', 'notif'][cur];
         await w(id === 'hello' ? 2600 : 2200);
         if (id === 'app') await click('.hbw-store, #hbText', 1500);
-        if (id === 'bank' && H.accts.length < 2) { await click('#hbAddBank', 300); await ctx.plaidAuto(w); await w(900); }
+        if (id === 'bank' && H.accts.length < 2) { await click('#hbAddBank', 300);
+          const search=document.querySelector('.pl-list')?.parentElement.querySelector('input[type=search]');
+          if(search&&H.bank==='Chase'){
+            search.value='Bank of America';
+            search.dispatchEvent(new Event('input',{bubbles:true}));
+          }
+          await ctx.plaidAuto(w);
+          await w(900);
+          $('#hbNext',root).textContent='Continue'; }
         await click('#hbNext', 700);
       }
       await until('.hb-wrap'); await w(2600);
     },
-    async () => { await climbTo(Math.floor(H.debts.length/2)); },
-    async () => { await click(matchMedia('(min-width:900px)').matches?'.hb-sidemove':'#hbMove', 700); const mi = $$('.hb-mi', root)[0]; if (mi) await press(mi); await w(600); await type('#mvAmt', '250'); await w(500); await click('#mvGo', 900); await click('#mvConfirm', 1600); await click('.hb-ok .btn', 600); },
-    async () => { await tab('climb', 2600); const a = $('.hb-accel', root); if (a) { await press(a); await w(1800); await click('.hb-sheet.on .btn', 1500); } },
-    async () => { await tab('accounts', 2000); const sp = $$('.hb-seg button', root)[1]; if (sp) await press(sp); await w(2400); const ac = $$('.hb-seg button', root)[0]; if (ac) await press(ac); await w(600); const t = $('.hb-tx', root); if (t) await press(t); await w(1800); await closeSheet(); },
-    async () => { await tab('grow', 1800); await click('[data-prod=savings]', 1800); await closeSheet(); },
-    async () => { await climbTo(H.debts.length); },
+    async () => {
+      if(H.todo.sign)return;
+      await click('#hbBell',1600);
+      await click('[data-notice="sign"] .in-action',1600);
+      await click('#signGo',1500);
+      await click('.hb-ok .btn');
+    },
+    async () => {
+      await tab('climb',1400);
+      await click('.hb-grid .hb-liv',4700);
+      await closeSheet();
+    },
+    async () => {
+      if(calc().settledN||H.firstApproved)return;
+      if(H.tab!=='climb')await tab('climb');
+      await click('button.hb-camp',1700);
+      await click('#sampleOffer',2600);
+      await click('#acceptSample',1400);
+      await click('.hb-ok .btn');
+    },
+    async () => {await climbTo(1)},
+    async () => {
+      await tab('accounts',1450);
+      await click('[data-account="fund"]',1800);
+      await click('button.ld-row',1900);
+      await closeSheet();
+      await click('.ledger nav button');
+      await click('.hb-seg button:nth-child(2)',1800);
+      await click('button.sp-row',1750);
+      await click('.hb-seg button:first-child');
+    },
+    async () => {
+      if(H.demoCheck)return;
+      if(H.tab!=='accounts'||H.accountId)await tab('accounts');
+      if(H.acctMode==='spending')await click('.hb-seg button:first-child');
+      await click('.hb-net .hb-two button:last-child');
+      await click('[data-side=front]');
+      await click('[data-side=back]');
+      await type('#chkAmt','250');
+      await click('#chkGo',1600);
+      await click('.hb-ok .btn');
+    },
+    async () => {
+      if(H.demoTransfer)return;
+      await click(matchMedia('(min-width:900px)').matches?'.hb-sidemove':'#hbMove',950);
+      await type('#mvAmt','250');
+      await click('#mvGo',1500);
+      await click('#mvConfirm',1600);
+      await click('.hb-ok .btn');
+    },
+    async () => {await climbTo(Math.max(1,Math.floor(H.debts.length/2)))},
+    async () => {
+      if(calc().free||H.extra)return;
+      await tab('climb',1300);
+      await click('.hb-accel',2400);
+      await click('.hb-sheet.on .btn',1500);
+    },
+    async () => {await climbTo(H.debts.length)},
+    async () => {
+      if(H.demoFund)return;
+      if(H.records.some(r=>r.title===PRODUCTS.savings.t)){H.demoFund=H.accts.find(a=>a.type==='savings'&&a.own)?.id;return}
+      await tab('grow',1800);
+      await click('[data-prod=savings]',1300);
+      const form='.hb-sheet.on form.ap-form';
+      const advance=async()=>{
+        const current=await until(form);
+        if(!current)throw STOP;
+        for(const box of current.querySelectorAll('input[type=checkbox]:not(:checked)')){
+          await press(box);await w(280);
+        }
+        await click(form+' button[type=submit]',1550);
+        if(current.isConnected)throw STOP;
+      };
+      await advance();
+      await advance();
+      await advance();
+      await advance();
+      H.demoFund=H.accts.at(-1).id;
+      await click('.hb-sheet.on .ap-form button.btn',1400);
+    },
+    async () => {
+      if(!H.demoFund)return;
+      if(H.tab!=='accounts'||H.accountId)await tab('accounts');
+      await click('[data-account="'+H.demoFund+'"]',2100);
+      await tab('home',2600);
+      const goal=$('[data-funded]',root);if(goal)await preview(goal,live,2200);
+    }
   ];
-  try { while (H.ph < phases.length) { await phases[H.ph](); H.ph++; } H.ph = 0; ctx.setAuto(false); } catch (e) { if (e !== STOP) throw e; }
+  const chapters=['Welcome','Set up your account','Ask Liv about your first settlement','Review your first offer','Reach the first camp','Find room in your budget','Deposit a check','Use available funds for your climb','Months later · Your progress','Explore an earlier finish','Over time · Reach the summit','Start saving for your next goal','See your first savings deposit'];
+  try {
+    if(sheets.length){closeSheets();await w(400)}
+    while(H.ph<phases.length){
+      const strip=$('.hb-story',root);
+      if(strip){
+        strip.hidden=false;
+        strip.textContent=H.ph+' / '+(phases.length-1)+'  ·  '+chapters[H.ph];
+      }
+      await phases[H.ph]();
+      if(!live())throw STOP;
+      H.ph++;
+    }
+    H.ph=0;ctx.setAuto(false);
+  } catch(e){if(e!==STOP)throw e;if(live())ctx.setAuto(false)}
 }
-
 /* ---------- main shell ---------- */
 let view = null, scroller = null, tabbar = null, side = null;
 function shell() {
@@ -370,7 +479,7 @@ function shell() {
   tabbar = h('nav', { class: 'hb-tabs', 'aria-label': 'Main' });
   const tabs = () => tabbar.replaceChildren(...[NAV[0], NAV[1], null, NAV[2], NAV[3]].map((t) => t ? h('button', { type: 'button', class: 'hb-tab' + (H.tab === t[0] ? ' on' : ''), 'data-tab': t[0], onclick: () => go(t[0]) }, ic(t[2], 23), h('span', null, t[1])) : h('button', { type: 'button', class: 'hb-fab', 'aria-label': 'Add money', id: 'hbMove', onclick: () => moveSheet('resolution') }, ic('plus', 26, 2.4))));
   shell.paint = () => { sideNav(); tabs(); };
-  root.append(side, h('div', { class: 'hb-col' }, top, scroller, tabbar));
+  root.append(side, h('div', { class: 'hb-col' }, top, h('div',{class:'hb-story',hidden:true,role:'status',style:{background:'var(--ind-t)',color:'var(--ind)',textAlign:'center',fontSize:'13px',fontWeight:650,padding:'9px 10px',lineHeight:1.4}}), scroller, tabbar));
   shell.paint(); render(true);
 }
 const greeting = () => { const hr = new Date().getHours(); return hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening'; };
@@ -433,7 +542,12 @@ function vHome(c) {
     h('div', { class: 'hb-hero-in' },
       h('div', { class: 'hb-hero-t' }, h('div', null, h('small', null, c.free ? 'You made it' : 'Your climb'), h('h2', null, c.free ? 'Debt free. Take a bow.' : c.settledN === 0 ? 'Base camp. Your climb starts here.' : `Camp ${c.settledN} of ${c.n} reached`)), h('button', { type: 'button', class: 'hb-link', onclick: () => go('climb') }, 'Details', ic('chevR', 16, 2.4))),
       h('div', { class: 'hb-hero-s' }, stat(`${c.settledN} of ${c.n}`, 'debts resolved'), stat(usd0(c.resolved), 'resolved so far'), stat(c.free ? usd0(c.saved) : c.monthsLeft + ' mo', c.free ? 'saved' : 'estimated to go'))));
-  if (c.free) main.append(nextPeaks());
+  if (c.free) {
+    const fund=H.accts.find(a=>a.id===H.demoFund);
+    if(fund)main.append(h('button',{type:'button',class:'hb-card hb-li','data-funded':'yes',style:{width:'100%',marginTop:'16px',padding:'18px'},onclick:()=>{H.accountId=fund.id;H.tab='accounts';H.acctMode='accounts';render()}},
+      h('span',{class:'hb-li-i'},ic('piggy',20)),h('span',{class:'hb-li-b'},h('b',null,H.goal),h('small',null,'Saved toward your next peak')),h('b',null,usd(fund.bal)),ic('chevR',16)));
+    main.append(nextPeaks());
+  }
   /* resolution account */
   const enrolled = c.debts.reduce((sum, d) => sum + d.amt, 0);
   const res = h('section', { class: 'hb-card hb-res hb-summary' },
@@ -535,11 +649,24 @@ function debtSheet(d, i, c) {
     row('Status', st === 'settled' ? 'Resolved' : st === 'negotiating' ? 'In negotiation' : 'Upcoming'),
     st === 'settled' ? h('div', null, row('Settled for', usd(d.paid)), row('Program fee', usd(d.fee)), h('div', { class: 'hb-win' }, ic('trophy', 18), `You saved ${usd0(d.amt - d.paid - d.fee)}`)) : h('div', null, row('Debt phase', st === 'negotiating' ? 'Negotiation' : 'Upcoming'), row('Order on your climb', `Camp ${i + 1} of ${c.n}`), h('p', { class: 'hb-fine' }, st === 'negotiating' ? 'When we reach an offer you will see it here to approve. Nothing is paid until you say yes.' : 'This is our best estimated order and may change as funds build.')),
     h('button', { type: 'button', class: 'btn ghost', onclick: () => { chatSheet(`Tell me about ${d.name}`); } }, ic('chat', 18), `Ask ${H.B.assistant} about this debt`));
-  sheet(d.name, body);
+  const detail=sheet(d.name, body);
+  if(H.auto&&i===0&&!c.settledN){
+    const offer=h('button',{class:'btn',id:'sampleOffer',onclick:()=>{
+      detail.set('First settlement offer',h('div',null,
+        h('p',{class:'hb-fine'},'Simulation · A few months later, your first offer is ready.'),
+        row('Creditor',d.name),row('Enrolled balance',usd(d.amt)),row('Settlement',usd(d.paid)),
+        row('Program fee',usd(d.fee)),row('Total cost',usd(d.paid+d.fee)),row('You save',usd(d.amt-d.paid-d.fee)),
+        h('button',{class:'btn',id:'acceptSample',onclick:()=>{
+          H.firstApproved=true;
+          detail.set('Offer approved',ok('Your first agreement','In this demo, the settlement is paid from your resolution account.','Done',detail.close));
+        }},'Approve sample offer')));
+    }},'Review sample offer');
+    body.append(offer);
+  }
 }
 
 /* ---------- views: Accounts ---------- */
-const acctRow = (a) => h('button', { type: 'button', class: 'hb-li', onclick: () => { H.accountId=a.id; H.acctMode='accounts'; H.tab='accounts'; render(); } }, h('span', { class: 'hb-li-i bank ' + a.type }, a.type === 'resolution' ? ic('shield', 19) : bankMark(a.bank)), h('span', { class: 'hb-li-b' }, h('b', null, a.type === 'resolution' ? 'Resolution account' : a.name), h('small', null, a.type === 'resolution' ? 'Set aside for your settlements' : a.bank + ' ••' + a.last)), h('span', { class: 'hb-li-a' }, usd(a.bal)));
+const acctRow = (a) => h('button', { type: 'button', class: 'hb-li', 'data-account':a.id, onclick: () => { H.accountId=a.id; H.acctMode='accounts'; H.tab='accounts'; render(); } }, h('span', { class: 'hb-li-i bank ' + a.type }, a.type === 'resolution' ? ic('shield', 19) : bankMark(a.bank)), h('span', { class: 'hb-li-b' }, h('b', null, a.type === 'resolution' ? 'Resolution account' : a.name), h('small', null, a.type === 'resolution' ? 'Set aside for your settlements' : a.bank + ' ••' + a.last)), h('span', { class: 'hb-li-a' }, usd(a.bal)));
 function vAccounts(c) {
   if(H.accountId && findAcct(H.accountId))return ledger(findAcct(H.accountId),c);
   const page = h('div', { class: 'hb-grid' }), a = h('div', { class: 'hb-c1' }), b = h('div', { class: 'hb-c2' });
@@ -781,7 +908,7 @@ function moveSheet(mode, acctId) {
         h('button', { type: 'button', class: 'btn', id: 'mvConfirm', onclick: () => { if (when.value === 'now') { src.bal -= v; if (dst) dst.bal += v; else H.extra = H.extra; } const st = when.value === 'now' ? 'Posted' : 'Scheduled'; H.tx.push({ id: H.seq++, acct: src.id, date: new Date(), desc: 'Transfer to ' + (dst ? dst.name : 'Resolution account'), amt: -v, cat: 'Transfer', status: st, transfer: true }); if (dst) H.tx.push({ id: H.seq++, acct: dst.id, date: new Date(), desc: 'Transfer from ' + src.name, amt: v, cat: 'Transfer', status: st, transfer: true }); if (!dst) {
           H.tx.push({id:H.seq++,acct:'res',date:new Date(),desc:'Transfer from '+src.name,amt:v,cat:'Transfer',status:st,transfer:true});
           if(st==='Posted')H.resAdd=(H.resAdd||0)+v;
-        } doneScreen(when.value === 'now' ? 'Transfer sent' : 'Transfer scheduled', `${usd(v)} ${when.value === 'now' ? 'is on its way' : 'will go out ' + (when.value === 'tom' ? 'tomorrow' : 'next week')}.`); } }, 'Confirm transfer'),
+        } if(H.auto)H.demoTransfer=true; doneScreen(when.value === 'now' ? 'Transfer sent' : 'Transfer scheduled', `${usd(v)} ${when.value === 'now' ? 'is on its way' : 'will go out ' + (when.value === 'tom' ? 'tomorrow' : 'next week')}.`); } }, 'Confirm transfer'),
         h('button', { type: 'button', class: 'btn ghost', onclick: () => transfer(m) }, 'Edit')), { back: () => transfer(m) });
     } }, 'Review');
     s.set(toRes ? 'Add to resolution account' : 'Transfer', h('div', null, toRes ? h('p', { class: 'hb-fine' }, 'Extra money here goes toward settling your debts sooner.') : null, field('From', from, 'Funds in your resolution account are set aside for settlements, so it is not listed here.'), field('To', to), field('Amount', h('div', { class: 'hb-amt' }, h('span', null, '$'), amt)), chips, field('When', when), err, go), { back: menu });
@@ -791,7 +918,7 @@ function moveSheet(mode, acctId) {
     let front = false, back = false; const amt = h('input', { class: 'inp amt', inputmode: 'decimal', placeholder: '0.00', 'aria-label': 'Check amount', id: 'chkAmt' }), err = h('div', { class: 'err' });
     const cam = (lbl, key) => { const b = h('button', { type: 'button', class: 'hb-cam', 'data-side': key, onclick: () => { b.classList.add('shot'); b.replaceChildren(h('div', { class: 'hb-chk' }, h('i'), h('i'), h('i')), h('span', { class: 'hb-cam-ok' }, ic('check', 14, 3), lbl + ' captured')); if (key === 'front') front = true; else back = true; } }, ic('camera', 26), h('b', null, 'Take photo of the ' + lbl), h('small', null, 'Place the check on a dark surface')); return b; };
     s.set('Deposit a check', h('div', null, h('div', { class: 'hb-cams' }, cam('front', 'front'), cam('back', 'back')), field('Amount', h('div', { class: 'hb-amt' }, h('span', null, '$'), amt)), field('Deposit to', to), err,
-      h('button', { type: 'button', class: 'btn', id: 'chkGo', onclick: () => { const v = Math.round(parseFloat(amt.value.replace(/[^0-9.]/g, '')) * 100) / 100; if (!front || !back) { err.textContent = 'Take a photo of the front and back of the check.'; return; } if (!v) { err.textContent = 'Enter the amount written on the check.'; return; } H.tx.push({ id: H.seq++, acct: to.value, date: new Date(), desc: 'Mobile check deposit', amt: v, cat: 'Deposit', status: 'Pending' }); doneScreen('Check received', `${usd(v)} will be available by tomorrow. Keep the check for 14 days, then shred it.`); } }, 'Deposit check')), { back: menu });
+      h('button', { type: 'button', class: 'btn', id: 'chkGo', onclick: () => { const v = Math.round(parseFloat(amt.value.replace(/[^0-9.]/g, '')) * 100) / 100; if (!front || !back) { err.textContent = 'Take a photo of the front and back of the check.'; return; } if (!v) { err.textContent = 'Enter the amount written on the check.'; return; } H.tx.push({ id: H.seq++, acct: to.value, date: new Date(), desc: 'Mobile check deposit', amt: v, cat: 'Deposit', status: 'Pending' }); if(H.auto)H.demoCheck=true; doneScreen('Check received', `${usd(v)} will be available by tomorrow. Keep the check for 14 days, then shred it.`); } }, 'Deposit check')), { back: menu });
   }
   if (mode === 'transfer' || mode === 'resolution') transfer(mode); else if (mode === 'check') check(mode); else menu();
   return s;
@@ -832,7 +959,9 @@ function peakSheet(id) {
     }},label))));
 }
 function productSheet(k,goal) {
-  apply(k,goal,{H,data:ctx.data,product:PRODUCTS[k],sheet,field,row,usd,acctName,active:!calc().free,
+  const demo=H.auto&&H.ph===11&&k==='savings';
+  const data=demo?{...ctx.data,phone:ctx.data.phone||'2025550148',email:ctx.data.email||'jordan@example.com',addr:ctx.data.addr||'120 Maple Lane',city:ctx.data.city||'Lehi',state:ctx.data.state||'UT',zip:ctx.data.zip||'84043'}:ctx.data;
+  apply(k,demo?H.goal:goal,{H,data,product:PRODUCTS[k],sheet,field,row,usd,acctName,active:!calc().free,
     done:()=>{H.acctMode='accounts'; go('accounts');}});
 }
 function confirmations(records,title) {
@@ -853,7 +982,7 @@ function vNotifs() {
     if(!items.length)return;
     feed.append(h('section',{class:'hb-card in-group'+(priority?' priority':'')},
       h('h3',null,title,priority?h('span',null,items.length):null),
-      items.map(n=>h('article',null,
+      items.map(n=>h('article',{'data-notice':n.id},
         h('span',{class:'in-icon'},ic(n.ic,20)),
         h('div',null,h('h4',null,n.t),h('p',null,n.d),
           h('div',{class:'in-actions'},
