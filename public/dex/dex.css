@@ -410,3 +410,5 @@ button:active:not(:disabled), .chip:active, .opt:active { transform: scale(.97);
 .turn.folded { margin-bottom: 14px; transition: margin .4s; }
 .turn.folded > .msg.user { margin: 0 auto; }
 @media (prefers-reduced-motion: reduce) { .card.done-ok::after { animation: none; } }
+
+.dev-menu button.on { background: var(--ind); color: #fff; }
