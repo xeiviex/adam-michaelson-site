@@ -177,3 +177,20 @@ body.public-site{height:auto;min-height:100%;margin:0;background:#fff;color:#122
 .xp.bound{padding-bottom:40px}
 .xp :is(button,input,select){scroll-margin-block:80px}
 .xp .demo-press{outline:3px solid var(--ind-m);outline-offset:2px}
+
+/* Reserve the end of the mobile masthead for the tour controls. */
+@media(max-width:899px){
+ body.public-site:has(.home-demo):not(:has(.xp)) .mast .bound{width:100%;padding:0 108px 0 12px;gap:4px}
+ .public-site .home-demo.dev{inset:calc(9px + env(safe-area-inset-top)) 12px auto auto}
+ .public-site .home-demo .dev-lbl span:not(.ico){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .public-site .home-demo .dev-menu{inset:50px 0 auto auto}
+ .public-site .home-demo .play-notice{inset:calc(100% + 12px) 0 auto auto}
+ .public-site .home-demo .play-notice::after{top:-5px;left:auto;right:60px}
+}
+@media(max-width:480px){
+ body.public-site:has(.home-demo):not(:has(.xp)) .mast .account-link{font-size:0;gap:0;padding-inline:6px;background:none}
+ .public-site .mast:has(nav) .account-link::before{content:'Log in';font-size:14px;white-space:nowrap}
+ .public-site .mast:has(nav) .account-link .ico{display:none}
+ .public-site .mast:has(nav) .logo{min-width:0}
+ .public-site .mast:has(nav) .logo img{max-width:100%}
+}
