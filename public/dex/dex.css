@@ -479,7 +479,7 @@ button:active:not(:disabled), .chip:active, .opt:active { transform: scale(.97);
 .pl { background:#10243f66; backdrop-filter:blur(4px); }
 .pl-box { box-shadow:0 24px 72px #0e233833; border-radius:22px; gap:14px; padding:16px 22px 24px; }
 .pl-box > * { flex-shrink:0; }
-.pl-box h3 { letter-spacing:-.035em; outline:none; font-size:24px; }
+#pl-title { letter-spacing:-.035em; outline:none; font-size:24px; }
 .pl-x { display:grid; place-items:center; background:var(--tint); border-radius:50%; color:var(--ink); }
 .pl-list { gap:0; flex-shrink:1; min-height:84px; max-height:416px; }
 .pl-row { padding:10px 6px; border:0; color:var(--ink); border-radius:10px; }
