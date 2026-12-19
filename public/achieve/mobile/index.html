@@ -1,0 +1,287 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name=robots content=noindex><meta name=apple-mobile-web-app-capable content=yes><title>Liv · Messages</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 36% 15%,#f7f8ff,#d7dbea);height:100dvh;display:grid;place-items:center;font:17px/1.27 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.36px;color:#080809}
+button,input{font:inherit;letter-spacing:inherit;color:inherit;border:0;background:none;min-width:0}button{cursor:pointer;touch-action:manipulation}button:active{transform:scale(.95)}main{position:relative;isolation:isolate;background:white;overflow:hidden;width:min(402px,44dvh);height:min(874px,95.66dvh);border-radius:13.5%/6.2%;box-shadow:0 0 0 7px #111,0 0 0 9px #aaaab0,0 0 0 11px #515155,0 32px 58px #19203944;display:flex;flex-direction:column}
+header,footer{position:absolute;width:100%;z-index:2;pointer-events:none}header{top:0;height:169px;background:linear-gradient(white 24%,#ffffffed 42%,transparent);text-align:center}button,form,nav{pointer-events:auto}
+#bar{display:flex;justify-content:space-between;padding:18px 9% 0 13%;height:60px;font-weight:650;font-size:16px}#bar:before{content:"";position:absolute;top:10px;left:50%;transform:translateX(-50%);width:31%;height:36px;background:black;border-radius:25px}
+.glass,form,aside{background:#ffffffdc;backdrop-filter:blur(18px) saturate(165%);-webkit-backdrop-filter:blur(18px) saturate(165%);box-shadow:0 2px 13px #0002,inset 0 0 0 1px #fff9;border-radius:30px}
+.side{position:absolute;top:65px;height:43px;min-width:43px;display:grid;place-items:center}#back{left:16px}#video{right:16px}#person{display:inline-flex;flex-direction:column;align-items:center;padding:0}img{width:60px;height:60px;border-radius:50%;object-fit:cover;background:#ddd}strong{margin-top:-3px;padding:5px 13px;font-size:14px}strong span{color:#86868b}
+section{overflow:auto;flex:1;scrollbar-width:none;overscroll-behavior:contain;padding:166px 16px 95px;mask-image:linear-gradient(transparent 40px,black 154px,black calc(100% - 80px),transparent 98%)}small{display:block;text-align:center;font-size:12px;font-weight:500;color:#85858a;letter-spacing:0;margin:0 0 18px}
+.b{position:relative;width:fit-content;max-width:80%;background:var(--c,#e9e9eb);border-radius:20px;padding:8px 13px;margin:9px 0;white-space:pre-line;overflow-wrap:anywhere;animation:pop .32s cubic-bezier(.2,.8,.28,1.17);transform-origin:left bottom}
+.b:before,.b:after{content:"";position:absolute;bottom:0;left:-7px;width:18px;height:20px;background:inherit;border-bottom-right-radius:15px;z-index:-1}.b:after{background:white;left:-17px;width:17px;border-bottom-right-radius:12px}
+.me{margin-left:auto;--c:#007aff;color:white;transform-origin:right bottom}.me:before,.me:after{left:auto;right:-7px;transform:scaleX(-1)}.me:after{right:-17px}.me:last-child:after{content:""}
+@keyframes pop{from{opacity:0;transform:translateY(9px) scale(.84)}}#typing{height:36px;align-items:center;gap:4px}i{display:inline-block;background:#929299;width:9px;height:9px;border-radius:50%;animation:pulse 1s infinite alternate}i+i{animation-delay:.18s}i:last-child{animation-delay:.36s}@keyframes pulse{50%{opacity:.35;transform:translateY(-3px)}}
+footer{bottom:0;padding:9px 13px max(23px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#fff 60%)}nav{display:flex;gap:7px;overflow:auto;scrollbar-width:none;padding:6px 1px 11px}nav:empty{display:none}nav button{white-space:nowrap;border-radius:24px;border:1px solid #dedee3;background:#fffffff5;color:#0674e8;font-size:15px;padding:8px 13px}
+.row,form{display:flex;gap:9px;align-items:center}form{flex:1;min-width:0;padding:5px 6px 5px 15px;height:43px;border:1px solid #0001}input{width:100%;outline:none}input::placeholder{color:#98989e}#send,#plus{border-radius:50%;display:grid;place-items:center;padding:0;flex:none;width:31px;height:31px;color:#888}#send.ready{background:#007aff;color:white}#plus{height:43px;width:43px;font-size:28px;font-weight:300}
+#tools{position:fixed;bottom:22px;right:22px;display:flex;background:#141423;color:white;border-radius:30px;padding:3px 6px;box-shadow:0 4px 18px #0002;z-index:5}#tools button{display:grid;place-items:center;width:36px;height:34px}aside{position:absolute;right:10px;bottom:88px;z-index:6;max-height:70%;width:min(296px,94%);overflow:auto;padding:15px;font-size:15px}aside button{width:100%;text-align:left;padding:11px;border-bottom:1px solid #8882;color:#006fe0}aside small{margin:8px}#notice{position:absolute;top:40%;align-self:center;background:#16161ee6;color:white;border-radius:24px;padding:10px 17px;font-size:14px;z-index:7;pointer-events:none}
+@media(max-width:600px),(pointer:coarse){main{width:100vw;height:100dvh;box-shadow:none;border-radius:0}#bar{display:none}header{padding-top:calc(9px + env(safe-area-inset-top));height:145px}.side{top:calc(14px + env(safe-area-inset-top))}section{padding-top:calc(120px + env(safe-area-inset-top));mask-image:linear-gradient(transparent,black 115px,black calc(100% - 70px),transparent)}#tools{position:absolute;right:13px;top:calc(65px + env(safe-area-inset-top));bottom:auto;transform:scale(.83);transform-origin:right}footer{padding-bottom:max(12px,env(safe-area-inset-bottom))}}
+@media(min-width:601px) and (max-height:750px) and (pointer:fine){main{width:350px;height:94dvh}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<main><header><div id=bar>9:41<svg width=76 height=18 viewBox="0 0 76 18"><path d="M1 15V10H4V15M6 15V8H9V15M11 15V5H14V15M16 15V3H19V15M23 6Q32 -2 41 6L39 8Q32 2 25 8M26 9Q32 4 38 9L36 11Q32 8 28 11M29 12Q32 10 35 12L32 16"/><rect x=46 y=3 width=25 height=12 rx=4 fill=none stroke="#888"/><rect x=48 y=5 width=21 height=8 rx=2 /><path d="M73 7q4 2 0 5"/></svg></div>
+<button class="glass side" id=back aria-label="Previous message"></button><button id=person><img src="/dex/liv.webp" alt=""><strong class=glass>Liv <span>›</span></strong></button><button class="glass side" id=video aria-label="Talk to someone"></button></header>
+<section role=log aria-live=polite></section>
+<footer><nav></nav><div class=row><button class=glass id=plus aria-label="More options">+</button><form autocomplete=off><input placeholder=iMessage aria-label=Message data-dashlane-ignore=true maxlength=240><button id=send aria-label=Send></button></form></div></footer>
+<div id=tools><button id=play aria-label="Toggle auto-play"></button><button id=menu aria-label="Prototype controls">•••</button></div><aside hidden></aside><div id=notice hidden></div></main>
+<script type=module>
+/* The numbers behind the estimate and offer. Pure functions, no DOM. All figures are illustrative.
+   Calibrated so a $38,800 balance gives about $1,003/mo in minimums, 48 months at about $644/mo, and $30,912 total. */
+const money = (n) => '$' + Math.round(Number(n) || 0).toLocaleString('en-US');
+const num = (s) => Number(String(s == null ? '' : s).replace(/[^0-9.]/g, '')) || 0;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+const SETTLE_RATE = 30912 / 38800; // total program cost as a share of enrolled debt, fees included
+
+/* What happens if you only pay minimums: payments shrink as the balance falls; capped at 40 years. */
+function minPath(debt) {
+  const apr = 0.19 / 12;
+  let bal = debt, months = 0, paid = 0;
+  const first = Math.round(debt * (0.01 + apr));
+  while (bal > 1 && months < 480) {
+    const interest = bal * apr;
+    const pay = Math.min(bal + interest, Math.max(35, interest + bal * 0.01));
+    bal -= pay - interest; paid += pay; months++;
+  }
+  return { monthly: first, years: Math.min(40, Math.round(months / 12)), capped: months >= 480, total: Math.round(paid) };
+}
+
+/* An illustrative consolidation loan: fixed payments at an assumed rate and term (a real rate depends on credit). */
+function loanTotal(debt, apr, months) {
+  const a = apr || 0.15, n = months || 60, r = a / 12;
+  const pmt = (debt * r) / (1 - Math.pow(1 + r, -n));
+  return { monthly: Math.round(pmt), total: Math.round(pmt * n), apr: a, months: n };
+}
+const recTerm =(debt) => clamp(Math.round(debt / 808), 24, 48);
+function program(debt, term) {
+  const t = term || recTerm(debt);
+  const total = Math.round(debt * SETTLE_RATE);
+  return { term: t, total, monthly: Math.round(total / t), savings: Math.max(0, debt - total) };
+}
+function termOptions(debt) {
+  const r = recTerm(debt);
+  return [...new Set([Math.max(24, r - 12), Math.max(24, r - 6), r])].sort((a, b) => a - b);
+}
+/* A first look before anything is verified: a range, not a promise. */
+function ballpark(debt) {
+  const r = recTerm(debt), p = program(debt, r);
+  const lo = Math.max(24, r - 12), hi = 48;
+  return { months: [lo, hi], monthly: [Math.round(p.total / hi), Math.round(p.total / lo)], total: p.total };
+}
+function budget(b) {
+  const income = num(b.income) + num(b.other);
+  const living = num(b.housing) + num(b.transport) + num(b.food) + num(b.utilities) + num(b.misc) + num(b.otherdebt);
+  return { income, living, left: income - living };
+}
+
+const products={
+ home:['Home financing','Mortgage, home equity line or refinance','home',['Purchase mortgage','HELOC','Mortgage refinance']],
+ auto:['Auto loan','Buy a new or used car','bag'],
+ card:['Credit card','Access a revolving credit line','card'],
+ personal:['Personal loan','Consolidate debt or cover a large expense','debt'],
+ business:['Business financing','Working capital, expansion or equipment','career',['SBA-style loan','Business line of credit','Equipment loan']],
+ checking:['Checking','Manage spending and direct deposits','card'],
+ savings:['Savings','Put money aside for a goal','shield'],
+ market:['Money market','Save with flexible access to cash','bag'],
+ ira:['IRA','Choose a retirement account','sparkle',['Traditional IRA','Roth IRA']],
+ brokerage:['Individual brokerage','Invest for a longer horizon','list']
+};
+const peaks={home:['Buy a home',40000],car:['Buy a car',12000],career:['Grow my business',20000],trip:['Take a dream trip',4500],retire:['Retire comfortably',500000],reserve:['Build an emergency fund',6000]};
+
+
+const $=s=>document.querySelector(s), log=$('section'),field=$('input'),choices=$('nav'),panel=$('aside'),q=new URLSearchParams(location.search)
+let fdr=q.get('brand')==='fdr',auto=q.get('auto')!=='0',speed=1,timer,replyTimer,toastTimer,busy=false,history=[],current,state={}
+const names=Object.keys(products),accounts=names.slice(5),loans=names.slice(0,5)
+const menu=['Manage my account','Get out of debt','Open an account','Get a loan']
+const tasks=['Balances','Activity','Move money','Deposit a check','Notifications','Documents','My goals','Profile','Talk to someone']
+const productMatch=[/home loan|mortgage|heloc|refinanc|home equity/i,/auto loan|car loan|vehicle financ/i,/credit card/i,/personal loan|consolidat/i,/business|equipment loan|sba/i,/checking/i,/savings/i,/money market/i,/\bira\b|retirement/i,/brokerage|investing/i]
+const details=['What’s the property value?','$','What credit limit would you like?','What’s the loan for?','What’s your annual business revenue?','Would you like a debit card?','What are you saving for?','What’s your savings target?','When do you want to retire?','How comfortable are you with investment risk?']
+const defaults=['$350,000','New','$5,000','Consolidate debt','$240,000','Yes','Emergency fund','$10,000','At 65','Moderate']
+const cards=[['Chase',13300],['Bank of America',12500],['Wells Fargo',3000],['US Bank',10000]]
+const tour=['Link a bank','Notifications','Documents','Review settlement','Milestones','Spending','Deposit a check','Move money','Contributions','Debt free','Open savings']
+const stages={start:'Get started',verify:'Verify you',debts:'Your debts',budget:'Your budget',program:'Your program',enroll:'Enroll',manage:'Manage account'}
+const pick=(text,options,next,save)=>({text,options,next,save})
+function scene(k,s){
+ const b=fdr?'Freedom Debt Relief':'Achieve',p=products[s.product],n=names.indexOf(s.product),loan=n>=0&&n<5,title=s.type||p?.[0],line=n===2||/HELOC|line of credit/.test(title),plan=program(s.total,s.term),m=money,amt=s.amount,quote=loanTotal(amt,.15,s.months||36),left=s.income-s.expenses
+ const nextTour=()=>s.touring?'tour':'manage',ok=(t,next='manage')=>pick(t,['Continue'],next)
+ const select=(t,a)=>pick(t,a.map(x=>products[x][0]),'setup',v=>{s.editing=false;s.product=a.find(x=>products[x][0]===v);s.type=null})
+ switch(k){
+ case 'start':return pick('Hi! This is Liv from '+b+'. What would you like to do today?\n\n'+(fdr?'I can help you explore debt relief or manage your program.':'I can help you get out of debt, open an account, get a loan or manage an existing account.'),fdr?[menu[1],menu[0]]:[...menu.slice(1),menu[0]],v=>['manage','debt','invest','borrow'][menu.indexOf(v)])
+ case 'debt':return pick('About how much do you owe on credit cards, medical bills and other unsecured debt?',['$25,000','$15,000','$40,000'],'state',v=>s.debt=num(v))
+ case 'state':return pick('Which state do you live in?',['Utah','Arizona','California'],'contact',v=>s.location=v)
+ case 'contact':return pick('Let’s use a sample profile. Please don’t send personal information.\n\nJordan Rivera\n(801) 555-0142\njordan.rivera@example.com\n\nUse these details and simulate consent to contact?',['Use sample profile','No thanks'],'first')
+ case 'first':{let a=ballpark(s.debt);return pick('For '+m(s.debt)+' in debt, I estimate '+a.monthly.map(m).join('–')+' per month over '+a.months.join('–')+' months. Want to check your actual list of sample debts?',['Yes','Compare options'],'verify')}
+ case 'verify':return pick('Here’s the sample profile I’ll check.\n\n1420 Willow Creek Dr, Lehi, UT 84043\nBorn March 14, 1984\n\nSimulate identity verification and a soft credit check?',['Verify Jordan','No thanks'],'id')
+ case 'id':return pick('How would you like to confirm it’s you?',['Text a demo code','Use sample ID'],'code',v=>s.id=v)
+ case 'code':return pick(/ID/.test(s.id)?'The demo ID matches Jordan. Use it?':'Your demo code is 482910. Send the sample code to continue.',[/ID/.test(s.id)?'Use ID':'482910'],'debts')
+ case 'debts':return pick('Verified. I found these balances, totaling '+m(s.total)+'.\n\n'+s.cards.map(([a,b])=>a+'  '+m(b)).join('\n')+'\n\nKeep these, remove a creditor by name or add a debt?',['Keep all','Remove a debt','Add a debt'],v=>v==='Add a debt'?'add':v==='Remove a debt'?'remove':'hardship')
+ case 'remove':return pick('Which one should I leave out?',s.cards.map(c=>c[0]),'debts',v=>{s.cards.splice(s.cards.findIndex(c=>c[0]===v),1);s.total=s.cards.reduce((a,c)=>a+c[1],0)})
+ case 'add':return pick('How much is the additional sample debt?',['$2,500'],'debts',v=>{s.cards.push(['Other '+s.cards.length,num(v)]);s.total+=num(v)})
+ case 'hardship':return pick('What’s made it harder to keep up?',['Higher expenses','Lost income','Medical bills','Other'],'why',v=>s.reason=v)
+ case 'why':return pick('Thanks for telling me. What would changing this mean for you?',['Less stress','Room to save','A fresh start'],'after')
+ case 'after':return pick('What would you like to do once you’re debt free?',['Buy a home','Travel','Retire','Save for emergencies'],'budget',v=>s.goal=v)
+ case 'budget':return pick('Let’s make sure there’s room in your budget. What’s your work situation?',['Full-time','Part-time','Self-employed','Retired','Between jobs'],'income')
+ case 'income':return pick('How much do you bring home each month, including other income?',['$5,000'],'expenses',v=>s.income=num(v))
+ case 'expenses':return pick('How much goes toward essentials and other debt each month?\n\nExample: $2,000 housing, $400 transportation, $350 food and $250 utilities.',['$3,000'],'summary',v=>s.expenses=num(v))
+ case 'summary':return pick('That leaves '+m(left)+' each month before program deposits.',left>=program(s.total).monthly?['See my plan','Edit budget']:['Edit budget','Talk to someone'],v=>v==='Edit budget'?'budget':'program')
+ case 'program':return pick('For '+m(s.total)+', the estimated total including fees is '+m(plan.total)+'. Minimum payments start around '+m(minPath(s.total).monthly)+'/mo. Which deposit fits?\n\n'+termOptions(s.total).reverse().map(t=>t+' months · '+m(program(s.total,t).monthly)+'/mo').join('\n'),termOptions(s.total).reverse().map(t=>t+' months').concat('Compare options'),'expect',v=>s.term=num(v))
+ case 'expect':return ok('You’d set aside '+m(plan.monthly)+' a month in a dedicated account. We’d negotiate and ask you to approve each settlement. Results vary. Missed payments may hurt credit, and creditors can still call or sue. Forgiven debt may be taxable.','commit')
+ case 'commit':return pick('Can you commit to those deposits for '+plan.term+' months?',['Yes','Adjust plan','Edit budget'],v=>v==='Adjust plan'?'program':v==='Edit budget'?'budget':'enroll')
+ case 'enroll':return pick('Ready to enroll? Confirm Jordan’s sample identity ending in 0142. Never text a real Social Security number.',['Confirm sample ID','No thanks'],'sign')
+ case 'sign':return pick('Demo agreement\n'+m(s.total)+' enrolled · '+plan.term+' months · '+m(plan.monthly)+'/mo\nEstimated cost with fees: '+m(plan.total)+'. This signature is simulated.',['Sign as Jordan','No thanks'],'bank',()=>s.returnTo='date')
+ case 'bank':return pick('Which sample bank should we connect? No login needed.',['Chase','Wells Fargo','Bank of America','Other bank'],'link',v=>s.bank=v)
+ case 'link':return pick('Allow the simulated connection to '+s.bank+' and choose an account.',['Checking ••4821','Savings ••6620','Change bank'],v=>v==='Change bank'?'bank':s.returnTo,v=>s.source=v)
+ case 'date':return pick('When should the first '+m(plan.monthly)+' monthly deposit come from '+s.bank+' '+s.source+'?',['Next payday','The 1st','The 15th'],'welcome',v=>{s.date=v;s.enrolled=true;s.touring=true;s.index=0})
+ case 'welcome':return ok('You’re enrolled, Jordan! Your first simulated deposit is set for '+s.date.toLowerCase()+'. Let’s check in on your plan.','manage')
+ case 'borrow':return select('What kind of financing do you need?\n\nHome, auto, credit card, personal or business?',loans)
+ case 'invest':return select('Which account would you like?\n\nChecking, savings, money market, IRA or individual brokerage?',accounts)
+ case 'setup':if(p[3])return pick(p[1]+'. Which type? ',p[3],'detail',v=>s.type=v)
+ return scene('detail',s)
+ case 'detail':return pick(title+' · '+p[1]+'.\n\n'+(n===1?'New or used vehicle?':details[n]),[defaults[n],...([[],['Used'],[],['Home improvement'],[],['No'],['Vacation'],[],['At 60'],['Low','High']][n])],loan?n===2?'profile':'amount':'profile',v=>{s.detail=v;if(n===2)s.amount=num(v)})
+ case 'amount':return pick('How much would you like to borrow?',[['$280,000','$25,000','','$10,000','$50,000'][n]],line?'profile':'term',v=>s.amount=num(v))
+ case 'term':return pick('Which repayment term would you like to model at a sample 15% APR?',(n===0?[360,240,180]:[36,48,60]).map(x=>x+' months'),'profile',v=>s.months=num(v))
+ case 'profile':return pick('Use Jordan Rivera’s verified demo profile? Full-time, $60,000 annual income and $2,000 monthly housing. No real credit inquiry.',['Use sample profile','No thanks'],'goals',()=>s.goals=[])
+ case 'goals':return pick('Choose '+(s.goals.length?'your next goal':'the first of three goals')+'.',Object.values(peaks).map(x=>x[0]).filter(x=>!s.goals.includes(x)),()=>s.goals.length===3?'bank':'goals',v=>{s.goals.push(v);s.returnTo=loan?'review':'fund'})
+ case 'fund':return pick('How much should we move from '+s.bank+' '+s.source+' to open '+title+'?',['$250','$100','$500'],'review',v=>s.amount=num(v))
+ case 'review':return pick(title+' · '+s.detail+'\n'+m(amt)+(loan?line?' credit limit · 15% sample APR':' · '+s.months+' months at 15% sample APR\n'+m(quote.monthly)+'/mo · '+m(quote.total)+' total':' opening deposit')+'\n'+s.bank+' '+s.source+'\n\nReview and sign this simulated '+(loan?'application':'account agreement')+'?',[loan?'Sign and apply':'Sign and open','Change details','No thanks'],v=>v==='Change details'?'setup':'opened',v=>{if(v.startsWith('Sign')){s.active=title;s.action=loan?line?'Draw funds':'Make a payment':'Add money';s.balances[title]=line?0:amt;s.limit=line?amt:0;s.entries.unshift(title+' opened');s.touring=false}})
+ case 'opened':return ok('All set, Jordan. Your sample '+title+(loan?line?' is approved.':' is funded.':' is open with '+m(amt)+'.'),'manage')
+
+ case 'manage':return pick('What would you like to do next? I can check balances, move money, show documents or help with '+(s.active||'your plan')+'.',[...new Set([...(s.touring?['Walk me through it']:[]),s.action,...tasks,...tour.slice(0,9),...menu.slice(1,fdr?2:4)])],'manage')
+ case 'tour':return pick('Next up: '+tour[s.index]+'. Ready?',[tour[s.index],'Finish tour'],'manage')
+ case 'balances':return ok(Object.entries(s.balances).map(([a,v])=>a+'  '+m(v)).join('\n')+'\n\n'+(s.enrolled?'Program progress: '+s.progress+'%':'Here are your sample balances.'))
+ case 'activity':return ok(s.entries.join('\n'))
+ case 'move':return pick('Where should the money go?',['Savings','Checking',...Object.keys(s.balances).filter(k=>!['Savings','Checking',s.active].includes(k))],'cash',v=>{s.dest=v;s.from=v==='Checking'?'Savings':'Checking'})
+ case 'check':return pick('Use the front and endorsed back of a sample check?',['Use sample images','Cancel'],'cash',()=>{s.from=null;s.dest='Checking'})
+ case 'cash':return pick(s.operation+' · How much?',['$250','$100','$50'],'confirm',v=>s.cash=num(v))
+ case 'confirm':return pick(s.operation+' · '+m(s.cash)+(s.from?' from '+s.from:'')+(s.dest?' to '+s.dest:'')+'? This only changes demo balances.',['Confirm','Cancel'],'receipt',()=>{if(s.from)s.balances[s.from]-=s.cash;if(s.dest)s.balances[s.dest]=(s.balances[s.dest]||0)+s.cash;if(s.operation==='Make a payment')s.balances[s.active]-=s.cash;if(s.operation==='Draw funds')s.balances[s.active]+=s.cash;s.entries.unshift(s.operation+' · '+m(s.cash))})
+ case 'receipt':return ok('Done. '+s.entries[0]+'. Checking balance: '+m(s.balances.Checking)+'.',nextTour())
+ case 'notifs':return pick('You have a document to review and a settlement offer waiting.',['Mark as read','Documents','Review settlement'],nextTour())
+ case 'docs':return pick('Which sample document do you need?',['Agreement','Statement','Upload a document'],'doc',v=>s.doc=v)
+ case 'doc':return ok(s.doc==='Agreement'?'Jordan Rivera · Demo agreement\n'+(s.active||m(s.total)+' enrolled over '+plan.term+' months'):s.doc==='Statement'?s.entries.join('\n'):'Sample document uploaded. No files were sent.',nextTour())
+ case 'settle':return pick('Sample offer: settle the $3,000 Wells Fargo balance for $1,800. Do you want to authorize it?',['Approve settlement','Decline','Talk to someone'],'settled',v=>{s.decision=v;s.entries.unshift(v)})
+ case 'settled':return ok(s.decision==='Decline'?'I’ll leave that offer off your plan.':'Settlement approved. I’ll track it in your activity.',nextTour())
+ case 'progress':return ok('You’re '+s.progress+'% of the way through the sample program. Your goal: '+s.goal+'.',nextTour())
+ case 'spend':return ok('This month: '+m(s.income)+' in and '+m(s.expenses)+' in living expenses. That leaves '+m(left)+' before deposits.',nextTour())
+ case 'finished':s.progress=100;return ok('🎉 You did it, Jordan! In this final milestone, your enrolled debts are resolved. Want to put that monthly deposit toward your next goal?',nextTour())
+ case 'mygoals':return pick('Your goals: '+(s.goals.join(', ')||s.goal)+'.',['Update goals','Continue'],v=>v==='Continue'?'manage':'goals',v=>{if(v!=='Continue'){s.goals=[];s.editing=true}})
+ case 'settings':return pick('Jordan Rivera · '+s.location+'\nWhich sample setting should I update?',['Text alerts','Email alerts','Paperless statements'],'setting',v=>s.setting=v)
+ case 'setting':return pick(s.setting+' are '+(s[s.setting]||'off')+'.',['On','Off'],'manage',v=>s[s.setting]=v)
+ case 'human':return pick('Would you prefer a simulated callback or a live chat preview?',['Callback','Chat','Cancel'],'handoff',v=>s.channel=v)
+ case 'handoff':return ok(s.channel==='Callback'?'Demo callback scheduled for tomorrow morning. No call will be placed.':'A sample specialist has joined and can see your conversation. No messages have been sent.')
+ default:throw Error(k)
+ }}
+const routes={'Get out of debt':'debt','Open an account':'invest','Get a loan':'borrow','Manage my account':'manage',Balances:'balances',Activity:'activity','Move money':'move','Deposit a check':'check',Notifications:'notifs',Documents:'docs','My goals':'mygoals',Profile:'settings','Talk to someone':'human','Walk me through it':'tour','Link a bank':'bank','Review settlement':'settle',Milestones:'progress',Spending:'spend',Contributions:'cash','Debt free':'finished','Open savings':'setup','Add money':'cash','Make a payment':'cash','Draw funds':'cash','Finish tour':'manage',Cancel:'manage'}
+function init(k='start',product){
+ clearTimeout(replyTimer);busy=false;history=[];panel.hidden=true;field.value=''
+ state={cards:structuredClone(cards),total:38800,debt:25000,income:5000,expenses:3000,goal:'Buy a home',location:'Utah',goals:[],bank:'Chase',source:'Checking ••4821',balances:{Checking:4200,Savings:1200},entries:['Paycheck +$2,500','Groceries −$85'],progress:0,index:0,action:'Move money',product,enrolled:k==='manage'}
+ log.innerHTML='<small>iMessage<br>Today '+new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+' · Demo only</small>'
+ show(k)
+}
+function bubble(t,me=false){const el=document.createElement('div');el.className='b'+(me?' me':'');el.textContent=t;log.append(el);scrollEnd();return el}
+function scrollEnd(){log.style.paddingBottom=($('footer').offsetHeight+10)+'px';log.scrollTop=log.scrollHeight}
+function button(parent,label,fn){let el=document.createElement('button');el.textContent=label;el.onclick=fn;parent.append(el)}
+function show(k,prefix='',repeat=false){
+ busy=false;current=k;const node=scene(k,state)
+ if(!repeat)bubble(prefix+node.text)
+ choices.replaceChildren()
+ if(!auto)for(let v of node.options)button(choices,v,()=>respond(v))
+ choices.scrollLeft=0;scrollEnd();sync()
+}
+function respond(input){
+ if(busy||!input.trim())return
+ clearTimeout(timer);field.value='';choices.replaceChildren();panel.hidden=true
+ const s=state,k=current,a=scene(k,s),raw=input.trim(),low=raw.toLowerCase()
+ history.push({k,s:structuredClone(s),count:log.children.length})
+ let v=a.options.find(x=>x.toLowerCase()===low),next,prefix=''
+ const match=productMatch.findIndex(r=>r.test(raw))
+ const retry=t=>{prefix=t+'\n\n';next=k}
+ if(!v&&/^(yes|ok|sure|continue|next|yep|agree|go ahead|sounds good)[.!]?$/i.test(raw))v=a.options[0]
+ if(!v&&/^(no|stop|cancel|no thanks)$/i.test(raw))v='Cancel'
+ if(!v&&/human|agent|specialist|call me|talk to someone/i.test(raw))v='Talk to someone'
+ if(!v&&/how much.*cost|fees?|credit score|how long|safe\?|what is debt relief|compare options/i.test(raw)||v==='Compare options')retry(/credit score/i.test(raw)?'The demo won’t check your credit. Missing real payments could lower your score.':'For '+money(s.total)+', estimated relief costs '+money(program(s.total).total)+' including fees. A sample 60-month consolidation loan at 15% totals '+money(loanTotal(s.total).total)+'.')
+ else if(!v&&/manage|dashboard|^my account$|main menu/i.test(raw))v=menu[0]
+ else if(!v&&/get out of debt|debt relief|settle my debt/i.test(raw))v=menu[1]
+ else if(!v&&match>=0&&!fdr&&!['why','after','goals','detail'].includes(k)){s.editing=false;s.product=names[match];s.type=null;next='setup'}
+ else if(!v&&!fdr&&/borrow|loan|financ/i.test(raw))v=menu[3]
+ else if(!v&&!fdr&&/open.*account|invest/i.test(raw))v=menu[2]
+ else if(!v&&/balance|how much do i have/i.test(raw))v='Balances'
+ else if(!v&&/transfer|move money/i.test(raw))v='Move money'
+ else if(!v&&/deposit.*check/i.test(raw))v='Deposit a check'
+ else if(!v&&/document|statement/i.test(raw))v='Documents'
+ else if(!v&&/settlement/i.test(raw))v='Review settlement'
+ else if(!v&&/make.*payment|pay.*loan/i.test(raw)&&s.action==='Make a payment')v=s.action
+ else if(!v&&/^(restart|start over)$/i.test(raw)){init();return}
+ if(!next&&!v&&k==='debts'&&/remove|exclude/i.test(raw)){let c=s.cards.find(c=>low.includes(c[0].toLowerCase()));if(c&&s.cards.length>1){scene('remove',s).save(c[0]);next='debts'}}
+ if(!next&&!v&&!['confirm','sign','review','commit','contact','verify'].includes(k))v=a.options.find(x=>low.includes(x.toLowerCase())||low.length>2&&x.toLowerCase().includes(low))
+ if(!next&&!v&&k==='code'&&/\d/.test(raw))retry('Use the sample code 482910.')
+ if(!next&&!v&&['state','hardship','why','after','budget','detail','income','expenses','add','amount','cash','fund','debt'].includes(k)&&!raw.includes('?'))v=raw
+ if(!next&&!v)retry('I didn’t catch that. Choose a reply below, or type “talk to someone”.')
+ if(!next&&v==='Remove a debt'&&s.cards.length===1)retry('Keep one debt or add a replacement first.')
+ if(!next&&v==='No thanks'){next='start';prefix='No problem. I’ve stopped that request.\n\n';pause()}
+ if(!next&&Object.hasOwn(routes,v)){
+ next=routes[v];s.operation=v;if(['invest','borrow','debt'].includes(next))s.editing=false
+ if(k==='tour'&&v===tour[s.index]){s.index++;s.progress=Math.min(100,Math.floor(s.index/3)*25)}
+ else if(!['Walk me through it','Continue'].includes(v))s.touring=false
+ if(v==='Link a bank')s.returnTo=s.touring?'tour':'manage'
+ if(v==='Open savings'){s.product='savings';s.type=null;s.touring=false}
+ if(next==='cash'){s.from=v==='Draw funds'?null:'Checking';s.dest=v==='Draw funds'?'Checking':v==='Make a payment'?null:v==='Contributions'?'Dedicated account':s.active}
+ }
+ if(!next&&['income','expenses','add','amount','cash','fund','debt'].includes(k)&&(!num(v)||num(v)>10000000))retry('Please enter a positive sample amount up to $10 million.')
+ if(!next&&k==='debt'&&num(v)<(fdr?5000:7500))retry('The sample program starts at '+money(fdr?5000:7500)+'. Try another balance or talk to someone.')
+ if(!next&&k==='remove'&&s.cards.length===1){next='debts';prefix='Keep at least one debt or add a replacement.\n\n'}
+ if(!next&&k==='cash'&&((s.from&&num(v)>s.balances[s.from])||(s.operation==='Make a payment'&&num(v)>s.balances[s.active])||(s.operation==='Draw funds'&&num(v)>s.limit-s.balances[s.active])))retry('That exceeds your available balance. Try a smaller amount.')
+ if(!next){a.save?.(v);next=typeof a.next==='function'?a.next(v):a.next
+ if(k==='goals'&&s.editing&&s.goals.length===3){s.editing=false;next='manage'}
+ if(k==='program'&&program(s.total,s.term).monthly>s.income-s.expenses){next='budget';prefix='That deposit would exceed your budget. Let’s revisit it.\n\n'}
+ }
+ if(prefix&&next===k)pause()
+ busy=true;bubble(raw,true);sync()
+ const dots=bubble('');dots.id='typing';dots.style.display='flex';dots.innerHTML='<i></i><i></i><i></i>'
+ replyTimer=setTimeout(()=>{dots.remove();show(next,prefix)},800/speed)
+}
+
+function svg(path){return '<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'}
+$('#back').innerHTML=svg('M15 4l-8 8 8 8')
+$('#video').innerHTML=svg('M4 5h10q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2M16 10l6-4v12l-6-4')
+function sendIcon(){let ready=!!field.value.trim();$('#send').classList.toggle('ready',ready);$('#send').innerHTML=svg(ready?'M12 19V5M5 12l7-7 7 7':'M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0ZM5 10a7 7 0 0 0 14 0M12 17v5')}
+function notice(t){clearTimeout(toastTimer);let el=$('#notice');el.textContent=t;el.hidden=false;toastTimer=setTimeout(()=>el.hidden=true,1600)}
+function sync(){
+ clearTimeout(timer);field.readOnly=auto||busy;sendIcon()
+ $('#play').innerHTML=svg(auto?'M8 5v14M16 5v14':'M6 4l13 8-13 8Z')
+ if(!auto||busy||document.hidden||!panel.hidden)return
+ let a=scene(current,state),answer=a.options[0],i=0
+ if(current==='manage'&&(state.active||state.done||!state.touring)&&!state.touring){pause();return}
+ if(current==='manage')state.done=true
+ function type(){if(!auto)return;field.value=answer.slice(0,++i);sendIcon();timer=setTimeout(i<answer.length?type:()=>respond(answer),(i<answer.length?49:1000)/speed)}
+ timer=setTimeout(type,Math.max(1800,a.text.length*31)/speed)
+}
+function pause(){if(!auto)return;auto=false;field.value='';if(!busy)show(current,'',true);else sync();notice('Auto-paused')}
+function toggle(){panel.hidden=true;if(auto)return pause();auto=true;field.blur();field.value='';if(current==='manage'){state.done=false;state.active&&(state.touring=false)}
+ if(current==='manage'&&!state.touring){let answer=state.action;choices.replaceChildren();field.readOnly=true;$('#play').innerHTML=svg('M8 5v14M16 5v14');timer=setTimeout(()=>respond(answer),1800);return}
+ show(current,'',true);notice('Resuming auto-play')}
+function undo(){pause();panel.hidden=true;let last=history.pop();if(!last)return;clearTimeout(replyTimer);state=last.s;while(log.children.length>last.count)log.lastChild.remove();show(last.k,'',true)}
+function controls(dev){
+ if(!panel.hidden){panel.hidden=true;sync();return}
+ clearTimeout(timer);panel.hidden=false;panel.innerHTML='<small>'+(dev?'Prototype controls · Simulated data':'Liv · '+(fdr?'Freedom Debt Relief':'Achieve'))+'</small>'
+ const add=(t,fn)=>button(panel,t,()=>{panel.hidden=true;fn()})
+ if(dev){
+ add(auto?'Pause auto-play':'Resume auto-play',toggle)
+ add('Speed · '+speed+'×',()=>{speed=speed===1?2:speed===2?4:1;sync();notice(speed+'×')})
+ add('Switch to '+(fdr?'Achieve':'Freedom Debt Relief'),()=>{fdr=!fdr;init()})
+ add('Start over',()=>init())
+ for(let [k,v] of Object.entries(stages))add(v,()=>init(k))
+ if(!fdr)for(let k of names)add(products[k][0],()=>init('setup',k))
+ ;['Day 1','Early','Midway','Nearly there','Debt free'].forEach((t,i)=>add(t,()=>{init('manage');state.progress=i*25;state.touring=true;state.index=[0,3,5,8,9][i];show('progress')}))
+ }else for(let t of [...(fdr?menu.slice(0,2):menu),...tasks,'Compare options','Review settlement','Contributions','Milestones','Link a bank'])add(t,()=>respond(t))
+}
+$('#play').onclick=toggle;$('#menu').onclick=()=>controls(true)
+$('#plus').onclick=$('#person').onclick=()=>controls(false)
+$('#video').onclick=()=>respond('Talk to someone');$('#back').onclick=undo
+field.oninput=sendIcon;$('form').onsubmit=e=>{e.preventDefault();if(!auto&&field.value.trim())respond(field.value);else if(!auto)controls(false)}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#tools,aside')){if(!e.target.closest('#plus,#person'))panel.hidden=true;pause()}})
+document.addEventListener('wheel',e=>{if(!e.target.closest('aside'))pause()},{passive:true})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){panel.hidden=true;sync()}else if(!e.target.closest('#tools,aside'))pause()})
+document.addEventListener('visibilitychange',()=>{clearTimeout(timer);if(auto&&!document.hidden){notice('Resuming auto-play');sync()}})
+window.visualViewport?.addEventListener('resize',()=>{if(matchMedia('(max-width:600px)').matches){$('main').style.height=visualViewport.height+'px';scrollEnd()}})
+let product=q.get('product'),stage=q.get('stage'),path=q.get('path')
+init(!fdr&&names.includes(product)?'setup':Object.hasOwn(stages,stage)?stage:['debt',...fdr?[]:['invest','borrow']].includes(path)?path:'start',names.includes(product)?product:null)
+</script></html>
