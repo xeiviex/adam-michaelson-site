@@ -1,3 +1,4 @@
+import {preview} from './preview.js?v=20261219v';
 import { h, icon, sleep, reduced } from './dom.js';
 import { PL_BANKS, bankMark } from './banks.js?v=20261219n';
 let plRoot = null;
@@ -84,7 +85,11 @@ export async function plaidAuto(wait=sleep) {
   const click=async(selector,pause)=>{
     for(let i=0;i<60 && plRoot===overlay;i++){
       const element=overlay?.querySelector(selector);
-      if(element) {await wait(reduced()?0:pause);if(plRoot===overlay && element.isConnected) element.click();return;}
+      if(element) {await wait(reduced()?0:pause);if(plRoot===overlay && element.isConnected){
+        if(!await preview(element,()=>plRoot===overlay))return;
+        await wait(0);
+        if(plRoot===overlay&&element.isConnected)element.click();
+      }return;}
       await wait(80);
     }
   };

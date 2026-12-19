@@ -4,7 +4,7 @@
 .tiles .tileLabel{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;gap:10px;line-height:1.28}
 .tiles .tileLabel .ico{margin:0;float:none;flex:none}
 .public-site .outLink{width:1em;height:1em;vertical-align:-.13em;margin-inline-start:.05em}
-.public-site a.textlink{display:inline-flex;align-items:center;gap:6px}
+body.public-site a.textlink{display:inline-flex;align-items:center;gap:6px}
 .mTrigger,.xp aside .mTrigger,.mTabs{display:none}
 @media(min-width:900px) and (max-width:1000px){.public-site .mast nav{display:flex;gap:12px;font-size:13px}.mast .bound{gap:15px}}
 @media(max-width:899px){

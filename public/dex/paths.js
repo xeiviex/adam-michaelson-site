@@ -1,3 +1,4 @@
+import {preview} from './preview.js?v=20261219v';
 import {mobileSteps,accountTabs} from './mobile.js?v=20261219t';
 import {playback} from './playback.js?v=20261219s';
 import {base,nav,ico,money} from './common.js?v=20261219t';
@@ -36,7 +37,9 @@ export function start(path){
  let entering=true,d={},bank='Chase checking ••4821';
  let playing=new URLSearchParams(location.search).get('auto')!=='0',timer,stepForward;
  const sampleProduct=loan?'personal':'savings';
+ let epoch=0;
  function cancel(){
+  epoch++;
   clearTimeout(timer);
   document.querySelector('.home-ripple')?.remove();
   $('.demo-press')?.classList.remove('demo-press');
@@ -45,6 +48,7 @@ export function start(path){
   playing=false;cancel();syncPlay();
  }
  function syncPlay(){
+  $('.xp form')?.classList.toggle('playing',playing);
   const play=$('#devPlay');
   if(!play)return;
   play.innerHTML=ico(playing?'pause':'play',16);
@@ -53,15 +57,17 @@ export function start(path){
   $('#devAuto').textContent='Auto-play: '+(playing?'on':'off');
  }
  function later(fn,ms){clearTimeout(timer);if(playing)timer=setTimeout(fn,ms)}
- function animateTap(el,done){
-  el.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
-  later(()=>{
-   const r=el.getBoundingClientRect(),ring=document.createElement('span');
-   ring.className='rip home-ripple';ring.setAttribute('aria-hidden','true');
-   ring.style.left=r.left+r.width*.72+'px';ring.style.top=r.top+r.height/2+'px';
-   document.body.append(ring);el.classList.add('demo-press');
-   later(()=>{cancel();done()},490);
-  },410);
+ async function animateTap(el,done){
+  const id=epoch;
+  if(!await preview(el,()=>playing&&id===epoch)){
+   if(id===epoch)pause();
+   return;
+  }
+  const r=el.getBoundingClientRect(),ring=document.createElement('span');
+  ring.className='rip home-ripple';ring.setAttribute('aria-hidden','true');
+  ring.style.left=r.left+r.width*.72+'px';ring.style.top=r.top+r.height/2+'px';
+  document.body.append(ring);el.classList.add('demo-press');
+  later(()=>{cancel();done()},490);
  }
  function controls(steps,name,stage,isType){
   document.body.insertAdjacentHTML('beforeend',`<div class="dev home-demo">

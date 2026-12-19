@@ -530,3 +530,15 @@ button.btn.is-off:focus-visible { outline:2px dashed #8c96a8; outline-offset:3px
  .dots{transition:opacity .16s}
  .dots.out{opacity:0}
 }
+/* Let the guided scroll own the transcript during step transitions. */
+.dex .stream,.dex .hb-scroll,.dex .hb-sh-body,.dex .hbw,.dex .pl-box{overflow-anchor:none;scroll-behavior:auto}
+.dex .stream .tail{height:100%;pointer-events:none}
+.dex .stream .turn,.dex .stream>.msg,.dex .stream>.stage-banner{position:relative}
+.dex .turn.answered .sub{display:block;max-height:0;opacity:0;overflow:hidden;margin-top:0}
+.dex .turn .sub{max-height:18em;transition:opacity .32s,transform .32s,max-height .42s,margin-top .42s}
+.dex .card.out{pointer-events:none}
+.public-site .xp form.playing .xpNext{position:static;box-shadow:none}
+.public-site:has(.xp){overflow-anchor:none}
+@media(min-width:900px){
+ body.public-site .xp.bound{padding-bottom:88px}
+}

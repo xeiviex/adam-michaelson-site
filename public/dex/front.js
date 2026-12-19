@@ -1,3 +1,4 @@
+import {preview} from './preview.js?v=20261219v';
 import {homeMenu} from './mobile.js?v=20261219t';
 const external='<svg class="outLink" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16 16 4M5.5 4H16v10.5"/></svg>';
 import {playback} from './playback.js?v=20261219s';
@@ -77,8 +78,9 @@ document.body.insertAdjacentHTML('beforeend',`<div class="dev home-demo">
 </div>`);
 const panel=document.querySelector('.home-demo'), play=panel.querySelector('#devPlay'),
  menu=panel.querySelector('#devMenu'), toggle=panel.querySelector('#devBtn'), sw=menu.querySelector('#devAuto');
-let active=false,timer,ring;
+let active=false,timer,ring,epoch=0;
 function schedule(on,delay=5500){
+ epoch++;
  clearTimeout(timer);ring?.remove();target.classList.remove('demo-press');
  active=on;
  play.innerHTML=ico(on?'pause':'play',16);
@@ -87,12 +89,10 @@ function schedule(on,delay=5500){
  sw.textContent='Auto-play: '+(on?'on':'off');
  if(on)timer=setTimeout(reveal,delay);
 }
-function reveal(){
- const r=target.getBoundingClientRect();
- if(r.top<0||r.bottom>innerHeight-64){
-  target.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
-  timer=setTimeout(tap,700);
- } else tap();
+async function reveal(){
+ const id=epoch;
+ if(await preview(target,()=>active&&epoch===id))tap();
+ else if(id===epoch)stop();
 }
 function tap(){
  const r=target.getBoundingClientRect();
@@ -118,7 +118,7 @@ menu.querySelectorAll('#demoNow,[data-route]').forEach(btn=>btn.onclick=()=>{
 toggle.onclick=()=>{
  expand(menu.hidden);
  if(menu.hidden){if(active)schedule(true,1800)}
- else{clearTimeout(timer);ring?.remove();target.classList.remove('demo-press')}
+ else{epoch++;clearTimeout(timer);ring?.remove();target.classList.remove('demo-press')}
 };
 function stop(){
  if(active)schedule(false);
@@ -131,7 +131,7 @@ for(const type of ['pointerdown','wheel','keydown','input']){
   if(!panel.contains(e.target)&&!e.target.closest?.('.play-status')){expand(false);if(active)notifyPause();stop()}
  },{passive:true});
 }
-const notifyPause=playback(()=>active,()=>{clearTimeout(timer);ring?.remove();target.classList.remove('demo-press')},()=>{if(active&&menu.hidden)schedule(true,1900)});
+const notifyPause=playback(()=>active,()=>{epoch++;clearTimeout(timer);ring?.remove();target.classList.remove('demo-press')},()=>{if(active&&menu.hidden)schedule(true,1900)});
 window.addEventListener('pagehide',stop);
 schedule(!location.hash&&!document.hidden&&performance.getEntriesByType('navigation')[0]?.type!=='back_forward');
 
