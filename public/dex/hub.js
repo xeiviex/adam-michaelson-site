@@ -201,7 +201,7 @@ async function welcome() {
   /* 1 app */
   slides.push(appSlide);
   /* 2 climb */
-  slides.push(() => { const c = calc(); return h('div', { class: 'hbw-s' }, h('div', { class: 'hbw-art' }, mountain(c, { id: 'w' })), h('h2', null, 'Your climb to debt free'), h('p', { class: 'hbw-lead' }, `${c.n} debts, ${c.n} camps. As each one is resolved you move up the mountain, and we line up the next. Your monthly deposit of ${usd0(H.monthly)} into your resolution account is what powers every step.`)); });
+  slides.push(() => { const c = calc(); return h('div', { class: 'hbw-s' }, h('div', { class: 'hbw-art' }, mountain(c, { id: 'w' })), h('h2', null, 'Your climb to freedom'), h('p', { class: 'hbw-lead' }, `${c.n} debts, ${c.n} camps. As each one is resolved you move up the mountain, and we line up the next. Your monthly deposit of ${usd0(H.monthly)} into your resolution account is what powers every step.`)); });
   /* 2 banks */
   slides.push(() => {
     const list = h('div', { class: 'hbw-banks' });
