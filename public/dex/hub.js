@@ -2,7 +2,7 @@
    It is a home for all their money, with the climb out of debt at the center. Everything here is sample data.
    Entry point: openHub(ctx). ctx = { B, data, plaidLink, firstName, onExit }.  Not called "dashboard" anywhere on purpose. */
 import { h, $, $$, sleep, reduced, icon, esc } from './dom.js';
-const V = '20261219f';
+const V = '20261219h';
 const LIV = new URL('./liv.svg', import.meta.url).href + '?v=' + V;
 const livImg = (cls) => h('img', { class: 'liv-img' + (cls ? ' ' + cls : ''), src: LIV, alt: '' });
 import * as M from './model.js';
@@ -150,7 +150,7 @@ function mountain(c, o) {
 const NAV = [['home', 'Home', 'home'], ['climb', 'My climb', 'mountain'], ['accounts', 'Accounts', 'bank'], ['grow', 'Grow', 'chart']];
 export async function openHub(c) {
   init(c); H.auto = true; c.setAuto(true);
-  if (!document.getElementById('hb-css')) document.head.append(h('link', { id: 'hb-css', rel: 'stylesheet', href: new URL('./hub.css', import.meta.url).href + '?v=20261219f' }));
+  if (!document.getElementById('hb-css')) document.head.append(h('link', { id: 'hb-css', rel: 'stylesheet', href: new URL('./hub.css', import.meta.url).href + '?v=20261219h' }));
   await new Promise((r) => { const l = document.getElementById('hb-css'); if (l.sheet) r(); else { l.addEventListener('load', r); l.addEventListener('error', r); setTimeout(r, 1500); } });
   document.body.classList.add('modal-open');
   root = h('div', { class: 'hb hb-intro', id: 'hb' }); document.body.append(root);
@@ -292,7 +292,7 @@ function shell() {
         h('button', { type: 'button', class: 'hb-sn', onclick: () => moveSheet() }, ic('swap', 20), 'Move money')),
       h('div', { class: 'hb-sgrp' }, 'Account'),
       h('nav', null,
-        h('button', { type: 'button', class: 'hb-sn', onclick: inboxSheet }, ic('bell', 20), 'Inbox', unread() ? h('em', { class: 'hb-badge' }, unread()) : null),
+        h('button', { type: 'button', class: 'hb-sn' + (H.tab === 'notifs' ? ' on' : ''), 'data-tab': 'notifs', onclick: () => go('notifs') }, ic('bell', 20), 'Notifications', unread() ? h('em', { class: 'hb-badge' }, unread()) : null),
         h('button', { type: 'button', class: 'hb-sn', onclick: docsSheet }, ic('upload', 20), 'Documents'),
         h('button', { type: 'button', class: 'hb-sn', onclick: helpSheet }, ic('headset', 20), 'Help and support'),
         h('button', { type: 'button', class: 'hb-sn', onclick: profileSheet }, ic('user', 20), 'Profile and settings')),
@@ -301,7 +301,7 @@ function shell() {
   const top = h('header', { class: 'hb-top' },
     h('button', { type: 'button', class: 'hb-av', 'aria-label': 'Profile and settings', onclick: profileSheet }, (H.first[0] || 'J').toUpperCase()),
     h('div', { class: 'hb-hi' }, h('small', null, greeting()), h('b', null, H.first)),
-    h('div', { class: 'hb-top-r' }, h('button', { type: 'button', class: 'hb-ib', 'aria-label': 'Chat', onclick: () => chatSheet() }, ic('chat', 21)), h('button', { type: 'button', class: 'hb-ib', 'aria-label': 'Inbox', id: 'hbBell', onclick: inboxSheet }, ic('bell', 21), h('em', { class: 'hb-dot', hidden: !unread() }))));
+    h('div', { class: 'hb-top-r' }, h('button', { type: 'button', class: 'hb-ib', 'aria-label': 'Chat', onclick: () => chatSheet() }, ic('chat', 21)), h('button', { type: 'button', class: 'hb-ib', 'aria-label': 'Notifications', id: 'hbBell', onclick: () => go('notifs') }, ic('bell', 21), h('em', { class: 'hb-dot', hidden: !unread() }))));
   scroller = h('main', { class: 'hb-scroll', id: 'hbScroll' }); view = h('div', { class: 'hb-wrap' }); scroller.append(view);
   tabbar = h('nav', { class: 'hb-tabs', 'aria-label': 'Main' });
   const tabs = () => tabbar.replaceChildren(...[NAV[0], NAV[1], null, NAV[2], NAV[3]].map((t) => t ? h('button', { type: 'button', class: 'hb-tab' + (H.tab === t[0] ? ' on' : ''), 'data-tab': t[0], onclick: () => go(t[0]) }, ic(t[2], 23), h('span', null, t[1])) : h('button', { type: 'button', class: 'hb-fab', 'aria-label': 'Add to my resolution account', id: 'hbMove', onclick: () => moveSheet('resolution') }, ic('plus', 26, 2.4))));
@@ -312,7 +312,7 @@ function shell() {
 const greeting = () => { const hr = new Date().getHours(); return hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening'; };
 function go(tab) { if (tab === H.tab) { scroller.scrollTo({ top: 0, behavior: 'smooth' }); return; } H.tab = tab; shell.paint(); render(); }
 function render(first) {
-  const c = calc(); const fns = { home: vHome, climb: vClimb, accounts: vAccounts, grow: vGrow };
+  const c = calc(); const fns = { home: vHome, climb: vClimb, accounts: vAccounts, grow: vGrow, notifs: vNotifs };
   const el = fns[H.tab](c); el.classList.add('hb-page'); view.replaceChildren(el); scroller.scrollTop = 0;
   const bell = $('#hbBell .hb-dot'); if (bell) bell.hidden = !unread();
   animateIn(el);
@@ -590,9 +590,22 @@ function productSheet(k) {
 }
 
 /* ---------- Inbox, documents, help, profile, chat ---------- */
-function inboxSheet() {
-  const draw = () => { const L = notifs(); return h('div', { class: 'hb-card hb-list' }, L.map((n) => h('button', { type: 'button', class: 'hb-li hb-n' + (n.unreadAt && !H.read[n.id] ? ' unread' : ''), onclick: () => { H.read[n.id] = true; n.on(); } }, h('span', { class: 'hb-li-i' }, ic(n.ic, 19)), h('span', { class: 'hb-li-b' }, h('b', null, n.t), h('small', null, n.d), h('em', null, n.act)), n.unreadAt && !H.read[n.id] ? h('i', { class: 'hb-udot' }) : null))); };
-  sheet('Inbox', draw(), { tall: true, onClose: () => { const b = $('#hbBell .hb-dot'); if (b) b.hidden = !unread(); shell.paint && shell.paint(); } });
+function vNotifs(c) {
+  const page = h('div', { class: 'hb-grid' }), a = h('div', { class: 'hb-c1' }), b = h('div', { class: 'hb-c2' });
+  const L = notifs(), isNew = (n) => n.unreadAt && !H.read[n.id];
+  const item = (n) => h('div', { class: 'hb-card hb-nc' + (isNew(n) ? ' unread' : '') },
+    h('span', { class: 'hb-nc-i' }, ic(n.ic, 22)),
+    h('div', { class: 'hb-nc-b' }, h('b', null, n.t, isNew(n) ? h('i', { class: 'hb-udot' }) : null), h('p', null, n.d),
+      h('div', { class: 'hb-nc-a' }, h('button', { type: 'button', class: 'btn sm', onclick: () => { H.read[n.id] = true; n.on(); } }, n.act), isNew(n) ? h('button', { type: 'button', class: 'btn ghost sm', onclick: () => { H.read[n.id] = true; render(); } }, 'Mark as read') : null)));
+  const sec = (title, arr, cnt) => arr.length ? h('section', { class: 'hb-sec' }, h('div', { class: 'hb-sec-h' }, h('h3', null, title), cnt ? h('span', { class: 'hb-cnt' }, cnt) : null), h('div', { class: 'hb-ncs' }, arr.map(item))) : null;
+  const need = L.filter(isNew), rest = L.filter((n) => !isNew(n));
+  a.append(h('div', { class: 'hb-pks-h' }, h('h2', null, 'Notifications'), h('p', null, need.length ? `${need.length} need${need.length === 1 ? 's' : ''} your attention.` : 'You are all caught up.')));
+  const s1 = sec('Needs your attention', need, String(need.length)), s2 = sec(need.length ? 'Earlier' : 'All notifications', rest);
+  if (s1) a.append(s1); if (s2) a.append(s2);
+  const ch = [['push', 'Push notifications'], ['sms', 'Text messages'], ['email', 'Email'], ['budget', 'Weekly budget check-in']];
+  b.append(h('section', { class: 'hb-card' }, h('small', { class: 'hb-fine' }, 'How we reach you'), h('div', { class: 'hb-chs' }, ch.map(([k, t]) => h('div', { class: 'hb-ch' }, h('span', null, t), h('em', { class: H.notif[k] ? 'on' : '' }, H.notif[k] ? 'On' : 'Off')))), h('button', { type: 'button', class: 'btn ghost sm', onclick: profileSheet }, 'Manage notifications')));
+  b.append(h('button', { type: 'button', class: 'hb-card hb-liv', onclick: () => chatSheet() }, h('span', { class: 'hb-liv-a' }, livImg()), h('span', null, h('b', null, `Ask ${H.B.assistant}`, h('em', { class: 'hb-aitag' }, 'AI assistant')), h('small', null, 'Not sure what a notification means? Ask.')), ic('chevR', 18, 2.2)));
+  page.append(a, b); return page;
 }
 function signSheet() {
   const s = sheet('Sign your documents', h('div', null, h('p', { class: 'hb-fine' }, 'Two short forms finish setting up your resolution account.'), ['Resolution account agreement', 'Authorization to settle on your behalf'].map((t) => h('div', { class: 'hb-doc' }, ic('file', 20), h('span', null, t), h('em', null, 'Ready'))), h('button', { type: 'button', class: 'btn', id: 'signGo', onclick: () => { H.todo.sign = 1; H.read.sign = true; s.set('Signed', ok('You are all signed', 'Copies are saved in your documents.', 'Done', () => { s.close(); render(); })); } }, 'Sign both documents')));

@@ -96,3 +96,6 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 ## 2026-12-19 Home width and peak imagery
 - Home and My climb content now fills the whole main area (side to side, capped at 1700px) instead of a narrow centered column.
 - Debt-free Home reuses the Grow image cards: "You are free. What is next?" with the client's goal as the large card and the other four peaks as image cards. Release string 20261219f.
+
+## 2026-12-19 Notifications page
+- The Inbox modal is replaced by a Notifications page in the account (sidebar item and the bell both open it). Needs-your-attention and earlier items are cards with the action as a real button and a Mark as read option, plus a "How we reach you" summary and Ask Liv on the right. Actions open a single sheet, no modal on top of a modal. Fixed the document rows in the sign sheet (icon was stretched). Release string 20261219h.
