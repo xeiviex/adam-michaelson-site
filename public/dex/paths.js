@@ -1,3 +1,4 @@
+import {mobileSteps,accountTabs} from './mobile.js?v=20261219t';
 import {playback} from './playback.js?v=20261219s';
 import {base,nav,ico,money} from './common.js?v=20261219q';
 import {esc} from './dom.js';
@@ -175,6 +176,7 @@ export function start(path){
  }
  document.title=(name||(loan?'Get a loan':'Invest in the future'))+' | Achieve';
  document.body.innerHTML=nav(true)+`<main class="xp bound"><section><button class="xpBack">${ico('chevL',16)} Back</button><h1 tabindex="-1">${esc(heading)}</h1><p>${esc(sub)}</p><form>${content}<p role="alert"></p>${cta?next(cta):''}</form></section><aside class="${entering?"xpEnter":""}"><small>STEP ${i+1} OF ${steps.length}</small><h3>${esc(name||(loan?'Get a loan':'Invest in the future'))}</h3><progress value="${i+1}" max="${steps.length}"></progress><ol>${steps.map((s,j)=>`<li class="${j<i?'past':''}" ${j===i?'aria-current="step"':''}><b>${j<i?'✓':j+1}</b>${j===i?steps[i]:s}</li>`).join('')}</ol></aside></main>`;
+ mobileSteps();
  entering=false;scrollTo(0,0);$('h1').focus({preventScroll:true});
  $('.xpBack').onclick=()=>{if(!i)return location.assign(base);i--;draw()};
  document.querySelectorAll('[data-pick]').forEach(btn=>btn.onclick=()=>{let v=btn.dataset.pick;if(isType){if(d.type!==v)d={type:v}}else if(v!==key){key=v;d={}}i++;draw()});
@@ -199,6 +201,15 @@ export function start(path){
 }
 
 export function account(s){
+ let tab='overview';
+ function selectTab(id){
+  tab=id;
+  $('.xa').dataset.tab=id;
+  document.querySelectorAll('.mTabs button').forEach(b=>{
+   if(b.dataset.page===id)b.setAttribute('aria-current','page');
+   else b.removeAttribute('aria-current');
+  });
+ }
  document.title=s.name+' | Achieve';
  const update=event=>{s.activity.unshift(event);save(s);render()};
  function render(){
@@ -211,6 +222,7 @@ export function account(s){
  <details><summary>Account details</summary>${rows(s.metrics)}</details></section>
  <section><h3>Your next peaks</h3>${s.goals.slice(1).map(({k,total},j)=>`<div class="xaGoal"><img src="${pic(k)}" alt=""><div><small>PEAK 0${j+2}</small><h3>${peaks[k][0]}</h3><p>${money(total)}</p></div></div>`).join('')}<button class="xpLink" id="edit">Edit goals</button></section></div>
  <section><h3>Recent activity</h3>${s.activity.slice(0,6).map(a=>'<p class="xaEvent">'+esc(a)+'</p>').join('')}</section><dialog><form></form></dialog></main>`;
+ accountTabs(tab,selectTab);
  const dialog=$('dialog'),f=$('form');
  function open(title,body,submit){
  f.innerHTML='<h3>'+title+'</h3>'+body+'<p role="alert"></p>'+next('Save')+'<button type="button" class="xpLink">Cancel</button>';
