@@ -402,3 +402,11 @@ button:active:not(:disabled), .chip:active, .opt:active { transform: scale(.97);
 .cmt-i { padding: 14px 16px; border-left: 4px solid var(--ind); background: var(--ind-t); border-radius: 0 12px 12px 0; }
 .cmt-i small { font-weight: 700; color: var(--mut); text-transform: uppercase; letter-spacing: .05em; font-size: 11.5px; }
 .cmt-i p { margin: 4px 0 0; font-size: 16px; line-height: 1.5; font-style: italic; }
+
+/* completed step: a check, then the card folds into the answer bubble in the same place */
+.card.done-ok { position: relative; border-color: var(--ok); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 16%, transparent); transition: box-shadow .25s, border-color .25s, max-height .5s, opacity .4s, padding .5s, margin .5s; }
+.card.done-ok::after { content: ''; position: absolute; right: 14px; top: 14px; width: 30px; height: 30px; border-radius: 50%; background: var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.500l4.500 4.500L19 7.500'/%3E%3C/svg%3E") center / 17px no-repeat; animation: dexck .35s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes dexck { from { transform: scale(.3); opacity: 0; } to { transform: none; opacity: 1; } }
+.turn.folded { margin-bottom: 14px; transition: margin .4s; }
+.turn.folded > .msg.user { margin: 0 auto; }
+@media (prefers-reduced-motion: reduce) { .card.done-ok::after { animation: none; } }
