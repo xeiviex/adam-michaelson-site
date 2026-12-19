@@ -84,6 +84,9 @@ export function start(path){
 
  .pathFields .xpRows div:has([data-profile]){display:grid;grid-template-columns:32% minmax(0,1fr);align-items:baseline}
  .pathFields .xpRows div dd[data-profile]{margin:0;max-width:none;width:100%;direction:ltr;text-align:left;overflow-wrap:anywhere}
+ .pathFields dd[data-profile]{display:grid;grid-template-columns:minmax(0,1fr)}
+ .pathFields dd[data-profile]::before{content:attr(data-profile);visibility:hidden;grid-area:1/1}
+ .pathFields dd[data-profile]>span{grid-area:1/1}
  .pathFields :is(input,textarea,select){direction:ltr;text-align:left}
  .pathFields{display:grid;gap:16px;min-width:0}
  .pathFields label:not(.check){display:grid;gap:6px;font-size:14px;font-weight:500;min-width:0}
