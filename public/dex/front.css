@@ -171,3 +171,9 @@ body.public-site{height:auto;min-height:100%;margin:0;background:#fff;color:#122
  .public-site .demo-press{animation:demo-press .44s ease-out}
  @keyframes demo-press{40%{transform:scale(.975)}}
 }
+.home-demo .dev-menu{max-height:calc(100dvh - 95px);overflow:auto}
+.home-demo .dev-menu p{margin:0 0 4px}
+.home-demo .dev-menu button.on{background:var(--ind);color:white}
+.xp.bound{padding-bottom:40px}
+.xp :is(button,input,select){scroll-margin-block:80px}
+.xp .demo-press{outline:3px solid var(--ind-m);outline-offset:2px}

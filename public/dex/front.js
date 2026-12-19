@@ -1,4 +1,4 @@
-import { B,base,fdr,nav,ico,money } from './common.js?v=20261219p';
+import { B,base,fdr,nav,ico,money } from './common.js?v=20261219q';
 document.title=fdr?'Freedom Debt Relief | Explore your options':'Achieve | Choose your financial path';
 const paths=[
  ['debt&auto=0','debt','Get out of debt','Explore a plan for your unsecured debt.'],
@@ -60,12 +60,13 @@ if(fdr){
 }
 
 // Allow time for visitors to take over before the demo navigates.
-const target=document.querySelector(fdr?'.estimate .cta':'.path-grid a');
+let target=document.querySelector(fdr?'.estimate .cta':'.path-grid a');
 document.body.insertAdjacentHTML('beforeend',`<div class="dev home-demo">
  <div class="dev-menu" id="devMenu" hidden>
  <p>Prototype controls · ${fdr?'Free estimate':'Debt relief'} demo</p>
  <button type="button" class="sw" id="devAuto"></button>
- <button type="button" id="demoNow">Play from here</button>
+ <button type="button" id="demoNow">${fdr?'Play from here':'Get out of debt'}</button>
+ ${fdr?'':'<button type="button" data-route="borrow">Get a loan</button><button type="button" data-route="invest">Invest in the future</button>'}
  </div>
  <button class="dev-main dev-play" id="devPlay" type="button"></button>
  <button class="dev-main dev-lbl" id="devBtn" type="button" aria-controls="devMenu" aria-expanded="false">${ico('list',16)}<span>Prototype</span></button>
@@ -97,7 +98,7 @@ function tap(){
  document.body.append(ring);target.classList.add('demo-press');
  timer=setTimeout(()=>{
   if(fdr)document.querySelector('.estimate [name=auto]').value='1';
-  else target.href='?path=debt&auto=1';
+  else target.search=target.search.replace(/&auto=0/,'')+'&auto=1';
   target.click();
  },580);
 }
@@ -105,16 +106,24 @@ function expand(open){
  menu.hidden=!open;toggle.setAttribute('aria-expanded',String(open));
 }
 play.onclick=sw.onclick=()=>{expand(false);schedule(!active,1200)};
-menu.querySelector('#demoNow').onclick=()=>{expand(false);schedule(true,150)};
-toggle.onclick=()=>{expand(menu.hidden);if(!menu.hidden)schedule(false)};
+menu.querySelectorAll('#demoNow,[data-route]').forEach(btn=>btn.onclick=()=>{
+ expand(false);schedule(false);
+ if(!fdr)target=document.querySelector('.path-grid a[href*="path='+(btn.dataset.route||'debt')+'"]');
+ schedule(true,150);
+});
+toggle.onclick=()=>{
+ expand(menu.hidden);
+ if(menu.hidden){if(active)schedule(true,1800)}
+ else{clearTimeout(timer);ring?.remove();target.classList.remove('demo-press')}
+};
 function stop(){
  if(active)schedule(false);
  if(fdr)document.querySelector('.estimate [name=auto]').value='0';
- else target.href='?path=debt&auto=0';
+ else target.search=target.search.replace(/&auto=1/,'&auto=0');
 }
 for(const type of ['pointerdown','wheel','keydown','input']){
  document.addEventListener(type,e=>{
-  if(e.key==='Escape'&&!menu.hidden){expand(false);toggle.focus()}
+  if(e.key==='Escape'&&!menu.hidden){toggle.click();toggle.focus();return}
   if(!panel.contains(e.target)){expand(false);stop()}
  },{passive:true});
 }

@@ -7,5 +7,5 @@ export const nav=(compact=false)=>`<header class="mast"><div class="bound"><a hr
 ${compact?'':`<nav>${fdr?'<a href="#process">How it works</a><a href="#eligible">Eligible debts</a>':'<a href="?path=debt&auto=0">Debt relief</a><a href="?path=borrow">Loans</a><a href="?path=invest">Banking & investing</a>'}<a href="#answers">FAQs</a></nav>`}
 ${compact?'<span class="demo-tag">Interactive demo</span>':fdr?'<a class="phone-link" href="tel:+18004875303">'+ico('phone',18)+'<span>(800) 487-5303</span></a>':''}
 <a class="account-link" href="${compact?base:base+'account/'}">${compact?'Exit':fdr?'Client login':'My account'} ${ico('chevR',15)}</a></div></header>`;
-document.head.insertAdjacentHTML('beforeend','<link rel="stylesheet" href="/dex/front.css?v=20261219p">');
+document.head.insertAdjacentHTML('beforeend','<link rel="stylesheet" href="/dex/front.css?v=20261219q">');
 document.body.className='public-site '+(fdr?'freedom':'ach');
