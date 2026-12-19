@@ -47,7 +47,7 @@ export function plaidLink(mode = 'add') {
       view('Select your bank','Use a sample account to try linking. No real bank sign-in is needed.',q,list);
     }
     function authorize() {
-      const connect=action('Continue with demo',start,'pl_go');
+      const connect=action('Connect to '+bank,start,'pl_go');
       function start(){
         view('Connecting to '+bank,null,h('div',{class:'pl-spin'}));
         timer=setTimeout(accounts,reduced()?0:650);
