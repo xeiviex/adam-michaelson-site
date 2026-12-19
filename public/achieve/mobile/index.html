@@ -228,7 +228,7 @@ function respond(input){
  if(v==='Open savings'){s.product='savings';s.type=null;s.touring=false}
  if(next==='cash'){s.from=v==='Draw funds'?null:'Checking';s.dest=v==='Draw funds'?'Checking':v==='Make a payment'?null:v==='Contributions'?'Dedicated account':s.active}
  }
- if(!next&&['income','expenses','add','amount','cash','fund','debt'].includes(k)&&(!num(v)||num(v)>10000000))retry('Please enter a positive sample amount up to $10 million.')
+ if(!next&&v!=='Break it down'&&['income','expenses','add','amount','cash','fund','debt'].includes(k)&&(!num(v)||num(v)>10000000))retry('Please enter a positive sample amount up to $10 million.')
  if(!next&&k==='debt'&&num(v)<(fdr?5000:7500))retry('The sample program starts at '+money(fdr?5000:7500)+'. Try another balance or talk to someone.')
  if(!next&&k==='category'&&v!=='Skip'&&!/\d/.test(v))retry('Enter a monthly amount or skip this category.')
  if(!next&&k==='remove'&&s.cards.length===1){next='debts';prefix='Keep at least one debt or add a replacement.\n\n'}
