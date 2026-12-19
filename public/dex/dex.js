@@ -1048,14 +1048,14 @@ export async function productQuestion({groups,title,index,form,heading,sub,cta,s
           const value=field.dataset.profile;
           if(field.textContent===value)continue;
           await wait.show(field.parentElement,140);
-          for(const ch of value.slice(field.textContent.length)){field.textContent+=ch;await wait(reduced()?0:36)}
+          for(const ch of value.slice(field.textContent.length)){field.firstElementChild.textContent+=ch;await wait(reduced()?0:36)}
         }
         if(select){
           const b=select();await wait.show(b);tapFx(b);await wait(350);b.click();return;
         }
         for(const el of inputs){
           if(el.type==='checkbox'){
-            if(!el.checked){await wait.show(el);tapFx(el);await wait(280);el.click();await wait(550)}
+            if(!el.checked){await wait.show(el);await wait(280);el.click();await wait(550)}
           }else if(!el.value||el.dataset.partial){
             el.dataset.partial='1';
             const text=values.get(el);
@@ -1077,9 +1077,9 @@ export async function productQuestion({groups,title,index,form,heading,sub,cta,s
         }
         await wait(520);
       }};
-    for(const field of form.querySelectorAll('[data-profile]'))if(S.auto)field.textContent='';
+    for(const field of form.querySelectorAll('[data-profile]'))field.replaceChildren(Object.assign(document.createElement('span'),{textContent:S.auto?'':field.dataset.profile}));
     built.playbackFields=playing=>{
-      if(!playing)for(const field of form.querySelectorAll('[data-profile]'))field.textContent=field.dataset.profile;
+      if(!playing)for(const field of form.querySelectorAll('[data-profile]'))field.firstElementChild.textContent=field.dataset.profile;
     };
     form.onsubmit=e=>{e.preventDefault();built.submit?.()};
     form.querySelectorAll('[data-pick],[data-offer]').forEach(b=>b.onclick=()=>{
@@ -1133,8 +1133,9 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('wheel',e=>{if(e.isTrusted&&!e.target.closest('#dev,.play-status,.demo-curtain'))userPause()},{passive:true});
 
 /* ---------- click feedback: a press and a ring, so it is clear what was clicked (real clicks and auto-play alike) ---------- */
-const TAPPABLE = 'button, a[href], .chip, .opt, label.check, label.opt, summary, .seg > *, [role=button]';
+const TAPPABLE = 'button, a[href], .chip, .opt, label.opt, summary, .seg > *, [role=button]';
 function tapFx(el, x, y) {
+  if(el?.matches('input[type=checkbox], label:has(input[type=checkbox])'))return;
   if (!el || el._fx && performance.now() - el._fx < 450) return; el._fx = performance.now();
   el.classList.add('tap'); setTimeout(() => el.classList.remove('tap'), 260);
   if (reduced()) return;
