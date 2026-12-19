@@ -2,6 +2,7 @@
    It is a home for all their money, with the climb out of debt at the center. Everything here is sample data.
    Entry point: openHub(ctx). ctx = { B, data, plaidLink, firstName, onExit }.  Not called "dashboard" anywhere on purpose. */
 import { h, $, $$, sleep, reduced, icon, esc } from './dom.js';
+const V = '20261219a';
 import * as M from './model.js';
 
 /* ---------- icons (new ones local, the rest from dom.js) ---------- */
@@ -127,7 +128,7 @@ function mountain(c, o) {
 const NAV = [['home', 'Home', 'home'], ['climb', 'My climb', 'mountain'], ['accounts', 'Accounts', 'bank'], ['grow', 'Grow', 'chart']];
 export async function openHub(c) {
   init(c); H.auto = true; c.setAuto(true);
-  if (!document.getElementById('hb-css')) document.head.append(h('link', { id: 'hb-css', rel: 'stylesheet', href: new URL('./hub.css', import.meta.url).href + '?v=2' }));
+  if (!document.getElementById('hb-css')) document.head.append(h('link', { id: 'hb-css', rel: 'stylesheet', href: new URL('./hub.css', import.meta.url).href + '?v=20261219a' }));
   await new Promise((r) => { const l = document.getElementById('hb-css'); if (l.sheet) r(); else { l.addEventListener('load', r); l.addEventListener('error', r); setTimeout(r, 1500); } });
   document.body.classList.add('modal-open');
   root = h('div', { class: 'hb hb-intro', id: 'hb' }); document.body.append(root);
@@ -200,8 +201,8 @@ function qr() {
 }
 function appSlide() {
   const mobile = window.matchMedia('(max-width: 899px)').matches;
-  const store = (kind) => h('button', { type: 'button', class: 'hbw-store', 'data-store': kind, 'aria-label': kind === 'ios' ? 'Download on the App Store' : 'Get it on Google Play', onclick: (e) => { H.todo.app = 1; e.currentTarget.classList.add('got'); const nx = $('#hbNext'); if (nx) nx.textContent = 'Continue'; } },
-    h('img', { src: new URL(kind === 'ios' ? './badge-app-store.png' : './badge-google-play.png', import.meta.url).href, alt: '', width: 312, height: 92 }), h('span', { class: 'hbw-got' }, ic('check', 16, 3)));
+  const store = (kind) => h('button', { type: 'button', class: 'hbw-store', style: 'display:block;position:relative;width:100%;padding:0;margin:0;border:0;background:none;line-height:0;cursor:pointer', 'data-store': kind, 'aria-label': kind === 'ios' ? 'Download on the App Store' : 'Get it on Google Play', onclick: (e) => { H.todo.app = 1; e.currentTarget.classList.add('got'); $('.hbw-got', e.currentTarget).hidden = false; const nx = $('#hbNext'); if (nx) nx.textContent = 'Continue'; } },
+    h('img', { src: new URL(kind === 'ios' ? './badge-app-store.png' : './badge-google-play.png', import.meta.url).href + '?v=' + V, alt: '', width: 312, height: 92, style: 'display:block;width:100%;height:auto' }), h('span', { class: 'hbw-got', hidden: true }, ic('check', 16, 3)));
   const sent = h('div', { class: 'hbw-sent', hidden: true });
   const text = h('button', { type: 'button', class: 'hb-link', id: 'hbText', onclick: () => { sent.hidden = false; sent.textContent = 'Link sent to ' + (ctx.data.phone || 'your phone') + '.'; H.todo.app = 1; const nx = $('#hbNext'); if (nx) nx.textContent = 'Continue'; } }, ic('phone', 16, 2), 'Text me a download link');
   const phone = h('div', { class: 'hbw-phone', 'aria-hidden': 'true' }, h('i', { class: 'hbw-notch' }), h('div', { class: 'hbw-ph-top' }, h('b', null, 'Hi, ' + H.first), h('span')), h('div', { class: 'hbw-ph-card' }, mountain(calc(), { id: 'p' })), h('div', { class: 'hbw-ph-row' }, h('i'), h('i'), h('i')), h('div', { class: 'hbw-ph-bar' }, h('i'), h('i'), h('b'), h('i'), h('i')));
@@ -569,7 +570,7 @@ function signSheet() {
 }
 function appSheet() {
   const mobile = window.matchMedia('(max-width: 899px)').matches;
-  const badge = (kind) => h('button', { type: 'button', class: 'hbw-store', 'data-store': kind, 'aria-label': kind === 'ios' ? 'Download on the App Store' : 'Get it on Google Play', onclick: () => { H.todo.app = 1; s.set('Opening the store', ok('Opening the store', 'Your climb, deposits and alerts will be waiting in the app.', 'Done', () => { s.close(); render(); })); } }, h('img', { src: new URL(kind === 'ios' ? './badge-app-store.png' : './badge-google-play.png', import.meta.url).href, alt: '', width: 312, height: 92 }));
+  const badge = (kind) => h('button', { type: 'button', class: 'hbw-store', style: 'display:block;position:relative;width:100%;padding:0;margin:0;border:0;background:none;line-height:0;cursor:pointer', 'data-store': kind, 'aria-label': kind === 'ios' ? 'Download on the App Store' : 'Get it on Google Play', onclick: () => { H.todo.app = 1; s.set('Opening the store', ok('Opening the store', 'Your climb, deposits and alerts will be waiting in the app.', 'Done', () => { s.close(); render(); })); } }, h('img', { src: new URL(kind === 'ios' ? './badge-app-store.png' : './badge-google-play.png', import.meta.url).href + '?v=' + V, alt: '', width: 312, height: 92, style: 'display:block;width:100%;height:auto' }));
   const s = sheet('Get the app', h('div', null, h('div', { class: 'hb-art3' }, ic('phone', 44, 1.4)), h('p', { class: 'hb-lead' }, 'Deposits, your climb, chat and settlements to approve, in your pocket. Your chat and alerts stay in sync with the web.'),
     mobile ? h('div', { class: 'hbw-stores' }, badge('ios'), badge('android')) : h('div', { class: 'hbw-qrb center', html: qr() }),
     h('button', { type: 'button', class: 'btn ' + (mobile ? 'ghost' : ''), id: 'appGo', onclick: () => { H.todo.app = 1; s.set('Link sent', ok('Link sent', 'We texted a download link to ' + (ctx.data.phone || 'your phone') + '.', 'Done', () => { s.close(); render(); })); } }, 'Text me a download link')));
