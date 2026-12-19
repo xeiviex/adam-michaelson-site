@@ -230,7 +230,7 @@ async function welcome() {
     const id = ids[idx]; next.textContent = id === 'hello' ? "Let's take a look" : idx === total - 1 ? 'Take me to my home' : id === 'bank' ? (H.accts.length > 1 ? 'Continue' : 'Skip for now') : id === 'app' ? (H.todo.app ? 'Continue' : 'Maybe later') : 'Continue';
     skip.hidden = idx === total - 1;
   };
-  const finish = () => { wrap.classList.add('out'); setTimeout(() => { wrap.remove(); shell(); }, reduced() ? 0 : 450); };
+  const finish = () => { wrap.classList.add('out'); setTimeout(() => { if (wrap.isConnected) { wrap.remove(); shell(); } }, reduced() ? 0 : 450); };
   next.addEventListener('click', () => { if (idx === total - 1) finish(); else { idx++; paint(); } });
   let sx = null; body.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
   body.addEventListener('touchend', (e) => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (dx < -50 && idx < total - 1) { idx++; paint(); } else if (dx > 50 && idx > 0) { idx--; paint(); } });
@@ -273,7 +273,23 @@ const STOP = { stop: 1 };
 /* the play/pause control is the same one the enrollment flow uses (the Prototype pill). The page's state is the source of truth. */
 export const hubOpen = () => !!root && !!H;
 export const hubScenes = () => SCEN.map(([l], i) => [l, i === H.scen]);
-export function setScen(i) { if (!H || !root) return; H.camp = null; H.scen = i; if (scroller) render(); }
+export function setScen(i) {
+  if (!hubOpen() || !SCEN[i]) return;
+  setAuto(false);
+  closeSheets();
+  H.camp = null;
+  H.scen = i;
+  // Resume at welcome tasks, account tour, acceleration, final climb or savings.
+  H.ph = [1, 5, 9, 10, 11][i];
+  H.accountId = null;
+  H.tab = 'home';
+  $('#devBtn')?.setAttribute('aria-expanded','false');
+  const welcomeScreen = $('.hbw', root);
+  if (welcomeScreen) {
+    welcomeScreen.remove();
+    shell();
+  } else render();
+}
 export function hubAuto(on) { if (!H || !root) return; H.auto = on; H.gen++; if (on) runTour(); }
 function setAuto(on) { ctx.setAuto(on); }
 async function runTour() {
