@@ -767,7 +767,11 @@ step('enroll', async () => {
   S.liv = true; const o = D().offer, p = D().plan;
   subDone('welcome'); S.stageDone.push('enroll'); S.stage = STAGES.length; renderRoad();
   banner("You're enrolled");
-  await livSay([`Welcome, ${esc(firstName())}. You're enrolled in ${esc(B.name)}'s debt relief program.`, `Your first deposit of <b>${money(o.monthly)}</b> is scheduled for <b>${esc(p.date)}</b>. Between now and then we will set up your account and introduce you to your team. Tell us right away if you receive any legal papers.`]);
+  await livSay([
+    `<strong style="font-size:1.25em;letter-spacing:-.02em">You’re enrolled, ${esc(firstName())}!</strong>`,
+    `Welcome to ${B.id === 'fdr' ? 'Freedom Debt Relief' : 'Achieve’s debt relief program'}. Your first deposit of <b>${money(o.monthly)}</b> is scheduled for <b>${esc(p.date)}</b>.`,
+    'Before then, we’ll set up your account and introduce you to your team. Tell us right away if you receive any legal papers.'
+  ]);
   const t = turnEl('');
   const hours = B.dc.hours ? h('div', { style: { marginTop: '8px' } }, B.dc.hours.map(([d, hrs]) => h('div', { class: 'hr', style: { display: 'flex', justifyContent: 'space-between', fontSize: '13.5px', color: 'var(--mut)', padding: '2px 0' } }, d, h('b', { style: { color: 'var(--ink)' } }, hrs)))) : null;
   t.append(h('div', { class: 'card in enrollment-complete' },
