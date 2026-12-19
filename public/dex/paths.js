@@ -223,10 +223,10 @@ export function start(path){
    content='<div class="lnScan"><div>'+'<svg width="84" height="96" viewBox="0 0 84 96" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><ellipse cx="42" cy="41" rx="28" ry="35"/><path d="M30 34v3m24-3v3M33 54q9 8 18 0M6 94q36-23 72 0"/></svg>'+'</div><strong>Photo ID · Jordan Rivera</strong><span role="status">Ready to verify</span></div>';
    cta='Start face check';
   }else if(stage===5){
-   heading='Check your credit safely.';
+   heading='Check your credit';
    content=liv('Identity verified. A soft credit check won’t affect your credit score.')+
-    '<p>A lender may require a hard inquiry later if you decide to apply.</p>'+check('I authorize a soft credit check to see my financing options.');
-   cta='Check my credit';
+    '<div data-authorization></div>'+check('I agree to the credit authorization above.');
+   cta='Check my credit (no score impact)';
   }else if(stage===6){
    heading='You’re prequalified!';
    sub='Final approval is subject to underwriting.';
@@ -274,7 +274,7 @@ export function start(path){
   if(loan&&stage===3||!loan&&stage===2){
     form.querySelectorAll('dd').forEach(el=>{el.dataset.profile=el.textContent;el.style.minHeight='1.4em';el.style.minWidth='1ch'});
   }
-  if(loan&&stage===5)form.insertAdjacentHTML('beforeend','<div role="status" data-credit></div>');
+
   form.querySelectorAll('[data-pick]').forEach(b=>b.classList.add('opt'));
   form.querySelectorAll('[data-offer]').forEach(b=>b.className='btn');
   const link=find('.xpLink');
@@ -306,6 +306,7 @@ export function start(path){
    select:cta?null:()=>find('[data-pick="'+defaultKey+'"]')||find('[data-offer],[data-pick]'),
    onMount:()=>{if(find('.lnSummit'))celebrate(find('.lnSummit'),line?'Line opened!':'Loan finalized!',chosen.lender+' · '+money(principal))},
    summary:({pick,values:v})=>{
+    if(loan&&stage===5)return 'Credit check authorized';
     if(v.reason)return v.reason.trim();
     if(pick)return pick.dataset.offer!=null?pick.textContent.trim():pick.querySelector('span:nth-child(2)').firstChild.textContent;
     if(v.peak0)return peaks[v.peak0][0];
