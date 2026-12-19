@@ -96,7 +96,7 @@ const spendCats = () => {
   const cats = { Housing: 'housing', Groceries: 'food', Transportation: 'transport', Utilities: 'utilities' }, n = M.num, out = {};
   H.tx.filter((t) => t.amt < 0 && t.acct !== 'res' && (daysAgo(0) - t.date) / 864e5 <= 30 && !t.transfer).forEach((t) => { out[t.cat] = (out[t.cat] || 0) + -t.amt; });
   const budget = { Housing: n(H.b.housing), Groceries: n(H.b.food), Transportation: n(H.b.transport), Utilities: n(H.b.utilities), Dining: 120, Shopping: 100, Entertainment: 40 };
-  return Object.keys(budget).map((k) => ({ k, spent: Math.round(out[k] || 0), budget: budget[k] })).filter((x) => x.budget > 0 || x.spent > 0);
+  return [...new Set([...Object.keys(budget),...Object.keys(out)])].map((k) => ({ k, spent: Math.round(out[k] || 0), budget: budget[k] || 0 })).filter((x) => x.budget > 0 || x.spent > 0);
 };
 
 /* ---------- mountain visual ---------- */
@@ -374,7 +374,7 @@ function shell() {
   shell.paint(); render(true);
 }
 const greeting = () => { const hr = new Date().getHours(); return hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening'; };
-function go(tab) { if (tab === H.tab) { scroller.scrollTo({ top: 0, behavior: 'smooth' }); return; } H.tab = tab; shell.paint(); render(); }
+function go(tab) { const detail=H.accountId;H.accountId=null; if (!detail && tab === H.tab) { scroller.scrollTo({ top: 0, behavior: 'smooth' }); return; } H.tab = tab; shell.paint(); render(); }
 function render(first) {
   const c = calc(); const fns = { home: vHome, climb: vClimb, accounts: vAccounts, grow: vGrow, notifs: vNotifs, docs: vDocs, profile: vProfile };
   const el = fns[H.tab](c); el.classList.add('hb-page'); view.replaceChildren(el); scroller.scrollTop = 0;
@@ -539,8 +539,9 @@ function debtSheet(d, i, c) {
 }
 
 /* ---------- views: Accounts ---------- */
-const acctRow = (a) => h('button', { type: 'button', class: 'hb-li', onclick: () => acctSheet(a) }, h('span', { class: 'hb-li-i bank ' + a.type }, a.type === 'resolution' ? ic('shield', 19) : bankMark(a.bank)), h('span', { class: 'hb-li-b' }, h('b', null, a.type === 'resolution' ? 'Resolution account' : a.name), h('small', null, a.type === 'resolution' ? 'Set aside for your settlements' : a.bank + ' ••' + a.last)), h('span', { class: 'hb-li-a' }, usd(a.bal)));
+const acctRow = (a) => h('button', { type: 'button', class: 'hb-li', onclick: () => { H.accountId=a.id; H.acctMode='accounts'; H.tab='accounts'; render(); } }, h('span', { class: 'hb-li-i bank ' + a.type }, a.type === 'resolution' ? ic('shield', 19) : bankMark(a.bank)), h('span', { class: 'hb-li-b' }, h('b', null, a.type === 'resolution' ? 'Resolution account' : a.name), h('small', null, a.type === 'resolution' ? 'Set aside for your settlements' : a.bank + ' ••' + a.last)), h('span', { class: 'hb-li-a' }, usd(a.bal)));
 function vAccounts(c) {
+  if(H.accountId && findAcct(H.accountId))return ledger(findAcct(H.accountId),c);
   const page = h('div', { class: 'hb-grid' }), a = h('div', { class: 'hb-c1' }), b = h('div', { class: 'hb-c2' });
   const mode = H.acctMode || 'accounts';
   const seg = h('div', { class: 'hb-seg', role: 'tablist' }, [['accounts', 'Accounts'], ['spending', 'Spending']].map(([id, t]) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(mode === id), class: mode === id ? 'on' : '', onclick: () => { H.acctMode = id; render(); } }, t)));
@@ -548,12 +549,15 @@ function vAccounts(c) {
   if (mode === 'spending') { a.append(spendView()); b.append(h('section', { class: 'hb-card hb-tip' }, ic('sparkle', 22), h('div', null, h('b', null, 'Your budget, in one place'), h('p', null, `We started from the budget you gave us at enrollment. Staying near it is what keeps your ${usd0(H.monthly + H.extra)} deposit comfortable.`)))); page.append(a, b); return page; }
   const accts = allAccts(c), liquid = H.accts.reduce((s, x) => s + x.bal, 0);
   a.append(h('section', { class: 'hb-card hb-net' }, h('small', null, 'Total across accounts'), h('div', { class: 'hb-big' }, usd(liquid)), h('div', { class: 'hb-net-r' }, h('span', null, ic('bank', 16), `${H.accts.length} account${H.accts.length === 1 ? '' : 's'} at ${new Set(H.accts.map((x) => x.bank)).size} bank${new Set(H.accts.map((x) => x.bank)).size === 1 ? '' : 's'}`))));
+  a.lastElementChild.append(h('div',{class:'hb-two',style:{margin:'18px 0 0',gridTemplateColumns:'minmax(0,1fr) minmax(0,1.25fr)',gap:'8px'}},
+    ...[['transfer','swap','Transfer'],['check','camera','Deposit a check']].map(([mode,icon,label])=>
+      h('button',{type:'button',class:'btn sm'+(mode==='check'?' ghost':''),style:{padding:'0 5px',margin:0,minHeight:'46px',fontSize:'clamp(13px,1.5vw,16px)'},onclick:()=>moveSheet(mode)},ic(icon,18),label))));
   a.append(h('section', { class: 'hb-sec' }, h('div', { class: 'hb-sec-h' }, h('h3', null, 'Your accounts')), h('div', { class: 'hb-card hb-list' }, acctRow(accts[0]), ...H.accts.map(acctRow)), h('button', { type: 'button', class: 'btn ghost hb-addbank', onclick: async () => { const r = await ctx.plaidLink(); if (r) { addLinked(r); render(); } } }, ic('plus', 18, 2.4), 'Connect another bank')));
   const loans=H.records.filter(r=>r.loan);
   if(loans.length) a.append(confirmations(loans,'Loans'));
   const recent = H.tx.filter((t) => t.acct !== 'res').sort((x, y) => y.date - x.date || y.id - x.id).slice(0, 6);
   b.append(h('section', { class: 'hb-sec' }, h('div', { class: 'hb-sec-h' }, h('h3', null, 'Recent activity')), h('div', { class: 'hb-card hb-list tight' }, recent.map((t) => txRow(t, true)))));
-  b.append(h('div', { class: 'hb-two' }, h('button', { type: 'button', class: 'hb-q lg', onclick: () => moveSheet('transfer') }, h('span', null, ic('swap', 22)), 'Transfer'), h('button', { type: 'button', class: 'hb-q lg', onclick: () => moveSheet('check') }, h('span', null, ic('camera', 22)), 'Deposit a check')));
+
   page.append(a, b); return page;
 }
 const txRow = (t, showAcct) => { const a = findAcct(t.acct); return h('button', { type: 'button', class: 'hb-tx', onclick: () => txSheet(t) }, h('span', { class: 'hb-tx-i ' + (t.amt > 0 ? 'in' : '') }, ic(t.amt > 0 ? 'down' : t.cat === 'Groceries' ? 'bag' : t.cat === 'Transportation' ? 'car' : t.cat === 'Housing' ? 'home' : t.cat === 'Utilities' ? 'sparkle' : t.transfer ? 'swap' : 'tag', 18)), h('span', { class: 'hb-li-b' }, h('b', null, t.desc), h('small', null, shortDate(t.date) + (t.status !== 'Posted' ? ' · ' + t.status : '') + (showAcct && a ? ' · ' + (a.type === 'resolution' ? 'Resolution' : a.bank + ' ••' + a.last) : ''))), h('span', { class: 'hb-li-a' + (t.amt > 0 ? ' pos' : '') }, (t.amt > 0 ? '+' : '') + usd(t.amt))); };
@@ -564,26 +568,129 @@ function spendView() {
   return h('div', null, h('section', { class: 'hb-card hb-net' }, h('small', null, 'Spent in the last 30 days'), h('div', { class: 'hb-big' }, usd(tot)), h('div', { class: 'hb-prog' }, h('div', { class: 'hb-bar' + (over ? ' warn' : '') }, h('i', { 'data-bar': pct + '%' })), h('div', { class: 'hb-prog-t' }, h('span', null, over ? `${usd0(tot - bud)} over budget` : `${usd0(left)} left to spend`), h('span', null, `Budget ${usd0(bud)}`)))),
     h('section', { class: 'hb-sec' }, h('div', { class: 'hb-sec-h' }, h('h3', null, 'By category')), h('div', { class: 'hb-card hb-list' }, cats.map((x) => { const p = x.budget ? Math.min(100, Math.round((x.spent / x.budget) * 100)) : 100, o = x.spent > x.budget; return h('div', { class: 'hb-cat' }, h('div', { class: 'hb-cat-t' }, h('b', null, x.k), h('span', null, `${usd0(x.spent)} of ${usd0(x.budget)}`)), h('div', { class: 'hb-bar sm' + (o ? ' warn' : '') }, h('i', { 'data-bar': p + '%' }))); }))));
 }
-function acctSheet(a) {
-  const isRes = a.type === 'resolution', tx = H.tx.filter((t) => t.acct === a.id).sort((x, y) => y.date - x.date || y.id - x.id);
-  let list = tx;
-  if (isRes) { const c = calc(); list = []; for (let i = 0; i < Math.min(c.e, 6); i++) list.push({ id: 900 + i, acct: 'res', date: addMonths(new Date(), -i), desc: 'Program deposit', amt: H.monthly + H.extra, cat: 'Deposit', status: 'Posted' }); c.debts.filter((d) => d.status === 'settled').forEach((d, i) => { list.push({ id: 950 + i, acct: 'res', date: daysAgo(10 + i * 40), desc: `Settlement, ${d.name}`, amt: -d.paid, cat: 'Settlement', status: 'Posted' }, { id: 970 + i, acct: 'res', date: daysAgo(10 + i * 40), desc: 'Program fee', amt: -d.fee, cat: 'Fee', status: 'Posted' }); }); list.sort((x, y) => y.date - x.date); }
-  let f = 'all'; const holder = h('div', { class: 'hb-card hb-list tight' });
-  const draw = () => holder.replaceChildren(...(list.filter((t) => f === 'all' || (f === 'in' ? t.amt > 0 : t.amt < 0)).map((t) => txRow(t, false))), ...(list.length ? [] : [h('p', { class: 'hb-empty' }, 'Nothing yet. Your first deposit will show up here.')]));
-  const chips = h('div', { class: 'hb-chips' }, [['all', 'All'], ['in', 'Money in'], ['out', 'Money out']].map(([id, t]) => h('button', { type: 'button', class: id === f ? 'on' : '', onclick: (e) => { f = id; $$('button', chips).forEach((b) => b.classList.toggle('on', b === e.currentTarget)); draw(); } }, t)));
-  draw();
-  const body = h('div', null, h('div', { class: 'hb-dh' }, h('span', { class: 'hb-li-i bank ' + a.type }, isRes ? ic('shield', 19) : bankMark(a.bank)), h('div', null, h('small', null, isRes ? 'Set aside for your settlements' : a.bank + ' ••' + a.last), h('div', { class: 'hb-big' }, usd(a.bal)))),
-    a.brokerage ? h('p',{class:'hb-fine'},'Uninvested cash · Trading and withdrawals are outside this simulation.') :
-    h('div', { class: 'hb-two' }, h('button', { type: 'button', class: 'btn sm', onclick: () => moveSheet(isRes ? 'resolution' : 'transfer', a.id) }, ic(isRes ? 'plus' : 'swap', 16, 2.4), isRes ? 'Add money' : 'Transfer'), h('button', { type: 'button', class: 'btn sm ghost', onclick: () => moveSheet('check', a.id) }, ic('camera', 16), 'Deposit a check')),
-    chips, holder);
-  sheet(isRes ? 'Resolution account' : a.name, body, { tall: true });
+const categories=['Groceries','Dining','Housing','Utilities','Transportation','Shopping','Entertainment','Income','Transfer','Deposit','Settlement','Fee','Other'];
+const ledgerDate=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+function exportActivity(a,rows){
+  const quote=v=>'"'+String(v).replaceAll('"','""')+'"';
+  const safe=v=>/^\s*[=+@-]/.test(v)?"'"+v:v;
+  const data=[['Account','Date','Description','Category','Status','Amount (USD)','Note','Reference'],
+    ...rows.map(t=>[safe(acctName(a)),ledgerDate(t.date),safe(t.desc),safe(t.cat),t.status,t.amt.toFixed(2),safe(t.note||''),t.id])];
+  const href=URL.createObjectURL(new Blob(['\ufeff'+data.map(r=>r.map(quote).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
+  const link=h('a',{href,download:'transactions-'+a.last+'-'+ledgerDate(new Date())+'.csv'});
+  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(href),30000);
 }
-function txSheet(t) {
-  const a = findAcct(t.acct), cats = ['Groceries', 'Dining', 'Housing', 'Utilities', 'Transportation', 'Shopping', 'Entertainment', 'Income', 'Transfer', 'Other'];
-  const cat = sel(cats.map((x) => [x, x]), cats.includes(t.cat) ? t.cat : 'Other'); cat.addEventListener('change', () => { t.cat = cat.value; toast('Category updated'); });
-  const note = h('input', { class: 'inp', placeholder: 'Add a note', value: t.note || '' }); note.addEventListener('change', () => { t.note = note.value; });
+function ledger(a,c){
+  const isRes=a.id==='res', list=H.tx.filter(t=>t.acct===a.id);
+  if(isRes){
+    H.edits??={};
+    function add(id,date,desc,amt,cat){
+      const t={id,acct:'res',date,desc,amt,cat,status:'Posted',...H.edits[id]};
+      list.push(t);
+    }
+    for(let i=0;i<c.e;i++){
+      const d=new Date();d.setDate(Math.min(d.getDate(),new Date(d.getFullYear(),d.getMonth()-i+1,0).getDate()));
+      add('D'+(c.e-i),addMonths(d,-i),'Program deposit',H.monthly+H.extra,'Deposit');
+    }
+    c.debts.slice(0,c.settledN).forEach((d,i)=>{
+      const date=daysAgo(10+i*40);
+      add('S'+i,date,'Settlement, '+d.name,-d.paid,'Settlement');
+      add('F'+i,date,'Program fee',-d.fee,'Fee');
+    });
+  }
+  const page=h('div',{class:'ledger'});
+  const css=h('style',null,`
+.ledger{--edge:1px solid #e2e7ee;font-variant-numeric:tabular-nums}
+.ledger .ld-head,.ledger .ld-title,.ledger nav,.ledger .ld-totals{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.ledger .ld-head,.ledger .ld-title{justify-content:space-between}
+.ledger nav{gap:8px;font-size:14px;color:var(--mut);margin-bottom:18px}
+.ledger nav button,.ledger .ld-clear{color:var(--ind);font-weight:650;background:none;border:0;padding:6px 0;cursor:pointer}
+.ledger .ld-head{padding:20px 24px;background:linear-gradient(105deg,#fff,var(--ind-t));margin-bottom:20px}
+.ledger .hb-two{margin:0}.ledger .hb-dh{margin:0}.ledger .hb-big{font-size:32px;letter-spacing:-.04em}
+.ledger .ld-main{padding:22px 24px;container-type:inline-size}
+.ledger .ld-title h2{margin:0;font-size:22px;letter-spacing:-.03em}
+.ledger .ld-title button{width:auto;margin:0;min-height:40px}
+.ledger .ld-toggle{display:none}.ledger .ld-controls{display:grid;gap:12px;grid-template-columns:1.6fr repeat(4,1fr);margin:18px 0}
+.ledger label{display:grid;gap:6px;font-size:13px;color:var(--mut);font-weight:600;min-width:0}
+.ledger .inp{margin:0;min-width:0;width:100%;font-size:14px;height:44px;padding:0 10px;border-radius:10px;background-color:white}
+.ledger .ld-totals{font-size:14px;color:var(--mut);margin:8px 0 16px;gap:8px 20px}
+.ledger .ld-totals b{color:#15263e}.ledger .ld-clear{margin-left:auto}
+.ledger .ld-row{display:grid;grid-template-columns:1fr 2fr 1.4fr .9fr 1fr;align-items:center;gap:12px;border:0;border-top:var(--edge);padding:16px 10px;color:#15263e;background:white;width:100%;text-align:left;font-size:15px;overflow-wrap:anywhere}
+.ledger button.ld-row{cursor:pointer}.ledger button.ld-row:hover{background:#f6f8fc}
+.ledger .ld-row>span:last-child{text-align:right;font-weight:650}
+.ledger .ld-row>span:nth-child(2){font-weight:600}
+.ledger .ld-cols{font-size:13px;color:var(--mut);background:#f6f8fc;padding-block:11px}
+.ledger .ld-in{color:#087450}.ledger .ld-cat,.ledger .ld-date{color:var(--mut);font-size:14px}
+.ledger .ld-status{font-size:13px}
+@container (max-width:850px){.ledger .ld-controls{grid-template-columns:repeat(4,1fr)}.ledger label:first-child{grid-column:1/-1}}
+@container (max-width:640px){
+.ledger .ld-controls{grid-template-columns:1fr 1fr;gap:10px}
+.ledger .ld-controls:not(.expanded){grid-template-columns:1fr auto}
+.ledger .ld-controls:not(.expanded) label:not(:first-child){display:none}
+.ledger .ld-controls label:first-child{grid-column:auto}
+.ledger .ld-toggle{display:block;align-self:end;border:1px solid var(--ind);color:var(--ind);background:white;font-size:14px;border-radius:10px;padding:0 12px;min-height:44px}
+.ledger .ld-controls.expanded .ld-toggle{background:var(--ind-t)}
+.ledger .ld-controls.expanded label:first-child{grid-column:1/-1}
+.ledger .ld-totals{margin-bottom:12px}.ledger .inp{font-size:16px;padding:0 6px}
+.ledger .ld-cols{display:none}.ledger button.ld-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name amt" "cat date" "status status";gap:4px;padding:14px 0}
+.ledger .ld-row>span:nth-child(2){grid-area:name}.ledger .ld-row>span:last-child{grid-area:amt}
+.ledger .ld-date{grid-area:date;text-align:right}.ledger .ld-cat{grid-area:cat}.ledger .ld-status{grid-area:status;color:var(--mut)}
+.ledger .ld-totals{gap:8px 12px;font-size:13px}.ledger .ld-title h2{font-size:19px}.ledger .ld-title button{padding:0 10px;font-size:13px}
+}
+@media(max-width:700px){.ledger .ld-head,.ledger .ld-main{padding:16px}.ledger .hb-two{width:100%;gap:6px;grid-template-columns:1fr 1.35fr}.ledger .hb-two button{padding:0 4px;font-size:13px}.ledger .ld-title{gap:6px}}
+`);
+  const search=h('input',{class:'inp',type:'search',placeholder:'Description or note'});
+  const from=h('input',{class:'inp',type:'date'}),to=h('input',{class:'inp',type:'date'});
+  const cats=sel([['','All categories'],...[...new Set([...categories,...list.map(t=>t.cat)])].sort().map(x=>[x,x])]);
+  const flow=sel([['','All activity'],['in','Money in'],['out','Money out']]);
+  const sort=sel([['new','Newest first'],['old','Oldest first'],['high','Highest amount'],['low','Lowest amount']],'new');
+  sort.setAttribute('aria-label','Sort transactions');sort.style.width='auto';sort.style.marginLeft='auto';
+  const controls=[search,from,to,flow,cats,sort], rows=h('div'), summary=h('div',{class:'ld-totals','aria-live':'polite'});
+  let matches=[];
+  const download=h('button',{class:'btn sm ghost',onclick:()=>exportActivity(a,matches)},ic('down',16),'Download CSV');
+  const toggle=h('button',{class:'ld-toggle','aria-expanded':'false',onclick:()=>{
+    toggle.setAttribute('aria-expanded',String(toggle.parentNode.classList.toggle('expanded')));
+  }},'Filters');
+  const reset=h('button',{class:'ld-clear',onclick:()=>{controls.forEach(el=>el.value='');sort.value='new';draw()}},'Reset filters');
+  function draw(){
+    const q=search.value.trim().toLowerCase(),invalid=from.value&&to.value&&from.value>to.value;
+    matches=list.filter(t=>{
+      const d=ledgerDate(t.date);
+      return (!from.value||d>=from.value)&&(!to.value||d<=to.value)&&(!cats.value||t.cat===cats.value)&&
+        (!flow.value||(flow.value==='in'?t.amt>0:t.amt<0))&&[t.desc,t.note,t.id].join(' ').toLowerCase().includes(q);
+    }).sort((x,y)=>sort.value==='old'?x.date-y.date:sort.value==='high'?y.amt-x.amt:sort.value==='low'?x.amt-y.amt:y.date-x.date);
+    const active=controls.slice(1,5).filter(x=>x.value).length;
+    toggle.textContent=active?'Filters ('+active+')':'Filters';
+    reset.hidden=!active&&!q&&sort.value==='new';
+    download.disabled=!matches.length;
+    const total=sign=>usd(matches.reduce((sum,t)=>sum+Math.max(0,sign*t.amt),0));
+    summary.replaceChildren(h('b',null,matches.length+' transaction'+(matches.length===1?'':'s')),h('span',null,'In ',h('b',null,total(1))),h('span',null,'Out ',h('b',null,total(-1))),reset,sort);
+    rows.replaceChildren(...matches.map(t=>h('button',{class:'ld-row',onclick:()=>txSheet(t,draw)},
+      h('span',{class:'ld-date'},longDate(t.date)),h('span',null,t.desc),h('span',{class:'ld-cat'},t.cat),h('span',{class:'ld-status'},t.status),
+      h('span',{class:t.amt>0?'ld-in':''},(t.amt>0?'+':'')+usd(t.amt)))));
+    if(!matches.length)rows.append(h('p',{class:'hb-empty'},invalid?'Choose an end date on or after the start date.':list.length?'No transactions match these filters.':'No transactions yet.'));
+  }
+  controls.forEach(el=>el.addEventListener('input',draw));
+  page.append(css,h('nav',{'aria-label':'Breadcrumb'},h('button',{onclick:()=>go('accounts')},'All accounts'),ic('chevR',14),a.name+' ••'+a.last),
+    h('section',{class:'hb-card ld-head'},h('div', { class: 'hb-dh' }, h('span', { class: 'hb-li-i bank ' + a.type }, isRes ? ic('shield', 19) : bankMark(a.bank)), h('div', null, h('small', null, isRes ? 'Set aside for your settlements' : a.bank + ' ••' + a.last), h('div', { class: 'hb-big' }, usd(a.bal)))),
+    a.brokerage ? h('p',{class:'hb-fine'},'Uninvested cash · Trading and withdrawals are outside this simulation.') :
+    h('div', { class: 'hb-two' }, h('button', { type: 'button', class: 'btn sm', onclick: () => moveSheet(isRes ? 'resolution' : 'transfer', a.id) }, ic(isRes ? 'plus' : 'swap', 16, 2.4), isRes ? 'Add money' : 'Transfer'), h('button', { type: 'button', class: 'btn sm ghost', onclick: () => moveSheet('check', a.id) }, ic('camera', 16), 'Deposit a check'))),
+    h('section',{class:'hb-card ld-main'},h('div',{class:'ld-title'},h('h2',null,'Transactions'),download),
+      h('div',{class:'ld-controls'},['Search','From','Through','Direction','Category'].map((title,i)=>h('label',null,title,controls[i])),toggle),
+      summary,h('div',{class:'ld-row ld-cols','aria-hidden':'true',style:{marginTop:'14px'}},['Date','Description','Category','Status','Amount'].map(x=>h('span',null,x))),rows));
+  draw();return page;
+}
+function txSheet(t,refresh) {
+  const a=findAcct(t.acct),cat=sel([...new Set([...categories,t.cat])].map(x=>[x,x]),t.cat);
+  cat.setAttribute('aria-label','Category');
+  function sync(){
+    if(t.acct==='res'&&typeof t.id==='string')H.edits[t.id]={cat:t.cat,note:t.note};
+    if(refresh)refresh();
+    else if(H.tab==='accounts')render();
+  }
+  cat.addEventListener('change',()=>{t.cat=cat.value;sync();toast('Category updated')});
+  const note = h('input', { class: 'inp', placeholder: 'Add a note', value: t.note || '' }); note.addEventListener('change', () => { t.note = note.value;sync(); });
   sheet('Transaction', h('div', null, h('div', { class: 'hb-txd' }, h('span', { class: 'hb-tx-i big ' + (t.amt > 0 ? 'in' : '') }, ic(t.amt > 0 ? 'down' : 'tag', 26)), h('b', null, t.desc), h('div', { class: 'hb-big center' + (t.amt > 0 ? ' pos' : '') }, (t.amt > 0 ? '+' : '') + usd(t.amt)), h('span', { class: 'hb-pill ' + (t.status === 'Posted' ? 'go' : '') }, t.status)),
-    row('Date', longDate(t.date)), row('Account', a ? (a.type === 'resolution' ? 'Resolution account' : a.bank + ' ••' + a.last) : '-'), field('Category', cat), field('Note', note),
+    row('Date', longDate(t.date)), row('Account', a ? (a.type === 'resolution' ? 'Resolution account' : a.bank + ' ••' + a.last) : '-'), row('Reference', String(t.id)), field('Category', cat), field('Note', note),
     h('button', { type: 'button', class: 'btn ghost', onclick: () => { closeSheets(); chatSheet(`I have a question about ${t.desc}`); } }, ic('headset', 18), 'Something look wrong?')));
 }
 
@@ -608,7 +715,10 @@ function moveSheet(mode, acctId) {
       if (!v || v <= 0) { err.textContent = 'Enter an amount to move.'; return; } if (v > src.bal) { err.textContent = `That is more than the ${usd(src.bal)} in this account.`; return; } if (from.value === to.value) { err.textContent = 'Choose two different accounts.'; return; }
       err.textContent = ''; const dst = to.value === 'res' ? null : accts.find((a) => a.id === to.value);
       s.set('Review', h('div', null, h('div', { class: 'hb-big center' }, usd(v)), row('From', acctName(src)), row('To', dst ? acctName(dst) : 'Resolution account'), row('When', when.value === 'now' ? 'Today' : when.value === 'tom' ? 'Tomorrow' : 'Next week'), row('Fee', '$0.00'), dst && dst.bank !== src.bank ? h('p', { class: 'hb-fine' }, 'Moving between different banks usually takes one business day.') : null, to.value === 'res' ? h('div', { class: 'hb-win' }, ic('rocket', 18), 'This helps you reach the summit sooner') : null,
-        h('button', { type: 'button', class: 'btn', id: 'mvConfirm', onclick: () => { if (when.value === 'now') { src.bal -= v; if (dst) dst.bal += v; else H.extra = H.extra; } const st = when.value === 'now' ? 'Posted' : 'Scheduled'; H.tx.push({ id: H.seq++, acct: src.id, date: new Date(), desc: 'Transfer to ' + (dst ? dst.name : 'Resolution account'), amt: -v, cat: 'Transfer', status: st, transfer: true }); if (dst) H.tx.push({ id: H.seq++, acct: dst.id, date: new Date(), desc: 'Transfer from ' + src.name, amt: v, cat: 'Transfer', status: st, transfer: true }); if (!dst) { H.resAdd = (H.resAdd || 0) + v; } doneScreen(when.value === 'now' ? 'Transfer sent' : 'Transfer scheduled', `${usd(v)} ${when.value === 'now' ? 'is on its way' : 'will go out ' + (when.value === 'tom' ? 'tomorrow' : 'next week')}.`); } }, 'Confirm transfer'),
+        h('button', { type: 'button', class: 'btn', id: 'mvConfirm', onclick: () => { if (when.value === 'now') { src.bal -= v; if (dst) dst.bal += v; else H.extra = H.extra; } const st = when.value === 'now' ? 'Posted' : 'Scheduled'; H.tx.push({ id: H.seq++, acct: src.id, date: new Date(), desc: 'Transfer to ' + (dst ? dst.name : 'Resolution account'), amt: -v, cat: 'Transfer', status: st, transfer: true }); if (dst) H.tx.push({ id: H.seq++, acct: dst.id, date: new Date(), desc: 'Transfer from ' + src.name, amt: v, cat: 'Transfer', status: st, transfer: true }); if (!dst) {
+          H.tx.push({id:H.seq++,acct:'res',date:new Date(),desc:'Transfer from '+src.name,amt:v,cat:'Transfer',status:st,transfer:true});
+          if(st==='Posted')H.resAdd=(H.resAdd||0)+v;
+        } doneScreen(when.value === 'now' ? 'Transfer sent' : 'Transfer scheduled', `${usd(v)} ${when.value === 'now' ? 'is on its way' : 'will go out ' + (when.value === 'tom' ? 'tomorrow' : 'next week')}.`); } }, 'Confirm transfer'),
         h('button', { type: 'button', class: 'btn ghost', onclick: () => transfer(m) }, 'Edit')), { back: () => transfer(m) });
     } }, 'Review');
     s.set(toRes ? 'Add to resolution account' : 'Transfer', h('div', null, toRes ? h('p', { class: 'hb-fine' }, 'Extra money here goes toward settling your debts sooner.') : null, field('From', from, 'Funds in your resolution account are set aside for settlements, so it is not listed here.'), field('To', to), field('Amount', h('div', { class: 'hb-amt' }, h('span', null, '$'), amt)), chips, field('When', when), err, go), { back: menu });
