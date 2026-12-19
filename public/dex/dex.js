@@ -155,6 +155,8 @@ const avatar = () => h('span', { class: 'mav', 'aria-hidden': 'true' }, h('img',
 async function livSay(parts, extra) {
   const g = S.gen; const list = Array.isArray(parts) ? parts : [parts];
   const m = h('div', { class: 'msg bot' }, avatar(), h('div', { class: 'mb' }));
+  const face=m.querySelector('.mav');
+  face.style.visibility='hidden';
   stream.insertBefore(m, tail);
   const mb = m.querySelector('.mb');
   mb.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>';
@@ -163,17 +165,12 @@ async function livSay(parts, extra) {
   mb.querySelector('.dots')?.classList.add('out');
   await sleep(reduced() ? 0 : 160);
   if (g !== S.gen) return m;
-  // Measure both layouts before paint. Follow the growing reply without
-  // animating the transcript's layout or interfering with its scroll.
-  const face=m.querySelector('.mav');
-  const before=face.getBoundingClientRect().top;
   mb.innerHTML = list.map((p) => '<p>' + p + '</p>').join('');
   if(extra instanceof Node)mb.append(extra);
-  const offset=before-face.getBoundingClientRect().top;
-  if(!reduced() && Math.abs(offset)>1 && face.animate){
-    face.animate([{transform:`translateY(${offset}px)`},{transform:'translateY(0)'}],
-      {duration:500,easing:'cubic-bezier(.32,.04,.2,1)'});
-  }
+  face.style.visibility='';
+  if(!reduced()) face.animate?.([{opacity:0},{opacity:1}], {
+    duration:500, easing:'cubic-bezier(.2,.8,.24,1)'
+  });
   mb.classList.add('liv-arrive');
   follow(); await sleep(reduced() ? 0 : 650 + Math.min(1250,mb.textContent.length*4));
   return m;
