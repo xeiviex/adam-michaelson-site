@@ -1,10 +1,11 @@
+import { PL_BANKS, bankMark } from './banks.js?v=20261219m';
 /* Digital enrollment prototype ("DEX"). One engine, two brands: /achieve1 and /fdr set window.DEX and load this file.
    The flow is a consolidation of the current FDR enrollment (LX intake, then the AI assistant, then enrollment), with its
    duplicate steps merged and its dead ends fixed. Everything here is sample data and stays in the browser. */
 import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc } from './dom.js';
 import * as M from './model.js';
 import { BRANDS } from './brands.js';
-import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=20261219l';
+import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=20261219m';
 
 const B = BRANDS[window.DEX && window.DEX.brand] || BRANDS.achieve1;
 const L = B.legal;
@@ -144,7 +145,7 @@ function follow() {
 
 /* ---------- conversation primitives ---------- */
 const turnEl = (cls) => { const t = h('section', { class: 'turn ' + (cls || '') }); stream.insertBefore(t, tail); return t; };
-const LIV = new URL('./liv.webp', import.meta.url).href + '?v=20261219l';
+const LIV = new URL('./liv.webp', import.meta.url).href + '?v=20261219m';
 const avatar = () => h('span', { class: 'mav', 'aria-hidden': 'true' }, h('img', { src: LIV, alt: '' }));
 async function livSay(parts, o) {
   const g = S.gen; const list = Array.isArray(parts) ? parts : [parts];
@@ -682,9 +683,10 @@ step('program', async () => {
   const cm = await freeform('commit', { label: 'Your sacrifice', ph: 'To get this done, I am willing to…', sample: 'I am willing to stop eating out and cancel my subscriptions, and I will pick up extra weekend shifts. It is worth it to get my life back.' });
   if (!cm) return; D().commit = { text: cm.text, kind: cm.cat };
   await livSay([`${cm.line} <i>"${esc(quote1(cm.text))}"</i> That is a real commitment.`]);
+  const scene = new Map([['Buy a home','home'],['Travel','trip'],['Retirement','retire'],['A new car','car'],['Start a business','career']]).get(D().goal);
   const seal = await ask({
     summary: () => 'I am committed',
-    build: () => ({ nodes: [h('div', { class: 'sec-title' }, 'Your commitment'),
+    build: () => ({ nodes: [...(scene ? [h('img', { class: 'goal-scene', alt: '', src: new URL('./peaks/' + scene + '.jpg', import.meta.url).href })] : []), h('div', { class: 'sec-title' }, 'Your commitment'),
       h('div', { class: 'cmt' }, [['Why', D().why && D().why.text], ['What comes after', D().after && D().after.text], ['What I will give up', cm.text]].map(([k, t]) => h('div', { class: 'cmt-i' }, h('small', null, k), h('p', null, '“' + (t || '') + '”')))),
       h('div', { class: 'soft' }, 'These are your words. We will bring them back whenever the climb gets hard.')], btn: 'I am in', get: () => ({}), sample: async () => { await sleep(reduced() ? 0 : 1800); } }),
   });
@@ -749,11 +751,11 @@ step('enroll', async () => {
     build: () => {
       let bank = null, date = null;
       const linkBox = h('div', { class: 'linked', hidden: true });
-      const connectBtn = h('button', { type: 'button', class: 'btn ghost', id: 'plaidBtn', onclick: async () => { const r = await plaidLink(); if (r) { bank = r; linkBox.hidden = false; connectBtn.hidden = true; linkBox.replaceChildren(h('span', { class: 'ico', html: icon('check', 18) }), h('span', { class: 'lk' }, h('b', null, r), h('small', null, 'Connected with Plaid')), h('button', { type: 'button', class: 'lnk', onclick: () => { bank = null; linkBox.hidden = true; connectBtn.hidden = false; connectBtn.click(); } }, 'Change')); card_sync(); } } }, h('span', { class: 'ico', html: icon('lock', 16) }), 'Connect your bank');
+      const connectBtn = h('button', { type: 'button', class: 'btn ghost', id: 'plaidBtn', onclick: async () => { const r = await plaidLink('enroll'); if (r) { bank = r; linkBox.hidden = false; connectBtn.hidden = true; linkBox.replaceChildren(bankMark(r.replace(/ (Checking|Savings) .+$/, '')), h('span', { class: 'lk' }, h('b', null, r), h('small', null, 'Linked · Demo account')), h('button', { type: 'button', class: 'lnk', onclick: () => { connectBtn.click(); } }, 'Change')); card_sync(); } } }, h('span', { class: 'ico', html: icon('lock', 16) }), 'Connect your bank');
       const card_sync = () => { const c = connectBtn.closest('.card'); if (c && c._sync) c._sync(); };
       const db = dates.map((d) => h('button', { type: 'button', class: 'opt', onclick: (e) => { date = fmt(d); db.forEach((x) => x.classList.remove('on')); e.currentTarget.classList.add('on'); } }, fmt(d)));
       return { nodes: [h('div', null, h('div', { class: 'flabel' }, 'Your bank'), connectBtn, linkBox), h('div', null, h('div', { class: 'flabel' }, 'First deposit date'), h('div', { class: 'choice' }, db), h('div', { class: 'hint' }, 'Weekends and bank holidays are skipped.')),
-        h('div', { class: 'mint secure' }, h('span', { class: 'ico', html: icon('lock', 18) }), `Your bank connection is secured by Plaid, so we never see or store your bank login. (In this prototype no real connection is made.) Your deposit: ${money(o.monthly)} a month.`)],
+        h('div', { class: 'mint secure' }, h('span', { class: 'ico', html: icon('lock', 18) }), `This is a simulated connection. No real payment will be made. Your deposit: ${money(o.monthly)} a month.`)],
         btn: 'Confirm deposit plan', ready: () => !!(bank && date), get: () => (bank && date ? { bank, date } : null),
         sample: async () => { await sleep(reduced() ? 0 : 500); connectBtn.click(); await plaidAuto(); await sleep(reduced() ? 0 : 500); db[0].click(); } };
     },
@@ -786,42 +788,96 @@ function bankHoliday(d) {
   if (new Date(y + 1, 0, 1).getDay() === 6 && d.getMonth() === 11 && d.getDate() === 31) return true;
   return hs.some((x) => x.getMonth() === d.getMonth() && x.getDate() === d.getDate());
 }
-const PL_BANKS = ['Chase', 'Bank of America', 'Wells Fargo', 'US Bank', 'Capital One', 'Citi', 'PNC', 'Truist'];
 let plRoot = null;
-function plaidLink() {
-  return new Promise((resolve) => {
-    let bank = null, acct = null;
-    const box = h('div', { class: 'pl-box', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Connect your bank' });
-    plRoot = h('div', { class: 'pl' }, box); document.body.append(plRoot); document.body.classList.add('modal-open');
-    const close = (r) => { plRoot.remove(); plRoot = null; document.body.classList.remove('modal-open'); resolve(r); };
-    const head = (t, sub) => [h('div', { class: 'pl-top' }, h('span', { class: 'pl-sec' }, h('span', { class: 'ico', html: icon('lock', 14) }), 'Secured by Plaid'), h('button', { type: 'button', class: 'pl-x', 'aria-label': 'Close', onclick: () => close(null) }, '×')), h('h3', null, t), sub ? h('p', { class: 'pl-sub' }, sub) : null].filter(Boolean);
-    const pick = () => {
-      const q = h('input', { class: 'inp', placeholder: 'Search for your bank', 'aria-label': 'Search banks' });
-      const list = h('div', { class: 'pl-list' });
-      const draw = () => list.replaceChildren(...PL_BANKS.filter((b) => b.toLowerCase().includes(q.value.toLowerCase())).map((b) => h('button', { type: 'button', class: 'pl-row', 'data-bank': b, onclick: () => { bank = b; login(); } }, h('span', { class: 'pl-logo' }, b[0]), b)));
-      q.addEventListener('input', draw); draw();
-      box.replaceChildren(...head('Select your bank', 'Plaid lets you connect your account without sharing your login with us.'), q, list);
-    };
-    const login = () => {
-      const u = h('input', { class: 'inp', id: 'pl_u', placeholder: 'Username', autocomplete: 'off' }), pw = h('input', { class: 'inp', id: 'pl_p', type: 'password', placeholder: 'Password', autocomplete: 'off' });
-      box.replaceChildren(...head('Sign in to ' + bank, 'Your credentials go straight to your bank. Nothing is shared with us.'), u, pw, h('button', { type: 'button', class: 'btn', id: 'pl_go', onclick: () => { box.replaceChildren(...head('Connecting…'), h('div', { class: 'pl-spin' })); setTimeout(accounts, reduced() ? 0 : 1100); } }, 'Sign in'), h('button', { type: 'button', class: 'lnk', onclick: pick }, 'Choose a different bank'));
-    };
-    const accounts = () => {
-      const opts = [['Checking', '4821'], ['Savings', '9037']].map(([n, l]) => h('button', { type: 'button', class: 'opt', 'data-acct': n, onclick: (e) => { acct = n + ' ••' + l; [...e.currentTarget.parentNode.children].forEach((x) => x.classList.remove('on')); e.currentTarget.classList.add('on'); } }, h('span', null, bank + ' ' + n, h('small', { class: 'pl-l' }, ' ••' + l))));
-      box.replaceChildren(...head('Choose an account', 'This is where your monthly deposits will come from.'), h('div', { class: 'choice' }, opts), h('button', { type: 'button', class: 'btn', id: 'pl_ok', onclick: () => { if (!acct) { opts.forEach((x) => x.classList.add('shake')); setTimeout(() => opts.forEach((x) => x.classList.remove('shake')), 500); return; } box.replaceChildren(...head('Connected'), h('div', { class: 'pl-done' }, h('span', { class: 'ico', html: icon('check', 30) })), h('p', { class: 'pl-sub' }, bank + ' ' + acct + ' is linked.')); setTimeout(() => close(bank + ' ' + acct), reduced() ? 0 : 900); } }, 'Continue'));
-    };
+function plaidLink(mode = 'add') {
+  if (plRoot) return Promise.resolve(null);
+  return new Promise(resolve => {
+    let bank, acct, result, timer;
+    const previous=document.activeElement, locked=document.body.classList.contains('modal-open');
+    const box=h('div',{class:'pl-box',role:'dialog','aria-modal':'true','aria-labelledby':'pl-title'});
+    const overlay=h('div',{class:'pl'},box);
+    plRoot=overlay; document.body.append(overlay); document.body.classList.add('modal-open');
+    function close() {
+      if (plRoot!==overlay) return;
+      clearTimeout(timer); overlay.remove(); plRoot=null;
+      if(!locked) document.body.classList.remove('modal-open');
+      previous?.focus({preventScroll:true}); resolve(result || null);
+    }
+    box.addEventListener('keydown',e=>{
+      if(e.key==='Escape') {e.stopPropagation();close();}
+      if(e.key!=='Tab') return;
+      const items=Array.from(box.querySelectorAll('input,button:not(:disabled)'));
+      const first=items[0], last=items.at(-1);
+      if(e.shiftKey && (document.activeElement===first || document.activeElement.id==='pl-title')) {e.preventDefault();last.focus();}
+      else if(!e.shiftKey && document.activeElement===last) {e.preventDefault();first.focus();}
+    });
+    const action=(label,fn,id,cls='btn')=>h('button',{type:'button',class:cls,id,onclick:fn},label);
+    const symbol=(key,size)=>h('span',{class:'ico',html:icon(key,size,2.2),'aria-hidden':'true'});
+    function view(title,sub,...nodes) {
+      const heading=h('h3',{id:'pl-title',tabindex:-1},title);
+      box.replaceChildren(h('div',{class:'pl-top'},h('span',{class:'pl-sec'},symbol('lock',16),'Bank connection · Demo'),
+        h('button',{type:'button',class:'pl-x','aria-label':'Close',onclick:close},symbol('x',18))),
+        heading,sub?h('p',{class:'pl-sub'},sub):'',...nodes);
+      box.scrollTop=0; heading.focus({preventScroll:true});
+    }
+    function pick() {
+      const q=h('input',{class:'inp',placeholder:'Search banks','aria-label':'Search banks',type:'search'});
+      const list=h('div',{class:'pl-list'});
+      const clean=t=>t.toLowerCase().replace(/[^a-z0-9]/g,'');
+      function draw() {
+        const matches=PL_BANKS.filter(b=>clean(b).includes(clean(q.value)));
+        list.replaceChildren(...matches.map(b=>h('button',{type:'button',class:'pl-row','data-bank':b,onclick:()=>{bank=b;authorize();}},
+          bankMark(b),b,symbol('chevR',16))));
+        if (!matches.length) list.append(h('p',{class:'pl-sub'},'No matching sample banks. Try another name.'));
+      }
+      q.addEventListener('input',draw); draw();
+      view('Select your bank','Use a sample account to try linking. No real bank sign-in is needed.',q,list);
+    }
+    function authorize() {
+      const connect=action('Continue with demo',start,'pl_go');
+      function start(){
+        view('Connecting to '+bank,null,h('div',{class:'pl-spin'}));
+        timer=setTimeout(accounts,reduced()?0:650);
+      };
+      view('Connect to '+bank,'This simulation uses sample balances and transactions. No credentials are collected.',
+        h('div',{class:'pl-record'},bankMark(bank),h('b',null,bank)),connect,action('Choose another bank',pick,null,'lnk'));
+    }
+    function accounts() {
+      acct=null;
+      const submit=action(mode==='change'?'Use for future deposits':'Link account',finish,'pl_ok');
+      submit.disabled=true;
+      const opts=[['Checking','4821'],['Savings','9037']].map(([n,l])=>h('button',{type:'button',class:'opt','data-acct':n,'aria-pressed':'false',onclick:e=>{
+        acct=n+' ••'+l; submit.disabled=false;
+        opts.forEach(x=>{const on=x===e.currentTarget;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on));});
+      }},h('span',null,n+' ••'+l)));
+      view('Choose an account',mode==='add'?'Link this account for balances and activity. Your deposit plan stays the same.':'Choose the account for your monthly program deposits.',
+        h('div',{class:'pl-record'},bankMark(bank),h('b',null,bank)),h('div',{class:'choice'},opts),submit,action('Choose another bank',pick,null,'lnk'));
+    }
+    function finish() {
+      if(!acct) return;
+      result=bank+' '+acct;
+      const status=h('div',{class:'pl-confirm',role:'status'},
+        h('div',{class:'pl-record'},bankMark(bank),h('div',null,h('b',null,bank),h('small',null,acct)),
+          h('span',{class:'pl-status'},symbol('check',14),'Linked')),
+        h('div',{class:'pl-next'},symbol('lock',16),'Demo only · No money moved'));
+      const next=mode==='enroll'?'Choose your first deposit date next.':mode==='change'?'Future program deposits will use this account.':'You can now see this account in Accounts. Your deposit plan is unchanged.';
+      view(mode==='change'?'Deposit account updated':'Account connected',next,status,
+        action(mode==='enroll'?'Choose deposit date':'Done',close,'pl_done'));
+    }
     pick();
   });
 }
 async function plaidAuto() {
-  const w = async (sel) => { for (let i = 0; i < 40 && !$(sel); i++) await sleep(100); return $(sel); };
-  const T = reduced() ? 0 : 600;
-  await sleep(T); (await w('.pl-row[data-bank]'))?.click();
-  await sleep(T); const u = await w('#pl_u'), pw = $('#pl_p');
-  if (u) { for (const ch of 'adam.demo') { u.value += ch; await sleep(reduced() ? 0 : 45); } for (const ch of '••••••••') { pw.value += ch; await sleep(reduced() ? 0 : 30); } }
-  await sleep(T); $('#pl_go')?.click();
-  const first = await w('.opt[data-acct]'); await sleep(T); first?.click(); await sleep(T); $('#pl_ok')?.click();
-  for (let i = 0; i < 40 && plRoot; i++) await sleep(100);
+  const overlay=plRoot;
+  const click=async(selector,pause)=>{
+    for(let i=0;i<60 && plRoot===overlay;i++){
+      const element=overlay?.querySelector(selector);
+      if(element) {await sleep(reduced()?0:pause);if(plRoot===overlay && element.isConnected) element.click();return;}
+      await sleep(80);
+    }
+  };
+  await click('.pl-row[data-bank]',650);await click('#pl_go',750);
+  await click('.opt[data-acct]',650);await click('#pl_ok',600);await click('#pl_done',1500);
 }
 
 const BASE = '/' + B.id + '/', ACCT = BASE + 'account/';

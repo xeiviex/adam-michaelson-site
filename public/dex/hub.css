@@ -651,3 +651,30 @@ input[type=range] { width: 100%; accent-color: var(--ind); height: 40px; margin:
   .hb-pk { transition: transform .22s ease, box-shadow .22s ease; }
   .hb-pk:hover { transform: translateY(-2px); box-shadow: 0 8px 18px #112b471c; }
 }
+
+/* Grow applications */
+.ap-form { padding: 6px 2px 0; overflow-wrap: anywhere; }
+.ap-progress { display:flex; gap:5px; margin:4px 0 14px; }
+.ap-progress i { flex:1; height:4px; border-radius:4px; background:var(--line); }
+.ap-progress .filled { background:var(--ind); }
+.ap-meta { color:var(--ind-d); font-size:13px; font-weight:650; }
+.hb .ap-form h4 { font-size:24px; letter-spacing:-.03em; margin:6px 0 16px; outline:none; }
+.hb .ap-note { color:var(--mut); font-size:14px; line-height:1.5; margin:12px 0 16px; }
+.ap-summary { background:var(--tint); border-radius:14px; padding:4px 14px; margin:12px 0 18px; }
+.ap-form .hb-kv b { max-width:60%; text-align:right; font-weight:600; font-variant-numeric:tabular-nums; }
+.ap-form .hb-kv:last-child { border:0; }
+.ap-form .inp { min-width:0; text-overflow:ellipsis; }
+.ap-consent,.ap-option { display:flex; cursor:pointer; gap:10px; padding:13px 0; font-size:14px; line-height:1.45; align-items:flex-start; }
+.ap-consent input,.ap-option input { accent-color:var(--ind); flex:none; width:19px; height:19px; margin:1px 0; }
+.ap-consent + .ap-consent { border-top:1px solid var(--line); }
+.ap-option { border:1px solid var(--line-d); padding:14px 10px; align-items:center; margin:10px 0; border-radius:14px; }
+.ap-option:has(:checked) { border-color:var(--ind); background:var(--ind-t); }
+.ap-option strong { margin-left:auto; text-align:right; font-size:17px; font-variant-numeric:tabular-nums; }
+.ap-option small { display:block; font-weight:500; }
+.ap-error { color:var(--bad); font-size:14px; margin:12px 0; }
+.ap-form .btn { height:auto; min-height:48px; padding-block:10px; }
+.ap-details summary { display:flex; justify-content:space-between; align-items:center; min-height:44px; gap:10px; cursor:pointer; }
+.ap-details summary span { color:var(--ind); font-weight:600; flex:none; font-size:14px; }
+.ap-details[open] summary { margin-bottom:10px; }
+.ap-impact .ap-summary { background:var(--ind-t); margin-bottom:6px; }
+.ap-impact .ap-note { margin-top:6px; font-size:13px; }
