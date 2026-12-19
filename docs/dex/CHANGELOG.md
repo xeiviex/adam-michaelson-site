@@ -74,3 +74,10 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 - Hub store badges: removed leftover styles that drew a shaded box and a stray check/caret around the badges; desktop QR no longer sits in a bordered card.
 - Hub: the black "Jump ahead" banner is gone. Inside the account, the Prototype menu lists Day 1, Early, Midway, Nearly there and Debt free (current one highlighted) in place of the enrollment stage list; Start over still returns to the beginning.
 - Store badges and QR caption: root cause of the unstyled badges (gray box, stray check) was a cached stylesheet; hub.css, hub.js, dex.js, dex.css and the badge images are now loaded with a version string, bumped on every release (currently 20261219a), and the badges no longer depend on the stylesheet for their essentials. More space around the "Scan with your phone" caption. Release note: bump the version string in public/fdr/index.html, public/achieve1/index.html, dex.js (hub import) and hub.js (V) together.
+
+## 2026-12-19 Mountain hero, flight to the next peak
+- The account mountain is now Adam's supplied Everest illustration (public/dex/mountain.jpg, original trail and flag painted out) with the live route, camps, progress marker and summit flag drawn over it. Camps are still one per debt, spaced along the route.
+- The mountain is a full-width hero at the top of Home and My climb: edge to edge, no card, never in a row with another card. On phones the view crops tighter so the route and K2 stay in frame. Headline and stats sit directly under it.
+- K2 stands in the background as the next peak, labeled with the client's goal.
+- At debt free the camera flies toward K2 (about four seconds, cloud pass in the middle, Everest route fades out), K2 becomes the target ("Your next peak: <goal>") with a new dashed route and flag. Plays once on reaching debt free, shown static afterwards, resets when jumping back to an earlier stage. Reduced-motion users get the end state.
+- Release string bumped to 20261219b.
