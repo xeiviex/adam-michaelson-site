@@ -11,7 +11,7 @@ try { if(achieve) saved=JSON.parse(sessionStorage.getItem('achieve-demo')); } ca
 if(account && saved?.goals?.length && !q.has('debt')) {
   import('./paths.js?v=20261219t').then(m=>m.account(saved));
 } else if(account || q.has('stage') || q.has('amount') || q.get('path')==='debt' || (q.has('auto')&&!q.has('path'))) {
-  import('./dex.js?v=20261219t');
+  import('./dex.js?v=20261219u');
 } else if(achieve && ['borrow','invest'].includes(q.get('path'))) {
   import('./paths.js?v=20261219t').then(m=>m.start(q.get('path')));
 } else import('./front.js?v=20261219t');

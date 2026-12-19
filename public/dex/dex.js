@@ -153,7 +153,7 @@ function follow() {
 const turnEl = (cls) => { const t = h('section', { class: 'turn ' + (cls || '') }); stream.insertBefore(t, tail); return t; };
 const LIV = new URL('./liv.webp', import.meta.url).href + '?v=20261219n';
 const avatar = () => h('span', { class: 'mav', 'aria-hidden': 'true' }, h('img', { src: LIV, alt: '' }));
-async function livSay(parts, o) {
+async function livSay(parts, extra) {
   const g = S.gen; const list = Array.isArray(parts) ? parts : [parts];
   const m = h('div', { class: 'msg bot' }, avatar(), h('div', { class: 'mb' }));
   stream.insertBefore(m, tail);
@@ -164,7 +164,17 @@ async function livSay(parts, o) {
   mb.querySelector('.dots')?.classList.add('out');
   await sleep(reduced() ? 0 : 160);
   if (g !== S.gen) return m;
+  // Measure both layouts before paint. Follow the growing reply without
+  // animating the transcript's layout or interfering with its scroll.
+  const face=m.querySelector('.mav');
+  const before=face.getBoundingClientRect().top;
   mb.innerHTML = list.map((p) => '<p>' + p + '</p>').join('');
+  if(extra instanceof Node)mb.append(extra);
+  const offset=before-face.getBoundingClientRect().top;
+  if(!reduced() && Math.abs(offset)>1 && face.animate){
+    face.animate([{transform:`translateY(${offset}px)`},{transform:'translateY(0)'}],
+      {duration:500,easing:'cubic-bezier(.32,.04,.2,1)'});
+  }
   mb.classList.add('liv-arrive');
   follow(); await sleep(reduced() ? 0 : 650 + Math.min(1250,mb.textContent.length*4));
   return m;
@@ -877,8 +887,7 @@ async function ask2(text) {
   userSay(t);
   const hit = KB.find(([re]) => re.test(t));
   const ans = hit ? hit[1]() : `Good question. I'm a prototype, so I only know the basics, such as cost, timeline, credit impact, and where your money sits. A person can answer anything else. Use “Talk to a person” and they can pick up from here.`;
-  const m = await livSay(esc(ans));
-  const mb = m.querySelector('.mb'); mb.append(h('div', { style: { marginTop: '8px' } }, h('button', { class: 'lnk', type: 'button', onclick: () => { const c = $$('.card', stream).pop(); (c || stream.lastElementChild).scrollIntoView({ block: 'center', behavior: smooth() }); } }, 'Back to your step'))); follow();
+  await livSay(esc(ans), h('div', { style: { marginTop: '8px' } }, h('button', { class: 'lnk', type: 'button', onclick: () => { const c = $$('.card', stream).pop(); (c || stream.lastElementChild).scrollIntoView({ block: 'center', behavior: smooth() }); } }, 'Back to your step'))); follow();
 }
 $('#askForm').addEventListener('submit', (e) => { e.preventDefault(); userPause(); ask2($('#askInput').value); });
 
