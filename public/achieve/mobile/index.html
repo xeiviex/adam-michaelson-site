@@ -34,12 +34,37 @@ nav button[aria-pressed]:before{content:"";width:19px;height:19px;border:1.5px s
 nav button[aria-pressed=true]:before{content:"✓";color:white;background:#007aff;border-color:#007aff;text-align:center;font-weight:600}
 nav button.primary{background:#007aff;color:white;font-weight:600}nav button.primary.preview{background:#0058ba}
 @media(max-height:760px){nav button{min-height:36px;padding:8px 10px;font-size:15px}nav h3{padding:9px 12px}nav{margin-bottom:1px}}nav button:disabled{opacity:.48}nav:empty{display:none}
+#faceGate{position:absolute;inset:0;z-index:15;display:grid;place-items:center;background:#12142145;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);animation:veil .18s ease-out}
+#faceGate[hidden]{display:none}
+#faceBox{width:205px;text-align:center;background:#f9f9fbea;border-radius:32px;box-shadow:0 14px 54px #0002,inset 0 1px 1px white;padding:24px 12px 0;animation:faceIn .32s cubic-bezier(.2,.9,.35,1.2);overflow:hidden}
+#faceBox svg{display:block;margin:auto;width:76px;height:76px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:3;color:#007aff}
+#faceBox b{display:block;margin:10px 0 4px;font-size:18px;font-weight:600}
+#faceBox small{font-size:13px;margin:0 0 16px;color:#595960}
+#faceBox button{display:block;width:calc(100% + 24px);margin:0 -12px;border-top:1px solid #3c3c4329;color:#007aff;padding:12px;font-size:17px}
+#faceBox button:disabled{color:#97979d}
+#faceGlyph,#faceSweep,#faceDone{transform-origin:36px 36px}
+#faceGlyph{animation:look 1.35s ease-in-out both}
+#faceSweep{stroke-dasharray:36 160;animation:orbit .88s linear infinite}
+#faceDone{opacity:0;color:#28a745}
+#faceGate.valid #faceGlyph,#faceGate.valid #faceSweep{display:none}
+.valid #faceDone{opacity:1;animation:faceIn .28s ease-out}
+.valid #faceDone path{stroke-dasharray:45;animation:traced .32s ease-out both}
+@keyframes look{0%,100%{transform:scale(.96)}45%{transform:scale(1.05)}}
+@keyframes orbit{to{transform:rotate(360deg)}}
+@keyframes traced{from{stroke-dashoffset:45}to{stroke-dashoffset:0}}
+@keyframes veil{from{opacity:0}}
+@keyframes faceIn{from{transform:scale(.84);opacity:0}}
 </style>
 <main><header><div id=bar>9:41<svg width=76 height=18 viewBox="0 0 76 18"><path d="M1 15V10H4V15M6 15V8H9V15M11 15V5H14V15M16 15V3H19V15M23 6Q32 -2 41 6L39 8Q32 2 25 8M26 9Q32 4 38 9L36 11Q32 8 28 11M29 12Q32 10 35 12L32 16"/><rect x=46 y=3 width=25 height=12 rx=4 fill=none stroke="#888"/><rect x=48 y=5 width=21 height=8 rx=2 /><path d="M73 7q4 2 0 5"/></svg></div>
 <button class="glass side" id=back aria-label="Previous message"></button><button id=person><img src="/dex/liv.webp" alt=""><strong class=glass>Liv <span>›</span></strong></button><button class="glass side" id=video aria-label="Talk to someone"></button></header>
 <section><div role=log aria-live=polite></div><nav aria-label="Reply options"></nav></section>
 <footer><div class=row><button class=glass id=plus aria-label="More options">+</button><form autocomplete=off><input placeholder=iMessage aria-label=Message data-dashlane-ignore=true maxlength=240><button id=send aria-label=Send></button></form></div></footer>
-<aside hidden></aside><div id=notice hidden></div></main><div id=tools class=dev><button id=play aria-label="Toggle auto-play"></button><button id=menu aria-label="Prototype controls"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5"><path d="M1 5h14M1 11h14"/><circle cx="5" cy="5" r="2" fill="white"/><circle cx="11" cy="11" r="2" fill="white"/></svg>Prototype</button></div>
+<aside hidden></aside><div id=notice hidden></div><div id="faceGate" role="dialog" aria-modal="true" aria-labelledby="faceStatus" aria-describedby="facePurpose" hidden>
+<div id="faceBox"><svg viewBox="0 0 72 72" aria-hidden="true">
+<g id="faceGlyph"><path d="M15 26v-5q0-6 6-6h5m20 0h5q6 0 6 6v5m0 20v5q0 6-6 6h-5m-20 0h-5q-6 0-6-6v-5M26 29v5m20-5v5M36 29v9q0 2-3 2M27 45q9 8 18 0"/></g>
+<circle id="faceSweep" cx="36" cy="36" r="32" stroke-width="2" opacity=".6"/>
+<g id="faceDone"><circle cx="36" cy="36" r="29"/><path d="M21 36l10 10 20-21" stroke-width="4"/></g></svg>
+<b id="faceStatus" role="status"></b><small id="facePurpose"></small><button id="faceCancel" type="button">Cancel</button></div></div></main><div id=tools class=dev><button id=play aria-label="Toggle auto-play"></button><button id=menu aria-label="Prototype controls"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5"><path d="M1 5h14M1 11h14"/><circle cx="5" cy="5" r="2" fill="white"/><circle cx="11" cy="11" r="2" fill="white"/></svg>Prototype</button></div>
 <script type=module>
 /* The numbers behind the estimate and offer. Pure functions, no DOM. All figures are illustrative.
    Calibrated so a $38,800 balance gives about $1,003/mo in minimums, 48 months at about $644/mo, and $30,912 total. */
@@ -336,11 +361,33 @@ function renderOptions(k,node){
    let label=v
    if(k==='program'&&num(v))label=money(program(state.total,num(v)).monthly)+'/mo · '+v
    if(k==='state')label=v+({Utah:' (UT)',Arizona:' (AZ)',California:' (CA)'}[v]||'')
-   const el=add(v,label)
+   const el=add(v,v.startsWith('Sign ')?(v==='Sign agreement'?'Sign with Face ID':v==='Sign and apply'?'Apply with Face ID':'Open with Face ID'):label)
    if(/^(Sign |Confirm|Approve settlement|Yes, you can contact me|Yes, that’s right|Yes, verify me|See my plan)/.test(v))el.className='primary'
  }
 }
-function respond(input,selected){
+let signing=false,faceTimer
+function signWithFace(action){
+ const gate=$('#faceGate'),cancel=$('#faceCancel'),status=$('#faceStatus')
+ const lock=value=>{for(const el of document.querySelectorAll('main > :not(#faceGate),#tools'))el.inert=value}
+ signing=true;busy=true;field.blur();sync();lock(true)
+ gate.className='';gate.hidden=false;cancel.disabled=false
+ status.textContent='Face ID'
+ $('#facePurpose').textContent=action==='Sign agreement'?'Enrollment agreement':action==='Sign and apply'?'Loan application':'Account agreement'
+ cancel.focus({preventScroll:true})
+ function finish(approved){
+  if(!signing)return
+  clearTimeout(faceTimer);signing=false;busy=false;gate.hidden=true;lock(false)
+  if(approved)respond(action,undefined,true)
+  else{auto=false;show(current,'',true);notice('Signature canceled')}
+ }
+ cancel.onclick=()=>finish(false)
+ faceTimer=setTimeout(()=>{
+   if(document.hidden)return finish(false)
+   gate.className='valid';status.textContent='Verified';cancel.disabled=true
+   faceTimer=setTimeout(()=>finish(!document.hidden),850)
+ },1450)
+}
+function respond(input,selected,signed=false){
  if(busy||!input.trim())return
  clearTimeout(timer);field.value='';choices.replaceChildren();panel.hidden=true
  const s=state,k=current,a=scene(k,s),raw=input.trim(),low=raw.toLowerCase()
@@ -350,6 +397,7 @@ function respond(input,selected){
  if(typed(k)&&!v&&!/^(cancel|stop|start over|restart|talk to someone|main menu)$/i.test(raw)&&!raw.includes('?')&&!/\b(?:get|apply for|open|switch to) (?:an? )?(?:personal |auto |checking |savings )?(?:loan|account)\b/i.test(raw))v=raw
  const match=productMatch.findIndex(r=>r.test(raw))
  const retry=t=>{prefix=t+'\n\n';next=k}
+ if(!v&&['sign','review'].includes(k)&&/^(sign|apply|open) with face id$/i.test(raw))v=a.options[0]
  if(!v&&/^(yes|ok|sure|continue|next|yep|agree|go ahead|sounds good)[.!]?$/i.test(raw))v=a.options[0]
  if(!v&&/^(no|stop|cancel|no thanks)$/i.test(raw))v='Cancel'
  if(!v&&/human|agent|specialist|call me|talk to someone/i.test(raw))v='Talk to someone'
@@ -390,12 +438,15 @@ function respond(input,selected){
  if(!next&&k==='category'&&v!=='Skip'&&!/\d/.test(v))retry('Enter a monthly amount or skip this category.')
  if(!next&&k==='remove'&&s.cards.length===1){next='debts';prefix='Keep at least one debt or add a replacement.\n\n'}
  if(!next&&k==='cash'&&((s.from&&num(v)>s.balances[s.from])||(s.operation==='Make a payment'&&num(v)>s.balances[s.active])||(s.operation==='Draw funds'&&num(v)>s.limit-s.balances[s.active])))retry('That exceeds your available balance. Try a smaller amount.')
+ if(!next&&!signed&&['sign','review'].includes(k)&&v===a.options[0]){
+   history.pop();renderOptions(k,a);signWithFace(v);return
+ }
  if(!next){a.save?.(v);next=typeof a.next==='function'?a.next(v):a.next
  if(k==='goals'&&s.editing&&s.goals.length===3){s.editing=false;next='manage'}
  if(k==='program'&&program(s.total,s.term).monthly>s.income-s.expenses){next='budget';prefix='That deposit would exceed your budget. Let’s revisit it.\n\n'}
  }
  if(prefix&&next===k)pause()
- busy=true;bubble(selected?'Include '+selected.map(c=>c[0]).join(', ')+' · '+money(s.total):raw,true);sync()
+ busy=true;bubble(signed?(k==='sign'?'Agreement signed':v==='Sign and apply'?'Application signed':'Account agreement signed'):selected?'Include '+selected.map(c=>c[0]).join(', ')+' · '+money(s.total):raw,true);sync()
  const dots=bubble('');dots.id='typing';dots.style.display='flex';dots.innerHTML='<i></i><i></i><i></i>'
  replyTimer=setTimeout(()=>{dots.remove();show(next,prefix)},800/speed)
 }
@@ -451,10 +502,10 @@ $('#play').onclick=toggle;$('#menu').onclick=()=>controls(true)
 $('#plus').onclick=$('#person').onclick=()=>controls(false)
 $('#video').onclick=()=>respond('Talk to someone');$('#back').onclick=undo
 field.oninput=sendIcon;$('form').onsubmit=e=>{e.preventDefault();if(!auto&&field.value.trim())respond(field.value);else if(!auto)controls(false)}
-document.addEventListener('pointerdown',e=>{if(!opening&&!e.target.closest('#tools,aside')){if(!e.target.closest('#plus,#person'))panel.hidden=true;pause()}})
-document.addEventListener('wheel',e=>{if(!opening&&!e.target.closest('aside'))pause()},{passive:true})
-document.addEventListener('keydown',e=>{if(opening)return;if(e.key==='Escape'){panel.hidden=true;sync()}else if(!e.target.closest('#tools,aside'))pause()})
-document.addEventListener('visibilitychange',()=>{clearTimeout(timer);if(!opening&&auto&&!document.hidden){notice('Resuming auto-play');sync()}})
+document.addEventListener('pointerdown',e=>{if(!signing&&!opening&&!e.target.closest('#tools,aside')){if(!e.target.closest('#plus,#person'))panel.hidden=true;pause()}})
+document.addEventListener('wheel',e=>{if(!signing&&!opening&&!e.target.closest('aside'))pause()},{passive:true})
+document.addEventListener('keydown',e=>{if(signing){if(e.key==='Escape')$('#faceCancel').click();return}if(opening)return;if(e.key==='Escape'){panel.hidden=true;sync()}else if(!e.target.closest('#tools,aside'))pause()})
+document.addEventListener('visibilitychange',()=>{if(signing){if(document.hidden)$('#faceCancel').onclick();return}clearTimeout(timer);if(!opening&&auto&&!document.hidden){notice('Resuming auto-play');sync()}})
 window.visualViewport?.addEventListener('resize',()=>{if(matchMedia('(max-width:600px)').matches){$('main').style.height=visualViewport.height+'px';scrollEnd()}})
 let product=q.get('product'),stage=q.get('stage'),path=q.get('path')
 init(!fdr&&names.includes(product)?'setup':Object.hasOwn(stages,stage)?stage:['debt',...fdr?[]:['invest','borrow']].includes(path)?path:'start',names.includes(product)?product:null)
