@@ -9,7 +9,7 @@ import { bankMark } from './banks.js?v=20261219n';
 import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc } from './dom.js';
 import * as M from './model.js';
 import { BRANDS } from './brands.js';
-import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=20261219v';
+import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=intro1';
 
 const B = BRANDS[window.DEX && window.DEX.brand] || BRANDS.achieve1;
 const L = B.legal;
@@ -251,6 +251,7 @@ let runID=0;
 async function autoRun(card, btn, built, g) {
   if (!S.auto || !built.sample) return;
   const id=++runID;
+  if(window.DEX.intro)await window.DEX.intro;
   const live=()=>id===runID && S.auto && g===S.gen && S.cur?.card===card && card.isConnected;
   await sleep(1550);
   if(!live())return;
@@ -948,14 +949,14 @@ function buildDev() {
 buildDev();
 $('#devBtn').addEventListener('click', () => { const m = $('#devMenu'); if (m.hidden) buildDev(); m.hidden = !m.hidden; $('#devBtn').setAttribute('aria-expanded', String(!m.hidden)); });
 document.addEventListener('pointerdown',e=>{
-  if(e.target.closest('#dev,.play-status'))return;
+  if(e.target.closest('#dev,.play-status,.demo-curtain'))return;
   $('#devMenu').hidden=true;
   if(e.isTrusted)userPause();
 },true);
 document.addEventListener('keydown',e=>{
-  if(e.isTrusted&&!e.target.closest('#dev,.play-status'))userPause();
+  if(e.isTrusted&&!e.target.closest('#dev,.play-status,.demo-curtain'))userPause();
 },true);
-document.addEventListener('wheel',e=>{if(e.isTrusted&&!e.target.closest('#dev,.play-status'))userPause()},{passive:true});
+document.addEventListener('wheel',e=>{if(e.isTrusted&&!e.target.closest('#dev,.play-status,.demo-curtain'))userPause()},{passive:true});
 
 /* ---------- click feedback: a press and a ring, so it is clear what was clicked (real clicks and auto-play alike) ---------- */
 const TAPPABLE = 'button, a[href], .chip, .opt, label.check, label.opt, summary, .seg > *, [role=button]';

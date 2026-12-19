@@ -87,7 +87,11 @@ function schedule(on,delay=5500){
  play.title=on?'Pause auto-play':'Start auto-play';
  play.setAttribute('aria-label',play.title);
  sw.textContent='Auto-play: '+(on?'on':'off');
- if(on)timer=setTimeout(reveal,delay);
+ if(on){
+  const id=epoch;
+  if(window.DEX.intro)window.DEX.intro.then(()=>{if(active&&epoch===id)timer=setTimeout(reveal,1900)});
+  else timer=setTimeout(reveal,delay);
+ }
 }
 async function reveal(){
  const id=epoch;
@@ -128,12 +132,12 @@ function stop(){
 for(const type of ['pointerdown','wheel','keydown','input']){
  document.addEventListener(type,e=>{
   if(e.key==='Escape'&&!menu.hidden){toggle.click();toggle.focus();return}
-  if(!panel.contains(e.target)&&!e.target.closest?.('.play-status')){expand(false);if(active)notifyPause();stop()}
+  if(!panel.contains(e.target)&&!e.target.closest?.('.play-status,.demo-curtain')){expand(false);if(active)notifyPause();stop()}
  },{passive:true});
 }
 const notifyPause=playback(()=>active,()=>{epoch++;clearTimeout(timer);ring?.remove();target.classList.remove('demo-press')},()=>{if(active&&menu.hidden)schedule(true,1900)});
 window.addEventListener('pagehide',stop);
-schedule(!location.hash&&!document.hidden&&performance.getEntriesByType('navigation')[0]?.type!=='back_forward');
+schedule(!location.hash&&(!document.hidden||!!window.DEX.intro)&&performance.getEntriesByType('navigation')[0]?.type!=='back_forward');
 
 // Keep the destination in history while allowing a new gesture to take over.
 let scrollFrame;

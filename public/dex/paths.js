@@ -56,7 +56,12 @@ export function start(path){
   play.setAttribute('aria-label',play.title);
   $('#devAuto').textContent='Auto-play: '+(playing?'on':'off');
  }
- function later(fn,ms){clearTimeout(timer);if(playing)timer=setTimeout(fn,ms)}
+ function later(fn,ms){
+  clearTimeout(timer);
+  const id=epoch;
+  if(window.DEX.intro)window.DEX.intro.then(()=>{if(playing&&id===epoch)timer=setTimeout(fn,ms)});
+  else if(playing)timer=setTimeout(fn,ms);
+ }
  async function animateTap(el,done){
   const id=epoch;
   if(!await preview(el,()=>playing&&id===epoch)){
@@ -123,7 +128,7 @@ export function start(path){
  }
  const notifyPause=playback(()=>playing,cancel,()=>later(()=>stepForward(false),750));
  function takeOver(e){
-  if(!e.isTrusted||e.target.closest?.('.play-status'))return;
+  if(!e.isTrusted||e.target.closest?.('.play-status,.demo-curtain'))return;
   if(e.key==='Escape'&&!$('#devMenu').hidden){$('#devBtn').click();$('#devBtn').focus();return}
   if(e.target.closest?.('.home-demo'))return;
   if(!$('#devMenu').hidden)$('#devBtn').click();

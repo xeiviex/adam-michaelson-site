@@ -229,6 +229,7 @@ async function welcome() {
   let sx = null; body.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
   body.addEventListener('touchend', (e) => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (dx < -50 && idx < total - 1) { idx++; paint(); } else if (dx > 50 && idx > 0) { idx--; paint(); } });
   paint();
+  if(window.DEX.intro)await window.DEX.intro;
   if (H.auto) setTimeout(() => { if (H.auto && root) runTour(); }, 300);
 }
 function qr() {
@@ -267,7 +268,7 @@ const STOP = { stop: 1 };
 export const hubOpen = () => !!root && !!H;
 export const hubScenes = () => SCEN.map(([l], i) => [l, i === H.scen]);
 export function setScen(i) { if (!H || !root) return; H.camp = null; H.scen = i; if (scroller) render(); }
-export function hubAuto(on) { if (!H || !root) return; H.auto = on; H.gen++; if (on) runTour(); else {const strip=$('.hb-story',root);if(strip)strip.hidden=true;} }
+export function hubAuto(on) { if (!H || !root) return; H.auto = on; H.gen++; if (on) runTour(); }
 function setAuto(on) { ctx.setAuto(on); }
 async function runTour() {
   const g = ++H.gen; H.auto = true;
@@ -436,15 +437,9 @@ async function runTour() {
       const goal=$('[data-funded]',root);if(goal)await preview(goal,live,2200);
     }
   ];
-  const chapters=['Welcome','Set up your account','Ask Liv about your first settlement','Review your first offer','Reach the first camp','Find room in your budget','Deposit a check','Use available funds for your climb','Months later · Your progress','Explore an earlier finish','Over time · Reach the summit','Start saving for your next goal','See your first savings deposit'];
   try {
     if(sheets.length){closeSheets();await w(400)}
     while(H.ph<phases.length){
-      const strip=$('.hb-story',root);
-      if(strip){
-        strip.hidden=false;
-        strip.textContent=H.ph+' / '+(phases.length-1)+'  ·  '+chapters[H.ph];
-      }
       await phases[H.ph]();
       if(!live())throw STOP;
       H.ph++;
@@ -479,7 +474,7 @@ function shell() {
   tabbar = h('nav', { class: 'hb-tabs', 'aria-label': 'Main' });
   const tabs = () => tabbar.replaceChildren(...[NAV[0], NAV[1], null, NAV[2], NAV[3]].map((t) => t ? h('button', { type: 'button', class: 'hb-tab' + (H.tab === t[0] ? ' on' : ''), 'data-tab': t[0], onclick: () => go(t[0]) }, ic(t[2], 23), h('span', null, t[1])) : h('button', { type: 'button', class: 'hb-fab', 'aria-label': 'Add money', id: 'hbMove', onclick: () => moveSheet('resolution') }, ic('plus', 26, 2.4))));
   shell.paint = () => { sideNav(); tabs(); };
-  root.append(side, h('div', { class: 'hb-col' }, top, h('div',{class:'hb-story',hidden:true,role:'status',style:{background:'var(--ind-t)',color:'var(--ind)',textAlign:'center',fontSize:'13px',fontWeight:650,padding:'9px 10px',lineHeight:1.4}}), scroller, tabbar));
+  root.append(side, h('div', { class: 'hb-col' }, top, scroller, tabbar));
   shell.paint(); render(true);
 }
 const greeting = () => { const hr = new Date().getHours(); return hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening'; };

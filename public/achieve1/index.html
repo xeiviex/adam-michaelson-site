@@ -3,6 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<style>html.demo-opening::before{content:"";position:fixed;inset:0;background:black;z-index:2147483647}</style>
+<script>
+{
+  const nav=performance.getEntriesByType('navigation')[0]?.type;
+  const q=new URLSearchParams(location.search);
+  const from=document.referrer&&new URL(document.referrer);
+  const continuing=nav==='navigate'&&from?.origin===location.origin&&from.pathname===location.pathname&&!from.search&&(q.has('path')||q.has('amount'));
+  if(!continuing&&!location.hash&&q.get('auto')!=='0'&&nav!=='back_forward'){
+    document.documentElement.classList.add('demo-opening');
+    setTimeout(()=>document.documentElement.classList.remove('demo-opening'),8000);
+  }
+}
+</script>
 <title>Achieve | Get out of debt</title>
 <meta name="description" content="A guided debt relief enrollment prototype.">
 <meta name="robots" content="noindex, nofollow">
@@ -17,6 +30,6 @@
 </head>
 <body class="dex">
 <script>window.DEX = { brand: 'achieve1' };</script>
-<script type="module" src="/dex/entry.js?v=20261219v"></script>
+<script type="module" src="/dex/entry.js?v=intro1"></script>
 </body>
 </html>
