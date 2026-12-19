@@ -18,9 +18,9 @@ const faqs=fdr?[
  ['What else should I consider?','Compare direct repayment, nonprofit credit counseling, debt consolidation and bankruptcy. Each affects your budget and credit differently.']
 ]:[
  ['Where should I start?','If payments are becoming unmanageable, explore debt relief. If you need funding, compare credit options. For everyday banking or a longer-term goal, choose Invest in the future.'],
- ['Can I compare payments before I apply?','Yes. Choose a loan purpose and enter a sample amount. Compare monthly payments and the total cost before deciding whether to continue.'],
+ ['Can I compare payments before I apply?','Yes. Choose a loan purpose and enter an amount. Compare monthly payments and the total cost before deciding whether to continue.'],
  ['What is a peak?','A peak is a goal you choose. Your account shows what you have set aside and how far you have to go. Reach it and the next goal moves into first place.'],
- ['Will this affect my credit or move money?','No. This concept uses fictional applications and accounts. It does not run credit checks, open real accounts or transfer funds.']
+ ['Will this affect my credit or move money?','Exploring your options won’t move money or affect your credit.']
 ];
 const action=fdr?'#estimate':'#paths';
 const hero=fdr?`<section id="estimate" class="coast"><div class="bound">
@@ -54,8 +54,7 @@ ${fdr?`<section id="eligible"><div class="bound split"><div><div class="eyebrow"
 <section id="answers" class="bound split"><div><div class="eyebrow">FAQs</div><h2>Good questions.</h2><a class="textlink" href="${host}/">More about ${B.name} ${external}</a></div><div>${faqs.map(([q,a])=>`<details><summary>${q}${ico('plus',18)}</summary><p>${a}</p></details>`).join('')}</div></section>
 <div class="final-band"><h2>${fdr?'Ready to explore debt relief?':'Where will you start?'}</h2><a class="cta" href="${action}">${fdr?'Get my free estimate':'Choose my path'} ${ico('up',17)}</a></div></main>
 <footer><div class="bound"><div class="foot-links"><a href="${host}/">About ${B.name} ${external}</a><a href="tel:${B.phoneHref}">${B.phone}</a><a href="${base}account/">Demo account</a><a href="#answers">FAQs</a>${fdr?'<a href="https://www.freedomfinancialnetwork.com/privacy-policy.pdf">Privacy</a><a href="https://www.freedomfinancialnetwork.com/terms_of_service">Terms</a><a href="https://www.freedomfinancialnetwork.com/terms-of-use#Disclaimers">Disclosures</a>':'<a href="https://www.achieve.com/licenses">Licenses</a>'}</div>
-<p><b>Independent design prototype.</b> Use sample information only. No actual enrollment, credit application, investment or banking service is provided. Products, rates and approvals in the demo are illustrative.</p>
-${fdr?'<p>Freedom Debt Relief, LLC · NMLS 1248929. Debt settlement availability, fees and results vary. Clients may not complete the program. Missed payments can damage credit, increase balances and lead to collections or lawsuits. Debt forgiveness may be taxable. Freedom does not assume your debt. Any affiliated loan is a separate product subject to credit review and approval.</p>':'<p>Investment values can fall. This prototype does not offer securities or provide investment advice. Demo balances are fictional.</p>'}
+${fdr?'<p>Freedom Debt Relief, LLC · NMLS 1248929. Debt settlement availability, fees and results vary. Clients may not complete the program. Missed payments can damage credit, increase balances and lead to collections or lawsuits. Debt forgiveness may be taxable. Freedom does not assume your debt. Any affiliated loan is a separate product subject to credit review and approval.</p>':'<p>Investment values can fall. Review each investment’s risks and fees before you invest.</p>'}
 </div></footer>`;
 if(fdr){
  const range=document.querySelector('#amount'),output=document.querySelector('output');
@@ -68,7 +67,7 @@ homeMenu();
 let target=document.querySelector(fdr?'.estimate .cta':'.path-grid a');
 document.body.insertAdjacentHTML('beforeend',`<div class="dev home-demo">
  <div class="dev-menu" id="devMenu" hidden>
- <p>Prototype controls · ${fdr?'Free estimate':'Debt relief'} demo</p>
+ <p>Prototype controls · ${fdr?'Free estimate':'Debt relief'}</p>
  <button type="button" class="sw" id="devAuto"></button>
  <button type="button" id="demoNow">${fdr?'Play from here':'Get out of debt'}</button>
  ${fdr?'':'<button type="button" data-route="borrow">Get a loan</button><button type="button" data-route="invest">Invest in the future</button>'}
