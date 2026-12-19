@@ -86,3 +86,6 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 - Grow, "Your next peaks": matches Adam's ChatGPT mock-up. Big title and subtitle, the client's goal as a large card ("Your goal", "Explore my plan") with illustration, the other four peaks as 2x2 image cards. Illustrations (public/dex/peaks/*.jpg) are cropped from the mock-up at modest resolution; drop in higher-res files with the same names to replace. Account and loan rows get colored icon tiles.
 - Liv now has one illustrated portrait (public/dex/liv.svg, not a photo) wherever she appears: enrollment chat messages, hub "Ask Liv" cards, sidebar "Chat with Liv", Help and support, and the chat sheet (header with avatar, avatar on each Liv message). Marked as an AI assistant in the chat header, sidebar, Ask card and Liv's first enrollment message. Photos are reserved for human specialists.
 - Release string 20261219c.
+
+## 2026-12-19 Resolution button
+- The prominent sidebar button and the raised center tab on phones are now "Add to my resolution account" (opens the add-money flow). "Move money" is a regular menu item in the sidebar, after Grow. Phones reach Move money from Accounts and Quick actions. Auto-play tour adjusted to the new flow. Release string 20261219d.
