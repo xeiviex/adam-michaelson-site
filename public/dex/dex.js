@@ -191,6 +191,7 @@ const banner = (text) => { const b = h('div', { class: 'stage-banner' }, h('span
    spec: { q, sub, lead, build(api) -> { nodes, get(), sample(), btn, secondary }, summary(values) } */
 async function ask(spec) {
   const g = S.gen;
+  if(window.DEX.intro){await window.DEX.intro;if(g!==S.gen)return null}
   let t = null, qEl = null;
   if (spec.q) {
     if (S.liv) { await livSay(spec.q); }
@@ -202,7 +203,7 @@ async function ask(spec) {
     }
   }
   if (g !== S.gen) return null;
-  if (!t) t = turnEl('');
+  if (!t) { t = turnEl(''); if(spec.q && S.liv)t.style.marginTop="0"; }
   const built = spec.build({ turn: t });
   const card = h('div', { class: 'card' }, built.nodes);
   if(built.playbackFields){
