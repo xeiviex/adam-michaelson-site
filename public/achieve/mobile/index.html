@@ -28,7 +28,7 @@ aside.devMenu{position:fixed;left:16px;bottom:calc(max(16px,env(safe-area-inset-
 nav{padding:0;display:block;width:86%;max-width:312px;border:1px solid #dedee3;border-radius:20px;background:#f2f2f7;margin:8px 0 12px;overflow:hidden;animation:pop .28s ease-out}
 nav h3{font:600 16px/1.27 -apple-system,BlinkMacSystemFont,Arial,sans-serif;margin:0;padding:13px 15px;white-space:pre-line}
 nav button{display:flex;align-items:center;justify-content:center;gap:9px;border:none;border-top:1px solid #d9d9df;border-radius:0;padding:11px 12px;white-space:normal;width:100%;min-height:42px;font-size:16px;background:#fafafd;color:#006fe5}
-nav button:hover,nav button.preview{background:#dcecff}
+nav button.preview{animation:pressReply .8s ease both}@keyframes pressReply{0%,55%{transform:scale(1)}78%{transform:scale(.96);filter:brightness(.88)}100%{transform:scale(1)}}nav button:hover,nav button.preview{background:#dcecff}
 nav button[aria-pressed]{justify-content:flex-start;color:#141417;font-size:15px}
 nav button[aria-pressed]:before{content:"";width:19px;height:19px;border:1.5px solid #b6b6bb;border-radius:50%;flex:none}
 nav button[aria-pressed=true]:before{content:"✓";color:white;background:#007aff;border-color:#007aff;text-align:center;font-weight:600}
@@ -208,7 +208,10 @@ const cards=[['Chase',13300],['Bank of America',12500],['Wells Fargo',3000],['US
 const tour=['Link a bank','Notifications','Documents','Review settlement','Milestones','Spending','Deposit a check','Move money','Contributions','Debt free','Open savings']
 const stages={start:'Get started',verify:'Verify you',debts:'Your debts',budget:'Your budget',program:'Your program',enroll:'Enroll',manage:'Manage account'}
 const pick=(text,options,next,save)=>({text,options,next,save})
+const typedSteps=new Set(['contact','phone','email','verify','birth','hardship','why','after','income','expenses','category','amount','add'])
+function typed(k){return typedSteps.has(k)||(k==='detail'&&['home','business','card','market'].includes(state.product))}
 function scene(k,s){
+ const full=s.full||'Jordan Rivera',first=full.split(' ')[0]
  const b=fdr?'Freedom Debt Relief':'Achieve',p=products[s.product],n=names.indexOf(s.product),loan=n>=0&&n<5,title=s.type||p?.[0],line=n===2||/HELOC|line of credit/.test(title),plan=program(s.total,s.term),m=money,amt=s.amount,quote=loanTotal(amt,.15,s.months||36),left=s.income-s.expenses
  const nextTour=()=>s.touring?'tour':'manage',ok=(t,next='manage')=>pick(t,['Continue'],next)
  const select=(t,a)=>pick(t,a.map(x=>products[x][0]),'setup',v=>{s.editing=false;s.product=a.find(x=>products[x][0]===v);s.type=null})
@@ -216,17 +219,22 @@ function scene(k,s){
  case 'start':return pick('Hi! This is Liv from '+b+'. What would you like to do today?\n\n'+(fdr?'I can help you explore debt relief or manage your program.':'I can help you get out of debt, open an account, get a loan or manage an existing account.'),fdr?[menu[1],menu[0]]:[...menu.slice(1),menu[0]],v=>['manage','debt','invest','borrow'][menu.indexOf(v)])
  case 'debt':return pick('About how much do you owe on credit cards, medical bills and other unsecured debt?',['$25,000','$15,000','$40,000'],'state',v=>s.debt=num(v))
  case 'state':return pick('Which state do you live in?',['Utah','Arizona','California'],'contact',v=>s.location=v)
- case 'contact':return pick('Jordan, are these still the best ways to reach you?\n\nJordan Rivera\n(801) 555-0142\njordan.rivera@example.com\n\nMay we contact you about your options?',['Yes, you can contact me','No thanks'],'first')
+ case 'contact':return pick('What’s your full name?',[full],'phone',v=>s.full=v)
+ case 'phone':return pick('Thanks, '+first+'. What’s the best mobile number to reach you?',[s.phone||'(801) 555-0142'],'email',v=>s.phone=v)
+ case 'email':return pick('And what’s your email address?',[s.email||'jordan.rivera@example.com'],'contactReview',v=>s.email=v)
+ case 'contactReview':return pick(full+'\n'+s.phone+'\n'+s.email+'\n\nMay we contact you here about your options?',['Yes, you can contact me','Edit contact info','No thanks'],v=>v==='Edit contact info'?'contact':s.applying?'verify':'first')
  case 'first':{let a=ballpark(s.debt);return pick('For '+m(s.debt)+' in debt, I estimate '+a.monthly.map(m).join('–')+' per month over '+a.months.join('–')+' months. Want to review your debts together?',['Yes','Compare options'],'verify')}
- case 'verify':return pick('Let’s confirm your address and date of birth.\n\n1420 Willow Creek Dr, Lehi, UT 84043\nBorn March 14, 1984\n\nMay I verify your identity and run a soft credit check?',['Yes, verify me','No thanks'],'id')
+ case 'verify':return pick('What’s your home address, including city, state and ZIP code?',[s.address||'1420 Willow Creek Dr, Lehi, UT 84043'],'birth',v=>s.address=v)
+ case 'birth':return pick('What’s your date of birth?',[s.birth||'March 14, 1984'],'verifyReview',v=>s.birth=v)
+ case 'verifyReview':return pick(full+'\n'+s.address+'\nBorn '+s.birth+'\n\n'+(s.applying?'Is everything correct?':'May I verify your identity and run a soft credit check?'),[s.applying?'Yes, that’s right':'Yes, verify me','Edit details','No thanks'],v=>v==='Edit details'?'verify':s.applying?'profile':'id',v=>{if(v.startsWith('Yes'))s.detailsReady=true})
  case 'id':return pick('How would you like to confirm it’s you?',['Text me a link','Use my ID'],'code',v=>s.id=v)
- case 'code':return pick(/ID/.test(s.id)?'Your ID matches the details on file. Continue?':'I sent a secure link to the number ending in 0142. Let me know when you’ve confirmed.',[/ID/.test(s.id)?'Use ID':'I’ve confirmed'],'debts')
+ case 'code':return pick(/ID/.test(s.id)?'Your ID matches the details on file. Continue?':'I sent a secure link to the number ending in '+(s.phone||'0142').replace(/\D/g,'').slice(-4)+'. Let me know when you’ve confirmed.',[/ID/.test(s.id)?'Use ID':'I’ve confirmed'],'debts')
  case 'debts':return pick('Verified. I found these balances, totaling '+m(s.total)+'.\n\n'+s.cards.map(([a,b])=>a+'  '+m(b)).join('\n')+'\n\nKeep these, remove a creditor by name or add a debt?',['Keep all','Remove a debt','Add a debt'],v=>v==='Add a debt'?'add':v==='Remove a debt'?'remove':'hardship')
  case 'remove':return pick('Which one should I leave out?',s.cards.map(c=>c[0]),'debts',v=>{s.cards.splice(s.cards.findIndex(c=>c[0]===v),1);s.total=s.cards.reduce((a,c)=>a+c[1],0)})
  case 'add':return pick('How much is the additional debt?',['$2,500'],'debts',v=>{s.cards.push(['Other '+(s.added=(s.added||0)+1),num(v)]);s.total+=num(v)})
- case 'hardship':return pick('What’s made it harder to keep up?',['Higher expenses','Lost income','Medical bills','Other'],'why',v=>s.reason=v)
- case 'why':return pick('Thanks for telling me. What would changing this mean for you?',['Less stress','Room to save','A fresh start'],'after')
- case 'after':return pick('What would you like to do once you’re debt free?',['Buy a home','Travel','Retire','Save for emergencies'],'budget',v=>s.goal=v)
+ case 'hardship':return pick('What’s made it harder to keep up?',['My hours got cut, and we’ve been putting groceries on the credit card.'],'why',v=>s.reason=v)
+ case 'why':return pick('Thanks for telling me. What would changing this mean for you?',['I’d love to stop worrying about bills every time I get paid.'],'after',v=>s.meaning=v)
+ case 'after':return pick('What would you like to do once you’re debt free?',['I’d start saving for a down payment on a house.'],'budget',v=>s.goal=v.replace(/\.$/,''))
  case 'budget':return pick('Let’s make sure there’s room in your budget. What’s your work situation?',['Full-time','Part-time','Self-employed','Retired','Between jobs'],'income')
  case 'income':return pick('How much do you bring home each month, including other income?',['$5,000'],'expenses',v=>s.income=num(v))
  case 'expenses':return pick('How much goes toward essentials and other debt each month?\n\nExample: $2,000 housing, $400 transportation, $350 food and $250 utilities.',['$3,000','Break it down'],v=>v==='Break it down'?'category':'summary',v=>{s.expenses=num(v);s.category=0})
@@ -235,12 +243,12 @@ function scene(k,s){
  case 'program':return pick('For '+m(s.total)+', the estimated total including fees is '+m(plan.total)+'. Minimum payments start around '+m(minPath(s.total).monthly)+'/mo. Which deposit fits?\n\n'+termOptions(s.total).reverse().map(t=>t+' months · '+m(program(s.total,t).monthly)+'/mo').join('\n'),termOptions(s.total).reverse().map(t=>t+' months').concat('Compare options'),'expect',v=>s.term=num(v))
  case 'expect':return ok('You’d set aside '+m(plan.monthly)+' a month in a dedicated account. We’d negotiate and ask you to approve each settlement. Results vary. Missed payments may hurt credit, and creditors can still call or sue. Forgiven debt may be taxable.','commit')
  case 'commit':return pick('Can you commit to those deposits for '+plan.term+' months?',['Yes','Adjust plan','Edit budget'],v=>v==='Adjust plan'?'program':v==='Edit budget'?'budget':'enroll')
- case 'enroll':return pick('Ready to enroll? Please confirm that your name should appear as Jordan Rivera on the agreement.',['Confirm name','No thanks'],'sign')
+ case 'enroll':return pick('Ready to enroll? Please confirm that your name should appear as '+full+' on the agreement.',['Confirm name','No thanks'],'sign')
  case 'sign':return pick('Enrollment agreement\n'+m(s.total)+' enrolled · '+plan.term+' months · '+m(plan.monthly)+'/mo\nEstimated cost with fees: '+m(plan.total)+'. Ready to sign?',['Sign agreement','No thanks'],'bank',()=>s.returnTo='date')
  case 'bank':return pick('Which bank would you like to connect?',['Chase','Wells Fargo','Bank of America','Other bank'],'link',v=>s.bank=v)
  case 'link':return pick('Choose an account at '+s.bank+'.',['Checking ••4821','Savings ••6620','Change bank'],v=>v==='Change bank'?'bank':s.returnTo,v=>s.source=v)
  case 'date':return pick('When should the first '+m(plan.monthly)+' monthly deposit come from '+s.bank+' '+s.source+'?',['Next payday','The 1st','The 15th'],'welcome',v=>{s.date=v;s.enrolled=true;s.touring=true;s.index=0})
- case 'welcome':return ok('You’re enrolled, Jordan! Your first deposit is set for '+s.date.toLowerCase()+'. Let’s check in on your plan.','manage')
+ case 'welcome':return ok('You’re enrolled, '+first+'! Your first deposit is set for '+s.date.toLowerCase()+'. Let’s check in on your plan.','manage')
  case 'borrow':return select('What kind of financing do you need?\n\nHome, auto, credit card, personal or business?',loans)
  case 'invest':return select('Which account would you like?\n\nChecking, savings, money market, IRA or individual brokerage?',accounts)
  case 'setup':if(p[3])return pick(p[1]+'. Which type? ',p[3],'detail',v=>s.type=v)
@@ -248,11 +256,11 @@ function scene(k,s){
  case 'detail':return pick(title+' · '+p[1]+'.\n\n'+(n===1?'New or used vehicle?':details[n]),[defaults[n],...([[],['Used'],[],['Home improvement'],[],['No'],['Vacation'],[],['At 60'],['Low','High']][n])],loan?n===2?'profile':'amount':'profile',v=>{s.detail=v;if(n===2)s.amount=num(v)})
  case 'amount':return pick('How much would you like to borrow?',[['$280,000','$25,000','','$10,000','$50,000'][n]],line?'profile':'term',v=>s.amount=num(v))
  case 'term':return pick('Which repayment term would you like to compare at an estimated 15% APR?',(n===0?[360,240,180]:[36,48,60]).map(x=>x+' months'),'profile',v=>s.months=num(v))
- case 'profile':return pick('Jordan, is this information still current?\n\nEmployment · Full-time\nAnnual income · $60,000\nMonthly housing · $2,000',['Yes, that’s right','No thanks'],'goals',()=>s.goals=[])
+ case 'profile':return pick(first+', is this information still current?\n\nEmployment · Full-time\nAnnual income · $60,000\nMonthly housing · $2,000',['Yes, that’s right','No thanks'],'goals',()=>s.goals=[])
  case 'goals':return pick('Choose '+(s.goals.length?'your next goal':'the first of three goals')+'.',Object.values(peaks).map(x=>x[0]).filter(x=>!s.goals.includes(x)),()=>s.goals.length===3?'bank':'goals',v=>{s.goals.push(v);s.returnTo=loan?'review':'fund'})
  case 'fund':return pick('How much should we move from '+s.bank+' '+s.source+' to open '+title+'?',['$250','$100','$500'],'review',v=>s.amount=num(v))
  case 'review':return pick(title+' · '+s.detail+'\n'+m(amt)+(loan?line?' credit limit · 15% estimated APR':' · '+s.months+' months at 15% estimated APR\n'+m(quote.monthly)+'/mo · '+m(quote.total)+' total':' opening deposit')+'\n'+s.bank+' '+s.source+'\n\nReview and sign this '+(loan?'application':'account agreement')+'?',[loan?'Sign and apply':'Sign and open','Change details','No thanks'],v=>v==='Change details'?'setup':'opened',v=>{if(v.startsWith('Sign')){s.active=title;s.action=loan?line?'Draw funds':'Make a payment':'Add money';s.balances[title]=line?0:amt;s.limit=line?amt:0;s.entries.unshift(title+' opened');s.touring=false}})
- case 'opened':return ok('All set, Jordan. Your '+title+(loan?line?' is approved.':' is funded.':' is open with '+m(amt)+'.'),'manage')
+ case 'opened':return ok('All set, '+first+'. Your '+title+(loan?line?' is approved.':' is funded.':' is open with '+m(amt)+'.'),'manage')
 
  case 'manage':return pick('What would you like to do next? I can check balances, move money, show documents or help with '+(s.active||'your plan')+'.',[...new Set([...(s.touring?['Walk me through it']:[]),s.action,...tasks,...tour.slice(0,9),...menu.slice(1,fdr?2:4)])],'manage')
  case 'tour':return pick(['Let’s connect another bank so you can see your accounts together.','Two updates came in. Want to check them?','Want to see where I keep your agreements and statements?','Wells Fargo responded. Shall we review the offer together?','Let’s check how far you’ve come.','Want to see where your money went this month?','Have a paper check? I can walk you through a mobile deposit.','Ready to move some money to savings?','An extra contribution can help you reach your goal sooner. Want to try one?','Let’s jump ahead to your final payment.','Ready to start saving for your next goal?'][s.index],[tour[s.index],'Finish tour'],'manage')
@@ -265,14 +273,14 @@ function scene(k,s){
  case 'receipt':return ok('Done. '+s.entries[0]+'. Checking balance: '+m(s.balances.Checking)+'.',nextTour())
  case 'notifs':return pick('You have a document to review and a settlement offer waiting.',['Mark as read','Documents','Review settlement'],nextTour())
  case 'docs':return pick('Which document do you need?',['Agreement','Statement','Upload a document'],'doc',v=>s.doc=v)
- case 'doc':return ok(s.doc==='Agreement'?'Jordan Rivera · Enrollment agreement\n'+(s.active||m(s.total)+' enrolled over '+plan.term+' months'):s.doc==='Statement'?s.entries.join('\n'):'Your document has been uploaded.',nextTour())
+ case 'doc':return ok(s.doc==='Agreement'?full+' · Enrollment agreement\n'+(s.active||m(s.total)+' enrolled over '+plan.term+' months'):s.doc==='Statement'?s.entries.join('\n'):'Your document has been uploaded.',nextTour())
  case 'settle':return pick('Wells Fargo offered to settle your $3,000 balance for $1,800. Would you like to accept?',['Approve settlement','Decline','Talk to someone'],'settled',v=>{s.decision=v;s.entries.unshift(v)})
  case 'settled':return ok(s.decision==='Decline'?'I’ll leave that offer off your plan.':'Settlement approved. I’ll track it in your activity.',nextTour())
  case 'progress':return ok('You’re '+s.progress+'% of the way through your program. Your goal: '+s.goal+'.',nextTour())
  case 'spend':return ok('This month: '+m(s.income)+' in and '+m(s.expenses)+' in living expenses. That leaves '+m(left)+' before deposits.',nextTour())
- case 'finished':s.progress=100;return ok('🎉 You did it, Jordan! In this final milestone, your enrolled debts are resolved. Want to put that monthly deposit toward your next goal?',nextTour())
+ case 'finished':s.progress=100;return ok('🎉 You did it, '+first+'! In this final milestone, your enrolled debts are resolved. Want to put that monthly deposit toward your next goal?',nextTour())
  case 'mygoals':return pick('Your goals: '+(s.goals.join(', ')||s.goal)+'.',['Update goals','Continue'],v=>v==='Continue'?'manage':'goals',v=>{if(v!=='Continue'){s.goals=[];s.editing=true}})
- case 'settings':return pick('Jordan Rivera · '+s.location+'\nWhich setting should I update?',['Text alerts','Email alerts','Paperless statements'],'setting',v=>s.setting=v)
+ case 'settings':return pick(full+' · '+s.location+'\nWhich setting should I update?',['Text alerts','Email alerts','Paperless statements'],'setting',v=>s.setting=v)
  case 'setting':return pick(s.setting+' are '+(s[s.setting]||'off')+'.',['On','Off'],'manage',v=>s[s.setting]=v)
  case 'human':return pick('Would you like a callback or would you prefer to chat here?',['Callback','Chat','Cancel'],'handoff',v=>s.channel=v)
  case 'handoff':return ok(s.channel==='Callback'?'I’ve scheduled your callback for tomorrow morning.':'A specialist has joined the chat and can see our conversation.')
@@ -289,6 +297,8 @@ function bubble(t,me=false){const el=document.createElement('div');el.className=
 function scrollEnd(){thread.style.paddingBottom=($('footer').offsetHeight+10)+'px';thread.scrollTop=thread.scrollHeight}
 function button(parent,label,fn){let el=document.createElement('button');el.textContent=label;el.onclick=fn;parent.append(el)}
 function show(k,prefix='',repeat=false){
+ if(k==='profile'&&!state.detailsReady){state.applying=true;k=state.email?'verify':'contact'}
+ if(k==='debt'||k==='state'||k==='profile')state.applying=false
  busy=false;current=k;const node=scene(k,state)
  if(!repeat)bubble(prefix+(k==='debts'?'Verified. I found '+money(state.total)+' across '+state.cards.length+' debts. Which should we include?':k==='start'?'Hi! This is Liv from '+(fdr?'Freedom Debt Relief':'Achieve')+'. What would you like to do today?':k==='program'?node.text.split('\n\n')[0]:k==='borrow'||k==='invest'?node.text.split('\n\n')[0]:node.text))
  choices.replaceChildren()
@@ -296,10 +306,11 @@ function show(k,prefix='',repeat=false){
  choices.scrollLeft=0;scrollEnd();sync()
 }
 function renderOptions(k,node){
+ if(typed(k)){if(k==='expenses'||k==='category')button(choices,node.options[1],()=>{pause();respond(node.options[1])});return}
  const titles={start:"How can I help?",invest:"Select an account",borrow:"Choose financing",state:"Where do you live?",debt:"Unsecured debt",budget:"Employment",program:"Choose your plan",goals:"Goal "+(state.goals.length+1)+" of 3",manage:"Account services",bank:"Select your bank",link:"Choose an account",date:"First deposit",review:"Review your application",debts:"Select debts to include",term:"Repayment term"}
  let options=node.options
  if(k==='manage') options=[...new Set([...options.slice(0,4),'More services'])]
- const send=v=>{pause();if(v==='More services'){controls(false);return}respond(v)}
+ const send=v=>{if(!playingTap)pause();if(v==='More services'){controls(false);return}respond(v)}
  const add=(v,label=v)=>{button(choices,label,()=>send(v));return choices.lastChild}
  const heading=document.createElement('h3')
  if(titles[k]){heading.textContent=titles[k];choices.append(heading)}
@@ -317,7 +328,7 @@ function renderOptions(k,node){
      rows.push(choices.lastChild)
    }
    const apply=add('Keep all');apply.className='primary'
-   apply.onclick=()=>{pause();respond('Keep all',state.cards.filter(c=>selected.has(c)))}
+   apply.onclick=()=>{if(!playingTap)pause();respond('Keep all',state.cards.filter(c=>selected.has(c)))}
    update();add('Add a debt');return
  }
  if(k==='start')options=fdr?[menu[1],menu[0]]:[menu[1],menu[2],menu[3],menu[0]]
@@ -336,6 +347,7 @@ function respond(input,selected){
  history.push({k,s:structuredClone(s),count:log.children.length})
  if(selected){s.cards=selected;s.total=selected.reduce((a,c)=>a+c[1],0)}
  let v=a.options.find(x=>x.toLowerCase()===low),next,prefix=''
+ if(typed(k)&&!v&&!/^(cancel|stop|start over|restart|talk to someone|main menu)$/i.test(raw)&&!raw.includes('?')&&!/\b(?:get|apply for|open|switch to) (?:an? )?(?:personal |auto |checking |savings )?(?:loan|account)\b/i.test(raw))v=raw
  const match=productMatch.findIndex(r=>r.test(raw))
  const retry=t=>{prefix=t+'\n\n';next=k}
  if(!v&&/^(yes|ok|sure|continue|next|yep|agree|go ahead|sounds good)[.!]?$/i.test(raw))v=a.options[0]
@@ -362,6 +374,8 @@ function respond(input,selected){
  if(!next&&!v&&['state','hardship','why','after','budget','category','detail','income','expenses','add','amount','cash','fund','debt'].includes(k)&&!raw.includes('?'))v=raw
  if(!next&&!v)retry('I didn’t catch that. Choose a reply below, or type “talk to someone”.')
  if(!next&&v==='Remove a debt'&&s.cards.length===1)retry('Keep one debt or add a replacement first.')
+ if(k==='phone'&&!next&&v===raw&&raw.replace(/\D/g,'').length<10)retry('Please include your area code.')
+ if(k==='email'&&!next&&v===raw&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(raw))retry('Please enter your full email address.')
  if(!next&&v==='No thanks'){next='start';prefix='No problem. I’ve stopped that request.\n\n';pause()}
  if(!next&&Object.hasOwn(routes,v)){
  next=routes[v];s.operation=v;if(['invest','borrow','debt'].includes(next))s.editing=false
@@ -391,24 +405,33 @@ $('#back').innerHTML=svg('M15 4l-8 8 8 8')
 $('#video').innerHTML=svg('M4 5h10q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2M16 10l6-4v12l-6-4')
 function sendIcon(){let ready=!!field.value.trim();$('#send').classList.toggle('ready',ready);$('#send').innerHTML=svg(ready?'M12 19V5M5 12l7-7 7 7':'M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0ZM5 10a7 7 0 0 0 14 0M12 17v5')}
 function notice(t){clearTimeout(toastTimer);let el=$('#notice');el.textContent=t;el.hidden=false;toastTimer=setTimeout(()=>el.hidden=true,1600)}
+let resumeTask=false,playingTap=false
 function sync(){
  clearTimeout(timer);field.readOnly=auto||busy;sendIcon()
  $('#play').setAttribute?.('aria-label',auto?'Pause auto-play':'Resume auto-play');$('#play').innerHTML=svg(auto?'M8 5v14M16 5v14':'M6 4l13 8-13 8Z')
  if(opening||!auto||busy||document.hidden||!panel.hidden)return
  let a=scene(current,state),answer=a.options[0],i=0
- if(current==='manage'&&(!state.touring)&&!state.touring){pause();return}
+ if(current==='manage'&&!state.touring&&!resumeTask){pause();return}
+ resumeTask=false
  
  function type(){if(!auto)return;field.value=answer.slice(0,++i);sendIcon();timer=setTimeout(i<answer.length?type:()=>respond(answer),(i<answer.length?49:1000)/speed)}
  timer=setTimeout(()=>{
+ if(typed(current)){type();return}
  const target=choices.querySelector('button:not([aria-pressed])')
- target?.classList.add('preview')
- type()
+ if(!target||target.disabled){pause();return}
+ target.scrollIntoView?.({block:'nearest',behavior:'smooth'})
+ target.classList.add('preview')
+ timer=setTimeout(()=>{
+   if(!auto||busy||document.hidden)return
+   playingTap=true
+   try{target.click()}finally{playingTap=false}
+ },850/speed)
  },Math.max(1800,a.text.length*31)/speed)
 }
-function pause(){if(!auto)return;auto=false;field.value='';choices.querySelector('.preview')?.classList.remove('preview');sync();notice('Auto-paused')}
+function pause(){if(!auto)return;auto=false;resumeTask=false;field.value='';choices.querySelector('.preview')?.classList.remove('preview');sync();notice('Auto-paused')}
 function toggle(){panel.hidden=true;if(auto)return pause();auto=true;field.blur();field.value='';
- if(current==='manage'&&!state.touring){$('#play').setAttribute?.('aria-label','Pause auto-play');let answer=state.action;field.readOnly=true;$('#play').innerHTML=svg('M8 5v14M16 5v14');timer=setTimeout(()=>respond(answer),1800);return}
- show(current,'',true);notice('Resuming auto-play')}
+ resumeTask=current==='manage'&&!state.touring
+ if(busy||current==='debts')sync();else show(current,'',true);notice('Resuming auto-play')}
 function undo(){pause();panel.hidden=true;let last=history.pop();if(!last)return;clearTimeout(replyTimer);state=last.s;while(log.children.length>last.count)log.lastChild.remove();show(last.k,'',true)}
 function controls(dev){
  if(!panel.hidden){panel.hidden=true;sync();return}
