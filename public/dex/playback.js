@@ -12,11 +12,13 @@ export function playback(active, hold=()=>setPaused(true), resume=()=>setPaused(
   if(!control)return;
   clearNotice();
   notice=document.createElement('span');
-  notice.className='play-notice';
+  const paused=text==='Auto-paused';
+  notice.className='play-notice '+(paused?'is-paused':'is-resuming');
   notice.setAttribute('role','status');
-  notice.textContent=text;
+  notice.innerHTML='<span class="ico" aria-hidden="true">'+icon(paused?'pause':'play',17,2.5)+'</span>';
+  notice.append(text);
   control.append(notice);
-  expiry=setTimeout(()=>notice?.classList.add('out'),text==='Auto-paused'?2300:1350);
+  expiry=setTimeout(()=>notice?.classList.add('out'),paused?3200:1850);
  }
  function status(on){
   modal.innerHTML='<span class="ico">'+icon(on?'play':'pause',20,2)+'</span><span role="status">'+(on?'Resuming auto-play':'Auto-play paused')+'</span>';

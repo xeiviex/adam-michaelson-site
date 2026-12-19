@@ -1,4 +1,4 @@
-import {playback} from './playback.js?v=20261219r';
+import {playback} from './playback.js?v=20261219s';
 import {base,nav,ico,money} from './common.js?v=20261219q';
 import {esc} from './dom.js';
 import {plaidLink} from './connect.js?v=20261219n';

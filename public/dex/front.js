@@ -1,4 +1,4 @@
-import {playback} from './playback.js?v=20261219r';
+import {playback} from './playback.js?v=20261219s';
 import { B,base,fdr,nav,ico,money } from './common.js?v=20261219q';
 document.title=fdr?'Freedom Debt Relief | Explore your options':'Achieve | Choose your financial path';
 const paths=[
