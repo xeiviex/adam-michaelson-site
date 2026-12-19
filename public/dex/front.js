@@ -135,7 +135,7 @@ for(const type of ['pointerdown','wheel','keydown','input']){
  },{passive:true});
 }
 const notifyPause=playback(()=>active,()=>{epoch++;clearTimeout(timer);ring?.remove();target.classList.remove('demo-press')},()=>{if(active&&menu.hidden)schedule(true,1900)});
-window.addEventListener('pagehide',stop);
+window.addEventListener('pagehide',e=>{if(!e.persisted)stop()});
 schedule(!location.hash&&(!document.hidden||!!window.DEX.intro)&&performance.getEntriesByType('navigation')[0]?.type!=='back_forward');
 
 // Keep the destination in history while allowing a new gesture to take over.
