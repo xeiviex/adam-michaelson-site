@@ -1,0 +1,60 @@
+import { B,base,fdr,nav,ico,money } from './common.js?v=20261219n';
+document.title=fdr?'Freedom Debt Relief | Explore your options':'Achieve | Choose your financial path';
+const paths=[
+ ['debt&auto=0','debt','Get out of debt','Explore a plan for your unsecured debt.'],
+ ['borrow','home','Get a loan','Finance a home, a car or your business.'],
+ ['invest','sparkle','Invest in the future','Start saving, banking or investing.']
+];
+const faqs=fdr?[
+ ['Is debt relief a loan?','No. You build up funds in a dedicated account while negotiators work with creditors. You review each proposed settlement before any money goes to that creditor.'],
+ ['When do I pay a fee?','There are no upfront settlement fees. For a debt, fees apply after you approve its settlement and make the first payment toward it. Terms vary by state.'],
+ ['What happens to my credit?','Enrolling will likely hurt your credit. Unpaid balances can grow with interest and fees, and creditors may continue collection efforts or sue. Forgiven debt may have tax consequences.'],
+ ['What if I need support?','A debt consultant can help you compare options. Enrolled clients have support from negotiators and client services, with access to a legal partner network for additional negotiation support.'],
+ ['How long could this take?','Freedom describes programs of roughly 24 to 48 months. Your deposits and creditor responses affect timing. Results are not guaranteed.'],
+ ['What else should I consider?','Compare direct repayment, nonprofit credit counseling, debt consolidation and bankruptcy. Each affects your budget and credit differently.']
+]:[
+ ['Where should I start?','If payments are becoming unmanageable, explore debt relief. If you need funding, compare credit options. For everyday banking or a longer-term goal, choose Invest in the future.'],
+ ['Can I compare payments before I apply?','Yes. Choose a loan purpose and enter a sample amount. Compare monthly payments and the total cost before deciding whether to continue.'],
+ ['What is a peak?','A peak is a goal you choose. Your account shows what you have set aside and how far you have to go. Reach it and the next goal moves into first place.'],
+ ['Will this affect my credit or move money?','No. This concept uses fictional applications and accounts. It does not run credit checks, open real accounts or transfer funds.']
+];
+const action=fdr?'#estimate':'#paths';
+const hero=fdr?`<section id="estimate" class="coast"><div class="bound">
+<form class="estimate" method="get"><div class="eyebrow">Freedom Debt Relief</div>
+<h1>Find your way<br>out of debt.</h1>
+<p>Get a free estimate for credit cards, medical bills and other unsecured debt.</p>
+<label for="amount">How much do you owe?</label><output for="amount">$10,000</output>
+<input type="range" name="amount" id="amount" min="5000" max="100000" step="500" value="10000">
+<div class="scale"><span>$5,000</span><span>$100K+</span></div><input type="hidden" name="auto" value="0">
+<button class="cta">Get my free estimate ${ico('chevR')}</button><small>${ico('shield',16)} Checking your estimate won’t affect your credit.</small>
+</form></div></section>
+<div class="proof bound"><img src="/dex/proof0.webp" alt="Forbes Advisor Best of 2026"><img src="/dex/proof1.webp" alt="Money debt relief recognition"><a href="https://www.trustpilot.com/review/www.freedomdebtrelief.com">★ Trustpilot <small>Read client reviews ↗</small></a><a href="https://www.freedomdebtrelief.com/">1 million+ clients<small>Since 2002 · View source ↗</small></a></div>`:
+`<section class="summit" id="paths"><div class="bound"><div class="eyebrow">Choose your path</div><h1>What will you<br><em>achieve</em> next?</h1><p>Start with what matters to you. Build a plan for the money you need today and the life you want tomorrow.</p></div></section>
+<div class="path-grid bound">${paths.map(([path,i,t,d])=>`<a href="?path=${path}"><div>${ico(i,26)}${ico('chevR',20)}</div><h2>${t}</h2><p>${d}</p></a>`).join('')}</div>`;
+const steps=fdr?[
+ ['Share your starting point','Enter a rough balance, then review the debts you want help with.'],
+ ['Build a monthly plan','Compare your current payments with an estimated deposit that fits your budget.'],
+ ['Approve each settlement','Your deposits build up in a dedicated account. You decide whether to accept each negotiated offer.']
+]:[
+ ['Choose your first peak','A cash cushion. Your first home. A business of your own. Put a number on the goal that matters most.'],
+ ['See how it fits','Compare payments or pick an opening deposit. Review the details before you sign.'],
+ ['Keep the next peak in sight','Track your progress in your account and choose what you want to achieve after that.']
+];
+const host=fdr?'https://www.freedomdebtrelief.com':'https://www.achieve.com';
+document.body.innerHTML=nav()+`<main>${hero}
+<section id="process" class="bound story"><div class="story-art"><img loading="lazy" src="/dex/${fdr?'mountain.jpg':'peaks/home.jpg'}" alt=""></div><div><div class="eyebrow">${fdr?'How it works':'Your account'}</div><h2>${fdr?'A plan for the climb ahead.':'One goal at a time.'}</h2>
+${steps.map(([t,p],i)=>`<article><span>0${i+1}</span><div><h3>${t}</h3><p>${p}</p></div></article>`).join('')}
+<a class="textlink" href="${action}">${fdr?'Get my estimate':'Choose my path'} →</a></div></section>
+${fdr?`<section id="eligible"><div class="bound split"><div><div class="eyebrow">Eligibility</div><h2>Which debts count?</h2><p>Start with debt that isn’t backed by a home, car or other collateral.</p></div><div><h3>Often eligible</h3><p>Credit cards, medical bills, many personal loans and some collection accounts.</p><h3>Generally excluded</h3><p>Mortgages, auto loans, home equity lines, tax bills and federal student loans.</p></div></div></section>`:
+`<section class="ideas"><div class="bound"><div class="eyebrow">Explore your options</div><h2>What’s on your horizon?</h2><div class="tiles">${[['car','Buy a car','borrow&product=auto'],['career','Grow my business','borrow&product=business'],['retire','Plan for retirement','invest&product=ira']].map(([i,t,path])=>`<a href="?path=${path}"><img src="/dex/peaks/${i}.jpg" loading="lazy" alt="">${t} ${ico('chevR')}</a>`).join('')}</div></div></section>`}
+<section id="answers" class="bound split"><div><div class="eyebrow">FAQs</div><h2>Good questions.</h2><a class="textlink" href="${host}/">More about ${B.name} ↗</a></div><div>${faqs.map(([q,a])=>`<details><summary>${q}${ico('plus',18)}</summary><p>${a}</p></details>`).join('')}</div></section>
+<div class="final-band"><h2>${fdr?'Ready to explore debt relief?':'Where will you start?'}</h2><a class="cta" href="${action}">${fdr?'Get my free estimate':'Choose my path'} ↑</a></div></main>
+<footer><div class="bound"><div class="foot-links"><a href="${host}/">About ${B.name} ↗</a><a href="tel:${B.phoneHref}">${B.phone}</a><a href="${base}account/">Demo account</a><a href="#answers">FAQs</a>${fdr?'<a href="https://www.freedomfinancialnetwork.com/privacy-policy.pdf">Privacy</a><a href="https://www.freedomfinancialnetwork.com/terms_of_service">Terms</a><a href="https://www.freedomfinancialnetwork.com/terms-of-use#Disclaimers">Disclosures</a>':'<a href="https://www.achieve.com/licenses">Licenses</a>'}</div>
+<p><b>Independent design prototype.</b> Use sample information only. No actual enrollment, credit application, investment or banking service is provided. Products, rates and approvals in the demo are illustrative.</p>
+${fdr?'<p>Freedom Debt Relief, LLC · NMLS 1248929. Debt settlement availability, fees and results vary. Clients may not complete the program. Missed payments can damage credit, increase balances and lead to collections or lawsuits. Debt forgiveness may be taxable. Freedom does not assume your debt. Any affiliated loan is a separate product subject to credit review and approval.</p>':'<p>Investment values can fall. This prototype does not offer securities or provide investment advice. Demo balances are fictional.</p>'}
+</div></footer>`;
+if(fdr){
+ const range=document.querySelector('#amount'),output=document.querySelector('output');
+ const paint=()=>{output.textContent=money(range.value)+(+range.value===100000?'+':'');range.style.setProperty('--fill',100*(range.value-5000)/95000+'%')};
+ range.addEventListener('input',paint);paint();
+}

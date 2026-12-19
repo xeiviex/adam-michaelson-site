@@ -1,10 +1,10 @@
-import { bankMark } from './banks.js?v=20261219m';
-import { apply } from './applications.js?v=20261219m';
+import { bankMark } from './banks.js?v=20261219n';
+import { apply } from './applications.js?v=20261219n';
 /* The account hub: where a client lands after enrolling. Shared by /achieve1 and /fdr (brand colors come from the page).
    It is a home for all their money, with the climb out of debt at the center. Everything here is sample data.
    Entry point: openHub(ctx). ctx = { B, data, plaidLink, firstName, onExit }.  Not called "dashboard" anywhere on purpose. */
 import { h, $, $$, sleep, reduced, icon, esc } from './dom.js';
-const V = '20261219m';
+const V = '20261219n';
 const LIV = new URL('./liv.webp', import.meta.url).href + '?v=' + V;
 const livImg = (cls) => h('img', { class: 'liv-img' + (cls ? ' ' + cls : ''), src: LIV, alt: '' });
 import * as M from './model.js';
@@ -154,7 +154,7 @@ function mountain(c, o) {
 const NAV = [['home', 'Home', 'home'], ['climb', 'My climb', 'mountain'], ['accounts', 'Accounts', 'bank'], ['grow', 'Grow', 'chart']];
 export async function openHub(c) {
   init(c); H.auto = true; c.setAuto(true);
-  if (!document.getElementById('hb-css')) document.head.append(h('link', { id: 'hb-css', rel: 'stylesheet', href: new URL('./hub.css', import.meta.url).href + '?v=20261219m' }));
+  if (!document.getElementById('hb-css')) document.head.append(h('link', { id: 'hb-css', rel: 'stylesheet', href: new URL('./hub.css', import.meta.url).href + '?v=20261219n' }));
   await new Promise((r) => { const l = document.getElementById('hb-css'); if (l.sheet) r(); else { l.addEventListener('load', r); l.addEventListener('error', r); setTimeout(r, 1500); } });
   document.body.classList.add('modal-open');
   root = h('div', { class: 'hb hb-intro', id: 'hb' }); document.body.append(root);
@@ -291,7 +291,7 @@ function shell() {
   const sideNav = () => {
     side.replaceChildren(
       h('div', { class: 'hb-slogo' }, h('img', { src: H.B.logo, alt: H.B.name })),
-      h('nav', null, h('button', { type: 'button', class: 'btn hb-sidemove', onclick: () => moveSheet('resolution') }, ic('plus', 18, 2.4), 'Add to my resolution account'),
+      h('nav', null, h('button', { type: 'button', class: 'btn hb-sidemove', onclick: () => moveSheet('resolution') }, ic('plus', 18, 2.4), 'Add money'),
         ...NAV.map(([id, label, ico]) => h('button', { type: 'button', class: 'hb-sn' + (H.tab === id ? ' on' : ''), 'data-tab': id, onclick: () => go(id) }, ic(ico, 20), label)),
         h('button', { type: 'button', class: 'hb-sn', onclick: () => moveSheet() }, ic('swap', 20), 'Move money')),
       h('div', { class: 'hb-sgrp' }, 'Account'),
@@ -308,7 +308,7 @@ function shell() {
     h('div', { class: 'hb-top-r' }, h('button', { type: 'button', class: 'hb-ib', 'aria-label': 'Chat', onclick: () => chatSheet() }, ic('chat', 21)), h('button', { type: 'button', class: 'hb-ib', 'aria-label': 'Notifications', id: 'hbBell', onclick: () => go('notifs') }, ic('bell', 21), h('em', { class: 'hb-dot', hidden: !unread() }))));
   scroller = h('main', { class: 'hb-scroll', id: 'hbScroll' }); view = h('div', { class: 'hb-wrap' }); scroller.append(view);
   tabbar = h('nav', { class: 'hb-tabs', 'aria-label': 'Main' });
-  const tabs = () => tabbar.replaceChildren(...[NAV[0], NAV[1], null, NAV[2], NAV[3]].map((t) => t ? h('button', { type: 'button', class: 'hb-tab' + (H.tab === t[0] ? ' on' : ''), 'data-tab': t[0], onclick: () => go(t[0]) }, ic(t[2], 23), h('span', null, t[1])) : h('button', { type: 'button', class: 'hb-fab', 'aria-label': 'Add to my resolution account', id: 'hbMove', onclick: () => moveSheet('resolution') }, ic('plus', 26, 2.4))));
+  const tabs = () => tabbar.replaceChildren(...[NAV[0], NAV[1], null, NAV[2], NAV[3]].map((t) => t ? h('button', { type: 'button', class: 'hb-tab' + (H.tab === t[0] ? ' on' : ''), 'data-tab': t[0], onclick: () => go(t[0]) }, ic(t[2], 23), h('span', null, t[1])) : h('button', { type: 'button', class: 'hb-fab', 'aria-label': 'Add money', id: 'hbMove', onclick: () => moveSheet('resolution') }, ic('plus', 26, 2.4))));
   shell.paint = () => { sideNav(); tabs(); };
   root.append(side, h('div', { class: 'hb-col' }, top, scroller, tabbar));
   shell.paint(); render(true);
@@ -532,7 +532,7 @@ function txSheet(t) {
 function moveSheet(mode, acctId) {
   const s = sheet('Move money', h('div'));
   const menu = () => {
-    s.set('Move money', h('div', { class: 'hb-menu' }, [['swap', 'Transfer between accounts', 'Between your banks, today or on a date', 'transfer'], ['camera', 'Deposit a check', 'Snap a photo, no trip to the bank', 'check'], ['rocket', 'Add to your resolution account', 'Extra money to finish your climb sooner', 'resolution'], ['bank', 'Connect a bank', 'Bring another account in', 'bank']].map(([i, t, d, m]) => h('button', { type: 'button', class: 'hb-mi', onclick: () => go2(m) }, h('span', { class: 'hb-li-i' }, ic(i, 21)), h('span', { class: 'hb-li-b' }, h('b', null, t), h('small', null, d)), ic('chevR', 18, 2.2)))));
+    s.set('Move money', h('div', { class: 'hb-menu' }, [['swap', 'Transfer between accounts', 'Between your banks, today or on a date', 'transfer'], ['camera', 'Deposit a check', 'Snap a photo, no trip to the bank', 'check'], ['rocket', 'Add to resolution account', 'Extra money to finish your climb sooner', 'resolution'], ['bank', 'Connect a bank', 'Bring another account in', 'bank']].map(([i, t, d, m]) => h('button', { type: 'button', class: 'hb-mi', onclick: () => go2(m) }, h('span', { class: 'hb-li-i' }, ic(i, 21)), h('span', { class: 'hb-li-b' }, h('b', null, t), h('small', null, d)), ic('chevR', 18, 2.2)))));
   };
   const go2 = async (m) => { if (m === 'bank') { const r = await ctx.plaidLink(); if (r) { addLinked(r); s.close(); render(); } return; } (m === 'check' ? check : transfer)(m); };
   const doneScreen = (title, sub) => { s.set(title, ok(title, sub, 'Done', () => { s.close(); render(); })); };
@@ -552,7 +552,7 @@ function moveSheet(mode, acctId) {
         h('button', { type: 'button', class: 'btn', id: 'mvConfirm', onclick: () => { if (when.value === 'now') { src.bal -= v; if (dst) dst.bal += v; else H.extra = H.extra; } const st = when.value === 'now' ? 'Posted' : 'Scheduled'; H.tx.push({ id: H.seq++, acct: src.id, date: new Date(), desc: 'Transfer to ' + (dst ? dst.name : 'Resolution account'), amt: -v, cat: 'Transfer', status: st, transfer: true }); if (dst) H.tx.push({ id: H.seq++, acct: dst.id, date: new Date(), desc: 'Transfer from ' + src.name, amt: v, cat: 'Transfer', status: st, transfer: true }); if (!dst) { H.resAdd = (H.resAdd || 0) + v; } doneScreen(when.value === 'now' ? 'Transfer sent' : 'Transfer scheduled', `${usd(v)} ${when.value === 'now' ? 'is on its way' : 'will go out ' + (when.value === 'tom' ? 'tomorrow' : 'next week')}.`); } }, 'Confirm transfer'),
         h('button', { type: 'button', class: 'btn ghost', onclick: () => transfer(m) }, 'Edit')), { back: () => transfer(m) });
     } }, 'Review');
-    s.set(toRes ? 'Add to your resolution account' : 'Transfer', h('div', null, toRes ? h('p', { class: 'hb-fine' }, 'Extra money here goes toward settling your debts sooner.') : null, field('From', from, 'Funds in your resolution account are set aside for settlements, so it is not listed here.'), field('To', to), field('Amount', h('div', { class: 'hb-amt' }, h('span', null, '$'), amt)), chips, field('When', when), err, go), { back: menu });
+    s.set(toRes ? 'Add to resolution account' : 'Transfer', h('div', null, toRes ? h('p', { class: 'hb-fine' }, 'Extra money here goes toward settling your debts sooner.') : null, field('From', from, 'Funds in your resolution account are set aside for settlements, so it is not listed here.'), field('To', to), field('Amount', h('div', { class: 'hb-amt' }, h('span', null, '$'), amt)), chips, field('When', when), err, go), { back: menu });
   }
   function check(m) {
     const to = sel(H.accts.filter(a=>!a.brokerage).map((a) => [a.id, acctName(a)]), acctId && H.accts.some((a) => !a.brokerage && a.id === acctId) ? acctId : H.accts[0].id);

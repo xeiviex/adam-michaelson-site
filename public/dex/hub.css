@@ -678,3 +678,4 @@ input[type=range] { width: 100%; accent-color: var(--ind); height: 40px; margin:
 .ap-details[open] summary { margin-bottom:10px; }
 .ap-impact .ap-summary { background:var(--ind-t); margin-bottom:6px; }
 .ap-impact .ap-note { margin-top:6px; font-size:13px; }
+.hb-sidemove.btn { justify-content:center; min-height:46px; font-size:15px; }
