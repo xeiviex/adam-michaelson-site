@@ -101,6 +101,7 @@ async function introduce(){
       }
       frame=requestAnimationFrame(tick);
     });
+    control.style.borderRadius=getComputedStyle(control.querySelector('.dev-main') || control).borderTopLeftRadius;
     control.animate([{boxShadow:'0 0 0 0 var(--ind)'},{boxShadow:'0 0 0 11px transparent'}],{duration:reduced?0:780});
   }finally{listeners.abort();overlay.close();overlay.remove()}
 }
