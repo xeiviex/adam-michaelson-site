@@ -134,3 +134,9 @@
  .public-site .estimate h1{font-size:27px}
  .public-site .estimate small{margin-top:8px}
 }
+.public-site .proof img:first-child{width:157px}
+.public-site .proof img:nth-child(2){width:128px}
+@media(max-width:740px){
+ .public-site .proof img:first-child{width:113px}
+ .public-site .proof img:nth-child(2){width:92px}
+}

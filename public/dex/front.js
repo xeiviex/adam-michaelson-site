@@ -1,7 +1,7 @@
 import {homeMenu} from './mobile.js?v=20261219t';
 const external='<svg class="outLink" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16 16 4M5.5 4H16v10.5"/></svg>';
 import {playback} from './playback.js?v=20261219s';
-import { B,base,fdr,nav,ico,money } from './common.js?v=20261219q';
+import { B,base,fdr,nav,ico,money } from './common.js?v=20261219t';
 document.title=fdr?'Freedom Debt Relief | Explore your options':'Achieve | Choose your financial path';
 const paths=[
  ['debt&auto=0','debt','Get out of debt','Explore a plan for your unsecured debt.'],

@@ -1,6 +1,11 @@
+// Load the single variable face alongside the route, before first render.
+// Keep the system stack for this visit if the font is unavailable or stalls.
+const face=document.fonts.load('700 16px Figtree').then(f=>f.length>0,()=>false);
+const ready=Promise.race([face,new Promise(resolve=>setTimeout(()=>resolve(false),750))]);
 const q=new URLSearchParams(location.search);
 const account=location.pathname.endsWith('/account/');
 const achieve=window.DEX.brand==='achieve1';
+if(!await ready)document.documentElement.style.setProperty('--font','system-ui, sans-serif');
 let saved;
 try { if(achieve) saved=JSON.parse(sessionStorage.getItem('achieve-demo')); } catch {}
 if(account && saved?.goals?.length && !q.has('debt')) {
