@@ -207,7 +207,7 @@ async function welcome() {
     const list = h('div', { class: 'hbw-banks' });
     const draw = () => list.replaceChildren(...H.accts.map((a) => h('div', { class: 'hbw-bank' }, bankMark(a.bank), h('span', null, h('b', null, a.bank + ' ' + a.name), h('small', null, '••' + a.last)), h('span', { class: 'hbw-ok' }, ic('check', 14, 3)))));
     draw();
-    const add = h('button', { type: 'button', class: 'btn ghost', id: 'hbAddBank', onclick: async () => { const r = await ctx.plaidLink(); if (r) { addLinked(r); draw(); } } }, ic('plus', 18, 2.4), 'Connect another bank');
+    const add = h('button', { type: 'button', class: 'btn ghost', id: 'hbAddBank', style: {width:'fit-content',maxWidth:'100%',marginInline:'auto',paddingInline:'20px'}, onclick: async () => { const r = await ctx.plaidLink(); if (r) { addLinked(r); draw(); } } }, ic('plus', 18, 2.4), 'Connect another bank');
     return h('div', { class: 'hbw-s' }, h('div', { class: 'hbw-art hbw-art2' }, ic('bank', 56, 1.4)), h('h2', null, 'Bring all your banks together'), h('p', { class: 'hbw-lead' }, 'Connect every account you use, at any bank, to see the whole picture and move money between them. Your logins stay with your bank.'), list, add);
   });
   /* 3 notifications */
