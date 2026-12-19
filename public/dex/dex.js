@@ -213,10 +213,12 @@ async function ask(spec) {
   });
   if (g !== S.gen || result === null) return null;
   const text = spec.summary ? spec.summary(result) : '';
+  /* the step shows as completed first, then folds into the answer in place (the same element keeps scrolling up, nothing is removed and re-added) */
+  card.classList.add('done-ok'); await sleep(reduced() ? 0 : 420); if (g !== S.gen) return null;
   card.style.maxHeight = card.scrollHeight + 'px'; void card.offsetWidth; card.classList.add('out');
   t.classList.add('answered');
   if (text) {
-    if (S.liv) { userSay(text); setTimeout(() => t.remove(), 600); }
+    if (S.liv) { t.classList.add('folded'); const um = h('div', { class: 'msg user' }, h('div', { class: 'mb' }, text)); t.append(um); requestAnimationFrame(() => um.classList.add('in')); follow(); }
     else { const a = h('div', { class: 'ans' }, h('div', { class: 'bubble' }, text)); t.append(a); requestAnimationFrame(() => a.classList.add('in')); }
   } else if (S.liv) { /* silent card */ }
   await sleep(reduced() ? 0 : 350);
