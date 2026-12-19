@@ -4,7 +4,7 @@
 import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc } from './dom.js';
 import * as M from './model.js';
 import { BRANDS } from './brands.js';
-import { openHub, closeHub, hubAuto } from './hub.js';
+import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js';
 
 const B = BRANDS[window.DEX && window.DEX.brand] || BRANDS.achieve1;
 const L = B.legal;
@@ -918,13 +918,18 @@ window.addEventListener('pagehide', () => setAuto(false));
 function buildDev() {
   const m = $('#devMenu'); m.innerHTML = '<p>Prototype controls. Not part of the product.</p>';
   m.append(h('button', { class: 'sw', id: 'devAuto', type: 'button', onclick: () => setAuto(!S.auto) }, ''));
-  m.append(h('p', { style: { marginTop: '6px' } }, 'Jump to a stage (fills sample answers before it)'));
-  STAGES.forEach((s, i) => m.append(h('button', { type: 'button', onclick: () => { m.hidden = true; reset(s.id === 'start' ? null : s.id); } }, (i + 1) + '. ' + s.label)));
+  if (hubOpen()) {
+    m.append(h('p', { style: { marginTop: '6px' } }, 'Jump ahead in the account (sample data)'));
+    hubScenes().forEach(([label, on], i) => m.append(h('button', { type: 'button', class: on ? 'on' : '', onclick: () => { m.hidden = true; setScen(i); } }, label)));
+  } else {
+    m.append(h('p', { style: { marginTop: '6px' } }, 'Jump to a stage (fills sample answers before it)'));
+    STAGES.forEach((s, i) => m.append(h('button', { type: 'button', onclick: () => { m.hidden = true; reset(s.id === 'start' ? null : s.id); } }, (i + 1) + '. ' + s.label)));
+  }
   m.append(h('button', { type: 'button', onclick: () => { m.hidden = true; reset(null); } }, 'Start over'));
   syncDev();
 }
 buildDev();
-$('#devBtn').addEventListener('click', () => { const m = $('#devMenu'); m.hidden = !m.hidden; $('#devBtn').setAttribute('aria-expanded', String(!m.hidden)); });
+$('#devBtn').addEventListener('click', () => { const m = $('#devMenu'); if (m.hidden) buildDev(); m.hidden = !m.hidden; $('#devBtn').setAttribute('aria-expanded', String(!m.hidden)); });
 document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#dev')) $('#devMenu').hidden = true; if (S.auto && e.isTrusted && e.target.closest('.card, .dock, .chip, .opt, .hb')) { S.auto = false; syncDev(); hubAuto(false); } }, true);
 document.addEventListener('keydown', (e) => { if (S.auto && e.isTrusted && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { S.auto = false; syncDev(); } }, true);
 

@@ -221,6 +221,9 @@ function addLinked(r) {
 /* ---------- auto-play (same pattern as the enrollment flow: plays on its own, stops when the viewer takes over, play/pause pill) ---------- */
 const STOP = { stop: 1 };
 /* the play/pause control is the same one the enrollment flow uses (the Prototype pill). The page's state is the source of truth. */
+export const hubOpen = () => !!root && !!H;
+export const hubScenes = () => SCEN.map(([l], i) => [l, i === H.scen]);
+export function setScen(i) { if (!H || !root) return; H.scen = i; if (scroller) render(); }
 export function hubAuto(on) { if (!H || !root) return; H.auto = on; H.gen++; if (on) runTour(); }
 function setAuto(on) { ctx.setAuto(on); }
 async function runTour() {
@@ -243,12 +246,12 @@ async function runTour() {
       }
       await until('.hb-wrap'); await w(2600);
     },
-    async () => { await click('.hb-demo-p button[data-scen="2"]', 2800); },
+    async () => { setScen(2); await w(2800); },
     async () => { await click('#hbMove', 700); const mi = $$('.hb-mi', root)[0]; if (mi) mi.click(); await w(600); await type('#mvAmt', '250'); await w(500); await click('#mvGo', 900); await click('#mvConfirm', 1600); await click('.hb-ok .btn', 600); },
     async () => { await tab('climb', 2600); const a = $('.hb-accel', root); if (a) { a.click(); await w(1800); await click('.hb-sheet.on .btn', 1500); } },
     async () => { await tab('accounts', 2000); const sp = $$('.hb-seg button', root)[1]; if (sp) sp.click(); await w(2400); const ac = $$('.hb-seg button', root)[0]; if (ac) ac.click(); await w(600); const t = $('.hb-tx', root); if (t) t.click(); await w(1800); await closeSheet(); },
     async () => { await tab('grow', 1800); await click('[data-prod=savings]', 1800); await closeSheet(); },
-    async () => { await click('.hb-demo-p button[data-scen="4"]', 600); await tab('home', 4200); },
+    async () => { setScen(4); await w(600); await tab('home', 4200); },
   ];
   try { while (H.ph < phases.length) { await phases[H.ph](); H.ph++; } H.ph = 0; ctx.setAuto(false); } catch (e) { if (e !== STOP) throw e; }
 }
@@ -279,8 +282,7 @@ function shell() {
   tabbar = h('nav', { class: 'hb-tabs', 'aria-label': 'Main' });
   const tabs = () => tabbar.replaceChildren(...[NAV[0], NAV[1], null, NAV[2], NAV[3]].map((t) => t ? h('button', { type: 'button', class: 'hb-tab' + (H.tab === t[0] ? ' on' : ''), 'data-tab': t[0], onclick: () => go(t[0]) }, ic(t[2], 23), h('span', null, t[1])) : h('button', { type: 'button', class: 'hb-fab', 'aria-label': 'Move money', id: 'hbMove', onclick: () => moveSheet() }, ic('swap', 24, 2.2))));
   shell.paint = () => { sideNav(); tabs(); };
-  const demo = h('div', { class: 'hb-demo' }, h('span', null, 'Jump ahead'), h('div', { class: 'hb-demo-p' }, SCEN.map(([l], i) => h('button', { type: 'button', 'data-scen': i, class: i === H.scen ? 'on' : '', onclick: () => { H.scen = i; $$('.hb-demo-p button').forEach((b, j) => b.classList.toggle('on', j === i)); render(); } }, l))));
-  root.append(side, h('div', { class: 'hb-col' }, top, demo, scroller, tabbar));
+  root.append(side, h('div', { class: 'hb-col' }, top, scroller, tabbar));
   shell.paint(); render(true);
 }
 const greeting = () => { const hr = new Date().getHours(); return hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening'; };
