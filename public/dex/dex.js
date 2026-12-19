@@ -999,10 +999,10 @@ window.addEventListener('pagehide',()=>setAuto(false));
 // Product flows use the same transcript, progress navigation and playback clock.
 let productMenu;
 export function productReset(){
-  setAuto(false);S.gen++;S.cur?.card._cancel?.();S.cur=null;
+  setAuto(false);S.gen++;S.cur?.card._cancel?.();S.cur=null;S.liv=false;
   stopFollow();stream.replaceChildren(tail);stream.scrollTop=0;
 }
-export async function productQuestion({groups,title,index,form,heading,sub,cta,summary,select,jump,ready,validate,onMount}){
+export async function productQuestion({groups,title,index,form,heading,sub,cta,summary,select,jump,ready,validate,onMount,conversation}){
   productMenu={groups,jump};
   STAGES.splice(0,STAGES.length,...groups);
   S.stage=groups.findIndex(g=>g.subs.some(([n])=>n===index));
@@ -1010,7 +1010,8 @@ export async function productQuestion({groups,title,index,form,heading,sub,cta,s
   S.subDone=groups.flatMap(g=>g.subs.map(([n])=>n)).filter(n=>n<index);
   $('.road-t').textContent=title;
   renderRoad();
-  const inputs=[...form.querySelectorAll('input,select')];
+  S.liv=!!conversation;
+  const inputs=[...form.querySelectorAll('input,select,textarea')];
   const values=new Map();
   for(const el of inputs){
     if(el.type==='checkbox'){el.closest('label').classList.add('check');continue}
@@ -1023,7 +1024,7 @@ export async function productQuestion({groups,title,index,form,heading,sub,cta,s
     el.value='';
   }
   let pick;
-  const spec={q:heading,sub,summary,build(){
+  const spec={q:conversation||heading,sub,summary,build(){
     const built={nodes:form,btn:cta||null,
       async beforeFold(){
         const scan=form.querySelector('.lnScan');
@@ -1058,7 +1059,15 @@ export async function productQuestion({groups,title,index,form,heading,sub,cta,s
           }else if(!el.value||el.dataset.partial){
             el.dataset.partial='1';
             const text=values.get(el);
-            if(el.type==='number'){
+            if(el.tagName==='TEXTAREA'){
+              await wait.show(el,250);
+              el.classList.add('sample-writing');
+              try{
+                for(const ch of text.slice(el.value.length)){
+                  el.value+=ch;el.dispatchEvent(new Event('input',{bubbles:true}));await wait(reduced()?0:42);
+                }
+              }finally{el.classList.remove('sample-writing')}
+            }else if(el.type==='number'){
               await wait.show(el,180);el.value='';el.classList.add('sample-writing');
               try{for(const ch of text){el.value+=ch;el.dispatchEvent(new Event('input',{bubbles:true}));await wait(reduced()?0:65)}}
               finally{el.classList.remove('sample-writing')}
