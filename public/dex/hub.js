@@ -2,7 +2,7 @@
    It is a home for all their money, with the climb out of debt at the center. Everything here is sample data.
    Entry point: openHub(ctx). ctx = { B, data, plaidLink, firstName, onExit }.  Not called "dashboard" anywhere on purpose. */
 import { h, $, $$, sleep, reduced, icon, esc } from './dom.js';
-const V = '20261219a';
+const V = '20261219b';
 import * as M from './model.js';
 
 /* ---------- icons (new ones local, the rest from dom.js) ---------- */
@@ -92,7 +92,7 @@ const spendCats = () => {
 };
 
 /* ---------- mountain visual ---------- */
-const TRAIL = [[34, 192], [150, 184], [86, 160], [170, 142], [124, 114], [188, 100], [156, 78], [196, 62], [178, 46], [192, 26]];
+const TRAIL = [[420, 676], [455, 664], [440, 646], [472, 630], [458, 612], [492, 604], [610, 598], [700, 582], [860, 552], [1000, 542], [1110, 520], [1210, 486], [1300, 448], [1240, 430], [1318, 408], [1255, 386], [1340, 368], [1378, 346], [1300, 290], [1235, 225], [1150, 165], [1058, 113]];
 function trailAt(t) {
   const segs = []; let L = 0;
   for (let i = 1; i < TRAIL.length; i++) { const d = Math.hypot(TRAIL[i][0] - TRAIL[i - 1][0], TRAIL[i][1] - TRAIL[i - 1][1]); segs.push(d); L += d; }
@@ -103,32 +103,51 @@ function trailAt(t) {
 function mountain(c, o) {
   o = o || {};
   const n = c.n, prog = c.free ? 1 : (c.settledN + (c.next && c.next.status === 'negotiating' ? 0.45 : c.e > 0 ? 0.15 : 0)) / n;
-  const pts = []; for (let i = 0; i < TRAIL.length; i++) pts.push(TRAIL[i].join(',')); const pl = pts.join(' ');
+  const pl = TRAIL.map((p) => p.join(',')).join(' ');
   const L = trailAt(1)[2], [cx, cy] = trailAt(prog);
-  const camps = Array.from({ length: n + 1 }, (_, i) => { const [x, y] = trailAt(i / n); const done = i <= c.settledN; return `<g class="mt-camp ${done ? 'on' : ''}"><circle cx="${x}" cy="${y}" r="${i === n ? 0 : 5.5}"/>${i > 0 && i < n ? `<text x="${x}" y="${y + 2.600}" text-anchor="middle">${i}</text>` : ''}</g>`; }).join('');
+  const camps = Array.from({ length: n + 1 }, (_, i) => { const [x, y] = trailAt(i / n); const done = i <= c.settledN; return `<g class="mt-camp ${done ? 'on' : ''}"><circle cx="${x}" cy="${y}" r="${i === n ? 0 : 15}"/>${i > 0 && i < n ? `<text x="${x}" y="${y + 6}" text-anchor="middle">${i}</text>` : ''}</g>`; }).join('');
   const [sx, sy] = trailAt(1);
-  const svg = `<svg class="mt" viewBox="0 0 400 210" role="img" aria-label="Your climb: ${c.settledN} of ${n} debts resolved">
-    <defs><linearGradient id="mtg${o.id || 0}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ind)" stop-opacity=".95"/><stop offset="1" stop-color="var(--ind-d)"/></linearGradient>
-    <linearGradient id="mtf${o.id || 0}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ind-m)"/><stop offset="1" stop-color="var(--ind-t)"/></linearGradient></defs>
-    <path class="mt-far" d="M215 204L292 98l36 40 30-34 42 100z"/>
-    <path class="mt-far2" d="M-10 204L40 150l30 24 40-44 60 74z"/>
-    <path class="mt-main" fill="url(#mtf${o.id || 0})" d="M0 204L62 132l34 20 54-82 42-50 42 58 34-22 52 70 50 8 40 70z"/>
-    <path class="mt-snow" d="M192 20l-24 30 14-6 10 10 8-9 12 8z"/>
-    <polyline class="mt-trail" points="${pl}"/>
-    <polyline class="mt-done" points="${pl}" data-len="${(prog * L).toFixed(2)}" style="stroke-dasharray:${(prog * L).toFixed(2)} ${(L * 2).toFixed(0)}"/>
-    ${camps}
-    <g class="mt-summit" transform="translate(${sx},${sy})"><path d="M0 0V-22" stroke="#555a6a" stroke-width="2" stroke-linecap="round"/><path class="mt-flag" d="M0 -22l16 5-16 6z"/></g>
-    <g class="mt-me" style="--x:${cx}px;--y:${cy}px"><circle class="mt-ring" r="10"/><circle r="6.500" class="mt-dot"/></g>
-    ${o.next ? `<g class="mt-next"><text x="352" y="92" text-anchor="middle">${esc(H.goal)}</text><path d="M330 100q8-16 22-16" class="mt-nl"/></g>` : ''}
+  const narrow = innerWidth < 700 && !o.wide;
+  const vb = narrow ? '330 0 1660 724' : '0 0 2172 724';
+  /* after debt free the camera flies on to the next peak (K2) */
+  const hero = o.id === 'h' || o.id === 'c';
+  if (!c.free) H.flown = false;
+  const fly = hero && c.free && !H.flown; if (fly) H.flown = true;
+  const S = 2, p0 = narrow ? [1342, 100] : [1086, 100], v0 = narrow ? 330 : 0;
+  const fin = `translate(${(v0 - S * p0[0]).toFixed(1)}px,${(-S * p0[1]).toFixed(1)}px) scale(${S})`, ini = 'translate(0px,0px) scale(1)';
+  const post = c.free && !fly;
+  const K2R = '1700,395 1740,372 1714,352 1768,330 1748,306 1806,288 1790,270 1832,256';
+  const svg = `<svg class="mt mt2${post ? ' post still' : ''}" viewBox="${vb}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Your climb: ${c.settledN} of ${n} debts resolved">
+    <defs><radialGradient id="fog${o.id}" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#eef4fc" stop-opacity=".9"/></radialGradient></defs>
+    <g class="mt-world" style="transform-origin:0 0;transform:${post ? fin : ini}">
+      <image href="${new URL('./mountain.jpg', import.meta.url).href}?v=${V}" x="0" y="0" width="2172" height="724" preserveAspectRatio="none"/>
+      <g class="mt-ev">
+        <polyline class="mt-trail" points="${pl}"/>
+        <polyline class="mt-done" points="${pl}" data-len="${(prog * L).toFixed(2)}" style="stroke-dasharray:${(prog * L).toFixed(2)} ${(L * 2).toFixed(0)}"/>
+        ${camps}
+        <g class="mt-summit" transform="translate(${sx},${sy})"><path d="M0 0V-62" stroke="#2b2f3a" stroke-width="5" stroke-linecap="round"/><path class="mt-flag" d="M0 -62l46 15-46 17z"/></g>
+        <g class="mt-me" style="--x:${cx}px;--y:${cy}px"><circle class="mt-ring" r="30"/><circle r="15" class="mt-dot"/></g>
+      </g>
+      <g class="mt-k2r"><polyline class="mt-trail" points="${K2R}"/><circle class="mt-k2s" cx="1700" cy="395" r="9"/><g transform="translate(1832,256)"><path d="M0 0V-40" stroke="#2b2f3a" stroke-width="3" stroke-linecap="round"/><path class="mt-flag" d="M0 -40l28 9-28 11z"/></g></g>
+      ${o.next ? `<g class="mt-next" style="transform:${post ? 'translate(1841px,128px) scale(.7)' : 'translate(1841px,214px) scale(1)'}"><text x="0" y="0" text-anchor="middle" class="k">K2</text><text x="0" y="32" text-anchor="middle">${post ? 'Your next peak: ' : ''}${esc(H.goal)}</text></g>` : ''}
+    </g>
+    <rect class="mt-fog" x="-400" y="-300" width="3200" height="1400" fill="url(#fog${o.id})"/>
   </svg>`;
-  return h('div', { class: 'mt-wrap', html: svg });
+  const wrap = h('div', { class: 'mt-wrap', html: svg });
+  if (fly) setTimeout(() => {
+    const sv = wrap.querySelector('svg'); if (!sv || !sv.isConnected) return;
+    sv.classList.add('fly'); const w = sv.querySelector('.mt-world'), nx = sv.querySelector('.mt-next');
+    w.style.transform = fin; if (nx) { nx.style.transform = 'translate(1841px,128px) scale(.7)'; const t = nx.querySelectorAll('text')[1]; setTimeout(() => { t.textContent = 'Your next peak: ' + H.goal; }, 2400); }
+    setTimeout(() => sv.classList.add('post'), 200);
+  }, 1100);
+  return wrap;
 }
 
 /* ---------- shell ---------- */
 const NAV = [['home', 'Home', 'home'], ['climb', 'My climb', 'mountain'], ['accounts', 'Accounts', 'bank'], ['grow', 'Grow', 'chart']];
 export async function openHub(c) {
   init(c); H.auto = true; c.setAuto(true);
-  if (!document.getElementById('hb-css')) document.head.append(h('link', { id: 'hb-css', rel: 'stylesheet', href: new URL('./hub.css', import.meta.url).href + '?v=20261219a' }));
+  if (!document.getElementById('hb-css')) document.head.append(h('link', { id: 'hb-css', rel: 'stylesheet', href: new URL('./hub.css', import.meta.url).href + '?v=20261219b' }));
   await new Promise((r) => { const l = document.getElementById('hb-css'); if (l.sheet) r(); else { l.addEventListener('load', r); l.addEventListener('error', r); setTimeout(r, 1500); } });
   document.body.classList.add('modal-open');
   root = h('div', { class: 'hb hb-intro', id: 'hb' }); document.body.append(root);
@@ -343,12 +362,11 @@ function vHome(c) {
   const page = h('div', { class: 'hb-grid' });
   const main = h('div', { class: 'hb-c1' }), rail = h('div', { class: 'hb-c2' });
   /* climb hero */
-  const hero = h('section', { class: 'hb-card hb-hero' + (c.free ? ' free' : '') },
-    h('div', { class: 'hb-hero-t' }, h('div', null, h('small', null, c.free ? 'You made it' : 'Your climb'), h('h2', null, c.free ? 'Debt free. Take a bow.' : c.e === 0 ? 'Base camp. Your climb starts here.' : `Camp ${c.settledN + 1} of ${c.n} is next`)), h('button', { type: 'button', class: 'hb-link', onclick: () => go('climb') }, 'Details', ic('chevR', 16, 2.4))),
+  const hero = h('section', { class: 'hb-hero' + (c.free ? ' free' : '') },
     mountain(c, { id: 'h', next: true }),
-    h('div', { class: 'hb-hero-s' }, stat(`${c.settledN} of ${c.n}`, 'debts resolved'), stat(usd0(c.resolved), 'resolved so far'), stat(c.free ? usd0(c.saved) : c.monthsLeft + ' mo', c.free ? 'saved' : 'estimated to go')),
-  );
-  main.append(hero);
+    h('div', { class: 'hb-hero-in' },
+      h('div', { class: 'hb-hero-t' }, h('div', null, h('small', null, c.free ? 'You made it' : 'Your climb'), h('h2', null, c.free ? 'Debt free. Take a bow.' : c.e === 0 ? 'Base camp. Your climb starts here.' : `Camp ${c.settledN + 1} of ${c.n} is next`)), h('button', { type: 'button', class: 'hb-link', onclick: () => go('climb') }, 'Details', ic('chevR', 16, 2.4))),
+      h('div', { class: 'hb-hero-s' }, stat(`${c.settledN} of ${c.n}`, 'debts resolved'), stat(usd0(c.resolved), 'resolved so far'), stat(c.free ? usd0(c.saved) : c.monthsLeft + ' mo', c.free ? 'saved' : 'estimated to go'))));
   if (c.free) main.append(nextPeaks());
   /* resolution account */
   const res = h('section', { class: 'hb-card hb-res' },
@@ -365,7 +383,7 @@ function vHome(c) {
   rail.append(todoCard());
   rail.append(moneyCard(c));
   rail.append(h('button', { type: 'button', class: 'hb-card hb-liv', onclick: () => chatSheet() }, h('span', { class: 'hb-liv-a' }, ic('sparkle', 22, 1.8)), h('span', null, h('b', null, `Ask ${H.B.assistant}`), h('small', null, 'When is my first settlement? What happens if a creditor calls?')), ic('chevR', 18, 2.2)));
-  page.append(main, rail); return page;
+  page.append(main, rail); const pg = h('div', { class: 'hb-pg' }, hero, page); return pg;
 }
 const stat = (v, l) => h('div', { class: 'hb-st' }, h('b', null, v), h('span', null, l));
 function whyCard() {
@@ -400,7 +418,9 @@ function nextPeaks() {
 /* ---------- views: Climb ---------- */
 function vClimb(c) {
   const page = h('div', { class: 'hb-grid' }), a = h('div', { class: 'hb-c1' }), b = h('div', { class: 'hb-c2' });
-  a.append(h('section', { class: 'hb-card hb-hero' + (c.free ? ' free' : '') }, h('div', { class: 'hb-hero-t' }, h('div', null, h('small', null, 'My climb'), h('h2', null, c.free ? 'Summit reached' : `${c.settledN} of ${c.n} camps reached`))), mountain(c, { id: 'c', next: true }), h('div', { class: 'hb-prog' }, h('div', { class: 'hb-prog-t' }, h('span', null, usd0(c.resolved) + ' resolved'), h('span', null, usd0(H.total) + ' enrolled')), h('div', { class: 'hb-bar' }, h('i', { 'data-bar': Math.round((c.resolved / H.total) * 100) + '%' })))));
+  const hero = h('section', { class: 'hb-hero' + (c.free ? ' free' : '') }, mountain(c, { id: 'c', next: true }),
+    h('div', { class: 'hb-hero-in' }, h('div', { class: 'hb-hero-t' }, h('div', null, h('small', null, 'My climb'), h('h2', null, c.free ? 'Summit reached' : `${c.settledN} of ${c.n} camps reached`))),
+      h('div', { class: 'hb-prog' }, h('div', { class: 'hb-prog-t' }, h('span', null, usd0(c.resolved) + ' resolved'), h('span', null, usd0(H.total) + ' enrolled')), h('div', { class: 'hb-bar' }, h('i', { 'data-bar': Math.round((c.resolved / H.total) * 100) + '%' })))));
   /* debts as camps */
   const L = h('div', { class: 'hb-camps' });
   c.debts.forEach((d, i) => { const st = d.status; L.append(h('button', { type: 'button', class: 'hb-camp ' + st, onclick: () => debtSheet(d, i, c) }, h('span', { class: 'hb-camp-n' }, st === 'settled' ? ic('check', 16, 3) : i + 1), h('span', { class: 'hb-camp-b' }, h('b', null, d.name + ' ••' + d.last), h('small', null, st === 'settled' ? `Resolved, saved ${usd0(d.amt - d.paid - d.fee)}` : st === 'negotiating' ? 'In negotiation' : c.e === 0 ? 'Upcoming' : 'Building funds')), h('span', { class: 'hb-camp-a' }, usd0(d.amt)), ic('chevR', 16, 2.2))); });
@@ -416,7 +436,7 @@ function vClimb(c) {
   b.append(h('section', { class: 'hb-sec' }, h('div', { class: 'hb-sec-h' }, h('h3', null, 'Activity')), h('div', { class: 'hb-card hb-list tight' }, act.map(([k, v]) => h('div', { class: 'hb-act' }, h('span', null, k), h('b', null, usd(v)))), h('div', { class: 'hb-act soft' }, h('span', null, 'Next 30 days'), h('b', null, c.free ? '$0.00' : '+' + usd(H.monthly + H.extra))))));
   { const wc = whyCard(); if (wc) b.append(wc); }
   b.append(h('button', { type: 'button', class: 'hb-card hb-liv', onclick: () => chatSheet('When is my first settlement?') }, h('span', { class: 'hb-liv-a' }, ic('sparkle', 22)), h('span', null, h('b', null, 'When is my first settlement?'), h('small', null, `Ask ${H.B.assistant}`)), ic('chevR', 18, 2.2)));
-  page.append(a, b); return page;
+  page.append(a, b); return h('div', { class: 'hb-pg' }, hero, page);
 }
 function accelCard(c) {
   return h('button', { type: 'button', class: 'hb-card hb-accel', onclick: () => accelSheet(c) }, h('span', { class: 'hb-accel-i' }, ic('rocket', 26, 1.8)), h('span', { class: 'hb-accel-b' }, h('b', null, H.extra ? `You are adding ${usd0(H.extra)} a month` : 'Reach the summit sooner'), h('small', null, H.extra ? 'Nice. Tap to adjust.' : 'A little extra each month can take months off your climb.')), ic('chevR', 18, 2.2));
