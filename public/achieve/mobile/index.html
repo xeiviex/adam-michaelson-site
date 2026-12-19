@@ -42,15 +42,13 @@ nav button.primary{background:#007aff;color:white;font-weight:600}nav button.pri
 #faceBox small{font-size:13px;margin:0 0 16px;color:#595960}
 #faceBox button{display:block;width:calc(100% + 24px);margin:0 -12px;border-top:1px solid #3c3c4329;color:#007aff;padding:12px;font-size:17px}
 #faceBox button:disabled{color:#97979d}
-#faceGlyph,#faceSweep,#faceDone{transform-origin:36px 36px}
+#faceGlyph,#faceDone{transform-origin:36px 36px}
 #faceGlyph{animation:look 1.35s ease-in-out both}
-#faceSweep{stroke-dasharray:36 160;animation:orbit .88s linear infinite}
 #faceDone{opacity:0;color:#28a745}
-#faceGate.valid #faceGlyph,#faceGate.valid #faceSweep{display:none}
+#faceGate.valid #faceGlyph{display:none}
 .valid #faceDone{opacity:1;animation:faceIn .28s ease-out}
 .valid #faceDone path{stroke-dasharray:45;animation:traced .32s ease-out both}
 @keyframes look{0%,100%{transform:scale(.96)}45%{transform:scale(1.05)}}
-@keyframes orbit{to{transform:rotate(360deg)}}
 @keyframes traced{from{stroke-dashoffset:45}to{stroke-dashoffset:0}}
 @keyframes veil{from{opacity:0}}
 @keyframes faceIn{from{transform:scale(.84);opacity:0}}
@@ -86,15 +84,26 @@ nav a.bankLink:after{content:'↗';margin-left:auto;color:#007aff}
 .pdfCard span{padding:14px 5px 6px;background:linear-gradient(225deg,#f2f2f7 7px,#ff8585 7px 13px,#dd363e 13px);color:white;font-size:12px;font-weight:700;border-radius:4px}
 .pdfCard small{margin:3px 0 0;text-align:left;color:#696971}
 .pdfCard em{margin-left:auto;font-style:normal;color:#007aff;font-size:20px}
+#reader{position:absolute;z-index:4;inset:56px 0 0;background:#dadbe0;display:flex;flex-direction:column;animation:webEnter .32s ease-out}
+#reader[hidden]{display:none}
+main.reading header>*:not(#bar),main.reading footer,main.reading section{visibility:hidden}
+#readerTop{display:flex;align-items:center;gap:9px;background:#f8f8fa;padding:10px 14px;box-shadow:0 1px 0 #0001;z-index:1}
+#readerTop b{font-size:14px;flex:1;text-align:center;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#readerTop button,#readerTop a{color:#007aff;font-weight:550;padding:6px 0}
+#readerTop a{display:flex}
+#sheets{flex:1;overflow:auto;overscroll-behavior:contain;padding:12px 9px 20px;scrollbar-width:thin}
+#sheets svg{width:100%;display:block;letter-spacing:normal;box-shadow:0 2px 6px #0002}
+#sheets svg+svg{margin-top:14px}
+@media(max-width:600px),(pointer:coarse){#reader{top:env(safe-area-inset-top)}}
+@media(max-width:720px),(pointer:coarse){#sheets{padding-bottom:calc(64px + env(safe-area-inset-bottom))}}
 </style>
 <main><header><div id=bar>9:41<svg width=76 height=18 viewBox="0 0 76 18"><path d="M1 15V10H4V15M6 15V8H9V15M11 15V5H14V15M16 15V3H19V15M23 6Q32 -2 41 6L39 8Q32 2 25 8M26 9Q32 4 38 9L36 11Q32 8 28 11M29 12Q32 10 35 12L32 16"/><rect x=46 y=3 width=25 height=12 rx=4 fill=none stroke="#888"/><rect x=48 y=5 width=21 height=8 rx=2 /><path d="M73 7q4 2 0 5"/></svg></div>
 <button class="glass side" id=back aria-label="Previous message"></button><button id=person><img src="/dex/liv.webp" alt=""><strong class=glass>Liv <span>›</span></strong></button><button class="glass side" id=video aria-label="Talk to someone"></button></header>
 <section><div role=log aria-live=polite></div><nav aria-label="Reply options"></nav></section>
 <footer><div class=row><button class=glass id=plus aria-label="More options">+</button><form autocomplete=off><textarea rows=1 placeholder=iMessage aria-label=Message data-dashlane-ignore=true maxlength=240></textarea><button id=send aria-label=Send></button></form></div></footer>
-<div id="plaidPage" hidden><div id="plaidBar"><button id="plBack">‹ Messages</button><b>Plaid Link</b><button id="plExit">Close</button></div><div id="plaidBody" tabindex="-1"></div></div><aside hidden></aside><div id=notice hidden></div><div id="faceGate" role="dialog" aria-modal="true" aria-labelledby="faceStatus" aria-describedby="facePurpose" hidden>
+<div id="reader" hidden role="region" aria-labelledby="pdfTitle"><div id="readerTop"><button id="pdfClose">Done</button><b id="pdfTitle"></b><a id="savePdf" aria-label="Download PDF"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></a></div><div id="sheets"></div></div><div id="plaidPage" hidden><div id="plaidBar"><button id="plBack">‹ Messages</button><b>Plaid Link</b><button id="plExit">Close</button></div><div id="plaidBody" tabindex="-1"></div></div><aside hidden></aside><div id=notice hidden></div><div id="faceGate" role="dialog" aria-modal="true" aria-labelledby="faceStatus" aria-describedby="facePurpose" hidden>
 <div id="faceBox"><svg viewBox="0 0 72 72" aria-hidden="true">
 <g id="faceGlyph"><path d="M15 26v-5q0-6 6-6h5m20 0h5q6 0 6 6v5m0 20v5q0 6-6 6h-5m-20 0h-5q-6 0-6-6v-5M26 29v5m20-5v5M36 29v9q0 2-3 2M27 45q9 8 18 0"/></g>
-<circle id="faceSweep" cx="36" cy="36" r="32" stroke-width="2" opacity=".6"/>
 <g id="faceDone"><circle cx="36" cy="36" r="29"/><path d="M21 36l10 10 20-21" stroke-width="4"/></g></svg>
 <b id="faceStatus" role="status"></b><small id="facePurpose"></small><button id="faceCancel" type="button">Cancel</button></div></div></main><div id=tools class=dev><button id=play aria-label="Toggle auto-play"></button><button id=menu aria-label="Prototype controls"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5"><path d="M1 5h14M1 11h14"/><circle cx="5" cy="5" r="2" fill="white"/><circle cx="11" cy="11" r="2" fill="white"/></svg>Prototype</button></div>
 <script type=module>
@@ -458,42 +467,114 @@ function paperwork(k,s){
  if(k==='settle')return ['Settlement offer','Wells Fargo',[['Current balance','$3,000'],['Settlement amount','$1,800'],['Difference','$1,200']],'Review this offer before authorizing a payment. The proposed settlement applies only to the account listed above.']
  if(k==='doc'&&s.doc==='Statement')return ['Account statement','Balances and recent activity',[...Object.entries(s.balances).map(([a,v])=>[a,m(v)]),...s.entries.slice(0,6).map((v,i)=>['Activity '+(i+1),v])],'Balances reflect the activity shown in your account. If you have a question about a transaction, send Liv a message.']
 }
-function pdfData(info,name,brand){
+function pdfData(info,name,brand,drawings=[]){
  const [title,sub,rows,note]=info
  const safe=t=>String(t).normalize('NFKD').replace(/[−–—]/g,'-').replace(/•/g,'*').replace(/[^\x20-\x7E]/g,'').replace(/[\\()]/g,'\\$&')
- const pages=[]
- for(let n=0;n<rows.length;n+=12){
- let out='1 1 1 rg 0 0 612 792 re f\n0.10 0.12 0.34 rg 0 680 612 112 re f\n'
- const put=(x,y,size,str,bold=false,color='0.1 0.13 0.21')=>out+=color+' rg BT /'+(bold?'B':'F')+' '+size+' Tf '+x+' '+y+' Td ('+safe(str)+') Tj ET\n'
- put(42,751,13,brand,true,'1 1 1');put(42,705,26,title,true,'1 1 1')
- put(42,642,17,sub,true);put(42,614,12,name.slice(0,42));put(462,614,11,new Date().toLocaleDateString('en-US'))
- rows.slice(n,n+12).forEach(([a,b],i)=>{let y=574-i*29;out+='0.88 0.9 0.94 rg 42 '+(y-10)+' 528 1 re f\n';put(42,y,11,String(a).slice(0,28));put(247,y,11,String(b).slice(0,49),true)})
- put(42,193,11,'Important information',true)
- note.match(/.{1,82}(\s|$)/g)?.forEach((line,i)=>put(42,170-i*16,11,line))
- put(42,44,10,brand,true);put(500,44,10,'Page '+(pages.length+1))
- pages.push(out)
+ const pages=[],pageHeight=898
+ // Both the downloadable PDF and the in-phone pages use these drawing operations.
+ for(let n=0;n<rows.length;n+=9){
+  let out='',ops=[]
+  function rect(x,y,w,h,c){
+   ops.push([x,y,w,h,c])
+   out+=c+' rg '+x+' '+(pageHeight-y-h)+' '+w+' '+h+' re f\n'
+  }
+  function put(x,y,size,str,bold=false,color='0.1 0.13 0.21'){
+   ops.push([x,y,size,str,bold,color])
+   out+=color+' rg BT /'+(bold?'B':'F')+' '+size+' Tf '+x+' '+(pageHeight-y)+' Td ('+safe(str)+') Tj ET\n'
+  }
+  rect(0,0,360,pageHeight,'1 1 1')
+  rect(0,0,360,106,'0.10 0.12 0.34')
+  put(22,36,13,brand,true,'1 1 1')
+  put(22,79,24,title,true,'1 1 1')
+  put(22,143,17,sub,true)
+  put(22,169,12,name.slice(0,27));put(256,169,12,new Date().toLocaleDateString('en-US'))
+  const rowGap=Math.min(81,Math.floor(441/Math.min(9,rows.length-n)))
+  rows.slice(n,n+9).forEach(([a,b],i)=>{
+   const y=203+i*rowGap
+   put(22,y,11,String(a).slice(0,40),false,'0.32 0.36 0.43')
+   put(22,y+21,14,String(b).slice(0,39),true)
+   rect(22,y+Math.round(rowGap*.65),316,1,'0.88 0.90 0.94')
+  })
+  const y=215+Math.min(9,rows.length-n)*rowGap
+  rect(16,y,328,175,'0.95 0.96 0.99')
+  put(30,y+27,14,'Important information',true)
+  note.match(/.{1,43}(\s|$)/g)?.forEach((line,i)=>put(30,y+53+i*18,13,line))
+  rect(22,850,316,1,'0.85 0.87 0.91')
+  put(22,876,11,brand,true);put(269,876,11,'Page '+(pages.length+1)+' of '+Math.ceil(rows.length/9))
+  pages.push(out);drawings.push(ops)
  }
  const objects=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Count '+pages.length+' /Kids ['+pages.map((_,i)=>(5+i*2)+' 0 R').join(' ')+'] >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>']
- pages.forEach((out,i)=>objects.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F 3 0 R /B 4 0 R >> >> /Contents '+(6+i*2)+' 0 R >>','<< /Length '+out.length+' >>\nstream\n'+out+'endstream'))
+ pages.forEach((out,i)=>objects.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 360 898] /Resources << /Font << /F 3 0 R /B 4 0 R >> >> /Contents '+(6+i*2)+' 0 R >>','<< /Length '+out.length+' >>\nstream\n'+out+'endstream'))
  let data='%PDF-1.4\n',offsets=[]
  objects.forEach((o,i)=>{offsets.push(data.length);data+=(i+1)+' 0 obj\n'+o+'\nendobj\n'})
  const start=data.length
  data+='xref\n0 '+(objects.length+1)+'\n0000000000 65535 f \n'+offsets.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+(objects.length+1)+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF\n'
  return new Blob([data],{type:'application/pdf'})
 }
+const reader=$('#reader'),sheets=$('#sheets')
+let reading=null,frameId=0
+function renderSheet(ops){
+ const ns='http://www.w3.org/2000/svg'
+ const svg=document.createElementNS(ns,'svg')
+ svg.setAttribute('viewBox','0 0 360 898')
+ for(const op of ops){
+  const [x,y,a,b,c,d]=op
+  const el=document.createElementNS(ns,d?'text':'rect')
+  const attrs=d?{'font-size':a,'font-weight':c?700:400,'font-family':'Helvetica, Arial, sans-serif'}:{width:a,height:b}
+  if(d)el.textContent=b
+  const fill='rgb('+(d||c).split(' ').map(v=>Math.round(v*255)).join(',')+')'
+  for(const [key,value] of Object.entries({x,y,fill,...attrs}))el.setAttribute(key,value)
+  svg.append(el)
+ }
+ return svg
+}
+function readPdf(card){
+ clearTimeout(timer);field.blur();reading=card
+ $('#pdfTitle').textContent=card.fileName
+ $('#savePdf').href=card.href;$('#savePdf').download=card.fileName
+ sheets.replaceChildren(...card.sheets.map(renderSheet))
+ $('main').classList.add('reading');reader.hidden=false;sheets.scrollTop=0
+ $('#pdfClose').focus({preventScroll:true})
+ sync()
+}
+function dismissPdf(reset=false){
+ clearTimeout(timer);cancelAnimationFrame(frameId)
+ const card=reading;reading=null;reader.hidden=true;$('main').classList.remove('reading')
+ sheets.replaceChildren()
+ if(reset)return
+ if(card){card.reviewed=true;card.focus({preventScroll:true})}
+ if(auto)scrollEnd()
+ sync()
+}
+$('#pdfClose').onclick=()=>dismissPdf()
+function reviewScroll(){
+ let last=0,position=sheets.scrollTop
+ const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches
+ function tick(time){
+  if(!reading||!auto||document.hidden||!panel.hidden)return
+  const end=sheets.scrollHeight-sheets.clientHeight
+  if(reduced)sheets.scrollTop=end
+  else if(last){position+=Math.min(64,time-last)*.076*speed;sheets.scrollTop=position}
+  last=time
+  if(sheets.scrollTop>=end-1)timer=setTimeout(()=>dismissPdf(),1450/speed)
+  else frameId=requestAnimationFrame(tick)
+ }
+ timer=setTimeout(()=>{frameId=requestAnimationFrame(tick)},1450/speed)
+}
 function attach(k,s){
  const info=paperwork(k,s);if(!info)return
  const brand=fdr?'Freedom Debt Relief':'Achieve',name=s.full||'Jordan Rivera'
- const blob=pdfData(info,name,brand),url=URL.createObjectURL(blob)
+ const drawings=[],blob=pdfData(info,name,brand,drawings),url=URL.createObjectURL(blob)
  const card=document.createElement('a')
- card.href=url;card.target='_blank';card.rel='noopener';card.className='pdfCard'
+ card.href=url;card.sheets=drawings;card.fileName=info[0]+'.pdf';card.className='pdfCard'
  card.innerHTML='<span>PDF</span><div><b></b><small></small></div><em>↗</em>'
  card.querySelector('b').textContent=info[0]+'.pdf'
  card.querySelector('small').textContent=brand+' · '+Math.ceil(blob.size/1024)+' KB'
- card.onclick=()=>pause()
+ card.onclick=e=>{e.preventDefault();pause();readPdf(card)}
  log.append(card)
 }
 function init(k='start',product){
+ if(reading)dismissPdf(true)
  if(linking)closeBank(false)
  log.querySelectorAll('.pdfCard').forEach(el=>URL.revokeObjectURL(el.href))
  document.documentElement.style.setProperty('--ind',fdr?'#25408f':'#3300ff');clearTimeout(replyTimer);busy=false;history=[];panel.hidden=true;field.value=''
@@ -546,7 +627,7 @@ function renderOptions(k,node){
    let label=v
    if(k==='program'&&num(v))label=money(program(state.total,num(v)).monthly)+'/mo · '+v
    if(k==='state')label=v+({Utah:' (UT)',Arizona:' (AZ)',California:' (CA)'}[v]||'')
-   const el=add(v,v.startsWith('Sign ')?(v==='Sign agreement'?'Sign with Face ID':v==='Sign and apply'?'Apply with Face ID':'Open with Face ID'):label)
+   const el=add(v,v==='Approve settlement'?'Approve with Face ID':v.startsWith('Sign ')?(v==='Sign agreement'?'Sign with Face ID':v==='Sign and apply'?'Apply with Face ID':'Open with Face ID'):label)
    if(/^(Sign |Confirm|Approve settlement|Yes, you can contact me|Yes, that’s right|Yes, verify me|See my plan)/.test(v))el.className='primary'
  }
 }
@@ -557,14 +638,14 @@ function signWithFace(action,callback){
  signing=true;busy=true;field.blur();sync();lock(true)
  gate.className='';gate.hidden=false;cancel.disabled=false
  status.textContent='Face ID'
- $('#facePurpose').textContent=callback?plBank:action==='Sign agreement'?'Enrollment agreement':action==='Sign and apply'?'Loan application':'Account agreement'
+ $('#facePurpose').textContent=callback?plBank:action==='Approve settlement'?'Settlement approval':action==='Sign agreement'?'Enrollment agreement':action==='Sign and apply'?'Loan application':'Account agreement'
  cancel.focus({preventScroll:true})
  function finish(approved){
   if(!signing)return
   clearTimeout(faceTimer);signing=false;busy=false;gate.hidden=true;lock(false)
   if(callback){callback(approved);return}
   if(approved)respond(action,undefined,true)
-  else{auto=false;show(current,'',true);notice('Signature canceled')}
+  else{auto=false;show(current,'',true);notice(action==='Approve settlement'?'Approval canceled':'Signature canceled')}
  }
  cancel.onclick=()=>finish(false)
  faceTimer=setTimeout(()=>{
@@ -584,6 +665,7 @@ function respond(input,selected,signed=false){
  if(typed(k)&&!v&&!/^(cancel|stop|start over|restart|talk to someone|main menu)$/i.test(raw)&&!raw.includes('?')&&!/\b(?:get|apply for|open|switch to) (?:an? )?(?:personal |auto |checking |savings )?(?:loan|account)\b/i.test(raw))v=raw
  const match=productMatch.findIndex(r=>r.test(raw))
  const retry=t=>{prefix=t+'\n\n';next=k}
+ if(!v&&k==='settle'&&/^approve( with face id)?$/i.test(raw))v=a.options[0]
  if(!v&&['sign','review'].includes(k)&&/^(sign|apply|open) with face id$/i.test(raw))v=a.options[0]
  if(!v&&/^(yes|ok|sure|continue|next|yep|agree|go ahead|sounds good)[.!]?$/i.test(raw))v=a.options[0]
  if(!v&&/^(no|stop|cancel|no thanks)$/i.test(raw))v='Cancel'
@@ -627,7 +709,7 @@ function respond(input,selected,signed=false){
  if(!next&&k==='category'&&v!=='Skip'&&!/\d/.test(v))retry('Enter a monthly amount or skip this category.')
  if(!next&&k==='remove'&&s.cards.length===1){next='debts';prefix='Keep at least one debt or add a replacement.\n\n'}
  if(!next&&k==='cash'&&((s.from&&num(v)>s.balances[s.from])||(s.operation==='Make a payment'&&num(v)>s.balances[s.active])||(s.operation==='Draw funds'&&num(v)>s.limit-s.balances[s.active])))retry('That exceeds your available balance. Try a smaller amount.')
- if(!next&&!signed&&['sign','review'].includes(k)&&v===a.options[0]){
+ if(!next&&!signed&&['sign','review','settle'].includes(k)&&v===a.options[0]){
    history.pop();renderOptions(k,a);signWithFace(v);return
  }
  if(signed&&k==='review')s.savedDoc=paperwork(k,s)
@@ -636,7 +718,7 @@ function respond(input,selected,signed=false){
  if(k==='program'&&program(s.total,s.term).monthly>s.income-s.expenses){next='budget';prefix='That deposit would exceed your budget. Let’s revisit it.\n\n'}
  }
  if(prefix&&next===k)pause()
- busy=true;bubble(signed?(k==='sign'?'Agreement signed':v==='Sign and apply'?'Application signed':'Account agreement signed'):selected?'Include '+selected.map(c=>c[0]).join(', ')+' · '+money(s.total):raw,true);sync()
+ busy=true;bubble(signed?(k==='settle'?'Settlement approved':k==='sign'?'Agreement signed':v==='Sign and apply'?'Application signed':'Account agreement signed'):selected?'Include '+selected.map(c=>c[0]).join(', ')+' · '+money(s.total):raw,true);sync()
  const dots=bubble('');dots.id='typing';dots.style.display='flex';dots.innerHTML='<i></i><i></i><i></i>'
  replyTimer=setTimeout(()=>{dots.remove();show(next,prefix)},800/speed)
 }
@@ -664,11 +746,17 @@ function sendIcon(){fitMessage();let ready=!!field.value.trim();$('#send').class
 function notice(t){clearTimeout(toastTimer);let el=$('#notice');el.textContent=t;el.hidden=false;toastTimer=setTimeout(()=>el.hidden=true,1600)}
 let resumeTask=false,playingTap=false
 function sync(){
- clearTimeout(timer);field.readOnly=auto||busy;sendIcon()
+ clearTimeout(timer);cancelAnimationFrame(frameId);field.readOnly=auto||busy;sendIcon()
  $('#play').setAttribute?.('aria-label',auto?'Pause auto-play':'Resume auto-play');$('#play').innerHTML=svg(auto?'M8 5v14M16 5v14':'M6 4l13 8-13 8Z')
  if(linking&&plDone&&!document.hidden&&panel.hidden){timer=setTimeout(()=>closeBank(true),1350);return}
  if(opening||!auto||busy||document.hidden||!panel.hidden)return
+ if(reading){reviewScroll();return}
  if(linking){bankPlay();return}
+ const attachment=log.lastChild
+ if(attachment?.className==='pdfCard'&&!attachment.reviewed){
+  attachment.scrollIntoView({block:'nearest',behavior:'smooth'})
+  timer=setTimeout(()=>readPdf(attachment),1750/speed);return
+ }
  let a=scene(current,state),answer=a.options[0],i=0
  if(current==='manage'&&!state.touring&&!resumeTask){pause();return}
  resumeTask=false
@@ -690,7 +778,7 @@ function sync(){
 function pause(){if(!auto)return;body.querySelector('.preview')?.classList.remove('preview');auto=false;resumeTask=false;field.value='';choices.querySelector('.preview')?.classList.remove('preview');sync();notice('Auto-paused')}
 function toggle(){panel.hidden=true;if(auto)return pause();auto=true;field.blur();field.value='';
  resumeTask=current==='manage'&&!state.touring
- if(linking||busy||current==='debts')sync();else show(current,'',true);notice('Resuming auto-play')}
+ if(reading||linking||busy||current==='debts')sync();else show(current,'',true);notice('Resuming auto-play')}
 function undo(){pause();panel.hidden=true;let last=history.pop();if(!last)return;clearTimeout(replyTimer);state=last.s;while(log.children.length>last.count){if(log.lastChild.className==='pdfCard')URL.revokeObjectURL(log.lastChild.href);log.lastChild.remove()};show(last.k,'',true)}
 function controls(dev){
  if(!panel.hidden){panel.hidden=true;sync();return}
@@ -719,12 +807,13 @@ window.addEventListener('resize',fitMessage)
 field.oninput=sendIcon;$('form').onsubmit=e=>{e.preventDefault();if(!auto&&field.value.trim())respond(field.value);else if(!auto)controls(false)}
 document.addEventListener('pointerdown',e=>{if(!signing&&!opening&&!e.target.closest('#tools,aside')){if(!e.target.closest('#plus,#person'))panel.hidden=true;pause()}})
 document.addEventListener('wheel',e=>{if(!signing&&!opening&&!e.target.closest('aside'))pause()},{passive:true})
-document.addEventListener('keydown',e=>{if(signing){if(e.key==='Escape')$('#faceCancel').click();return}if(opening)return;if(linking&&e.key==='Escape'){closeBank(plDone);return}if(e.key==='Escape'){panel.hidden=true;sync()}else if(!e.target.closest('#tools,aside'))pause()})
-document.addEventListener('visibilitychange',()=>{if(signing){if(document.hidden)$('#faceCancel').onclick();return}clearTimeout(timer);if(linking&&plDone&&!document.hidden){sync();return}if(!opening&&auto&&!document.hidden){notice('Resuming auto-play');sync()}})
+document.addEventListener('keydown',e=>{if(signing){if(e.key==='Escape')$('#faceCancel').click();return}if(opening)return;if(reading&&e.key==='Escape'){pause();dismissPdf();return}if(linking&&e.key==='Escape'){closeBank(plDone);return}if(e.key==='Escape'){panel.hidden=true;sync()}else if(!e.target.closest('#tools,aside'))pause()})
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAnimationFrame(frameId);if(signing){if(document.hidden)$('#faceCancel').onclick();return}clearTimeout(timer);if(linking&&plDone&&!document.hidden){sync();return}if(!opening&&auto&&!document.hidden){notice('Resuming auto-play');sync()}})
 window.visualViewport?.addEventListener('resize',()=>{if(matchMedia('(max-width:600px)').matches){$('main').style.height=visualViewport.height+'px';fitMessage();scrollEnd()}})
 let product=q.get('product'),stage=q.get('stage'),path=q.get('path')
 init(!fdr&&names.includes(product)?'setup':Object.hasOwn(stages,stage)?stage:['debt',...fdr?[]:['invest','borrow']].includes(path)?path:'start',names.includes(product)?product:null)
 if(opening)introduce().finally(()=>{opening=false;sync()})
 </script></html>
+
 
 
