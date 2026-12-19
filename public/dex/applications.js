@@ -51,7 +51,7 @@ export function apply(k, goal, { H, data, product, sheet, field, row, usd, acctN
       if (!complete && s.el.contains(form)) next();
     }},
       h('div',{class:'ap-progress'},stages.map((label,i)=>h('i',{class:i<=index?'filled':''}))),
-      h('div',{class:'ap-meta'},'Step '+(index+1)+' of '+stages.length+' · '+stages[index]+' · Simulation'),
+      h('div',{class:'ap-meta'},'Step '+(index+1)+' of '+stages.length+' · '+stages[index]+''),
       h('h4',null,heading),nodes.filter(Boolean),error,h('button',{type:'submit',class:'btn'},action));
     form.addEventListener('invalid',e=>{
       const panel=e.target.closest('details');
@@ -84,10 +84,10 @@ export function apply(k, goal, { H, data, product, sheet, field, row, usd, acctN
       home && choose('use','Property use',['Primary residence','Second home','Investment property']),
       money('amount',home?'Purchase price ($)':car?'Out-the-door price ($)':'Amount requested ($)',1000,home?3000000:car?200000:100000),
       !personal && money('down','Down payment ($)'),
-      home && note('This sample purchase assumes at least 20% down and no mortgage insurance.'),
+      home && note('This purchase assumes at least 20% down and no mortgage insurance.'),
       choose('term','Preferred term',terms[k].map(m=>[m,home?m/12+' years':m+' months']))
     ] : [
-      note(checking?'No monthly fee or minimum. Debit purchases that exceed your balance are declined.':investing?'Individual cash account. No margin or options. Investments can lose value and are not FDIC insured.':'4.00% sample variable APY. No minimum balance or monthly fee.'),
+      note(checking?'No monthly fee or minimum. Debit purchases that exceed your balance are declined.':investing?'Individual cash account. No margin or options. Investments can lose value and are not FDIC insured.':'4.00% variable APY. No minimum balance or monthly fee.'),
       ira && choose('ira','Retirement account',['Traditional IRA','Roth IRA']),
       ira && note('Traditional contributions may be deductible. Roth contributions use after-tax money and eligibility depends on income.'),
       checking && choose('card','Debit card',['Mail to my confirmed address','No debit card']),
@@ -99,7 +99,7 @@ export function apply(k, goal, { H, data, product, sheet, field, row, usd, acctN
       investing && note('Opening funds stay in cash until you choose investments. No securities are purchased here.')
     ];
     page(0,loan?'What do you need?':'Make it yours',[
-      note('Use sample information only. Nothing leaves this demo.'),...config
+      note('Review your selections before continuing.'),...config
     ],'Review my details',()=>{
       if (loan && amount()<1000) return fail('Leave at least $1,000 to finance.');
       if (home && Number(d.down)<Number(d.amount)*.2) return fail('Use a down payment of at least 20% in this example.');
@@ -108,8 +108,8 @@ export function apply(k, goal, { H, data, product, sheet, field, row, usd, acctN
   }
   function identity() {
     page(1,'Confirm what we have',[
-      note('From enrollment · Use sample details only. Changes here do not edit your profile.'),
-      summary([['Date of birth',data.dob?'On file · '+String(data.dob).slice(-4):'Sample verified'],['Tax ID','On file · simulated verification']]),
+      note('From enrollment · Changes here do not edit your profile.'),
+      summary([['Date of birth',data.dob?'On file · '+String(data.dob).slice(-4):'Verified'],['Tax ID','On file']]),
       h('details',{class:'ap-details'},
         h('summary',null,h('b',null,d.name),h('span',null,'Edit details')),
         input('name','Legal name','text',{pattern:'.*\\S.*'}),input('address','Residential address'),input('email','Email','email'),
@@ -128,8 +128,8 @@ export function apply(k, goal, { H, data, product, sheet, field, row, usd, acctN
       investing && input('trust','Trusted contact and phone (optional)','text',{required:false}),
       investing && note('A trusted contact can help us reach you and cannot trade or move money.'),
       investing && consent('I am not a securities professional or a control person of a public company in this example.'),
-      !loan && consent('I confirm U.S. tax residency, the taxpayer ID on file and no backup withholding for this sample account.'),
-      consent(loan?'I confirm my details and authorize a simulated soft credit check for estimates. No real inquiry will occur.':'I confirm my details and authorize the simulated identity check.')
+      !loan && consent('I confirm U.S. tax residency, the taxpayer ID on file and no backup withholding for this account.'),
+      consent(loan?'I confirm my details and authorize a soft credit check for estimates. This won’t affect your credit score.':'I confirm my details and authorize the identity check.')
     ],loan?'Compare payments':'Choose funding',()=>{
       if (!value('name')||!value('address')||((loan||investing)&&!value('employment'))||(home&&!value('property'))) return fail('Complete the required details.');
       if(loan) compare(); else funding();
@@ -154,9 +154,9 @@ export function apply(k, goal, { H, data, product, sheet, field, row, usd, acctN
         h('strong',null,usd(q.payment),h('small',null,'per month')));
     });
     page(2,'Choose a payment',[
-      note(usd(amount())+' financed · '+rates[k].toFixed(2)+'% sample fixed APR · no lender fees. Estimates only.'),
+      note(usd(amount())+' financed · '+rates[k].toFixed(2)+'% fixed APR · no lender fees. Estimates only.'),
       ...cards,home && note('Principal and interest only. Taxes and insurance add '+usd(+d.taxes + +d.insurance)+' monthly.'),
-      impact, note('A soft check is simulated. You have not submitted an application yet.')
+      impact, note('You have not submitted an application yet.')
     ],'Continue with this term',()=>{quote=schedule(+d.term);application();},identity);
   }
   function costs() {
@@ -168,14 +168,14 @@ export function apply(k, goal, { H, data, product, sheet, field, row, usd, acctN
   function application() {
     page(3,home?'Review your loan estimate':'Review your application',[
       summary([['Applicant',d.name],[home?'Property':car?'Vehicle type':'Purpose',home?d.property:car?d.condition:d.purpose],...costs()]),
-      home && note('Sample purchase only. Cash to close includes your down payment and 2% estimated third-party costs. The home secures the loan. Actual costs and disclosures vary.'),
+      home && note('Cash to close includes your down payment and 2% estimated third-party costs. The home secures the loan. Actual costs and disclosures vary.'),
       personal && source('Deposit proceeds into'),
       car && input('vehicle','Year, make and model'),car && input('seller','Selling dealer'),
-      car && consent('Attach the sample purchase order, vehicle ID and proof of insurance.'),
-      note('Demo verification uses sample identity, income and bank records. No documents or credentials needed.'),
+      car && consent('Attach the purchase order, vehicle ID and proof of insurance.'),
+      note('Review your identity, income and bank details.'),
       consent('I confirm the information and agree to electronic delivery.'),
-      consent('I authorize a simulated hard credit inquiry and submit this application. A real inquiry could affect my credit.'),
-      home && consent('I intend to proceed with this sample mortgage.')
+      consent('I authorize a hard credit inquiry and submit this application. This may affect my credit.'),
+      home && consent('I intend to proceed with this mortgage.')
     ],'Submit application',()=>{
       if(car&&(!value('vehicle')||!value('seller'))) return fail('Enter a vehicle and dealer.');
       H.grossIncome=d.gross;
@@ -186,13 +186,13 @@ export function apply(k, goal, { H, data, product, sheet, field, row, usd, acctN
   }
   function sign() {
     page(4,home?'Review closing disclosure':'Review the loan agreement',[
-      note('Simulated approval · No real credit decision. Identity and income checks completed in the demo.'),
-      home && note('Time jump • The demo assumes appraisal, title, insurance and underwriting are complete and the three-business-day disclosure period has passed. Real closing requires separate documents and may require notarization.'),
-      car && note('Sample vehicle and insurance verified. The vehicle secures this loan. Funds go directly to the dealer.'),
+      note('Review your final terms.'),
+      home && note('Closing requires separate documents and may require notarization.'),
+      car && note('Vehicle and insurance verified. The vehicle secures this loan. Funds go directly to the dealer.'),
       summary(details),
-      note('Sample fixed monthly payments begin one month after funding. No origination fee or prepayment penalty. Late payments may affect credit.'+(home||car?' Missed payments may result in loss of the collateral.':'')),
-      consent('I accept these sample terms and electronically sign as '+d.name+'.')
-    ],home?'Simulate closing':'Sign and fund demo loan',finish);
+      note('Fixed monthly payments begin one month after funding. No origination fee or prepayment penalty. Late payments may affect credit.'+(home||car?' Missed payments may result in loss of the collateral.':'')),
+      consent('I accept these terms and electronically sign as '+d.name+'.')
+    ],home?'Complete closing':'Sign and fund loan',finish);
   }
   function funding() {
     page(2,'Choose your opening deposit',[
@@ -214,22 +214,22 @@ export function apply(k, goal, { H, data, product, sheet, field, row, usd, acctN
     details=[['Owner',d.name],['Account',ira?d.ira:title],['Address',d.address],['Email',d.email],
       ...(investing?[['Objective',d.objective],['Risk tolerance',d.risk],['Horizon',d.horizon],['Trusted contact',d.trust||'None']]:[['Nickname',d.nickname||title]]),
       ...(ira?[['Contribution year','2026'],['Beneficiary',d.beneficiary||'Not designated']]:[]),
-      ...(checking?[['Debit card',d.card]]:[]),...(k==='savings'?[['Variable APY','4.00% sample']]:[]),
+      ...(checking?[['Debit card',d.card]]:[]),...(k==='savings'?[['Variable APY','4.00%']]:[]),
       ['Opening deposit',usd(+d.amount)],...(+d.amount?[['From',acctName(bank())],['Balance after transfer',usd(cash(bank().bal-d.amount))]]:[])];
     page(3,'Review and open',[
       summary(details),
-      note(investing?'Individual cash brokerage · No monthly account fee. Fund expenses may apply. Cash and investments in this demo carry no bank insurance or return guarantee.':'Individual account · $0 monthly fee, no minimum balance. No overdraft coverage. Transfers use the selected linked account.'),
-      ira && note('The sample custodial agreement covers retirement savings. Withdrawals may incur taxes and penalties.'),
-      consent('I agree to the sample '+(ira?'IRA custodial and brokerage':investing?'cash brokerage':'deposit account')+' agreement, fees, privacy terms and electronic statements.'),
-      +d.amount>0 && consent('I authorize the simulated transfer of '+usd(+d.amount)+' from '+acctName(bank())+'.'),
-      consent('I electronically sign as '+d.name+' for this demo.')
+      note(investing?'Individual cash brokerage · No monthly account fee. Fund expenses may apply. Cash and investments carry no bank insurance or return guarantee.':'Individual account · $0 monthly fee, no minimum balance. No overdraft coverage. Transfers use the selected linked account.'),
+      ira && note('The custodial agreement covers retirement savings. Withdrawals may incur taxes and penalties.'),
+      consent('I agree to the '+(ira?'IRA custodial and brokerage':investing?'cash brokerage':'deposit account')+' agreement, fees, privacy terms and electronic statements.'),
+      +d.amount>0 && consent('I authorize the transfer of '+usd(+d.amount)+' from '+acctName(bank())+'.'),
+      consent('I electronically sign as '+d.name+'.')
     ],'Open account',finish,funding);
   }
   function finish() {
     const src = bank(), v = +d.amount;
     if (!loan && v>src.bal) return fail('The source balance changed. Go back and update the deposit.');
     complete=true;
-    const ref='DEMO-'+String(10000+H.seq++);
+    const ref='REF-'+String(10000+H.seq++);
     const post=(acct,amt,desc,transfer=true)=>{
       acct.bal=cash(acct.bal+amt);
       H.tx.push({id:H.seq++,acct:acct.id,date:new Date(),desc,amt,cat:transfer?'Transfer':'Loan proceeds',status:'Posted',transfer});
@@ -237,7 +237,7 @@ export function apply(k, goal, { H, data, product, sheet, field, row, usd, acctN
     let message;
     if (loan) {
       if (personal) post(src,quote.principal,'Personal loan proceeds',false);
-      message=usd(quote.principal)+' sent to '+(personal?acctName(src):car?d.seller:'the closing agent')+' in this simulation.';
+      message=usd(quote.principal)+' sent to '+(personal?acctName(src):car?d.seller:'the closing agent')+'.';
     } else {
       const account={id:'a'+H.seq++,bank:H.B.short||H.B.name,name:ira?d.ira:value('nickname')||title,
         last:String(1000+(H.seq*37)%9000),bal:0,type:k,own:true,brokerage:investing};
@@ -248,7 +248,7 @@ export function apply(k, goal, { H, data, product, sheet, field, row, usd, acctN
     }
     const record={ref,monthly:loan?quote.payment+(home?+d.taxes + +d.insurance:0):0,title:ira?d.ira:title,loan,details,status:loan?(home?'Closed':'Funded'):'Open',message};
     H.records.unshift(record);
-    s.set(title,h('div',{class:'ap-form'},h('div',{class:'ap-meta'},'Simulation complete · '+ref),
+    s.set(title,h('div',{class:'ap-form'},h('div',{class:'ap-meta'},'Confirmation · '+ref),
       h('h4',null,loan?(home?'Closing complete':'Loan funded'):'Account opened'),note(message),
       note('Find your confirmation in Documents for this session. No real application, transfer or credit inquiry took place.'),
       button('View accounts',()=>{s.close(); done();})));
