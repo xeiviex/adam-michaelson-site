@@ -4,7 +4,7 @@ import {ico,money} from './common.js?v=20261219t';
 import {esc,sleep,reduced} from './dom.js';
 import {plaidLink} from './connect.js?v=20261219v';
 window.DEX.product=true;
-const {productQuestion,productReset,productAccount}=await import('./dex.js?v=shared1');
+const {productQuestion,productReset,productAccount}=await import('./dex.js?v=livpurpose1');
 const products={
  home:['Home financing','Mortgage, home equity line or refinance','home',['Purchase mortgage','HELOC','Mortgage refinance']],
  auto:['Auto loan','Buy a new or used car','bag'],
@@ -26,10 +26,33 @@ export function account(s){
  if(s.loan&&!s.line&&s.balance)peaks.paydown=['Pay off my loan',s.amount];
  const manual=sessionStorage.getItem('achieve-manual')==='1';sessionStorage.removeItem('achieve-manual');return productAccount(s,peaks,manual);
 }
+function loanIntent(text){
+ const t=text.toLowerCase().replace(/[’'-]/g,' ');
+ const matches=(re)=>re.test(t);
+ if(matches(/\b(equipment|machinery|excavator|tractor|forklift|commercial oven|cnc)\b/))return ['business','Let’s look at equipment financing. We’ll use the supplier’s invoice to work out how much to finance.',2];
+ if(matches(/\bsba\b|small business administration/))return ['business','Let’s explore an SBA loan. I’ll ask about your business and walk you through the documents.',0];
+ if(matches(/working capital|business (line|credit)|payroll|inventory/))return ['business','A business credit line could help cover expenses between payments. Let’s check what fits your cash flow.',1];
+ if(matches(/car repairs?|fix my car|repair my (car|truck)|auto repairs?/))return ['personal','For a repair bill, a personal loan could help cover the work without financing another vehicle.',null,'Other'];
+ if(matches(/business|startup|company|restaurant|expand my|open a (shop|store|bakery)/))return ['business','For your business, the type of financing depends on how you’ll use the money.'];
+ if(matches(/heloc|home equity|equity in my/))return ['home','Let’s look at a home equity line of credit. You can compare what it would cost to borrow against your home.',1];
+ if(matches(/refinanc|refi\b/) && matches(/home|house|mortgage|property/))return ['home','Let’s look at refinancing your mortgage and compare the payments and total cost.',2];
+ if(matches(/debt|consolidat|pay (off|down).*cards?|credit card (balance|bill)|high interest/))return ['personal','It sounds like you want to simplify your payments. Let’s compare the cost of a personal loan with what you owe today.',null,'Debt consolidation'];
+ if(matches(/\b(car|auto|vehicle|truck|suv|van|jeep|tesla|sedan|tacoma|hybrid|pickup)\b/))return ['auto','Let’s look at an auto loan. We can start with your budget and get the vehicle details later.'];
+ if(matches(/renovat|remodel|kitchen|roof|home improvement|repair.*(home|house)|bathroom/))return ['personal','For home improvements, we can start with an unsecured personal loan. You won’t need to put your home up as collateral.',null,'Home improvement'];
+ if(matches(/(buy|purchase|first|new|down payment).*(house|home|condo)|purchase mortgage/))return ['home','Buying a home is a big step. Let’s see what a purchase mortgage could look like for you.',0];
+ if(matches(/mortgage|house|home|property/))return ['home','Let’s narrow down the kind of home financing you need.'];
+ if(matches(/credit card|cash back|rewards|everyday (purchases|spending)/))return ['card','Let’s compare credit cards. I’ll ask about your income first, then what matters most in a card.'];
+ if(matches(/personal loan|wedding|vacation|medical|bills?|emergency|moving|furniture|purchase|expenses|dental/))return ['personal','A personal loan could spread that expense over time. Let’s see what the monthly payment might look like.',null,'Other'];
+ return null;
+}
+
 export function start(path){
  const loan=path==='borrow',keys=Object.keys(products).slice(...(loan?[0,5]:[5]));
  let key=new URLSearchParams(location.search).get('product'),i=keys.includes(key)?1:0;
  if(!i)key='';
+ const entryProduct=key;
+ if(loan){key='';i=0}
+ let reply='',clarify=false;
  let d={},bank='Chase Checking ••4821',version=0;
  const defaultKey=loan?'personal':'savings';
  const style=document.createElement('style');
@@ -59,6 +82,9 @@ export function start(path){
   .ln [role=alert]:empty{display:none}
   @media(max-width:560px){.lnPair{grid-template-columns:1fr}.ln .xpRows{font-size:14px}.ln .xpRows dd{max-width:62%}.ln .xpPick{width:100%}}
 
+ .pathFields .xpRows div:has([data-profile]){display:grid;grid-template-columns:32% minmax(0,1fr);align-items:baseline}
+ .pathFields .xpRows div dd[data-profile]{margin:0;max-width:none;width:100%;direction:ltr;text-align:left;overflow-wrap:anywhere}
+ .pathFields :is(input,textarea,select){direction:ltr;text-align:left}
  .pathFields{display:grid;gap:16px;min-width:0}
  .pathFields label:not(.check){display:grid;gap:6px;font-size:14px;font-weight:500;min-width:0}
  .pathFields .inp{width:100%;min-width:0}
@@ -86,7 +112,7 @@ export function start(path){
   return plan.map(([label,goal,size],id)=>({label,goal,id,subs:Array.from({length:size},()=>[n,steps[n++]])}));
  }
  function jump(to){
-  version++;productReset();
+  version++;reply='';clarify=false;productReset();
   if(to===0){key='';d={}}
   else if(!key)key=defaultKey;
   if(to>1&&products[key]?.[3]&&!d.type)d.type=products[key][3][0];
@@ -159,9 +185,14 @@ export function start(path){
   });
   const chosen=offers[d.choice||0];
   let heading,sub='',content='',cta='Continue';
-  if(!i||isType){
+  if(!i&&!clarify){
+   heading='What would you like to do with the money?';
+   const example=({auto:'I need a reliable car for my commute. I’m looking at a used SUV.',business:'I want to buy new equipment for my business.',home:'We’re ready to buy our first home.',card:'I’d like a credit card for everyday purchases.'})[entryProduct]||'I want to pay off a few high-interest credit cards and have just one monthly payment.';
+   content='<textarea class="inp ta" name="reason" aria-label="Loan purpose" maxlength="500" required rows="3" placeholder="I’d like to…">'+example+'</textarea>';
+   cta='Send';
+  }else if(!i||isType){
    heading=isType?'Which fits your plans?':'What would you like to do?';
-   content=liv(isType?'Let’s narrow down the financing that fits your goal.':'I’m Liv. Tell me what you want to do with the money and I’ll help you compare options.')+
+   content=
     (isType?types.map((v,j)=>pick(v,v,(home?['Buy a home','Borrow against your equity','Replace your current mortgage']:['Expand an established business','Cover recurring expenses','Buy machinery or vehicles'])[j],glyph)):
     keys.map((v,j)=>pick(v,['Buy or refinance a home','Buy a car','Pay for everyday purchases','Consolidate debt or cover a big expense','Grow my business'][j],products[v][0],products[v][2]))).join('');
    cta='';
@@ -206,7 +237,7 @@ export function start(path){
     home?field('property','Property address','120 Maple Lane, Lehi, UT')+field('value','Property value ($)',Math.ceil(principal*1.4),principal)+(heloc?field('lien','Existing mortgage ($)',Math.round(principal*.2)):name==='Mortgage refinance'?field('payoff','Existing payoff ($)',principal,0,principal):'')+field('occupancy','Occupancy',['Primary residence','Second home','Investment'])+proof(['Income records and bank statements',name==='Purchase mortgage'?'Purchase agreement':'Current mortgage statement']):
     biz?business+(equipment?field('machine','Equipment, model and year','2026 CNC milling machine')+field('vendor','Supplier','Mountain Machinery')+pair(field('condition','Condition',['New','Used']),field('price','Invoice total ($)',principal+5000,principal))+proof(['Itemized supplier invoice','Equipment specifications and serial number']):
     field('purpose','Use of funds',['Expansion','Working capital','Inventory','Refinancing'])+proof(sba?['SBA Form 1919 · Borrower information and disclosures','Ownership schedule, affiliates and guarantor IDs','Formation records, licenses and operating agreement','Business and personal tax returns · 3 years','Year-to-date profit and loss and balance sheet','Debt schedule and business bank statements','Personal financial statements · Form 413','Business plan, projections and use of proceeds','Lease, collateral schedule and applicable purchase contracts']:['Business bank statements','Tax returns and financial statements'])):
-    card?field('use','What matters most?',['Cash back','Travel rewards','Low interest']):field('use','Purpose',['Debt consolidation','Home improvement','Major purchase','Other'])+field('housing','Monthly housing cost ($)',1550);
+    card?field('use','What matters most?',['Cash back','Travel rewards','Low interest']):(d.purpose?rows([['Purpose',d.purpose]]):field('use','Purpose',['Debt consolidation','Home improvement','Major purchase','Other']))+field('housing','Monthly housing cost ($)',1550);
    cta='Compare offers';
   }else if(stage===8){
    heading='Compare your three offers.';
@@ -256,7 +287,11 @@ export function start(path){
    if(find('[data-down]'))find('[data-down]').textContent='Down payment · '+money(Math.max(0,+form.price.value-principal));
    form.querySelectorAll('.lnDoc').forEach(l=>l.lastChild.textContent=l.firstChild.checked?'Attached':'Attach');
   });
+  const reason=find('textarea[name=reason]');
+  const conversation=reason?['Hi, I’m Liv. I’ll help you explore your loan options.',heading]:loan&&!i?'I’d like to understand that a little better. Which of these comes closest to what you have in mind?':reply?[reply,isType?'Which of these best describes your plans?':'About how much do you need? Estimates are fine for your income, debt payments and credit score.']:null;
+  reply='';
   const validate=()=>{
+   if(reason&&!reason.value.trim())return false;
    const error=find('[role=alert]');
    if(form.peak0&&new Set([form.peak0.value,form.peak1.value,form.peak2.value]).size!==3){error.textContent='Choose three different goals.';return false}
    if(home&&stage===7&&principal+(heloc?+form.lien.value:0)>+find('[name=value]').value){error.textContent='Check the amount against the property value.';return false}
@@ -264,10 +299,11 @@ export function start(path){
   };
   const title=key?name+' · Your path':loan?'Your path to financing':'Your path to a new account';
   document.title=name+' | Achieve';
-  const answer=await productQuestion({title,groups:groupSteps(steps,types),index:i,form,heading,sub,cta,jump,validate,
+  const answer=await productQuestion({title,conversation,ready:()=>!reason||!!reason.value.trim(),groups:groupSteps(steps,types),index:i,form,heading,sub,cta,jump,validate,
    select:cta?null:()=>find('[data-pick="'+defaultKey+'"]')||find('[data-offer],[data-pick]'),
    onMount:()=>{if(find('.lnSummit'))celebrate(find('.lnSummit'),line?'Line opened!':'Loan finalized!',chosen.lender+' · '+money(principal))},
    summary:({pick,values:v})=>{
+    if(v.reason)return v.reason.trim();
     if(pick)return pick.dataset.offer!=null?pick.textContent.trim():pick.querySelector('span:nth-child(2)').firstChild.textContent;
     if(v.peak0)return peaks[v.peak0][0];
     if(v.amount)return money(v.amount);
@@ -278,7 +314,16 @@ export function start(path){
    }});
   if(!answer||gen!==version)return;
   const {pick,values}=answer;
+  if(values.reason){
+   const intent=loanIntent(values.reason);
+   if(!intent){clarify=true;return draw()}
+   const [category,response,variant,purpose]=intent;
+   key=category;reply=response;d={purpose};
+   if(variant!=null){d.type=products[key][3][variant];i=2}else i=1;
+   return draw();
+  }
   if(pick?.dataset.pick){
+    if(loan)reply=isType?'Got it. Let’s check your budget for that option.':'Thanks, that helps. Let’s take a closer look.';
     if(isType)d.type=pick.dataset.pick;
     else{key=pick.dataset.pick;d={}}
   }else if(pick)d.choice=+pick.dataset.offer;
