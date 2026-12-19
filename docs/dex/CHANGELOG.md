@@ -81,3 +81,8 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 - K2 stands in the background as the next peak, labeled with the client's goal.
 - At debt free the camera flies toward K2 (about four seconds, cloud pass in the middle, Everest route fades out), K2 becomes the target ("Your next peak: <goal>") with a new dashed route and flag. Plays once on reaching debt free, shown static afterwards, resets when jumping back to an earlier stage. Reduced-motion users get the end state.
 - Release string bumped to 20261219b.
+
+## 2026-12-19 Grow page imagery, Liv portrait
+- Grow, "Your next peaks": matches Adam's ChatGPT mock-up. Big title and subtitle, the client's goal as a large card ("Your goal", "Explore my plan") with illustration, the other four peaks as 2x2 image cards. Illustrations (public/dex/peaks/*.jpg) are cropped from the mock-up at modest resolution; drop in higher-res files with the same names to replace. Account and loan rows get colored icon tiles.
+- Liv now has one illustrated portrait (public/dex/liv.svg, not a photo) wherever she appears: enrollment chat messages, hub "Ask Liv" cards, sidebar "Chat with Liv", Help and support, and the chat sheet (header with avatar, avatar on each Liv message). Marked as an AI assistant in the chat header, sidebar, Ask card and Liv's first enrollment message. Photos are reserved for human specialists.
+- Release string 20261219c.

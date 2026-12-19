@@ -4,7 +4,7 @@
 import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc } from './dom.js';
 import * as M from './model.js';
 import { BRANDS } from './brands.js';
-import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=20261219b';
+import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=20261219c';
 
 const B = BRANDS[window.DEX && window.DEX.brand] || BRANDS.achieve1;
 const L = B.legal;
@@ -144,7 +144,8 @@ function follow() {
 
 /* ---------- conversation primitives ---------- */
 const turnEl = (cls) => { const t = h('section', { class: 'turn ' + (cls || '') }); stream.insertBefore(t, tail); return t; };
-const avatar = () => h('span', { class: 'mav', 'aria-hidden': 'true' }, B.assistant[0]);
+const LIV = new URL('./liv.svg', import.meta.url).href + '?v=20261219c';
+const avatar = () => h('span', { class: 'mav', 'aria-hidden': 'true' }, h('img', { src: LIV, alt: '' }));
 async function livSay(parts, o) {
   const g = S.gen; const list = Array.isArray(parts) ? parts : [parts];
   const m = h('div', { class: 'msg bot' }, avatar(), h('div', { class: 'mb' }));
@@ -534,7 +535,7 @@ step('debts', async () => {
 step('debts', async () => {
   S.liv = true;
   banner('Your debts are confirmed');
-  await livSay([`Hi ${esc(firstName())}, I'm ${B.assistant}, and I'll be your guide from here. I have your file and everything you've shared so far.`, `You're looking at about <b>${money(debtTotal())}</b> across <b>${(D().debts || FOUND).length} accounts</b>. Let's see what we can do to help.`]);
+  await livSay([`Hi ${esc(firstName())}, I'm ${B.assistant}, an AI assistant, and I'll be your guide from here. I have your file and everything you've shared so far.`, `You're looking at about <b>${money(debtTotal())}</b> across <b>${(D().debts || FOUND).length} accounts</b>. Let's see what we can do to help.`]);
   await livSay([`Debt relief is built for people going through a real financial hardship, so I want to understand yours. In your own words, what happened that made this situation hard to keep up with? Take your time. Whatever you write stays between us and your specialist.`]);
   let hv = null;
   for (;;) {
