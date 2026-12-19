@@ -4,7 +4,7 @@ import { apply } from './applications.js?v=20261219n';
 /* The account hub: where a client lands after enrolling. Shared by /achieve1 and /fdr (brand colors come from the page).
    It is a home for all their money, with the climb out of debt at the center. Everything here is sample data.
    Entry point: openHub(ctx). ctx = { B, data, plaidLink, firstName, onExit }.  Not called "dashboard" anywhere on purpose. */
-import { h, $, $$, sleep, reduced, icon, esc } from './dom.js';
+import { h, $, $$, sleep, isPaused, reduced, icon, esc } from './dom.js';
 const V = '20261219n';
 const LIV = new URL('./liv.webp', import.meta.url).href + '?v=' + V;
 const livImg = (cls) => h('img', { class: 'liv-img' + (cls ? ' ' + cls : ''), src: LIV, alt: '' });
@@ -72,7 +72,7 @@ function init(c) {
 const PEAK_FOR = { 'Buy a home': 'Buy a home', Travel: 'Celebrate', 'A new car': 'New car', Retirement: 'Retirement', 'Start a business': 'Career move' };
 const SCEN = [['Day 1', 0], ['Early', 0.25], ['Midway', 0.5], ['Nearly there', 0.75], ['Debt free', 1]];
 function calc() {
-  const f = SCEN[H.scen][1], n = H.debts.length, settledN = Math.round(n * f);
+  const n = H.debts.length, f = H.camp == null ? SCEN[H.scen][1] : H.camp / n, settledN = Math.round(n * f);
   const e = H.scen === 0 ? 0 : Math.max(1, Math.min(H.term - (f < 1 ? 1 : 0), Math.round(H.term * f)));
   const debts = H.debts.map((x, i) => ({ ...x, status: i < settledN ? 'settled' : i === settledN && H.scen > 0 ? 'negotiating' : 'upcoming', paid: Math.round(x.amt * 0.68), fee: Math.round(x.amt * (M.SETTLE_RATE - 0.68)) }));
   const done = debts.filter((x) => x.status === 'settled'), resolved = done.reduce((a, x) => a + x.amt, 0);
@@ -110,10 +110,18 @@ function trailAt(t) {
 }
 function mountain(c, o) {
   o = o || {};
-  const n = c.n, prog = c.free ? 1 : (c.settledN + (c.next && c.next.status === 'negotiating' ? 0.45 : c.e > 0 ? 0.15 : 0)) / n;
+  const n = c.n, prog = c.settledN / n;
   const pl = TRAIL.map((p) => p.join(',')).join(' ');
   const L = trailAt(1)[2], [cx, cy] = trailAt(prog);
-  const camps = Array.from({ length: n + 1 }, (_, i) => { const [x, y] = trailAt(i / n); const done = i <= c.settledN; return `<g class="mt-camp ${done ? 'on' : ''}"><circle cx="${x}" cy="${y}" r="${i === n ? 0 : 15}"/>${i > 0 && i < n ? `<text x="${x}" y="${y + 6}" text-anchor="middle">${i}</text>` : ''}</g>`; }).join('');
+  const camps = Array.from({length:n+1}, (_,i)=>{
+    const [x,y]=trailAt(i/n), done=i<=c.settledN;
+    const r=innerWidth<700?29:21;
+    return `<g transform="translate(${x},${y})" class="waypoint">
+      <circle r="${r}" fill="${done?'#ce2031':'white'}" stroke="${done?'white':'#243b57'}" stroke-width="4"/>
+      ${done?'<path d="M-10 0l7 7 14-15" stroke="white" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>':
+      `<text y="1" dominant-baseline="middle" text-anchor="middle" fill="#14263e" font-size="${r*1.25}" font-weight="700">${i}</text>`}
+    </g>`;
+  }).join('');
   const [sx, sy] = trailAt(1);
   const narrow = innerWidth < 700 && !o.wide;
   const vb = narrow ? '330 0 1660 724' : '0 0 2172 724';
@@ -130,11 +138,18 @@ function mountain(c, o) {
     <g class="mt-world" style="transform-origin:0 0;transform:${post ? fin : ini}">
       <image href="${new URL('./mountain.jpg', import.meta.url).href}?v=${V}" x="0" y="0" width="2172" height="724" preserveAspectRatio="none"/>
       <g class="mt-ev">
-        <polyline class="mt-trail" points="${pl}"/>
-        <polyline class="mt-done" points="${pl}" data-len="${(prog * L).toFixed(2)}" style="stroke-dasharray:${(prog * L).toFixed(2)} ${(L * 2).toFixed(0)}"/>
-        ${camps}
+        <polyline points="${pl}" fill="none" stroke="#172a45" stroke-opacity=".6" stroke-width="18" stroke-linecap="round" stroke-dasharray=".1 25"/>
+        <polyline points="${pl}" fill="none" stroke="white" stroke-width="12" stroke-linecap="round" stroke-dasharray=".1 25"/>
+        <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${prog*L} ${2*L}" class="route-fill">
+          <polyline points="${pl}" stroke="white" stroke-width="20"/>
+          <polyline points="${pl}" stroke="#db1f32" stroke-width="13"/>
+        </g>
         <g class="mt-summit" transform="translate(${sx},${sy})"><path d="M0 0V-62" stroke="#2b2f3a" stroke-width="5" stroke-linecap="round"/><path class="mt-flag" d="M0 -62l46 15-46 17z"/></g>
-        <g class="mt-me" style="--x:${cx}px;--y:${cy}px"><circle class="mt-ring" r="30"/><circle r="15" class="mt-dot"/></g>
+        ${camps}
+        <g class="route-head" transform="translate(${cx},${cy})">
+          <circle r="36" fill="none" stroke="#db1f32" stroke-width="6"/>
+          <circle class="pen" r="16" fill="#db1f32" stroke="white" stroke-width="6" visibility="hidden"/>
+        </g>
       </g>
       <g class="mt-k2r"><polyline class="mt-trail" points="${K2R}"/><circle class="mt-k2s" cx="1700" cy="395" r="9"/><g transform="translate(1832,256)"><path d="M0 0V-40" stroke="#2b2f3a" stroke-width="3" stroke-linecap="round"/><path class="mt-flag" d="M0 -40l28 9-28 11z"/></g></g>
       ${o.next ? `<g class="mt-next" style="transform:${post ? 'translate(1841px,128px) scale(.7)' : 'translate(1841px,214px) scale(1)'}"><text x="0" y="0" text-anchor="middle" class="k">K2</text><text x="0" y="32" text-anchor="middle">${post ? 'Your next peak: ' : ''}${esc(H.goal)}</text></g>` : ''}
@@ -147,7 +162,7 @@ function mountain(c, o) {
     sv.classList.add('fly'); const w = sv.querySelector('.mt-world'), nx = sv.querySelector('.mt-next');
     w.style.transform = fin; if (nx) { nx.style.transform = 'translate(1841px,128px) scale(.7)'; const t = nx.querySelectorAll('text')[1]; setTimeout(() => { t.textContent = 'Your next peak: ' + H.goal; }, 2400); }
     setTimeout(() => sv.classList.add('post'), 200);
-  }, 1100);
+  }, 2450);
   return wrap;
 }
 
@@ -251,7 +266,7 @@ const STOP = { stop: 1 };
 /* the play/pause control is the same one the enrollment flow uses (the Prototype pill). The page's state is the source of truth. */
 export const hubOpen = () => !!root && !!H;
 export const hubScenes = () => SCEN.map(([l], i) => [l, i === H.scen]);
-export function setScen(i) { if (!H || !root) return; H.scen = i; if (scroller) render(); }
+export function setScen(i) { if (!H || !root) return; H.camp = null; H.scen = i; if (scroller) render(); }
 export function hubAuto(on) { if (!H || !root) return; H.auto = on; H.gen++; if (on) runTour(); }
 function setAuto(on) { ctx.setAuto(on); }
 async function runTour() {
@@ -268,6 +283,45 @@ async function runTour() {
   const type = async (sel, text) => { const el = await until(sel); if (!el||!await preview(el,live,150)) return; for (const ch of text) { el.value += ch; el.dispatchEvent(new Event('input', { bubbles: true })); await w(70); } };
   const tab = async (id, dwell) => { const el = $$('[data-tab="' + id + '"]', root).find((e) => e.offsetParent); if (el) await press(el); await w(dwell || 2200); };
   const closeSheet = async () => { await until('.hb-sheet.on .hb-sh-x'); const x = $$('.hb-sheet.on .hb-sh-x', root).pop(); if (x) await press(x); await w(500); };
+  // Commit one settlement only after the pen arrives. A paused leg can restart.
+  async function climbTo(target) {
+    if(H.tab!=='home') await tab('home',950);
+    if(scroller.scrollTop) {scroller.scrollTo({top:0,behavior:reduced()?'instant':'smooth'});await w(650)}
+    while(calc().settledN<target) {
+      const {settledN:i,n}=calc(), svg=$('.hb-hero .mt2',root);
+      if(!svg) throw STOP;
+      const route=$('.route-fill',svg), head=$('.route-head',svg), pen=$('.pen',head);
+      const length=trailAt(1)[2];
+      function draw(t){
+        const fraction=(i+t)/n, [x,y]=trailAt(fraction);
+        route.setAttribute('stroke-dasharray',fraction*length+' '+2*length);
+        head.setAttribute('transform',`translate(${x},${y})`);
+        pen.setAttribute('visibility',t?'visible':'hidden');
+      }
+      if(!reduced()){
+        let last=performance.now(),elapsed=0;
+        try {
+          for(;;){
+            await new Promise(requestAnimationFrame);
+            if(!live()||!svg.isConnected)throw STOP;
+            const now=performance.now();
+            if(!isPaused())elapsed+=Math.min(64,now-last);
+            last=now;
+            const t=Math.min(1,elapsed/1650);
+            draw(t*t*(3-2*t));
+            if(t===1)break;
+          }
+        }catch(err){draw(0);throw err}
+      }
+      H.camp=i+1;
+      H.scen=H.camp===n?4:Math.max(1,Math.min(3,Math.round(4*H.camp/n)));
+      render();
+      view.firstElementChild.style.animation="none";
+      const ring=$('.hb-hero .route-head circle',root);
+      if(ring&&!reduced())ring.animate([{r:'30px',opacity:1},{r:'83px',opacity:0}],{duration:850,easing:'ease-out'});
+      await w(H.camp===n?5200:1450);
+    }
+  }
   const phases = [
     async () => {
       while ($('.hbw', root)) {
@@ -279,12 +333,12 @@ async function runTour() {
       }
       await until('.hb-wrap'); await w(2600);
     },
-    async () => { setScen(2); await w(2800); },
+    async () => { await climbTo(Math.floor(H.debts.length/2)); },
     async () => { await click(matchMedia('(min-width:900px)').matches?'.hb-sidemove':'#hbMove', 700); const mi = $$('.hb-mi', root)[0]; if (mi) await press(mi); await w(600); await type('#mvAmt', '250'); await w(500); await click('#mvGo', 900); await click('#mvConfirm', 1600); await click('.hb-ok .btn', 600); },
     async () => { await tab('climb', 2600); const a = $('.hb-accel', root); if (a) { await press(a); await w(1800); await click('.hb-sheet.on .btn', 1500); } },
     async () => { await tab('accounts', 2000); const sp = $$('.hb-seg button', root)[1]; if (sp) await press(sp); await w(2400); const ac = $$('.hb-seg button', root)[0]; if (ac) await press(ac); await w(600); const t = $('.hb-tx', root); if (t) await press(t); await w(1800); await closeSheet(); },
     async () => { await tab('grow', 1800); await click('[data-prod=savings]', 1800); await closeSheet(); },
-    async () => { setScen(4); await w(600); await tab('home', 4200); },
+    async () => { await climbTo(H.debts.length); },
   ];
   try { while (H.ph < phases.length) { await phases[H.ph](); H.ph++; } H.ph = 0; ctx.setAuto(false); } catch (e) { if (e !== STOP) throw e; }
 }
@@ -329,7 +383,6 @@ function render(first) {
   shell.paint && shell.paint();
 }
 function animateIn(el) {
-  $$('.mt-done', el).forEach((p) => { const len = p.dataset.len; if (reduced()) return; p.style.strokeDasharray = '0 900'; requestAnimationFrame(() => requestAnimationFrame(() => { p.style.strokeDasharray = len + ' 900'; })); });
   $$('[data-bar]', el).forEach((b) => { const w = b.dataset.bar; if (reduced()) { b.style.width = w; return; } b.style.width = '0'; requestAnimationFrame(() => requestAnimationFrame(() => { b.style.width = w; })); });
 }
 
@@ -378,7 +431,7 @@ function vHome(c) {
   const hero = h('section', { class: 'hb-hero' + (c.free ? ' free' : '') },
     mountain(c, { id: 'h', next: true }),
     h('div', { class: 'hb-hero-in' },
-      h('div', { class: 'hb-hero-t' }, h('div', null, h('small', null, c.free ? 'You made it' : 'Your climb'), h('h2', null, c.free ? 'Debt free. Take a bow.' : c.e === 0 ? 'Base camp. Your climb starts here.' : `Camp ${c.settledN + 1} of ${c.n} is next`)), h('button', { type: 'button', class: 'hb-link', onclick: () => go('climb') }, 'Details', ic('chevR', 16, 2.4))),
+      h('div', { class: 'hb-hero-t' }, h('div', null, h('small', null, c.free ? 'You made it' : 'Your climb'), h('h2', null, c.free ? 'Debt free. Take a bow.' : c.settledN === 0 ? 'Base camp. Your climb starts here.' : `Camp ${c.settledN} of ${c.n} reached`)), h('button', { type: 'button', class: 'hb-link', onclick: () => go('climb') }, 'Details', ic('chevR', 16, 2.4))),
       h('div', { class: 'hb-hero-s' }, stat(`${c.settledN} of ${c.n}`, 'debts resolved'), stat(usd0(c.resolved), 'resolved so far'), stat(c.free ? usd0(c.saved) : c.monthsLeft + ' mo', c.free ? 'saved' : 'estimated to go'))));
   if (c.free) main.append(nextPeaks());
   /* resolution account */
