@@ -1,4 +1,4 @@
-import {base,nav,ico,money} from './common.js?v=20261219n';
+import {base,nav,ico,money} from './common.js?v=20261219q';
 import {esc} from './dom.js';
 import {plaidLink} from './connect.js?v=20261219n';
 
@@ -32,7 +32,101 @@ export function start(path){
  let key=new URLSearchParams(location.search).get('product'),i=keys.includes(key)?1:0;
  if(!i)key='';
  let entering=true,d={},bank='Chase checking ••4821';
+ let playing=new URLSearchParams(location.search).get('auto')!=='0',timer,stepForward;
+ const sampleProduct=loan?'personal':'savings';
+ function cancel(){
+  clearTimeout(timer);
+  document.querySelector('.home-ripple')?.remove();
+  $('.demo-press')?.classList.remove('demo-press');
+ }
+ function pause(){
+  playing=false;cancel();syncPlay();
+ }
+ function syncPlay(){
+  const play=$('#devPlay');
+  if(!play)return;
+  play.innerHTML=ico(playing?'pause':'play',16);
+  play.title=playing?'Pause auto-play':'Start auto-play';
+  play.setAttribute('aria-label',play.title);
+  $('#devAuto').textContent='Auto-play: '+(playing?'on':'off');
+ }
+ function later(fn,ms){clearTimeout(timer);if(playing)timer=setTimeout(fn,ms)}
+ function animateTap(el,done){
+  el.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  later(()=>{
+   const r=el.getBoundingClientRect(),ring=document.createElement('span');
+   ring.className='rip home-ripple';ring.setAttribute('aria-hidden','true');
+   ring.style.left=r.left+r.width*.72+'px';ring.style.top=r.top+r.height/2+'px';
+   document.body.append(ring);el.classList.add('demo-press');
+   later(()=>{cancel();done()},490);
+  },410);
+ }
+ function controls(steps,name,stage,isType){
+  document.body.insertAdjacentHTML('beforeend',`<div class="dev home-demo">
+   <div class="dev-menu" id="devMenu" hidden>
+    <p>${esc(name||(loan?'Get a loan':'Invest in the future'))} · Sample data</p>
+    <button class="sw" type="button" id="devAuto"></button>
+    ${steps.map((label,j)=>`<button type="button" data-step="${j}" class="${j===i?'on':''}">${j+1}. ${esc(label)}</button>`).join('')}
+    <button type="button" id="goHome">Back to homepage</button>
+   </div>
+   <button type="button" id="devPlay" class="dev-main dev-play"></button>
+   <button type="button" id="devBtn" class="dev-main dev-lbl" aria-controls="devMenu" aria-expanded="false">${ico('list',16)}<span>Prototype</span></button>
+  </div>`);
+  const menu=$('#devMenu'),btn=$('#devBtn');
+  const expand=open=>{menu.hidden=!open;btn.setAttribute('aria-expanded',String(open))};
+  btn.onclick=()=>{
+   expand(menu.hidden);
+   if(menu.hidden)later(()=>stepForward(false),1500);else cancel();
+  };
+  $('#goHome').onclick=()=>location.assign(base+'#paths');
+  $('#devPlay').onclick=$('#devAuto').onclick=()=>{
+   expand(false);
+   if(playing)pause();else{playing=true;syncPlay();later(()=>stepForward(false),550)}
+  };
+  menu.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{
+   const to=Number(b.dataset.step);expand(false);pause();
+   if(to<=i){i=to;draw();return}
+   while(i<to){const before=i;stepForward(true);if(i===before)break}
+  });
+  syncPlay();
+  stepForward=instant=>{
+   const form=$('.xp form');
+   if(!form)return;
+   let el;
+   if(i===0)el=document.querySelector('[data-pick="'+(key||sampleProduct)+'"]');
+   else if(isType)el=[...form.querySelectorAll('[data-pick]')].find(b=>b.dataset.pick===d.type)||form.querySelector('[data-pick]');
+   else{
+    if(stage===3&&!form.peak0.value){
+     form.peak0.value=({home:'home',auto:'car',business:'career',ira:'retire'})[key]||'reserve';
+     form.peak0.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+    const box=form.querySelector('[type=checkbox]:not(:checked)');
+    if(box){
+     if(!instant)return animateTap(box,()=>{box.click();later(()=>stepForward(false),850)});
+     box.click();
+    }
+    el=form.querySelector('.xpNext');
+   }
+   if(!el||el.disabled){pause();form.reportValidity();return}
+   const advance=()=>{const before=i;el.click();if(before===i)pause()};
+   if(instant)advance();else animateTap(el,advance);
+  };
+  later(()=>stepForward(false),stage===5?4000:i===0?3500:2400);
+ }
+ function takeOver(e){
+  if(!e.isTrusted)return;
+  if(e.key==='Escape'&&!$('#devMenu').hidden){$('#devBtn').click();$('#devBtn').focus();return}
+  if(e.target.closest?.('.home-demo'))return;
+  if(!$('#devMenu').hidden)$('#devBtn').click();
+  // Picking a different product steers the demo without stopping playback.
+  if(e.type==='pointerdown'&&e.target.closest?.('[data-pick]')){cancel();return}
+  pause();
+ }
+ for(const event of ['pointerdown','wheel','keydown'])document.addEventListener(event,takeOver,{passive:true});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+ window.addEventListener('pagehide',pause);
  function draw(){
+ cancel();
  const [title,hint,icon,types]=products[key]||[],name=d.type||title, line=key==='card'||name?.includes('line of credit')||name==='HELOC',invest=['ira','brokerage'].includes(key);
  const steps=['Choose '+(loan?'financing':'an account'),...(types?['Choose a '+(key==='ira'?'plan':'loan type')]:[]),({home:'Property & financing',auto:'Vehicle details',card:'Credit limit',business:'Business finances',personal:'Purpose & amount',ira:'Retirement profile',brokerage:'Investor profile',checking:'Debit card setup',market:'Savings plan',savings:'Savings plan'})[key]||(loan?'Loan details':'Account setup'),'Your profile','Your goals',loan?'Repayment account':invest?'Initial funding':'Opening deposit',loan?'Review & apply':'Review & open'];
  const stage=i-(types&&i>1?1:0),isType=types&&i===1;
@@ -84,6 +178,7 @@ export function start(path){
  document.querySelectorAll('[data-pick]').forEach(btn=>btn.onclick=()=>{let v=btn.dataset.pick;if(isType){if(d.type!==v)d={type:v}}else if(v!==key){key=v;d={}}i++;draw()});
  if($('.xpLink'))$('.xpLink').onclick=async()=>{const v=await plaidLink('fund');if(v){bank=v;$('.xpRows dd').textContent=v}};
  const f=$('form');
+ controls(steps,name,stage,isType);
  if(!cta)return;
  function sync(){ $('.xpNext').disabled=!f.matches(':valid');f.querySelector('[role=alert]').textContent=''}
  f.oninput=sync;sync();
