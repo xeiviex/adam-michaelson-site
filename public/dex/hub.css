@@ -428,3 +428,14 @@ input[type=range] { width: 100%; accent-color: var(--ind); height: 40px; margin:
 .hbw-qr { max-width: 520px; } .hbw-qr .hbw-stores { max-width: 240px; gap: 8px; } .hbw-qr .hbw-store { height: auto; padding: 0; }
 .hbw-qr { border: 0; background: none; box-shadow: none; padding: 0; }
 .hbw-store:focus-visible { outline: 3px solid var(--ind-m); outline-offset: 3px; border-radius: 12px; }
+
+.hbw-got[hidden] { display: none !important; }
+.hbw-qr > div:last-child small { display: block; }
+.hbw-qr > div:last-child b { display: block; }
+/* breathing room around the QR caption */
+.hbw-qr { gap: 26px; align-items: center; margin: 6px auto 14px; }
+.hbw-qr > div:last-child { gap: 6px; padding: 4px 0; text-align: left; }
+.hbw-qr > div:last-child b { font-size: 17px; line-height: 1.25; }
+.hbw-qr > div:last-child small { font-size: 13.5px; line-height: 1.4; margin-bottom: 8px; }
+.hbw-qr .hbw-stores { margin-top: 14px; }
+.hbw-qrb.center { margin-top: 8px; }
