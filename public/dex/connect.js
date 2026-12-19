@@ -28,7 +28,7 @@ export function plaidLink(mode = 'add') {
     const symbol=(key,size)=>h('span',{class:'ico',html:icon(key,size,2.2),'aria-hidden':'true'});
     function view(title,sub,...nodes) {
       const heading=h('h3',{id:'pl-title',tabindex:-1},title);
-      box.replaceChildren(h('div',{class:'pl-top'},h('span',{class:'pl-sec'},symbol('lock',16),'Bank connection · Demo'),
+      box.replaceChildren(h('div',{class:'pl-top'},h('span',{class:'pl-sec'},symbol('lock',16),'Bank connection'),
         h('button',{type:'button',class:'pl-x','aria-label':'Close',onclick:close},symbol('x',18))),
         heading,sub?h('p',{class:'pl-sub'},sub):'',...nodes);
       box.scrollTop=0; heading.focus({preventScroll:true});
@@ -41,10 +41,10 @@ export function plaidLink(mode = 'add') {
         const matches=PL_BANKS.filter(b=>clean(b).includes(clean(q.value)));
         list.replaceChildren(...matches.map(b=>h('button',{type:'button',class:'pl-row','data-bank':b,onclick:()=>{bank=b;authorize();}},
           bankMark(b),b,symbol('chevR',16))));
-        if (!matches.length) list.append(h('p',{class:'pl-sub'},'No matching sample banks. Try another name.'));
+        if (!matches.length) list.append(h('p',{class:'pl-sub'},'No matching banks. Try another name.'));
       }
       q.addEventListener('input',draw); draw();
-      view('Select your bank','Use a sample account to try linking. No real bank sign-in is needed.',q,list);
+      view('Select your bank','Choose the bank you want to link.',q,list);
     }
     function authorize() {
       const connect=action('Connect to '+bank,start,'pl_go');
@@ -52,7 +52,7 @@ export function plaidLink(mode = 'add') {
         view('Connecting to '+bank,null,h('div',{class:'pl-spin'}));
         timer=setTimeout(accounts,reduced()?0:650);
       };
-      view('Connect to '+bank,'This simulation uses sample balances and transactions. No credentials are collected.',
+      view('Connect to '+bank,'Choose an account to share its balance and activity.',
         h('div',{class:'pl-record'},bankMark(bank),h('b',null,bank)),connect,action('Choose another bank',pick,null,'lnk'));
     }
     function accounts() {
@@ -72,7 +72,7 @@ export function plaidLink(mode = 'add') {
       const status=h('div',{class:'pl-confirm',role:'status'},
         h('div',{class:'pl-record'},bankMark(bank),h('div',null,h('b',null,bank),h('small',null,acct)),
           h('span',{class:'pl-status'},symbol('check',14),'Linked')),
-        h('div',{class:'pl-next'},symbol('lock',16),'Demo only · No money moved'));
+        h('div',{class:'pl-next'},symbol('lock',16),'No money moved'));
       const next=mode==='fund'?'Review this account before continuing.':mode==='enroll'?'Choose your first deposit date next.':mode==='change'?'Future program deposits will use this account.':'You can now see this account in Accounts. Your deposit plan is unchanged.';
       view(mode==='change'?'Deposit account updated':'Account connected',next,status,
         action(mode==='enroll'?'Choose deposit date':'Done',close,'pl_done'));
