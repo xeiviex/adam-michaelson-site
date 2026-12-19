@@ -336,7 +336,7 @@ function scene(k,s){
  case 'cash':return pick(s.operation+' · How much?',['$250','$100','$50'],'confirm',v=>s.cash=num(v))
  case 'confirm':return pick(s.operation+' · '+m(s.cash)+(s.from?' from '+s.from:'')+(s.dest?' to '+s.dest:'')+'?',['Confirm','Cancel'],'receipt',()=>{if(s.from)s.balances[s.from]-=s.cash;if(s.dest)s.balances[s.dest]=(s.balances[s.dest]||0)+s.cash;if(s.operation==='Make a payment')s.balances[s.active]-=s.cash;if(s.operation==='Draw funds')s.balances[s.active]+=s.cash;s.entries.unshift(s.operation+' · '+m(s.cash))})
  case 'receipt':return ok('Done. '+s.entries[0]+'. Checking balance: '+m(s.balances.Checking)+'.',nextTour())
- case 'notifs':return pick('You have a document to review and a settlement offer waiting.',['Mark as read','Documents','Review settlement'],nextTour())
+ case 'notifs':return pick('Here’s your latest account statement. You also have a settlement offer waiting.',['Mark as read','Documents','Review settlement'],nextTour())
  case 'docs':return pick('Which document do you need?',['Agreement','Statement','Upload a document'],'doc',v=>s.doc=v)
  case 'doc':return ok(s.doc==='Upload a document'?'Your document has been uploaded.':'Here’s your '+(s.doc==='Statement'?'statement':'document')+'. Tap the PDF to open it.',nextTour())
  case 'settle':return pick('Wells Fargo offered to settle your $3,000 balance for $1,800. Would you like to accept?',['Approve settlement','Decline','Talk to someone'],'settled',v=>{s.decision=v;s.entries.unshift(v)})
@@ -465,7 +465,7 @@ function paperwork(k,s){
    loan?'Review the requested financing and repayment details before signing. Approval and final terms depend on the application review.':'By signing, you authorize the opening deposit from the linked account listed above. Review the amount and bank before confirming.']
  }
  if(k==='settle')return ['Settlement offer','Wells Fargo',[['Current balance','$3,000'],['Settlement amount','$1,800'],['Difference','$1,200']],'Review this offer before authorizing a payment. The proposed settlement applies only to the account listed above.']
- if(k==='doc'&&s.doc==='Statement')return ['Account statement','Balances and recent activity',[...Object.entries(s.balances).map(([a,v])=>[a,m(v)]),...s.entries.slice(0,6).map((v,i)=>['Activity '+(i+1),v])],'Balances reflect the activity shown in your account. If you have a question about a transaction, send Liv a message.']
+ if(k==='notifs'||(k==='doc'&&s.doc==='Statement'))return ['Account statement','Balances and recent activity',[...Object.entries(s.balances).map(([a,v])=>[a,m(v)]),...s.entries.slice(0,6).map((v,i)=>['Activity '+(i+1),v])],'Balances reflect the activity shown in your account. If you have a question about a transaction, send Liv a message.']
 }
 function pdfData(info,name,brand,drawings=[]){
  const [title,sub,rows,note]=info
@@ -543,6 +543,7 @@ function dismissPdf(reset=false){
  sheets.replaceChildren()
  if(reset)return
  if(card){card.reviewed=true;card.focus({preventScroll:true})}
+ if(current==='notifs'&&card===log.lastChild){choices.replaceChildren();renderOptions(current,scene(current,state))}
  if(auto)scrollEnd()
  sync()
 }
@@ -599,6 +600,7 @@ function renderOptions(k,node){
  if(k==='bank'){payLink();return}
  if(typed(k)){if(k==='expenses'||k==='category')button(choices,node.options[1],()=>{pause();respond(node.options[1])});return}
  const titles={start:"How can I help?",invest:"Select an account",borrow:"Choose financing",state:"Where do you live?",debt:"Unsecured debt",budget:"Employment",program:"Choose your plan",goals:"Goal "+(state.goals.length+1)+" of 3",manage:"Account services",bank:"Select your bank",link:"Choose an account",date:"First deposit",review:"Review your application",debts:"Select debts to include",term:"Repayment term"}
+ if(k==='notifs'&&!log.lastChild?.reviewed){button(choices,'Review statement',()=>{pause();readPdf(log.lastChild)});return}
  let options=node.options
  if(k==='manage') options=[...new Set([...options.slice(0,4),'More services'])]
  const send=v=>{if(!playingTap)pause();if(v==='More services'){controls(false);return}respond(v)}
@@ -656,6 +658,7 @@ function signWithFace(action,callback){
 }
 function respond(input,selected,signed=false){
  if(busy||linking||!input.trim())return
+ if(current==='notifs'&&!log.lastChild?.reviewed&&/^(review statement|mark as read|read|continue|yes|ok|next)$/i.test(input.trim())){field.value='';pause();readPdf(log.lastChild);return}
  if(current==='bank'&&/^(yes|connect|continue|open|plaid|connect with plaid)$/i.test(input.trim())){openBank();return}
  clearTimeout(timer);field.value='';choices.replaceChildren();panel.hidden=true
  const s=state,k=current,a=scene(k,s),raw=input.trim(),low=raw.toLowerCase()
@@ -814,6 +817,7 @@ let product=q.get('product'),stage=q.get('stage'),path=q.get('path')
 init(!fdr&&names.includes(product)?'setup':Object.hasOwn(stages,stage)?stage:['debt',...fdr?[]:['invest','borrow']].includes(path)?path:'start',names.includes(product)?product:null)
 if(opening)introduce().finally(()=>{opening=false;sync()})
 </script></html>
+
 
 
 
