@@ -159,3 +159,15 @@ body.public-site{height:auto;min-height:100%;margin:0;background:#fff;color:#122
  .xpEnter{animation:xp-drop .32s ease-out both}
  @keyframes xp-drop{from{opacity:0;transform:translateY(-10px)}}
 }
+
+.home-demo.dev{inset:auto auto max(16px,env(safe-area-inset-bottom)) 16px}
+.home-demo .dev-main span:not(.ico){display:inline}
+.home-demo .dev-menu{inset:auto auto 44px 0;max-width:calc(100vw - 32px)}
+.home-demo .dev-play{color:var(--ind)}
+.home-demo .dev-main:hover{background:var(--ind-t)}
+.freedom .home-ripple{border-color:white;background:#ffffff55}
+.public-site .demo-press{box-shadow:0 0 0 4px var(--ind-m)}
+@media(prefers-reduced-motion:no-preference){
+ .public-site .demo-press{animation:demo-press .44s ease-out}
+ @keyframes demo-press{40%{transform:scale(.975)}}
+}

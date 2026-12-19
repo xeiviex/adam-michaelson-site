@@ -9,4 +9,4 @@ if(account && saved?.goals?.length && !q.has('debt')) {
   import('./dex.js?v=20261219o');
 } else if(achieve && ['borrow','invest'].includes(q.get('path'))) {
   import('./paths.js?v=20261219n').then(m=>m.start(q.get('path')));
-} else import('./front.js?v=20261219n');
+} else import('./front.js?v=20261219p');

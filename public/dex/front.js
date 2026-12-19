@@ -1,4 +1,4 @@
-import { B,base,fdr,nav,ico,money } from './common.js?v=20261219n';
+import { B,base,fdr,nav,ico,money } from './common.js?v=20261219p';
 document.title=fdr?'Freedom Debt Relief | Explore your options':'Achieve | Choose your financial path';
 const paths=[
  ['debt&auto=0','debt','Get out of debt','Explore a plan for your unsecured debt.'],
@@ -58,3 +58,66 @@ if(fdr){
  const paint=()=>{output.textContent=money(range.value)+(+range.value===100000?'+':'');range.style.setProperty('--fill',100*(range.value-5000)/95000+'%')};
  range.addEventListener('input',paint);paint();
 }
+
+// Allow time for visitors to take over before the demo navigates.
+const target=document.querySelector(fdr?'.estimate .cta':'.path-grid a');
+document.body.insertAdjacentHTML('beforeend',`<div class="dev home-demo">
+ <div class="dev-menu" id="devMenu" hidden>
+ <p>Prototype controls · ${fdr?'Free estimate':'Debt relief'} demo</p>
+ <button type="button" class="sw" id="devAuto"></button>
+ <button type="button" id="demoNow">Play from here</button>
+ </div>
+ <button class="dev-main dev-play" id="devPlay" type="button"></button>
+ <button class="dev-main dev-lbl" id="devBtn" type="button" aria-controls="devMenu" aria-expanded="false">${ico('list',16)}<span>Prototype</span></button>
+</div>`);
+const panel=document.querySelector('.home-demo'), play=panel.querySelector('#devPlay'),
+ menu=panel.querySelector('#devMenu'), toggle=panel.querySelector('#devBtn'), sw=menu.querySelector('#devAuto');
+let active=false,timer,ring;
+function schedule(on,delay=4500){
+ clearTimeout(timer);ring?.remove();target.classList.remove('demo-press');
+ active=on;
+ play.innerHTML=ico(on?'pause':'play',16);
+ play.title=on?'Pause auto-play':'Start auto-play';
+ play.setAttribute('aria-label',play.title);
+ sw.textContent='Auto-play: '+(on?'on':'off');
+ if(on)timer=setTimeout(reveal,delay);
+}
+function reveal(){
+ const r=target.getBoundingClientRect();
+ if(r.top<0||r.bottom>innerHeight-64){
+  target.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  timer=setTimeout(tap,700);
+ } else tap();
+}
+function tap(){
+ const r=target.getBoundingClientRect();
+ ring=document.createElement('span');
+ ring.className='rip home-ripple';ring.setAttribute('aria-hidden','true');
+ ring.style.left=r.left+r.width*.76+'px';ring.style.top=r.top+r.height/2+'px';
+ document.body.append(ring);target.classList.add('demo-press');
+ timer=setTimeout(()=>{
+  if(fdr)document.querySelector('.estimate [name=auto]').value='1';
+  else target.href='?path=debt&auto=1';
+  target.click();
+ },580);
+}
+function expand(open){
+ menu.hidden=!open;toggle.setAttribute('aria-expanded',String(open));
+}
+play.onclick=sw.onclick=()=>{expand(false);schedule(!active,1200)};
+menu.querySelector('#demoNow').onclick=()=>{expand(false);schedule(true,150)};
+toggle.onclick=()=>{expand(menu.hidden);if(!menu.hidden)schedule(false)};
+function stop(){
+ if(active)schedule(false);
+ if(fdr)document.querySelector('.estimate [name=auto]').value='0';
+ else target.href='?path=debt&auto=0';
+}
+for(const type of ['pointerdown','wheel','keydown','input']){
+ document.addEventListener(type,e=>{
+  if(e.key==='Escape'&&!menu.hidden){expand(false);toggle.focus()}
+  if(!panel.contains(e.target)){expand(false);stop()}
+ },{passive:true});
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+window.addEventListener('pagehide',stop);
+schedule(!location.hash&&!document.hidden&&performance.getEntriesByType('navigation')[0]?.type!=='back_forward');
