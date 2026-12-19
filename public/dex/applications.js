@@ -250,7 +250,7 @@ export function apply(k, goal, { H, data, product, sheet, field, row, usd, acctN
     H.records.unshift(record);
     s.set(title,h('div',{class:'ap-form'},h('div',{class:'ap-meta'},'Confirmation · '+ref),
       h('h4',null,loan?(home?'Closing complete':'Loan funded'):'Account opened'),note(message),
-      note('Find your confirmation in Documents for this session. No real application, transfer or credit inquiry took place.'),
+      note('Find your confirmation in Documents.'),
       button('View accounts',()=>{s.close(); done();})));
   }
   setup();
