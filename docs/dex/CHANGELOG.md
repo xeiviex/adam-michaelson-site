@@ -89,3 +89,6 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 
 ## 2026-12-19 Resolution button
 - The prominent sidebar button and the raised center tab on phones are now "Add to my resolution account" (opens the add-money flow). "Move money" is a regular menu item in the sidebar, after Grow. Phones reach Move money from Accounts and Quick actions. Auto-play tour adjusted to the new flow. Release string 20261219d.
+
+## 2026-12-19 Account path
+- The account now has its own address: /fdr/account/ and /achieve1/account/. "Go to your account" at the end of enrollment moves the address bar there (no reload, so state carries over). Opening the address directly boots straight into the account with sample data (welcome, then home). Start over returns to /fdr/ or /achieve1/. Browser back and forward open and close the account. Release string 20261219e.
