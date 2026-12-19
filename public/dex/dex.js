@@ -9,7 +9,7 @@ import { bankMark } from './banks.js?v=20261219n';
 import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc } from './dom.js';
 import * as M from './model.js';
 import { BRANDS } from './brands.js';
-import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=intro1';
+import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=shared1';
 
 const B = BRANDS[window.DEX && window.DEX.brand] || BRANDS.achieve1;
 const L = B.legal;
@@ -103,7 +103,7 @@ function renderRoad() {
   lastPct = pct;
   $('#barFill').style.width = Math.max(4, pct) + '%';
   $('#roadFill').style.width = pct + '%';
-  const label = all ? 'All steps complete' : cur.label + ': ' + doneSubs + ' of ' + cur.subs.length + ' steps';
+  const label = all ? 'All steps complete' : cur.label + ': ' + doneSubs + ' of ' + cur.subs.length + (cur.subs.length===1?' step':' steps');
   $$('.mins').forEach((e) => { e.textContent = label; });
   $('#stripStep').textContent = all ? 'Done' : 'Stage ' + (S.stage + 1) + ' of ' + STAGES.length;
   $('#stripPct').textContent = pct + '%';
@@ -223,9 +223,10 @@ async function ask(spec) {
     card._sync = sync; ['input', 'change', 'click', 'keyup'].forEach((ev) => card.addEventListener(ev, () => setTimeout(sync, 0))); sync();
   }
   requestAnimationFrame(() => card.classList.add('in'));
-  await sleep(reduced() ? 0 : 200); if(!spec.q)follow();
+  if(!window.DEX.product)await sleep(reduced() ? 0 : 200); if(!spec.q)follow();
+  if(g!==S.gen)return null;
   const result = await new Promise((resolve) => {
-    const go = () => { const v = built.get ? built.get() : {}; if (v === null) { card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); return; } resolve(v); };
+    const go = () => { if(card.inert)return; const v = built.get ? built.get() : {}; if (v === null) { card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); return; } resolve(v); };
     if (btn) btn.addEventListener('click', go);
     built.submit = go; card._submit = go; card._sample = built.sample; card._cancel = () => resolve(null);
     card.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); go(); } });
@@ -233,9 +234,11 @@ async function ask(spec) {
     autoRun(card, btn, built, g);
   });
   if (g !== S.gen || result === null) return null;
-  S.cur=null;
+  S.cur=null;if(window.DEX.product)card.inert=true;
   const text = spec.summary ? spec.summary(result) : '';
   /* the step shows as completed first, then folds into the answer in place (the same element keeps scrolling up, nothing is removed and re-added) */
+  if(built.beforeFold)await built.beforeFold();
+  if(g!==S.gen)return null;
   card.classList.add('done-ok'); await sleep(reduced() ? 0 : 420); if (g !== S.gen) return null;
   card.style.maxHeight = card.scrollHeight + 'px'; void card.offsetWidth; card.classList.add('out');
   t.classList.add('answered');
@@ -626,7 +629,7 @@ step('debts', async () => {
         const yrs = `about ${mp0.years}${mp0.capped ? '+' : ''} years`;
         const barsView = h('div', { class: 'pbview' },
           bar('Paying minimums only', yrs, mp0.total, 'min'),
-          bar('A consolidation loan', 'illustrative: ' + loanNote, lo.total, 'loan'),
+          bar('A consolidation loan', 'estimated ' + loanNote, lo.total, 'loan'),
           bar(`The ${B.name} plan`, 'estimated, fees included', pl.total, 'plan'));
         const chart = h('div', { class: 'pbwrap' }, h('div', { class: 'flabel' }, 'What you would pay back in total'), barsView,
           h('div', { class: 'pbsave' }, h('span', { class: 'ico', html: icon('check', 16, 2.6) }), `About ${money(Math.max(0, mp0.total - pl.total))} less than paying minimums, and about ${money(Math.max(0, lo.total - pl.total))} less than the loan above.`),
@@ -764,7 +767,7 @@ step('enroll', async () => {
     summary: () => 'Identity confirmed',
     build: () => {
       const f = fld('ssn', 'Social Security number', { type: 'password', mode: 'numeric', max: 11, ph: '___-__-____', ac: 'off', fmt: (s) => { const d = s.replace(/\D/g, '').slice(0, 9); return d.length > 5 ? d.slice(0, 3) + '-' + d.slice(3, 5) + '-' + d.slice(5) : d.length > 3 ? d.slice(0, 3) + '-' + d.slice(3) : d; } });
-      return { nodes: [f.wrap, h('div', { class: 'mint secure' }, h('span', { class: 'ico', html: icon('lock', 18) }), 'Encrypted and used only to verify you and open your account. It is not stored in this prototype.')], btn: 'Confirm',
+      return { nodes: [f.wrap, h('div', { class: 'mint secure' }, h('span', { class: 'ico', html: icon('lock', 18) }), 'Encrypted and used only to verify you and open your account.')], btn: 'Confirm',
         ready: () => f.inp.value.replace(/\D/g, '').length === 9,
         get: () => { if (f.inp.value.replace(/\D/g, '').length !== 9) { f.bad('Enter all 9 digits'); return null; } return {}; }, sample: (wait) => typeSample(wait, f, '999-00-1234') };
     },
@@ -812,11 +815,11 @@ step('enroll', async () => {
     build: () => {
       let bank = null, date = null;
       const linkBox = h('div', { class: 'linked', hidden: true });
-      const connectBtn = h('button', { type: 'button', class: 'btn ghost', id: 'plaidBtn', onclick: async () => { const r = await plaidLink('enroll'); if (r) { bank = r; linkBox.hidden = false; connectBtn.hidden = true; linkBox.replaceChildren(bankMark(r.replace(/ (Checking|Savings) .+$/, '')), h('span', { class: 'lk' }, h('b', null, r), h('small', null, 'Linked · Demo account')), h('button', { type: 'button', class: 'lnk', onclick: () => { connectBtn.click(); } }, 'Change')); card_sync(); } } }, h('span', { class: 'ico', html: icon('lock', 16) }), 'Connect your bank');
+      const connectBtn = h('button', { type: 'button', class: 'btn ghost', id: 'plaidBtn', onclick: async () => { const r = await plaidLink('enroll'); if (r) { bank = r; linkBox.hidden = false; connectBtn.hidden = true; linkBox.replaceChildren(bankMark(r.replace(/ (Checking|Savings) .+$/, '')), h('span', { class: 'lk' }, h('b', null, r), h('small', null, 'Linked')), h('button', { type: 'button', class: 'lnk', onclick: () => { connectBtn.click(); } }, 'Change')); card_sync(); } } }, h('span', { class: 'ico', html: icon('lock', 16) }), 'Connect your bank');
       const card_sync = () => { const c = connectBtn.closest('.card'); if (c && c._sync) c._sync(); };
       const db = dates.map((d) => h('button', { type: 'button', class: 'opt', onclick: (e) => { date = fmt(d); db.forEach((x) => x.classList.remove('on')); e.currentTarget.classList.add('on'); } }, fmt(d)));
       return { nodes: [h('div', null, h('div', { class: 'flabel' }, 'Your bank'), connectBtn, linkBox), h('div', null, h('div', { class: 'flabel' }, 'First deposit date'), h('div', { class: 'choice' }, db), h('div', { class: 'hint' }, 'Weekends and bank holidays are skipped.')),
-        h('div', { class: 'mint secure' }, h('span', { class: 'ico', html: icon('lock', 18) }), `This is a simulated connection. No real payment will be made. Your deposit: ${money(o.monthly)} a month.`)],
+        h('div', { class: 'mint secure' }, h('span', { class: 'ico', html: icon('lock', 18) }), `Your deposit: ${money(o.monthly)} a month.`)],
         btn: 'Confirm deposit plan', ready: () => !!(bank && date), get: () => (bank && date ? { bank, date } : null),
         sample: async (wait) => { await wait(reduced() ? 0 : 500); await wait.show(connectBtn); connectBtn.click(); await plaidAuto(wait); await wait(reduced() ? 0 : 500); await wait.show(db[0]); db[0].click(); } };
     },
@@ -915,7 +918,7 @@ const KB = [
   [/loan|consolidat/i, () => `${B.name} is not a loan. A loan swaps one debt for another. Debt relief aims to settle what you owe for less than the full balance. If a loan would fit you better, a specialist can talk that through with you.`],
   [/person|human|agent|speak|call|consultant|specialist|talk/i, () => `Of course. You can talk to a person any time with the button below, or call ${B.dc.phone}. Your progress here will not be lost.`],
 ];
-const SUGG = ['Is this a loan?', 'What does it cost?', 'How long will it take?', 'How will this affect my credit?', 'What if I can’t keep up?', 'Where does my money sit?'];
+const SUGG = window.DEX.product ? ['How does this work?', 'What happens to my information?', 'How do goals work?'] : ['Is this a loan?', 'What does it cost?', 'How long will it take?', 'How will this affect my credit?', 'What if I can’t keep up?', 'Where does my money sit?'];
 // Keep the same questions in the desktop popover and the mobile bottom sheet.
 const sugg = $('#sugg');
 const trigger=h('button',{type:'button',id:'questionsToggle','aria-controls':'sugg','aria-expanded':'false'},'Questions',h('span',{class:'ico',html:icon('chevD',15)}));
@@ -957,7 +960,7 @@ async function ask2(text) {
   const t = (text || '').trim(); if (!t) return; $('#askInput').value = '';
   userSay(t);
   const hit = KB.find(([re]) => re.test(t));
-  const ans = hit ? hit[1]() : `Good question. I'm a prototype, so I only know the basics, such as cost, timeline, credit impact, and where your money sits. A person can answer anything else. Use “Talk to a person” and they can pick up from here.`;
+  const ans = window.DEX.product ? (/goal|peak/i.test(t)?'Choose a first goal and two more to follow. You can update them from My climb.':/credit|information|privacy/i.test(t)?'You can review the details before you continue.':'Follow the questions in Your path. You can pause, review your terms and choose whether to continue.') : hit ? hit[1]() : `Good question. I can help with the basics, such as cost, timeline, credit impact, and where your money sits. A person can answer anything else. Use “Talk to a person” and they can pick up from here.`;
   await livSay(esc(ans), h('div', { style: { marginTop: '8px' } }, h('button', { class: 'lnk', type: 'button', onclick: () => { const c = $$('.card', stream).pop(); (c || stream.lastElementChild).scrollIntoView({ block: 'center', behavior: smooth() }); } }, 'Back to your step'))); follow();
 }
 $('#askForm').addEventListener('submit', (e) => { e.preventDefault(); userPause(); ask2($('#askInput').value); });
@@ -993,23 +996,121 @@ $('#devPlay').addEventListener('click', () => setAuto(!S.auto));
 const notifyPause=playback(()=>S.auto);
 function userPause(){if(S.auto){setAuto(false);notifyPause()}}
 window.addEventListener('pagehide',()=>setAuto(false));
+// Product flows use the same transcript, progress navigation and playback clock.
+let productMenu;
+export function productReset(){
+  setAuto(false);S.gen++;S.cur?.card._cancel?.();S.cur=null;
+  stopFollow();stream.replaceChildren(tail);stream.scrollTop=0;
+}
+export async function productQuestion({groups,title,index,form,heading,sub,cta,summary,select,jump,ready,validate,onMount}){
+  productMenu={groups,jump};
+  STAGES.splice(0,STAGES.length,...groups);
+  S.stage=groups.findIndex(g=>g.subs.some(([n])=>n===index));
+  S.stageDone=groups.slice(0,S.stage).map(g=>g.id);
+  S.subDone=groups.flatMap(g=>g.subs.map(([n])=>n)).filter(n=>n<index);
+  $('.road-t').textContent=title;
+  renderRoad();
+  const inputs=[...form.querySelectorAll('input,select')];
+  const values=new Map();
+  for(const el of inputs){
+    if(el.type==='checkbox'){el.closest('label').classList.add('check');continue}
+    values.set(el,el.value);el.classList.add('inp');
+    el.autocomplete='off';el.setAttribute('data-form-type','other');el.setAttribute('data-1p-ignore','');
+    if(el.tagName==='SELECT'){
+      el.required=true;
+      if(!el.querySelector('option[value=""]'))el.prepend(new Option('Select',''));
+    }
+    el.value='';
+  }
+  let pick;
+  const spec={q:heading,sub,summary,build(){
+    const built={nodes:form,btn:cta||null,
+      async beforeFold(){
+        const scan=form.querySelector('.lnScan');
+        if(scan){
+          const status=scan.querySelector('[role=status]');
+          scan.classList.add('busy');status.textContent='Matching face to ID…';
+          await sleep(1650);scan.classList.remove('busy');status.textContent='Identity confirmed';
+          await sleep(800);
+        }
+        if(form.querySelector('[data-credit]')){
+          const status=form.querySelector('[data-credit]');
+          status.textContent='Checking credit…';await sleep(1500);status.textContent='Credit check complete';
+        }
+      },ready:()=>form.matches(':valid')&&(!ready||ready()),
+      get(){
+        if(!form.reportValidity()||validate?.()===false)return null;
+        return {pick,values:Object.fromEntries(new FormData(form))};
+      },
+      async sample(wait){
+        for(const field of form.querySelectorAll('[data-profile]')){
+          const value=field.dataset.profile;
+          if(field.textContent===value)continue;
+          await wait.show(field.parentElement,140);
+          for(const ch of value.slice(field.textContent.length)){field.textContent+=ch;await wait(reduced()?0:36)}
+        }
+        if(select){
+          const b=select();await wait.show(b);tapFx(b);await wait(350);b.click();return;
+        }
+        for(const el of inputs){
+          if(el.type==='checkbox'){
+            if(!el.checked){await wait.show(el);tapFx(el);await wait(280);el.click();await wait(550)}
+          }else if(!el.value||el.dataset.partial){
+            el.dataset.partial='1';
+            const text=values.get(el);
+            if(el.type==='number'){
+              await wait.show(el,180);el.value='';el.classList.add('sample-writing');
+              try{for(const ch of text){el.value+=ch;el.dispatchEvent(new Event('input',{bubbles:true}));await wait(reduced()?0:65)}}
+              finally{el.classList.remove('sample-writing')}
+            }else await typeSample(wait,{inp:el},text);
+            delete el.dataset.partial;await wait(390);
+          }
+        }
+        await wait(520);
+      }};
+    for(const field of form.querySelectorAll('[data-profile]'))if(S.auto)field.textContent='';
+    built.playbackFields=playing=>{
+      if(!playing)for(const field of form.querySelectorAll('[data-profile]'))field.textContent=field.dataset.profile;
+    };
+    form.onsubmit=e=>{e.preventDefault();built.submit?.()};
+    form.querySelectorAll('[data-pick],[data-offer]').forEach(b=>b.onclick=()=>{
+      if(!built.submit||pick)return;
+      pick=b;b.classList.add('on');built.submit();
+    });
+    form.oninput=e=>{if(e.isTrusted)delete e.target.dataset.partial};
+    requestAnimationFrame(()=>onMount?.());
+    return built;
+  }};
+  return ask(spec);
+}
+export async function productAccount(product,goals,manual){
+  if(manual)setAuto(false);
+  document.title=product.name+' | Achieve';
+  S.data={...SAMPLE};
+  await openHub({B,data:S.data,plaidLink,plaidAuto,firstName,setAuto,product,goals,auto:S.auto});
+}
+
 function buildDev() {
-  const m = $('#devMenu'); m.innerHTML = '<p>Prototype controls. Not part of the product.</p>';
+  const m = $('#devMenu'); m.innerHTML = '<p>Prototype controls · No live transactions. Use test information only.</p>';
   m.append(h('button', { class: 'sw', id: 'devAuto', type: 'button', onclick: () => setAuto(!S.auto) }, ''));
   if (hubOpen()) {
-    m.append(h('p', { style: { marginTop: '6px' } }, 'Jump ahead in the account (sample data)'));
+    m.append(h('p', { style: { marginTop: '6px' } }, 'Jump to an account step'));
     hubScenes().forEach(([label, on], i) => m.append(h('button', { type: 'button', class: on ? 'on' : '', onclick: () => { m.hidden = true; setScen(i); } }, label)));
+  } else if(window.DEX.product) {
+    productMenu?.groups.forEach(({label,subs},j)=>m.append(h('button',{type:'button',class:j===S.stage?'on':'',onclick:()=>{
+      m.hidden=true;$('#devBtn').setAttribute('aria-expanded','false');productMenu.jump(subs[0][0]);
+    }},(j+1)+'. '+label)));
   } else {
-    m.append(h('p', { style: { marginTop: '6px' } }, 'Jump to a stage (fills sample answers before it)'));
+    m.append(h('p', { style: { marginTop: '6px' } }, 'Jump to a stage'));
     STAGES.forEach((s, i) => m.append(h('button', { type: 'button', onclick: () => { m.hidden = true; reset(s.id === 'start' ? null : s.id); } }, (i + 1) + '. ' + s.label)));
   }
-  m.append(h('button', { type: 'button', onclick: () => { m.hidden = true; reset(null); } }, 'Start over'));
+  m.append(h('button', { type: 'button', onclick: () => { m.hidden = true; if(window.DEX.product)location.assign('/achieve1/');else reset(null); } }, 'Start over'));
   syncDev();
 }
 buildDev();
 $('#devBtn').addEventListener('click', () => { const m = $('#devMenu'); if (m.hidden) buildDev(); m.hidden = !m.hidden; $('#devBtn').setAttribute('aria-expanded', String(!m.hidden)); });
 document.addEventListener('pointerdown',e=>{
-  if(e.target.closest('#dev,.play-status,.demo-curtain'))return;
+  if(e.target.closest('#dev,.play-status,.demo-curtain,[data-pick]'))return;
   $('#devMenu').hidden=true;
   if(e.isTrusted){
     const contact=e.target.closest('[data-contact]')?.dataset.contact;
@@ -1036,6 +1137,7 @@ function tapFx(el, x, y) {
 document.addEventListener('click', (e) => { const t = e.target.closest && e.target.closest(TAPPABLE); if (t && !t.disabled) tapFx(t, e.clientX, e.clientY); }, true);
 
 /* go */
+if(!window.DEX.product){
 const startStage = params.get('stage');
 if (onAcct()) { booting = true; reset('enroll', true); booting = false; dashHandoff(); }
 else if (params.has('amount') && +params.get('amount') >= B.minDebt && +params.get('amount') <= 100000) {
@@ -1043,3 +1145,5 @@ else if (params.has('amount') && +params.get('amount') >= B.minDebt && +params.g
 }
 else if (startStage && stageIdx(startStage) > 0) reset(startStage); else { renderRoad(); run(0); }
 addEventListener('popstate', () => { if (onAcct()) { if (!hubOpen()) { booting = true; if (!S.data.debts) reset('enroll', true); booting = false; dashHandoff(); } } else if (hubOpen()) closeHub(); });
+
+}
