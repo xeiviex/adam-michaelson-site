@@ -1,3 +1,4 @@
+import {celebrate} from './celebrate.js?v=1';
 import {preview} from './preview.js?v=20261219v';
 import {mobileSteps,accountTabs} from './mobile.js?v=20261219t';
 import {playback} from './playback.js?v=20261219s';
@@ -251,7 +252,11 @@ export function account(s){
  g.progress=+(g.progress+amount).toFixed(2);
  if(g.progress>=g.total){
  const k=Object.keys(peaks).find(k=>!s.goals.some(x=>x.k===k));
- s.goals.shift();s.goals.push({k,total:peaks[k][1],progress:0});return update('Peak reached · '+peaks[g.k][0])}
+ s.goals.shift();s.goals.push({k,total:peaks[k][1],progress:0});update('Peak reached · '+peaks[g.k][0]);
+ const hero=$('.xaHero');
+ hero.scrollIntoView({block:'center',behavior:'instant'});
+ celebrate(hero,'You reached your goal!',peaks[g.k][0]+' · '+money(g.total));
+ return}
  update(peaks[g.k][0]+' · '+money(amount)+' logged')
  });
  }

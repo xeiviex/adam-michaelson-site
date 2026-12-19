@@ -1,3 +1,4 @@
+import {celebrate} from './celebrate.js?v=1';
 import {preview} from './preview.js?v=20261219v';
 import { bankMark } from './banks.js?v=20261219n';
 import { apply } from './applications.js?v=20261219n';
@@ -157,12 +158,15 @@ function mountain(c, o) {
     <rect class="mt-fog" x="-400" y="-300" width="3200" height="1400" fill="url(#fog${o.id})"/>
   </svg>`;
   const wrap = h('div', { class: 'mt-wrap', html: svg });
-  if (fly) setTimeout(() => {
+  if(fly)requestAnimationFrame(()=>{
+    if(wrap.isConnected)celebrate(wrap,'You’re debt-free!',c.n+' '+(c.n===1?'debt':'debts')+' resolved · '+usd0(c.saved)+' saved');
+  });
+  if (fly) sleep(4750).then(() => {
     const sv = wrap.querySelector('svg'); if (!sv || !sv.isConnected) return;
     sv.classList.add('fly'); const w = sv.querySelector('.mt-world'), nx = sv.querySelector('.mt-next');
     w.style.transform = fin; if (nx) { nx.style.transform = 'translate(1841px,128px) scale(.7)'; const t = nx.querySelectorAll('text')[1]; setTimeout(() => { t.textContent = 'Your next peak: ' + H.goal; }, 2400); }
     setTimeout(() => sv.classList.add('post'), 200);
-  }, 2450);
+  });
   return wrap;
 }
 
@@ -327,7 +331,7 @@ async function runTour() {
       view.firstElementChild.style.animation="none";
       const ring=$('.hb-hero .route-head circle',root);
       if(ring&&!reduced())ring.animate([{r:'30px',opacity:1},{r:'83px',opacity:0}],{duration:850,easing:'ease-out'});
-      await w(H.camp===n?5200:1450);
+      await w(H.camp===n?7400:1450);
     }
   }
   const phases = [
@@ -535,7 +539,7 @@ function vHome(c) {
   const hero = h('section', { class: 'hb-hero' + (c.free ? ' free' : '') },
     mountain(c, { id: 'h', next: true }),
     h('div', { class: 'hb-hero-in' },
-      h('div', { class: 'hb-hero-t' }, h('div', null, h('small', null, c.free ? 'You made it' : 'Your climb'), h('h2', null, c.free ? 'Debt free. Take a bow.' : c.settledN === 0 ? 'Base camp. Your climb starts here.' : `Camp ${c.settledN} of ${c.n} reached`)), h('button', { type: 'button', class: 'hb-link', onclick: () => go('climb') }, 'Details', ic('chevR', 16, 2.4))),
+      h('div', { class: 'hb-hero-t' }, h('div', null, h('small', null, c.free ? 'You made it' : 'Your climb'), h('h2', null, c.free ? 'You’re debt-free!' : c.settledN === 0 ? 'Base camp. Your climb starts here.' : `Camp ${c.settledN} of ${c.n} reached`)), h('button', { type: 'button', class: 'hb-link', onclick: () => go('climb') }, 'Details', ic('chevR', 16, 2.4))),
       h('div', { class: 'hb-hero-s' }, stat(`${c.settledN} of ${c.n}`, 'debts resolved'), stat(usd0(c.resolved), 'resolved so far'), stat(c.free ? usd0(c.saved) : c.monthsLeft + ' mo', c.free ? 'saved' : 'estimated to go'))));
   if (c.free) {
     const fund=H.accts.find(a=>a.id===H.demoFund);
