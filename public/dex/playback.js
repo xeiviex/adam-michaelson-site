@@ -1,0 +1,61 @@
+import {setPaused,icon} from './dom.js';
+
+// Pause the existing enrollment clock in place. Timer-driven demos supply
+// their own hold and resume functions so a tab switch cannot submit a step.
+export function playback(active, hold=()=>setPaused(true), resume=()=>setPaused(false)){
+ let modal,notice,expiry,returnTimer,blurTimer,away=false,leaving=false;
+ function clearNotice(){
+  clearTimeout(expiry);notice?.remove();notice=null;
+ }
+ function show(text){
+  const control=document.querySelector('.dev');
+  if(!control)return;
+  clearNotice();
+  notice=document.createElement('span');
+  notice.className='play-notice';
+  notice.setAttribute('role','status');
+  notice.textContent=text;
+  control.append(notice);
+  expiry=setTimeout(()=>notice?.classList.add('out'),text==='Auto-paused'?2300:1350);
+ }
+ function status(on){
+  modal.innerHTML='<span class="ico">'+icon(on?'play':'pause',20,2)+'</span><span role="status">'+(on?'Resuming auto-play':'Auto-play paused')+'</span>';
+ }
+ function leave(){
+  clearTimeout(blurTimer);
+  if(leaving||(!active()&&!away))return;
+  clearTimeout(returnTimer);clearNotice();
+  if(!away){
+   away=true;hold();
+   modal=document.createElement('dialog');modal.className='play-status';
+   modal.setAttribute('aria-label','Prototype playback');
+   modal.oncancel=e=>e.preventDefault();
+   document.body.append(modal);
+   status(false);modal.showModal();
+  }else{modal.classList.remove('out');status(false)}
+ }
+ function back(){
+  clearTimeout(blurTimer);
+  if(!away||document.hidden)return;
+  clearTimeout(returnTimer);status(true);
+  returnTimer=setTimeout(()=>{
+   modal.classList.add('out');
+   returnTimer=setTimeout(()=>{
+    modal.close();modal.remove();away=false;resume();
+   },250);
+  },1050);
+ }
+ window.addEventListener('blur',()=>{blurTimer=setTimeout(leave,100)});
+ window.addEventListener('focus',back);
+ document.addEventListener('visibilitychange',()=>document.hidden?leave():back());
+ window.addEventListener('pagehide',()=>{
+  leaving=true;clearTimeout(blurTimer);clearTimeout(returnTimer);clearNotice();
+  if(away){modal.remove();away=false;setPaused(false)}
+ });
+ window.addEventListener('pageshow',()=>{leaving=false});
+ document.addEventListener('click',e=>{
+  if(!e.composedPath().some(el=>el.matches?.('#devPlay,#devAuto,#demoNow,[data-route]')))return;
+  if(active())show('Resuming auto-play');else clearNotice();
+ });
+ return ()=>{if(!away)show('Auto-paused')};
+}

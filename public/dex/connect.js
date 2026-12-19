@@ -79,13 +79,13 @@ export function plaidLink(mode = 'add') {
     pick();
   });
 }
-export async function plaidAuto() {
+export async function plaidAuto(wait=sleep) {
   const overlay=plRoot;
   const click=async(selector,pause)=>{
     for(let i=0;i<60 && plRoot===overlay;i++){
       const element=overlay?.querySelector(selector);
-      if(element) {await sleep(reduced()?0:pause);if(plRoot===overlay && element.isConnected) element.click();return;}
-      await sleep(80);
+      if(element) {await wait(reduced()?0:pause);if(plRoot===overlay && element.isConnected) element.click();return;}
+      await wait(80);
     }
   };
   await click('.pl-row[data-bank]',650);await click('#pl_go',750);
