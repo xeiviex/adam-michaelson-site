@@ -2,7 +2,7 @@
    It is a home for all their money, with the climb out of debt at the center. Everything here is sample data.
    Entry point: openHub(ctx). ctx = { B, data, plaidLink, firstName, onExit }.  Not called "dashboard" anywhere on purpose. */
 import { h, $, $$, sleep, reduced, icon, esc } from './dom.js';
-const V = '20261219e';
+const V = '20261219f';
 const LIV = new URL('./liv.svg', import.meta.url).href + '?v=' + V;
 const livImg = (cls) => h('img', { class: 'liv-img' + (cls ? ' ' + cls : ''), src: LIV, alt: '' });
 import * as M from './model.js';
@@ -150,7 +150,7 @@ function mountain(c, o) {
 const NAV = [['home', 'Home', 'home'], ['climb', 'My climb', 'mountain'], ['accounts', 'Accounts', 'bank'], ['grow', 'Grow', 'chart']];
 export async function openHub(c) {
   init(c); H.auto = true; c.setAuto(true);
-  if (!document.getElementById('hb-css')) document.head.append(h('link', { id: 'hb-css', rel: 'stylesheet', href: new URL('./hub.css', import.meta.url).href + '?v=20261219e' }));
+  if (!document.getElementById('hb-css')) document.head.append(h('link', { id: 'hb-css', rel: 'stylesheet', href: new URL('./hub.css', import.meta.url).href + '?v=20261219f' }));
   await new Promise((r) => { const l = document.getElementById('hb-css'); if (l.sheet) r(); else { l.addEventListener('load', r); l.addEventListener('error', r); setTimeout(r, 1500); } });
   document.body.classList.add('modal-open');
   root = h('div', { class: 'hb hb-intro', id: 'hb' }); document.body.append(root);
@@ -414,10 +414,15 @@ function moneyCard(c) {
     h('div', { class: 'hb-card' }, h('div', { class: 'hb-money' }, h('small', null, 'Across your banks'), h('div', { class: 'hb-big', 'data-count': liquid, 'data-fmt': 'c' }, usd(liquid))),
       h('div', { class: 'hb-list tight' }, accts.slice(1).map((a) => acctRow(a)))));
 }
-function nextPeaks() {
-  const P = [['plane', 'Celebrate', 'Take the trip you have been putting off', 'vacation'], ['car', 'New car', 'Get into a car you love, on your terms', 'car'], ['key', H.goal === 'Buy a home' ? 'Buy a home' : 'Buy a home', 'You said this was your goal. Let us get you there', 'home'], ['brief', 'Next career move', 'Resources and coaching for your next role', 'job'], ['piggy', 'Retirement', 'Start building the future you', 'retire']];
-  return h('section', { class: 'hb-card hb-peaks' }, h('small', null, 'Choose your next peak'), h('h3', null, 'You are free. What is next?'), h('div', { class: 'hb-peaks-g' }, P.map(([i, t, d, id]) => h('button', { type: 'button', class: 'hb-peak' + (PEAK_FOR[H.goal] === t ? ' pick' : ''), onclick: () => { go('grow'); setTimeout(() => peakSheet(id), 260); } }, ic(i, 24), h('b', null, t), h('small', null, d)))));
+const PK = [['Celebrate', 'Take a dream trip', 'vacation', 'trip'], ['New car', 'Save for your next ride', 'car', 'car'], ['Buy a home', 'Save for a down payment', 'home', 'home'], ['Career move', 'Learn a new skill', 'job', 'career'], ['Retirement', 'Plan for more free time', 'retire', 'retire']];
+function peakBlock(title, sub) {
+  const img = (f) => `--img:url('${new URL('./peaks/' + f + '.jpg', import.meta.url).href}?v=${V}')`;
+  const goalT = PEAK_FOR[H.goal] || 'Buy a home', goal = PK.find((k) => k[0] === goalT) || PK[2];
+  const card = (k, big) => h('button', { type: 'button', class: 'hb-pk' + (big ? ' big' : ''), style: img(k[3]), onclick: () => peakSheet(k[2]) }, h('span', { class: 'hb-pk-img' }),
+    h('span', { class: 'hb-pk-t' }, big ? h('span', { class: 'hb-pk-g' }, ic('check', 14, 3), 'Your goal') : null, h('b', null, k[0]), h('small', null, k[1]), big ? h('span', { class: 'hb-pk-go' }, 'Explore my plan', ic('arrow', 18, 2.4)) : null));
+  return h('section', { class: 'hb-sec hb-pks' }, h('div', { class: 'hb-pks-h' }, h('h2', null, title), h('p', null, sub)), card(goal, true), h('div', { class: 'hb-pks-g' }, PK.filter((k) => k !== goal).map((k) => card(k))));
 }
+function nextPeaks() { return peakBlock('You are free. What is next?', 'Pick the next peak and we will help you plan it.'); }
 
 /* ---------- views: Climb ---------- */
 function vClimb(c) {
@@ -557,12 +562,7 @@ const PRODUCTS = {
 function vGrow(c) {
   const page = h('div', { class: 'hb-grid' }), a = h('div', { class: 'hb-c1' }), b = h('div', { class: 'hb-c2' });
   if (!c.free) a.append(h('section', { class: 'hb-card hb-tip' }, ic('mountain', 24), h('div', null, h('b', null, 'First, finish your climb'), h('p', null, 'Everything here will be waiting at the summit. Opening a savings or checking account is great now. Taking on new credit can slow your program, so talk with us before you apply.'))));
-  const PK = [['Celebrate', 'Take a dream trip', 'vacation', 'trip'], ['New car', 'Save for your next ride', 'car', 'car'], ['Buy a home', 'Save for a down payment', 'home', 'home'], ['Career move', 'Learn a new skill', 'job', 'career'], ['Retirement', 'Plan for more free time', 'retire', 'retire']];
-  const img = (f) => `--img:url('${new URL('./peaks/' + f + '.jpg', import.meta.url).href}?v=${V}')`;
-  const goalT = PEAK_FOR[H.goal] || 'Buy a home', goal = PK.find((k) => k[0] === goalT) || PK[2];
-  const card = (k, big) => h('button', { type: 'button', class: 'hb-pk' + (big ? ' big' : ''), style: img(k[3]), onclick: () => peakSheet(k[2]) }, h('span', { class: 'hb-pk-img' }),
-    h('span', { class: 'hb-pk-t' }, big ? h('span', { class: 'hb-pk-g' }, ic('check', 14, 3), 'Your goal') : null, h('b', null, k[0]), h('small', null, k[1]), big ? h('span', { class: 'hb-pk-go' }, 'Explore my plan', ic('arrow', 18, 2.4)) : null));
-  a.append(h('section', { class: 'hb-sec hb-pks' }, h('div', { class: 'hb-pks-h' }, h('h2', null, 'Your next peaks'), h('p', null, 'What are you looking forward to after debt?')), card(goal, true), h('div', { class: 'hb-pks-g' }, PK.filter((k) => k !== goal).map((k) => card(k)))));
+  a.append(peakBlock('Your next peaks', 'What are you looking forward to after debt?'));
   const grp = (title, keys) => h('section', { class: 'hb-sec' }, h('div', { class: 'hb-sec-h' }, h('h3', null, title)), h('div', { class: 'hb-card hb-list' }, keys.map((k) => { const p = PRODUCTS[k]; return h('button', { type: 'button', class: 'hb-li', 'data-prod': k, 'data-c': PCOL[k], onclick: () => productSheet(k) }, h('span', { class: 'hb-li-i' }, ic(p.i, 20)), h('span', { class: 'hb-li-b' }, h('b', null, p.t), h('small', null, p.d)), ic('chevR', 18, 2.2)); })));
   b.append(grp('Open an account', ['checking', 'savings', 'invest', 'ira']), grp('Borrow', ['personal', 'auto', 'home']));
   page.append(a, b); return page;

@@ -92,3 +92,7 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 
 ## 2026-12-19 Account path
 - The account now has its own address: /fdr/account/ and /achieve1/account/. "Go to your account" at the end of enrollment moves the address bar there (no reload, so state carries over). Opening the address directly boots straight into the account with sample data (welcome, then home). Start over returns to /fdr/ or /achieve1/. Browser back and forward open and close the account. Release string 20261219e.
+
+## 2026-12-19 Home width and peak imagery
+- Home and My climb content now fills the whole main area (side to side, capped at 1700px) instead of a narrow centered column.
+- Debt-free Home reuses the Grow image cards: "You are free. What is next?" with the client's goal as the large card and the other four peaks as image cards. Release string 20261219f.
