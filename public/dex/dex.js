@@ -1,4 +1,5 @@
-import { plaidLink, plaidAuto } from './connect.js?v=20261219n';
+import {playback} from './playback.js?v=20261219r';
+import { plaidLink, plaidAuto } from './connect.js?v=20261219r';
 import { bankMark } from './banks.js?v=20261219n';
 /* Digital enrollment prototype ("DEX"). One engine, two brands: /achieve1 and /fdr set window.DEX and load this file.
    The flow is a consolidation of the current FDR enrollment (LX intake, then the AI assistant, then enrollment), with its
@@ -6,7 +7,7 @@ import { bankMark } from './banks.js?v=20261219n';
 import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc } from './dom.js';
 import * as M from './model.js';
 import { BRANDS } from './brands.js';
-import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=20261219n';
+import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=20261219r';
 
 const B = BRANDS[window.DEX && window.DEX.brand] || BRANDS.achieve1;
 const L = B.legal;
@@ -155,10 +156,13 @@ async function livSay(parts, o) {
   const mb = m.querySelector('.mb');
   mb.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>';
   requestAnimationFrame(() => m.classList.add('in')); follow();
-  await sleep(reduced() ? 0 : 650);
+  await sleep(reduced() ? 0 : 1380);
+  mb.querySelector('.dots')?.classList.add('out');
+  await sleep(reduced() ? 0 : 160);
   if (g !== S.gen) return m;
   mb.innerHTML = list.map((p) => '<p>' + p + '</p>').join('');
-  follow(); await sleep(reduced() ? 0 : 250);
+  mb.classList.add('liv-arrive');
+  follow(); await sleep(reduced() ? 0 : 650 + Math.min(1250,mb.textContent.length*4));
   return m;
 }
 function userSay(text) {
@@ -215,6 +219,7 @@ async function ask(spec) {
     autoRun(card, btn, built, g);
   });
   if (g !== S.gen || result === null) return null;
+  S.cur=null;
   const text = spec.summary ? spec.summary(result) : '';
   /* the step shows as completed first, then folds into the answer in place (the same element keeps scrolling up, nothing is removed and re-added) */
   card.classList.add('done-ok'); await sleep(reduced() ? 0 : 420); if (g !== S.gen) return null;
@@ -229,15 +234,24 @@ async function ask(spec) {
   return result;
 }
 /* auto-play: fills a card the way a person would, then presses its button */
+let runID=0;
 async function autoRun(card, btn, built, g) {
   if (!S.auto || !built.sample) return;
-  await sleep(reduced() ? 0 : 1100);
-  if (!S.auto || g !== S.gen) return;
-  await built.sample();
-  if (card._sync) card._sync();
-  await sleep(reduced() ? 0 : 900);
-  if (!S.auto || g !== S.gen) return;
-  if (btn) { tapFx(btn); await sleep(reduced() ? 0 : 320); if (g !== S.gen) return; }
+  const id=++runID;
+  const live=()=>id===runID && S.auto && g===S.gen && S.cur?.card===card && card.isConnected;
+  await sleep(1550);
+  if(!live())return;
+  if(!built.sampled){
+    const stopped=Symbol();
+    const wait=async ms=>{await sleep(ms);if(!live())throw stopped};
+    try { await built.sample(wait); } catch(error) { if(error===stopped)return; throw error; }
+    if(!live())return;
+    built.sampled=true;
+  }
+  if(card._sync)card._sync();
+  await sleep(1250);
+  if(!live())return;
+  if(btn){tapFx(btn);await sleep(reduced()?0:410);if(!live())return}
   (btn || { click: built.submit }).click();
 }
 
@@ -261,11 +275,11 @@ function stateSelect(id, label) {
   sel.addEventListener('change', () => { wrap.classList.remove('bad'); err.textContent = ''; });
   return { wrap, inp: sel, err, bad(msg) { wrap.classList.add('bad'); err.textContent = msg; } };
 }
-const typeSample = async (f, text) => {
+const typeSample = async (wait, f, text) => {
   f.inp.focus({ preventScroll: true });
-  if (f.inp.tagName === 'SELECT') { f.inp.value = text; f.inp.dispatchEvent(new Event('change', { bubbles: true })); await sleep(reduced() ? 0 : 350); return; }
+  if (f.inp.tagName === 'SELECT') { f.inp.value = text; f.inp.dispatchEvent(new Event('change', { bubbles: true })); await wait(reduced() ? 0 : 350); return; }
   f.inp.value = '';
-  for (const ch of String(text)) { f.inp.value += ch; f.inp.dispatchEvent(new Event('input', { bubbles: true })); await sleep(reduced() ? 0 : 38); }
+  for (const ch of String(text)) { f.inp.value += ch; f.inp.dispatchEvent(new Event('input', { bubbles: true })); await wait(reduced() ? 0 : 38); }
 };
 const emailOk = (v) => /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v);
 const consentBlock = (...paras) => h('div', { class: 'consent' }, paras.map((p) => h('p', null, p)));
@@ -319,7 +333,7 @@ const longQ = (o) => ({
     const ta = h('textarea', { class: 'inp ta', rows: '5', placeholder: o.ph, 'aria-label': o.label });
     return { nodes: [ta, h('div', { class: 'ta-h' }, 'Take your time. A few sentences is perfect, and there are no wrong answers.')], btn: 'Continue',
       ready: () => ta.value.trim().length >= 3, get: () => { const t = ta.value.trim(); return t.length >= 3 ? { text: t } : null; },
-      sample: async () => { ta.focus({ preventScroll: true }); for (const ch of o.sample) { ta.value += ch; ta.dispatchEvent(new Event('input', { bubbles: true })); await sleep(reduced() ? 0 : 20); } await sleep(reduced() ? 0 : 500); } };
+      sample: async (wait) => { ta.focus({ preventScroll: true }); for (const ch of o.sample.slice(o.sample.startsWith(ta.value)?ta.value.length:0)) { ta.value += ch; ta.dispatchEvent(new Event('input', { bubbles: true })); await wait(reduced() ? 0 : 20); } await wait(reduced() ? 0 : 500); } };
   },
 });
 /* asks a free-form question; a very short answer gets one gentle nudge to say more */
@@ -355,7 +369,7 @@ step('start', async () => {
         nodes: [h('div', { class: 'slider' }, h('div', { class: 'flabel' }, 'Total unsecured debt'), val, range, h('div', { class: 'smm' }, h('span', null, money(min)), h('span', null, '$100K+'))),
           h('div', { class: 'soft' }, `Programs generally start at ${money(min)} in unsecured debt. Larger balances are welcome.`)],
         btn: 'Continue', get: () => ({ debt: Number(range.value) }),
-        sample: async () => { const to = SAMPLE.debt; const from = Number(range.value); const n = 14; for (let i = 1; i <= n; i++) { range.value = Math.round((from + ((to - from) * i) / n) / 500) * 500; paint(); await sleep(reduced() ? 0 : 40); } },
+        sample: async (wait) => { const to = SAMPLE.debt; const from = Number(range.value); const n = 14; for (let i = 1; i <= n; i++) { range.value = Math.round((from + ((to - from) * i) / n) / 500) * 500; paint(); await wait(reduced() ? 0 : 40); } },
       };
     },
   }).then((v) => { if (v) Object.assign(D(), v); });
@@ -365,7 +379,7 @@ step('start', async () => {
   const v = await ask({
     q: 'Where do you live?', sub: 'Programs and consumer rules vary by state.', summary: (v) => v.state,
     build: () => { const f = stateSelect('state', 'State');
-      return { nodes: [f.wrap], btn: 'Continue', ready: () => !!f.inp.value, get: () => { if (!f.inp.value) { f.bad('Please choose your state'); return null; } return { state: f.inp.value }; }, sample: () => typeSample(f, SAMPLE.state) }; },
+      return { nodes: [f.wrap], btn: 'Continue', ready: () => !!f.inp.value, get: () => { if (!f.inp.value) { f.bad('Please choose your state'); return null; } return { state: f.inp.value }; }, sample: (wait) => typeSample(wait, f, SAMPLE.state) }; },
   });
   if (!v) return; Object.assign(D(), v);
   if (v.state === 'NJ') { await stopCard('state'); return 'stop'; }
@@ -389,7 +403,7 @@ step('start', async () => {
           if (f3.inp.value.replace(/\D/g, '').length !== 10) { f3.bad('Enter a 10-digit phone number'); ok = false; }
           if (!emailOk(f4.inp.value)) { f4.bad('Enter a valid email address'); ok = false; }
           return ok ? { first: f1.inp.value.trim(), last: f2.inp.value.trim(), phone: f3.inp.value, email: f4.inp.value.trim(), sms: smsOk.checked, calls: callOk.checked } : null; },
-        sample: async () => { await typeSample(f1, SAMPLE.first); await typeSample(f2, SAMPLE.last); await typeSample(f3, SAMPLE.phone); await typeSample(f4, SAMPLE.email); smsOk.checked = true; callOk.checked = true; },
+        sample: async (wait) => { await typeSample(wait, f1, SAMPLE.first); await typeSample(wait, f2, SAMPLE.last); await typeSample(wait, f3, SAMPLE.phone); await typeSample(wait, f4, SAMPLE.email); smsOk.checked = true; callOk.checked = true; },
       };
     },
   });
@@ -407,7 +421,7 @@ step('start', async () => {
         h('div', { class: 'soft' }, h('b', null, 'This is a plan, not a loan. '), 'Instead of borrowing more, we negotiate with your creditors to settle for less than you owe, and you make one monthly deposit sized to your budget.'),
         h('div', { class: 'mint' }, h('b', null, 'What this means for your credit. '), 'Checking your options is a soft check and will not affect your score. Settling debts for less than you owe will likely lower your credit score for a while, and creditors may contact you or take collection action during the program. We will go through this before you decide anything.'),
         h('p', { class: 'legal' }, L.estimate[1])],
-      btn: 'Continue to refine my estimate', get: () => ({}), sample: async () => {},
+      btn: 'Continue to refine my estimate', get: () => ({}), sample: async (wait) => {},
       secondary: h('div', { style: { textAlign: 'center', marginTop: '12px' } }, h('button', { class: 'lnk', type: 'button', onclick: () => openHuman({ loan: true }) }, 'I was hoping for a loan')),
     }),
   });
@@ -438,7 +452,7 @@ step('verify', async () => {
           const m = d.inp.value.match(/^(\d\d)\/(\d\d)\/(\d{4})$/); const yr = m && Number(m[3]);
           if (!m || Number(m[1]) < 1 || Number(m[1]) > 12 || Number(m[2]) < 1 || Number(m[2]) > 31 || yr < 1900 || yr > new Date().getFullYear() - 18) { d.bad('Enter a date like 03/14/1984. You must be 18 or older.'); ok = false; }
           return ok ? { addr: a.inp.value.trim(), city: c.inp.value.trim(), zip: z.inp.value, dob: d.inp.value } : null; },
-        sample: async () => { await typeSample(a, SAMPLE.addr); await typeSample(c, SAMPLE.city); await typeSample(z, SAMPLE.zip); await typeSample(d, SAMPLE.dob); },
+        sample: async (wait) => { await typeSample(wait, a, SAMPLE.addr); await typeSample(wait, c, SAMPLE.city); await typeSample(wait, z, SAMPLE.zip); await typeSample(wait, d, SAMPLE.dob); },
       };
     },
   });
@@ -487,7 +501,7 @@ step('verify', async () => {
         secondary: skipWrap,
         ready: () => (mode === 'd' ? devDone : skipped || picked.every((p) => p)),
         get: () => { if (mode === 'd') return devDone ? { idDone: true, device: true } : null; if (!skipped && picked.some((p) => !p)) return null; return { idDone: true, skipped }; },
-        sample: async () => { if (mode === 'd') { for (let i = 0; i < 60 && !devDone; i++) await sleep(100); await sleep(reduced() ? 0 : 2200); return; } const all = $$('.card .idq .choice'); for (const c of all) { const b = c.lastElementChild; await sleep(reduced() ? 0 : 450); b.click(); } },
+        sample: async (wait) => { if (mode === 'd') { for (let i = 0; i < 60 && !devDone; i++) await wait(100); await wait(reduced() ? 0 : 2200); return; } const all = $$('.card .idq .choice'); for (const c of all) { const b = c.lastElementChild; await wait(reduced() ? 0 : 450); b.click(); } },
       };
     },
   });
@@ -528,7 +542,7 @@ step('debts', async () => {
           h('div', { class: 'soft' }, 'Eligible debts are unsecured debts like credit cards, medical bills and personal loans. Mortgages, auto loans and federal student loans cannot be included.')],
         btn: 'These look right',
         get: () => { if (!rows.length) return null; return { debts: rows, total: rows.reduce((a, r) => a + M.num(r.amt), 0) }; },
-        sample: async () => { await sleep(reduced() ? 0 : 600); },
+        sample: async (wait) => { await wait(reduced() ? 0 : 600); },
       };
     },
   });
@@ -545,7 +559,7 @@ step('debts', async () => {
     if (!hv) return;
     if (!hv.escape) break;
     await livSay([`I hear you, and I appreciate you being straight with me. Debt relief is designed for people whose finances have been hit by something specific, like a lost job, an illness or a major change at home. If nothing like that has happened, this may not be the right fit, and I would rather tell you now.`, `If something did happen, even something you feel is small, I would like to hear it. Or I can connect you with a specialist to talk it through.`]);
-    const r = await ask({ summary: () => 'I would like to add more', build: () => ({ nodes: [], btn: 'Let me explain', get: () => ({}), sample: async () => { await sleep(reduced() ? 0 : 800); }, secondary: h('div', { style: { textAlign: 'center', marginTop: '12px' } }, h('button', { class: 'lnk', type: 'button', onclick: openHuman }, 'Talk to a person instead')) }) });
+    const r = await ask({ summary: () => 'I would like to add more', build: () => ({ nodes: [], btn: 'Let me explain', get: () => ({}), sample: async (wait) => { await wait(reduced() ? 0 : 800); }, secondary: h('div', { style: { textAlign: 'center', marginTop: '12px' } }, h('button', { class: 'lnk', type: 'button', onclick: openHuman }, 'Talk to a person instead')) }) });
     if (!r) return;
   }
   D().hardship = { text: hv.text, cat: hv.cat, reason: hv.cat }; subDone('hardship');
@@ -578,7 +592,7 @@ step('debts', async () => {
         ex('card', 'A consolidation loan', 'Needs credit strong enough to qualify, and you still owe the full balance, plus interest on the new loan.'),
         ex('check', `The ${B.name} plan`, 'One monthly deposit sized to your budget, with debts negotiated down. No upfront fees: we are paid only after a settlement you have approved.')),
         h('div', { class: 'soft' }, 'Every situation is different, so we will look at yours together. Settling debts will likely lower your credit score for a while, and we cannot promise specific results. You will see your real numbers before you decide anything.')],
-        btn: 'Let’s explore', get: () => ({}), sample: async () => { await sleep(reduced() ? 0 : 1200); } }; },
+        btn: 'Let’s explore', get: () => ({}), sample: async (wait) => { await wait(reduced() ? 0 : 1200); } }; },
     }); }
   await livSay([`Before we look at numbers, I want to ask you something that matters more than the numbers.`, `Picture the day this is behind you. <b>What will getting out of debt do for you?</b> How will it change how you feel, and what will it make possible?`]);
   const wy = await freeform('why', { label: 'Why this matters', ph: 'Getting out of debt will mean…', sample: 'It will mean I can finally breathe. I would stop lying awake at night worrying about the next payment, and I would feel like I am back in control of my own life.' });
@@ -616,7 +630,7 @@ step('budget', async () => {
         btn: 'Continue',
         get: () => { let ok = true; if (!ep) ok = false; if (!M.num(f.income.inp.value)) { f.income.bad('Enter your monthly take-home pay'); ok = false; } if (!M.num(f.housing.inp.value) && f.housing.inp.value === '') { f.housing.bad('Enter 0 if none'); ok = false; }
           return ok ? Object.assign({ employ: ep }, Object.fromEntries(Object.keys(f).map((k) => [k, f[k].inp.value || '0']))) : null; },
-        sample: async () => { echips[0].click(); for (const k of ['income', 'housing', 'transport', 'food', 'utilities']) await typeSample(f[k], SAMPLE[k]); },
+        sample: async (wait) => { echips[0].click(); for (const k of ['income', 'housing', 'transport', 'food', 'utilities']) await typeSample(wait, f[k], SAMPLE[k]); },
       };
     },
   });
@@ -625,7 +639,7 @@ step('budget', async () => {
   await livSay([`Your take-home pay is <b>${money(b.income)}</b> and your monthly living expenses come to <b>${money(b.living)}</b>. That leaves about <b>${money(b.left)}</b> each month before any debt payments.`]);
   const ok = await ask({ build: () => ({ nodes: [h('div', { class: 'fig' }, h('div', { class: 'k' }, 'Your budget summary'), h('div', { class: 'v' }, money(b.left), h('small', null, ' /month left')),
       h('div', { class: 'figrows', style: { marginTop: '12px' } }, h('div', { class: 'frow' }, h('span', null, 'Monthly income'), h('b', null, money(b.income))), h('div', { class: 'frow' }, h('span', null, 'Monthly living expenses'), h('b', null, '-' + money(b.living))), h('div', { class: 'frow' }, h('span', null, 'Left over'), h('b', { style: { color: 'var(--ok)' } }, money(b.left)))))],
-    btn: 'Looks right, show me my program', get: () => ({}), sample: async () => { await sleep(reduced() ? 0 : 700); }, secondary: null }), summary: () => 'Looks right' });
+    btn: 'Looks right, show me my program', get: () => ({}), sample: async (wait) => { await wait(reduced() ? 0 : 700); }, secondary: null }), summary: () => 'Looks right' });
   if (!ok) return; subDone('bsum');
   S.stageDone.push('budget'); S.stage = 4; renderRoad(); banner('Your budget is set');
 });
@@ -655,7 +669,7 @@ step('program', async () => {
       paint();
       const calc = h('details', { class: 'details' }, h('summary', null, 'How we calculate your total'), h('div', null, `Your estimated total is the enrolled balance of ${money(debt)} reduced by the settlement savings we have typically achieved, plus our fee, which is included. It is paid in equal monthly deposits over the program length. You pay no interest to us, and no fee is collected until a debt is settled and you approve it. Actual results vary.`));
       return { nodes: [h('div', { class: 'flabel' }, 'Choose a program length'), seg, top, cmp, calc, h('p', { class: 'legal' }, '1. Minimum payments across your accounts today. 2. Time to pay off if you only make minimum payments. 3. Total of all payments, including interest. Program estimates include fees.'), h('div', { class: 'legal' }, L.estimate.map((t) => h('p', null, t)))],
-        btn: 'This works for me', get: () => ({ term: D().term }), sample: async () => { await sleep(reduced() ? 0 : 1500); } };
+        btn: 'This works for me', get: () => ({ term: D().term }), sample: async (wait) => { await wait(reduced() ? 0 : 1500); } };
     },
   });
   if (!v) return; D().offer = M.program(debt, v.term); subDone('offer');
@@ -675,7 +689,7 @@ step('program', async () => {
           ex('info', 'Your credit along the way', 'Settling for less than you owe will likely lower your score for a while. For many people it starts to recover within a year or so after accounts are resolved, depending on their credit history. While you save, creditors may still contact you, report late payments or take legal action. Our legal partners can help negotiate with creditors on your enrolled accounts, and a specialist will guide you on what to do. Once an account is settled, it is resolved in full, including fees and interest.'),
           ex('shield', 'Staying on track', `Programs take about ${o.term} months. Not everyone completes a program, most often because deposits become hard to keep up, and results are not guaranteed. That is why we size your deposit to your budget, and a specialist is there if things change.`)),
         h('label', { class: 'check' }, ack, h('span', null, `I understand this is a debt relief plan, not a loan. I have read and understand how the program works, including the effect on my credit and that results are not guaranteed. I understand I will review all program materials before I enroll.`))],
-        btn: 'Enroll in this program', ready: () => ack.checked, get: () => (ack.checked ? {} : null), sample: async () => { await sleep(reduced() ? 0 : 1200); ack.checked = true; await sleep(reduced() ? 0 : 400); },
+        btn: 'Enroll in this program', ready: () => ack.checked, get: () => (ack.checked ? {} : null), sample: async (wait) => { await wait(reduced() ? 0 : 1200); ack.checked = true; await wait(reduced() ? 0 : 400); },
         secondary: h('div', { style: { textAlign: 'center', marginTop: '12px' } }, h('button', { class: 'lnk', type: 'button', onclick: openHuman }, 'I have questions. Talk to a person')) };
     },
   });
@@ -689,7 +703,7 @@ step('program', async () => {
     summary: () => 'I am committed',
     build: () => ({ nodes: [...(scene ? [h('img', { class: 'goal-scene', alt: '', src: new URL('./peaks/' + scene + '.jpg', import.meta.url).href })] : []), h('div', { class: 'sec-title' }, 'Your commitment'),
       h('div', { class: 'cmt' }, [['Why', D().why && D().why.text], ['What comes after', D().after && D().after.text], ['What I will give up', cm.text]].map(([k, t]) => h('div', { class: 'cmt-i' }, h('small', null, k), h('p', null, '“' + (t || '') + '”')))),
-      h('div', { class: 'soft' }, 'These are your words. We will bring them back whenever the climb gets hard.')], btn: 'I am in', get: () => ({}), sample: async () => { await sleep(reduced() ? 0 : 1800); } }),
+      h('div', { class: 'soft' }, 'These are your words. We will bring them back whenever the climb gets hard.')], btn: 'I am in', get: () => ({}), sample: async (wait) => { await wait(reduced() ? 0 : 1800); } }),
   });
   if (!seal) return; subDone('commit');
   S.stageDone.push('program'); S.stage = 5; renderRoad(); banner('You are committed');
@@ -706,7 +720,7 @@ step('enroll', async () => {
       const f = fld('ssn', 'Social Security number', { type: 'password', mode: 'numeric', max: 11, ph: '___-__-____', ac: 'off', fmt: (s) => { const d = s.replace(/\D/g, '').slice(0, 9); return d.length > 5 ? d.slice(0, 3) + '-' + d.slice(3, 5) + '-' + d.slice(5) : d.length > 3 ? d.slice(0, 3) + '-' + d.slice(3) : d; } });
       return { nodes: [f.wrap, h('div', { class: 'mint secure' }, h('span', { class: 'ico', html: icon('lock', 18) }), 'Encrypted and used only to verify you and open your account. It is not stored in this prototype.')], btn: 'Confirm',
         ready: () => f.inp.value.replace(/\D/g, '').length === 9,
-        get: () => { if (f.inp.value.replace(/\D/g, '').length !== 9) { f.bad('Enter all 9 digits'); return null; } return {}; }, sample: () => typeSample(f, '999-00-1234') };
+        get: () => { if (f.inp.value.replace(/\D/g, '').length !== 9) { f.bad('Enter all 9 digits'); return null; } return {}; }, sample: (wait) => typeSample(wait, f, '999-00-1234') };
     },
   });
   if (!v) return; subDone('ssn');
@@ -737,7 +751,7 @@ step('enroll', async () => {
         btn: 'Sign agreement',
         ready: () => c.every((x) => x.checked) && sig.value.trim().length >= 3,
         get: () => { if (c.some((x) => !x.checked)) { err.textContent = 'Please check all three boxes'; return null; } if (sig.value.trim().length < 3) { err.textContent = 'Type your full name to sign'; return null; } return { sig: sig.value.trim() }; },
-        sample: async () => { for (const x of c) { await sleep(reduced() ? 0 : 400); x.checked = true; } sig.focus({ preventScroll: true }); for (const ch of (D().first + ' ' + D().last)) { sig.value += ch; await sleep(reduced() ? 0 : 55); } } };
+        sample: async (wait) => { for (const x of c) { await wait(reduced() ? 0 : 400); x.checked = true; } sig.focus({ preventScroll: true }); sig.value=''; for (const ch of (D().first + ' ' + D().last)) { sig.value += ch; await wait(reduced() ? 0 : 55); } } };
     },
   });
   if (!v) return; subDone('sign');
@@ -758,7 +772,7 @@ step('enroll', async () => {
       return { nodes: [h('div', null, h('div', { class: 'flabel' }, 'Your bank'), connectBtn, linkBox), h('div', null, h('div', { class: 'flabel' }, 'First deposit date'), h('div', { class: 'choice' }, db), h('div', { class: 'hint' }, 'Weekends and bank holidays are skipped.')),
         h('div', { class: 'mint secure' }, h('span', { class: 'ico', html: icon('lock', 18) }), `This is a simulated connection. No real payment will be made. Your deposit: ${money(o.monthly)} a month.`)],
         btn: 'Confirm deposit plan', ready: () => !!(bank && date), get: () => (bank && date ? { bank, date } : null),
-        sample: async () => { await sleep(reduced() ? 0 : 500); connectBtn.click(); await plaidAuto(); await sleep(reduced() ? 0 : 500); db[0].click(); } };
+        sample: async (wait) => { await wait(reduced() ? 0 : 500); connectBtn.click(); await plaidAuto(wait); await wait(reduced() ? 0 : 500); db[0].click(); } };
     },
   });
   if (!v) return; D().plan = v; subDone('bank');
@@ -858,11 +872,10 @@ async function ask2(text) {
   userSay(t);
   const hit = KB.find(([re]) => re.test(t));
   const ans = hit ? hit[1]() : `Good question. I'm a prototype, so I only know the basics, such as cost, timeline, credit impact, and where your money sits. A person can answer anything else. Use “Talk to a person” and they can pick up from here.`;
-  const m = h('div', { class: 'msg bot' }, avatar(), h('div', { class: 'mb' })); stream.insertBefore(m, tail); requestAnimationFrame(() => m.classList.add('in'));
-  const mb = m.querySelector('.mb'); mb.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>'; follow(); await sleep(reduced() ? 0 : 500);
-  await typeInto(mb, ans, { speed: 9 }); mb.append(h('div', { style: { marginTop: '8px' } }, h('button', { class: 'lnk', type: 'button', onclick: () => { const c = $$('.card', stream).pop(); (c || stream.lastElementChild).scrollIntoView({ block: 'center', behavior: smooth() }); } }, 'Back to your step'))); follow();
+  const m = await livSay(esc(ans));
+  const mb = m.querySelector('.mb'); mb.append(h('div', { style: { marginTop: '8px' } }, h('button', { class: 'lnk', type: 'button', onclick: () => { const c = $$('.card', stream).pop(); (c || stream.lastElementChild).scrollIntoView({ block: 'center', behavior: smooth() }); } }, 'Back to your step'))); follow();
 }
-$('#askForm').addEventListener('submit', (e) => { e.preventDefault(); S.auto = false; syncDev(); ask2($('#askInput').value); });
+$('#askForm').addEventListener('submit', (e) => { e.preventDefault(); userPause(); ask2($('#askInput').value); });
 
 /* ---------- talk to a person (never a dead end) ---------- */
 function openHuman(opts) {
@@ -885,13 +898,13 @@ function syncDev() {
 }
 /* play: turn auto-play on and carry on with whatever card is waiting */
 function setAuto(on) {
-  if (S.auto === on) return; S.auto = on; syncDev(); hubAuto(on);
+  if (S.auto === on) return; runID++; S.auto = on; syncDev(); hubAuto(on);
   if (on && S.cur && S.cur.g === S.gen && document.contains(S.cur.card)) autoRun(S.cur.card, S.cur.btn, S.cur.built, S.cur.g);
 }
 $('#devPlay').addEventListener('click', () => setAuto(!S.auto));
-/* leaving the page or tab stops auto-play; it stays stopped until play is pressed */
-document.addEventListener('visibilitychange', () => { if (document.hidden) setAuto(false); });
-window.addEventListener('pagehide', () => setAuto(false));
+const notifyPause=playback(()=>S.auto);
+function userPause(){if(S.auto){setAuto(false);notifyPause()}}
+window.addEventListener('pagehide',()=>setAuto(false));
 function buildDev() {
   const m = $('#devMenu'); m.innerHTML = '<p>Prototype controls. Not part of the product.</p>';
   m.append(h('button', { class: 'sw', id: 'devAuto', type: 'button', onclick: () => setAuto(!S.auto) }, ''));
@@ -907,8 +920,15 @@ function buildDev() {
 }
 buildDev();
 $('#devBtn').addEventListener('click', () => { const m = $('#devMenu'); if (m.hidden) buildDev(); m.hidden = !m.hidden; $('#devBtn').setAttribute('aria-expanded', String(!m.hidden)); });
-document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#dev')) $('#devMenu').hidden = true; if (S.auto && e.isTrusted && e.target.closest('.card, .dock, .chip, .opt, .hb')) { S.auto = false; syncDev(); hubAuto(false); } }, true);
-document.addEventListener('keydown', (e) => { if (S.auto && e.isTrusted && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { S.auto = false; syncDev(); } }, true);
+document.addEventListener('pointerdown',e=>{
+  if(e.target.closest('#dev,.play-status'))return;
+  $('#devMenu').hidden=true;
+  if(e.isTrusted)userPause();
+},true);
+document.addEventListener('keydown',e=>{
+  if(e.isTrusted&&!e.target.closest('#dev,.play-status'))userPause();
+},true);
+document.addEventListener('wheel',e=>{if(e.isTrusted&&!e.target.closest('#dev,.play-status'))userPause()},{passive:true});
 
 /* ---------- click feedback: a press and a ring, so it is clear what was clicked (real clicks and auto-play alike) ---------- */
 const TAPPABLE = 'button, a[href], .chip, .opt, label.check, label.opt, summary, .seg > *, [role=button]';

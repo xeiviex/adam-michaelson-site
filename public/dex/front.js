@@ -1,3 +1,4 @@
+import {playback} from './playback.js?v=20261219r';
 import { B,base,fdr,nav,ico,money } from './common.js?v=20261219q';
 document.title=fdr?'Freedom Debt Relief | Explore your options':'Achieve | Choose your financial path';
 const paths=[
@@ -74,7 +75,7 @@ document.body.insertAdjacentHTML('beforeend',`<div class="dev home-demo">
 const panel=document.querySelector('.home-demo'), play=panel.querySelector('#devPlay'),
  menu=panel.querySelector('#devMenu'), toggle=panel.querySelector('#devBtn'), sw=menu.querySelector('#devAuto');
 let active=false,timer,ring;
-function schedule(on,delay=4500){
+function schedule(on,delay=5500){
  clearTimeout(timer);ring?.remove();target.classList.remove('demo-press');
  active=on;
  play.innerHTML=ico(on?'pause':'play',16);
@@ -124,9 +125,9 @@ function stop(){
 for(const type of ['pointerdown','wheel','keydown','input']){
  document.addEventListener(type,e=>{
   if(e.key==='Escape'&&!menu.hidden){toggle.click();toggle.focus();return}
-  if(!panel.contains(e.target)){expand(false);stop()}
+  if(!panel.contains(e.target)&&!e.target.closest?.('.play-status')){expand(false);if(active)notifyPause();stop()}
  },{passive:true});
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+const notifyPause=playback(()=>active,()=>{clearTimeout(timer);ring?.remove();target.classList.remove('demo-press')},()=>{if(active&&menu.hidden)schedule(true,1900)});
 window.addEventListener('pagehide',stop);
 schedule(!location.hash&&!document.hidden&&performance.getEntriesByType('navigation')[0]?.type!=='back_forward');

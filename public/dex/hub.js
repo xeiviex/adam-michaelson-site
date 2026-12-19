@@ -256,7 +256,7 @@ function setAuto(on) { ctx.setAuto(on); }
 async function runTour() {
   const g = ++H.gen; H.auto = true;
   const live = () => H && H.auto && g === H.gen && root;
-  const w = async (ms) => { await sleep(reduced() ? 0 : ms); if (!live()) throw STOP; };
+  const w = async (ms) => { await sleep(reduced() ? 0 : ms*1.28); if (!live()) throw STOP; };
   const until = async (sel, n) => { for (let i = 0; i < (n || 50) && !$(sel, root); i++) await w(100); return $(sel, root); };
   const click = async (sel, ms) => { const el = await until(sel); if (el) { el.classList.add('hb-tap'); await w(260); el.click(); setTimeout(() => el.classList.remove('hb-tap'), 400); } await w(ms == null ? 700 : ms); return el; };
   const type = async (sel, text) => { const el = await until(sel); if (!el) return; for (const ch of text) { el.value += ch; el.dispatchEvent(new Event('input', { bubbles: true })); await w(70); } };
@@ -268,7 +268,7 @@ async function runTour() {
         const cur = $$('.hbw-bars i', root).findIndex((i) => i.classList.contains('cur')), id = ['hello', 'app', 'climb', 'bank', 'notif'][cur];
         await w(id === 'hello' ? 2600 : 2200);
         if (id === 'app') await click('.hbw-store, #hbText', 1500);
-        if (id === 'bank' && H.accts.length < 2) { await click('#hbAddBank', 300); await ctx.plaidAuto(); await w(900); }
+        if (id === 'bank' && H.accts.length < 2) { await click('#hbAddBank', 300); await ctx.plaidAuto(w); await w(900); }
         await click('#hbNext', 700);
       }
       await until('.hb-wrap'); await w(2600);
@@ -725,7 +725,11 @@ function chatSheet(seed) {
   const log = h('div', { class: 'hb-chat', style: `--liv:url('${LIV}')` }), inp = h('input', { class: 'inp', placeholder: 'Ask me anything', 'aria-label': 'Message', id: 'hbChatIn' });
   if (!H.chat.length) H.chat.push({ me: false, t: `Hi ${H.first}, I am ${H.B.assistant}. I can answer questions about your program, your accounts or anything money. What is on your mind?` });
   const draw = () => { log.replaceChildren(...H.chat.map((m) => h('div', { class: 'hb-msg' + (m.me ? ' me' : '') }, m.t))); log.scrollTop = log.scrollHeight; };
-  const say = async (t) => { H.chat.push({ me: true, t }); draw(); await sleep(reduced() ? 0 : 700); const hit = CHAT_KB.find(([re]) => re.test(t)); H.chat.push({ me: false, t: hit ? hit[1]() : `Good question. I will bring in a specialist to help with that. You can also call ${H.B.dc.phone}.` }); draw(); };
+  const say = async (t) => { H.chat.push({ me: true, t }); draw();
+    const pending=h('div',{class:'hb-msg'}, h('span',{class:'dots'},h('i'),h('i'),h('i')));
+    log.append(pending);log.scrollTop=log.scrollHeight;
+    await sleep(reduced()?0:1380);pending.firstChild.classList.add('out');await sleep(reduced()?0:160);
+    const hit = CHAT_KB.find(([re]) => re.test(t)); H.chat.push({ me: false, t: hit ? hit[1]() : `Good question. I will bring in a specialist to help with that. You can also call ${H.B.dc.phone}.` }); draw(); log.lastElementChild.classList.add('liv-arrive'); };
   const send = () => { const v = inp.value.trim(); if (!v) return; inp.value = ''; say(v); };
   inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
   const chips = h('div', { class: 'hb-chips' }, ['When is my first settlement?', 'Can I pay extra?', 'What if a creditor calls?'].map((t) => h('button', { type: 'button', onclick: () => say(t) }, t)));

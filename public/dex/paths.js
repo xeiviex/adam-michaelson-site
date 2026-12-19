@@ -1,3 +1,4 @@
+import {playback} from './playback.js?v=20261219r';
 import {base,nav,ico,money} from './common.js?v=20261219q';
 import {esc} from './dom.js';
 import {plaidLink} from './connect.js?v=20261219n';
@@ -81,7 +82,7 @@ export function start(path){
   $('#goHome').onclick=()=>location.assign(base+'#paths');
   $('#devPlay').onclick=$('#devAuto').onclick=()=>{
    expand(false);
-   if(playing)pause();else{playing=true;syncPlay();later(()=>stepForward(false),550)}
+   if(playing)pause();else{playing=true;syncPlay();later(()=>stepForward(false),1450)}
   };
   menu.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{
    const to=Number(b.dataset.step);expand(false);pause();
@@ -102,7 +103,7 @@ export function start(path){
     }
     const box=form.querySelector('[type=checkbox]:not(:checked)');
     if(box){
-     if(!instant)return animateTap(box,()=>{box.click();later(()=>stepForward(false),850)});
+     if(!instant)return animateTap(box,()=>{box.click();later(()=>stepForward(false),1200)});
      box.click();
     }
     el=form.querySelector('.xpNext');
@@ -111,19 +112,20 @@ export function start(path){
    const advance=()=>{const before=i;el.click();if(before===i)pause()};
    if(instant)advance();else animateTap(el,advance);
   };
-  later(()=>stepForward(false),stage===5?4000:i===0?3500:2400);
+  later(()=>stepForward(false),stage===5?5200:i===0?4300:3100);
  }
+ const notifyPause=playback(()=>playing,cancel,()=>later(()=>stepForward(false),750));
  function takeOver(e){
-  if(!e.isTrusted)return;
+  if(!e.isTrusted||e.target.closest?.('.play-status'))return;
   if(e.key==='Escape'&&!$('#devMenu').hidden){$('#devBtn').click();$('#devBtn').focus();return}
   if(e.target.closest?.('.home-demo'))return;
   if(!$('#devMenu').hidden)$('#devBtn').click();
   // Picking a different product steers the demo without stopping playback.
   if(e.type==='pointerdown'&&e.target.closest?.('[data-pick]')){cancel();return}
-  pause();
+  if(playing){pause();notifyPause()}
  }
  for(const event of ['pointerdown','wheel','keydown'])document.addEventListener(event,takeOver,{passive:true});
- document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+
  window.addEventListener('pagehide',pause);
  function draw(){
  cancel();
