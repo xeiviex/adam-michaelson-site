@@ -96,7 +96,7 @@ const spendCats = () => {
   const cats = { Housing: 'housing', Groceries: 'food', Transportation: 'transport', Utilities: 'utilities' }, n = M.num, out = {};
   H.tx.filter((t) => t.amt < 0 && t.acct !== 'res' && (daysAgo(0) - t.date) / 864e5 <= 30 && !t.transfer).forEach((t) => { out[t.cat] = (out[t.cat] || 0) + -t.amt; });
   const budget = { Housing: n(H.b.housing), Groceries: n(H.b.food), Transportation: n(H.b.transport), Utilities: n(H.b.utilities), Dining: 120, Shopping: 100, Entertainment: 40 };
-  return [...new Set([...Object.keys(budget),...Object.keys(out)])].map((k) => ({ k, spent: Math.round(out[k] || 0), budget: budget[k] || 0 })).filter((x) => x.budget > 0 || x.spent > 0);
+  return [...new Set([...Object.keys(budget),...Object.keys(out)])].map((k) => ({ k, spent: Math.round((out[k] || 0)*100)/100, budget: budget[k] || 0 })).filter((x) => x.budget > 0 || x.spent > 0);
 };
 
 /* ---------- mountain visual ---------- */
@@ -546,7 +546,7 @@ function vAccounts(c) {
   const mode = H.acctMode || 'accounts';
   const seg = h('div', { class: 'hb-seg', role: 'tablist' }, [['accounts', 'Accounts'], ['spending', 'Spending']].map(([id, t]) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(mode === id), class: mode === id ? 'on' : '', onclick: () => { H.acctMode = id; render(); } }, t)));
   a.append(seg);
-  if (mode === 'spending') { a.append(spendView()); b.append(h('section', { class: 'hb-card hb-tip' }, ic('sparkle', 22), h('div', null, h('b', null, 'Your budget, in one place'), h('p', null, `We started from the budget you gave us at enrollment. Staying near it is what keeps your ${usd0(H.monthly + H.extra)} deposit comfortable.`)))); page.append(a, b); return page; }
+  if (mode === 'spending') { a.append(spendView(b)); b.append(h('section', { class: 'hb-card hb-tip' }, ic('sparkle', 22), h('div', null, h('b', null, 'Your budget, in one place'), h('p', null, `We started from the budget you gave us at enrollment. Staying near it is what keeps your ${usd0(H.monthly + H.extra)} deposit comfortable.`)))); page.append(a, b); return page; }
   const accts = allAccts(c), liquid = H.accts.reduce((s, x) => s + x.bal, 0);
   a.append(h('section', { class: 'hb-card hb-net' }, h('small', null, 'Total across accounts'), h('div', { class: 'hb-big' }, usd(liquid)), h('div', { class: 'hb-net-r' }, h('span', null, ic('bank', 16), `${H.accts.length} account${H.accts.length === 1 ? '' : 's'} at ${new Set(H.accts.map((x) => x.bank)).size} bank${new Set(H.accts.map((x) => x.bank)).size === 1 ? '' : 's'}`))));
   a.lastElementChild.append(h('div',{class:'hb-two',style:{margin:'18px 0 0',gridTemplateColumns:'minmax(0,1fr) minmax(0,1.25fr)',gap:'8px'}},
@@ -562,11 +562,74 @@ function vAccounts(c) {
 }
 const txRow = (t, showAcct) => { const a = findAcct(t.acct); return h('button', { type: 'button', class: 'hb-tx', onclick: () => txSheet(t) }, h('span', { class: 'hb-tx-i ' + (t.amt > 0 ? 'in' : '') }, ic(t.amt > 0 ? 'down' : t.cat === 'Groceries' ? 'bag' : t.cat === 'Transportation' ? 'car' : t.cat === 'Housing' ? 'home' : t.cat === 'Utilities' ? 'sparkle' : t.transfer ? 'swap' : 'tag', 18)), h('span', { class: 'hb-li-b' }, h('b', null, t.desc), h('small', null, shortDate(t.date) + (t.status !== 'Posted' ? ' · ' + t.status : '') + (showAcct && a ? ' · ' + (a.type === 'resolution' ? 'Resolution' : a.bank + ' ••' + a.last) : ''))), h('span', { class: 'hb-li-a' + (t.amt > 0 ? ' pos' : '') }, (t.amt > 0 ? '+' : '') + usd(t.amt))); };
 function findAcct(id) { if (id === 'res') return { id: 'res', type: 'resolution', bank: H.B.short || H.B.name, name: 'Resolution account', last: '0037', bal: calc().bal }; return H.accts.find((a) => a.id === id); }
-function spendView() {
-  const cats = spendCats(), tot = cats.reduce((s, x) => s + x.spent, 0), bud = cats.reduce((s, x) => s + x.budget, 0), over = tot > bud;
-  const left = Math.max(0, bud - tot), pct = Math.min(100, Math.round((tot / bud) * 100));
-  return h('div', null, h('section', { class: 'hb-card hb-net' }, h('small', null, 'Spent in the last 30 days'), h('div', { class: 'hb-big' }, usd(tot)), h('div', { class: 'hb-prog' }, h('div', { class: 'hb-bar' + (over ? ' warn' : '') }, h('i', { 'data-bar': pct + '%' })), h('div', { class: 'hb-prog-t' }, h('span', null, over ? `${usd0(tot - bud)} over budget` : `${usd0(left)} left to spend`), h('span', null, `Budget ${usd0(bud)}`)))),
-    h('section', { class: 'hb-sec' }, h('div', { class: 'hb-sec-h' }, h('h3', null, 'By category')), h('div', { class: 'hb-card hb-list' }, cats.map((x) => { const p = x.budget ? Math.min(100, Math.round((x.spent / x.budget) * 100)) : 100, o = x.spent > x.budget; return h('div', { class: 'hb-cat' }, h('div', { class: 'hb-cat-t' }, h('b', null, x.k), h('span', null, `${usd0(x.spent)} of ${usd0(x.budget)}`)), h('div', { class: 'hb-bar sm' + (o ? ' warn' : '') }, h('i', { 'data-bar': p + '%' }))); }))));
+function spendView(side) {
+  const cats=spendCats().sort((a,b)=>b.spent-a.spent);
+  const total=cats.reduce((s,x)=>s+x.spent,0), budget=cats.reduce((s,x)=>s+x.budget,0);
+  const colors=['#5074bd','#df7062','#34887f','#9373c8','#eeae43','#64b9d1','#a4b956','#ae527a','#537880','#bf783e','#7378aa','#607c42','#86625d'];
+  const color=k=>colors[categories.indexOf(k)]||'#8394a5';
+  const share=x=>!total||!x.spent?'0%':x.spent/total<.005?'<1%':Math.round(x.spent/total*100)+'%';
+  const chart=h('div',{class:'sp-chart'});
+  const point=t=>[110+102*Math.sin(t*2*Math.PI),110-102*Math.cos(t*2*Math.PI)].join(' ');
+  let sum=0;
+  const slices=cats.map((x,i)=>{
+    if(!x.spent)return '';
+    const start=sum/total;sum+=x.spent;
+    const shape=x.spent===total?'circle cx="110" cy="110" r="102"':`path d="M110 110 L${point(start)} A102 102 0 ${x.spent>total/2?1:0} 1 ${point(sum/total)} Z"`;
+    return `<${shape} data-piece="${i}" fill="${color(x.k)}" stroke="white" stroke-width="1.5"/>`;
+  });
+  chart.innerHTML=`<svg viewBox="0 0 220 220" role="img" aria-label="Spending by category over the last 30 days">${slices.join('')||'<circle cx="110" cy="110" r="102" fill="#eef1f6"/>'}</svg>`;
+  const caption=h('div',{class:'sp-caption'});
+  const list=h('div',{class:'hb-card sp-list'},h('h3',null,'By category'),
+    h('div',{class:'sp-row sp-head'},['Category','Spent','Budget'].map(label=>h('span',null,label))));
+  let selected=-1;
+  function highlight(i){
+    const x=cats[i];
+    chart.querySelectorAll('[data-piece]').forEach(el=>el.classList.toggle('dim',!!x?.spent&&+el.dataset.piece!==i));
+    list.querySelectorAll('button').forEach((el,j)=>{
+      el.classList.toggle('active',i===j);el.setAttribute('aria-pressed',String(j===selected));
+    });
+    caption.textContent=x?x.k+' · '+usd(x.spent)+' ('+share(x)+')':total?'Select a category to see its share.':'No spending in this period.';
+  }
+  cats.forEach((x,i)=>{
+    const row=h('button',{type:'button',class:'sp-row'},
+      h('span',null,h('i',{style:{background:color(x.k)}}),x.k),
+      h('b',null,usd(x.spent)),h('span',null,x.budget?usd0(x.budget):'—'));
+    list.append(row);
+    for(const target of [row,chart.querySelector('[data-piece="'+i+'"]')].filter(Boolean)){
+      target.onclick=()=>{selected=selected===i?-1:i;highlight(selected)};
+      target.onpointerenter=()=>highlight(i);
+      target.onpointerleave=()=>highlight(selected);
+      target.onfocus=()=>highlight(i);
+      target.onblur=()=>highlight(selected);
+    }
+  });
+  highlight(-1);
+  side.append(list);
+  return h('section',{class:'hb-card sp-summary'},
+    h('style',null,`
+.sp-summary,.sp-list{font-variant-numeric:tabular-nums}
+.sp-summary{text-align:center;padding:24px}
+.sp-summary .hb-big{margin:4px 0;font-size:32px;letter-spacing:-.035em}
+.sp-summary small,.sp-caption,.sp-list .sp-head{color:#536179;font-size:14px}
+.sp-chart{width:min(100%,310px);margin:12px auto}
+.sp-chart svg{display:block;width:100%}
+.sp-chart [data-piece]{cursor:pointer;transition:opacity .18s}
+.sp-chart .dim{opacity:.32}
+.sp-list.hb-card{padding:20px 14px 10px;container-type:inline-size}
+.sp-list h3{font-size:18px;margin:0 6px 10px}
+.sp-list .sp-row{display:grid;grid-template-columns:minmax(0,1fr) auto 68px;gap:10px;width:100%;align-items:center;border:0;border-top:1px solid var(--line);background:transparent;text-align:right;padding:15px 6px;color:var(--ink);font-size:14px}
+.sp-list .sp-head{border:0;font-size:13px;color:var(--mut);padding-block:10px}
+.sp-row span:first-child{display:flex;align-items:center;gap:9px;text-align:left;overflow-wrap:anywhere}
+.sp-row i{width:11px;height:11px;border-radius:50%;flex:none}
+.sp-row span:last-child{color:var(--mut)}
+.sp-list button.active{background:var(--ind-t);border-radius:8px}
+@container(max-width:310px){.sp-list .sp-row{font-size:13px;gap:6px;grid-template-columns:minmax(0,1fr) auto 50px;padding-inline:0}.sp-row span:first-child{gap:5px}}
+@media(max-width:899px){.sp-chart{width:min(100%,220px);margin:4px auto}.sp-summary{padding:16px}}
+@media(min-width:900px){.hb-grid:has(.sp-summary){grid-template-columns:1fr 1fr}}
+`),
+    h('small',null,'Spent in the last 30 days'),h('div',{class:'hb-big'},usd(total)),
+    h('small',null,usd(Math.abs(budget-total))+(total>budget?' over budget':' left')+' · '+usd0(budget)+' budget'),
+    chart,caption);
 }
 const categories=['Groceries','Dining','Housing','Utilities','Transportation','Shopping','Entertainment','Income','Transfer','Deposit','Settlement','Fee','Other'];
 const ledgerDate=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
