@@ -17,12 +17,29 @@ footer{bottom:0;padding:9px 13px max(23px,env(safe-area-inset-bottom));backgroun
 @media(max-width:600px),(pointer:coarse){main{width:100vw;height:100dvh;box-shadow:none;border-radius:0}#bar{display:none}header{padding-top:calc(9px + env(safe-area-inset-top));height:145px}.side{top:calc(14px + env(safe-area-inset-top))}section{padding-top:calc(120px + env(safe-area-inset-top));mask-image:linear-gradient(transparent calc(95px + env(safe-area-inset-top)),black calc(118px + env(safe-area-inset-top)),black calc(100% - 70px),transparent)}#tools{position:absolute;right:13px;top:calc(65px + env(safe-area-inset-top));bottom:auto;transform:scale(.83);transform-origin:right}footer{padding-bottom:max(12px,env(safe-area-inset-bottom))}}
 @media(min-width:601px) and (max-height:750px) and (pointer:fine){main{width:350px;height:94dvh}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@font-face{font-family:Figtree;src:url(/dex/figtree-v1.woff2);font-weight:300 900;font-display:swap}
+:root{--font:Figtree,system-ui,sans-serif;--ind:#3300ff}
+#tools{position:fixed;inset:auto auto max(16px,env(safe-area-inset-bottom)) 16px;transform:none;background:white;color:#14243c;padding:0;border:1px solid #d5dbe5;box-shadow:0 2px 8px #0001;font:600 13px var(--font);letter-spacing:0}
+#tools button{width:auto;height:36px;padding:0 13px;display:flex;gap:7px}
+#tools #play{border-right:1px solid #dfe3ea;padding:0 11px}
+#play svg{width:17px;height:17px}
+aside.devMenu{position:fixed;left:16px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 46px);right:auto;max-height:75dvh;background:white;border-radius:16px;font-family:var(--font)}
+@media(max-width:720px),(pointer:coarse){footer{padding-bottom:calc(47px + max(16px,env(safe-area-inset-bottom)))}#tools{left:13px;bottom:max(9px,env(safe-area-inset-bottom))}aside:not(.devMenu){bottom:120px}}
+nav{padding:0;display:block;width:86%;max-width:312px;border:1px solid #dedee3;border-radius:20px;background:#f2f2f7;margin:8px 0 12px;overflow:hidden;animation:pop .28s ease-out}
+nav h3{font:600 16px/1.27 -apple-system,BlinkMacSystemFont,Arial,sans-serif;margin:0;padding:13px 15px;white-space:pre-line}
+nav button{display:flex;align-items:center;justify-content:center;gap:9px;border:none;border-top:1px solid #d9d9df;border-radius:0;padding:11px 12px;white-space:normal;width:100%;min-height:42px;font-size:16px;background:#fafafd;color:#006fe5}
+nav button:hover,nav button.preview{background:#dcecff}
+nav button[aria-pressed]{justify-content:flex-start;color:#141417;font-size:15px}
+nav button[aria-pressed]:before{content:"";width:19px;height:19px;border:1.5px solid #b6b6bb;border-radius:50%;flex:none}
+nav button[aria-pressed=true]:before{content:"✓";color:white;background:#007aff;border-color:#007aff;text-align:center;font-weight:600}
+nav button.primary{background:#007aff;color:white;font-weight:600}nav button.primary.preview{background:#0058ba}
+@media(max-height:760px){nav button{min-height:36px;padding:8px 10px;font-size:15px}nav h3{padding:9px 12px}nav{margin-bottom:1px}}nav button:disabled{opacity:.48}nav:empty{display:none}
 </style>
 <main><header><div id=bar>9:41<svg width=76 height=18 viewBox="0 0 76 18"><path d="M1 15V10H4V15M6 15V8H9V15M11 15V5H14V15M16 15V3H19V15M23 6Q32 -2 41 6L39 8Q32 2 25 8M26 9Q32 4 38 9L36 11Q32 8 28 11M29 12Q32 10 35 12L32 16"/><rect x=46 y=3 width=25 height=12 rx=4 fill=none stroke="#888"/><rect x=48 y=5 width=21 height=8 rx=2 /><path d="M73 7q4 2 0 5"/></svg></div>
 <button class="glass side" id=back aria-label="Previous message"></button><button id=person><img src="/dex/liv.webp" alt=""><strong class=glass>Liv <span>›</span></strong></button><button class="glass side" id=video aria-label="Talk to someone"></button></header>
-<section role=log aria-live=polite></section>
-<footer><nav></nav><div class=row><button class=glass id=plus aria-label="More options">+</button><form autocomplete=off><input placeholder=iMessage aria-label=Message data-dashlane-ignore=true maxlength=240><button id=send aria-label=Send></button></form></div></footer>
-<div id=tools><button id=play aria-label="Toggle auto-play"></button><button id=menu aria-label="Prototype controls">•••</button></div><aside hidden></aside><div id=notice hidden></div></main>
+<section><div role=log aria-live=polite></div><nav aria-label="Reply options"></nav></section>
+<footer><div class=row><button class=glass id=plus aria-label="More options">+</button><form autocomplete=off><input placeholder=iMessage aria-label=Message data-dashlane-ignore=true maxlength=240><button id=send aria-label=Send></button></form></div></footer>
+<aside hidden></aside><div id=notice hidden></div></main><div id=tools class=dev><button id=play aria-label="Toggle auto-play"></button><button id=menu aria-label="Prototype controls"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5"><path d="M1 5h14M1 11h14"/><circle cx="5" cy="5" r="2" fill="white"/><circle cx="11" cy="11" r="2" fill="white"/></svg>Prototype</button></div>
 <script type=module>
 /* The numbers behind the estimate and offer. Pure functions, no DOM. All figures are illustrative.
    Calibrated so a $38,800 balance gives about $1,003/mo in minimums, 48 months at about $644/mo, and $30,912 total. */
@@ -88,8 +105,99 @@ const products={
 const peaks={home:['Buy a home',40000],car:['Buy a car',12000],career:['Grow my business',20000],trip:['Take a dream trip',4500],retire:['Retire comfortably',500000],reserve:['Build an emergency fund',6000]};
 
 
-const $=s=>document.querySelector(s), log=$('section'),field=$('input'),choices=$('nav'),panel=$('aside'),q=new URLSearchParams(location.search)
-let fdr=q.get('brand')==='fdr',auto=q.get('auto')!=='0',speed=1,timer,replyTimer,toastTimer,busy=false,history=[],current,state={}
+const $=s=>document.querySelector(s), thread=$('section'),log=$('[role=log]'),field=$('input'),choices=$('nav'),panel=$('aside'),q=new URLSearchParams(location.search)
+async function introduce(){
+  const control=document.querySelector('.dev');
+  if(!control)return;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const overlay=document.createElement('dialog');
+  overlay.className='demo-curtain';
+  overlay.setAttribute('aria-labelledby','demo-title');
+  overlay.setAttribute('aria-describedby','demo-explanation');
+  overlay.innerHTML=`<style>
+  dialog.demo-curtain{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:16px;box-sizing:border-box;border:0;background:none;overflow:hidden;color:#14243c;font-family:var(--font,Figtree,sans-serif);overscroll-behavior:contain}
+  .demo-curtain[open]{display:grid;place-items:center}
+  .demo-curtain::backdrop{background:transparent}
+  .demo-shade{position:absolute;inset:0;background:#000;pointer-events:none}
+  .demo-light{position:relative;width:min(410px,100%);box-sizing:border-box;padding:30px 28px 19px;background:#fff;border-radius:24px;box-shadow:0 24px 72px #06193455;text-align:center;opacity:0}
+  .demo-light h2{margin:16px 0 9px;font:750 clamp(21px,4vw,24px)/1.18 var(--font,Figtree,sans-serif);letter-spacing:-.035em;color:#14243c;text-wrap:balance}
+  .demo-light p{position:relative;margin:0 auto;max-width:330px;font-size:16px;line-height:1.48;color:#4b5b72;text-wrap:balance}
+  .demo-light .typed{position:absolute;inset:0}
+  .demo-light .reserve{visibility:hidden}
+  .demo-light button{margin:13px 0 0;border:0;background:none;color:var(--ind);font:inherit;font-size:14px;font-weight:700;min-height:42px;cursor:pointer;padding:0 14px}
+  .demo-light button:hover{text-decoration:underline}
+  .demo-emblem{display:inline-grid;place-items:center;background:var(--ind-t,#eef1fc);color:var(--ind);border-radius:50%;width:48px;height:48px}
+  @media(max-height:450px){.demo-light{padding:12px 16px}.demo-emblem{display:none}.demo-light h2{margin-top:4px}.demo-light button{margin-top:4px}}
+  </style><div class="demo-shade"></div><article class="demo-light">
+  <span class="demo-emblem"><svg width="23" height="23" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5Q7 3 8.5 3.8L20 11Q21.5 12 20 13L8.5 20.2Q7 21 7 19.5Z"/></svg></span>
+  <h2 id="demo-title" tabindex="-1" autofocus style="outline:none">This prototype is set to auto-play.</h2>
+  <p id="demo-explanation"><span class="reserve"></span><span class="typed" aria-hidden="true"></span></p>
+  <button type="button">Start now</button></article>`;
+  const panel=overlay.querySelector('article'),shade=overlay.querySelector('.demo-shade');
+  const typed=overlay.querySelector('.typed'),reserve=overlay.querySelector('.reserve');
+  function locationText(){
+    const r=control.getBoundingClientRect();
+    return 'You can pause, play, or jump to a spot with the control in the '+(r.y>innerHeight/2?'lower':'upper')+' '+(r.x+r.width/2>innerWidth/2?'right':'left')+' of the screen.';
+  }
+  let text=locationText();
+  reserve.textContent=text;
+  overlay.querySelector('p').setAttribute('aria-label',text);
+  document.body.append(overlay);
+  const listeners=new AbortController();
+  overlay.showModal();
+  document.documentElement.classList.remove('demo-opening');
+  try{
+    await new Promise(resolve=>{
+      let resizeNeeded=true;
+      window.addEventListener('resize',()=>{resizeNeeded=true},{signal:listeners.signal});
+      let shown=-1,prev,elapsed=0,frame,exiting=false;
+      const ease=t=>1-(1-Math.min(1,Math.max(0,t)))**3;
+      const start=reduced?0:900,duration=reduced?0:text.length*27;
+      const finish=()=>{
+        if(exiting)return;
+        exiting=true;
+        cancelAnimationFrame(frame);
+        const r=control.getBoundingClientRect(), b=panel.getBoundingClientRect();
+        const dx=r.left+r.width/2-b.left-b.width/2,dy=r.top+r.height/2-b.top-b.height/2;
+        const timing={duration:reduced?150:670,fill:'forwards',easing:'cubic-bezier(.55,0,.18,1)'};
+        shade.animate([{opacity:shade.style.opacity||1},{opacity:0}],timing);
+        const fly=panel.animate(reduced?[{opacity:1},{opacity:0}]:[
+          {transform:panel.style.transform||'none',opacity:panel.style.opacity||0},
+          {offset:.69,opacity:.94},
+          {transform:'translate('+dx+'px,'+dy+'px) scale(.08)',opacity:0}
+        ],timing);
+        fly.finished.then(resolve,resolve);
+      };
+      overlay.onclick=finish;
+      overlay.oncancel=e=>{e.preventDefault();finish()};
+      window.addEventListener('pagehide',()=>{cancelAnimationFrame(frame);resolve()},{once:true,signal:listeners.signal});
+      function tick(now){
+        if(!document.hidden&&!document.querySelector('.play-status[open]'))elapsed+=Math.min(80,now-(prev??now));
+        prev=now;
+        const enter=reduced?1:ease((elapsed-310)/510);
+        shade.style.opacity=reduced ? .55:1-.45*ease(elapsed/780);
+        panel.style.opacity=enter;
+        panel.style.transform='translateY('+(1-enter)*12+'px) scale('+(.96+.04*enter)+')';
+        const updated=resizeNeeded?locationText():text;resizeNeeded=false;
+        if(updated!==text){
+          text=updated;shown=-1;reserve.textContent=text;
+          overlay.querySelector('p').setAttribute('aria-label',text);
+        }
+        const count=reduced?text.length:Math.max(0,Math.floor((elapsed-start)/27));
+        if(shown!==Math.min(count,text.length)){
+          shown=Math.min(count,text.length);
+          typed.replaceChildren(text.slice(0,count),Object.assign(document.createElement('span'),{className:'reserve',textContent:text.slice(count)}));
+        }
+        if(elapsed>=start+duration+(reduced?4100:1750))finish();
+        else frame=requestAnimationFrame(tick);
+      }
+      frame=requestAnimationFrame(tick);
+    });
+    control.animate([{boxShadow:'0 0 0 0 var(--ind)'},{boxShadow:'0 0 0 11px transparent'}],{duration:reduced?0:780});
+  }finally{listeners.abort();overlay.close();overlay.remove()}
+}
+
+let opening=q.get("auto")!=="0";let fdr=q.get('brand')==='fdr',auto=q.get('auto')!=='0',speed=1,timer,replyTimer,toastTimer,busy=false,history=[],current,state={}
 const names=Object.keys(products),accounts=names.slice(5),loans=names.slice(0,5)
 const menu=['Manage my account','Get out of debt','Open an account','Get a loan']
 const tasks=['Balances','Activity','Move money','Deposit a check','Notifications','Documents','My goals','Profile','Talk to someone']
@@ -172,26 +280,61 @@ function scene(k,s){
  }}
 const routes={'Get out of debt':'debt','Open an account':'invest','Get a loan':'borrow','Manage my account':'manage',Balances:'balances',Activity:'activity','Move money':'move','Deposit a check':'check',Notifications:'notifs',Documents:'docs','My goals':'mygoals',Profile:'settings','Talk to someone':'human','Walk me through it':'tour','Link a bank':'bank','Review settlement':'settle',Milestones:'progress',Spending:'spend',Contributions:'cash','Debt free':'finished','Open savings':'setup','Add money':'cash','Make a payment':'cash','Draw funds':'cash','Finish tour':'manage',Cancel:'manage'}
 function init(k='start',product){
- clearTimeout(replyTimer);busy=false;history=[];panel.hidden=true;field.value=''
+ document.documentElement.style.setProperty('--ind',fdr?'#25408f':'#3300ff');clearTimeout(replyTimer);busy=false;history=[];panel.hidden=true;field.value=''
  state={cards:structuredClone(cards),total:38800,debt:25000,income:5000,expenses:3000,goal:'Buy a home',location:'Utah',goals:[],bank:'Chase',source:'Checking ••4821',balances:{Checking:4200,Savings:1200},entries:['Paycheck +$2,500','Groceries −$85'],progress:0,index:0,action:'Move money',product,enrolled:k==='manage'}
  log.innerHTML='<small>iMessage<br>Today '+new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+' · Demo only</small>'
  show(k)
 }
 function bubble(t,me=false){const el=document.createElement('div');el.className='b'+(me?' me':'');el.textContent=t;log.append(el);scrollEnd();return el}
-function scrollEnd(){log.style.paddingBottom=($('footer').offsetHeight+10)+'px';log.scrollTop=log.scrollHeight}
+function scrollEnd(){thread.style.paddingBottom=($('footer').offsetHeight+10)+'px';thread.scrollTop=thread.scrollHeight}
 function button(parent,label,fn){let el=document.createElement('button');el.textContent=label;el.onclick=fn;parent.append(el)}
 function show(k,prefix='',repeat=false){
  busy=false;current=k;const node=scene(k,state)
- if(!repeat)bubble(prefix+node.text)
+ if(!repeat)bubble(prefix+(k==='debts'?'Verified. I found '+money(state.total)+' across '+state.cards.length+' debts. Which should we include?':k==='start'?'Hi! This is Liv from '+(fdr?'Freedom Debt Relief':'Achieve')+'. What would you like to do today?':k==='program'?node.text.split('\n\n')[0]:k==='borrow'||k==='invest'?node.text.split('\n\n')[0]:node.text))
  choices.replaceChildren()
- if(!auto)for(let v of node.options)button(choices,v,()=>respond(v))
+ renderOptions(k,node)
  choices.scrollLeft=0;scrollEnd();sync()
 }
-function respond(input){
+function renderOptions(k,node){
+ const titles={start:"How can I help?",invest:"Select an account",borrow:"Choose financing",state:"Where do you live?",debt:"Unsecured debt",budget:"Employment",program:"Choose your plan",goals:"Goal "+(state.goals.length+1)+" of 3",manage:"Account services",bank:"Select your bank",link:"Choose an account",date:"First deposit",review:"Review your application",debts:"Select debts to include",term:"Repayment term"}
+ let options=node.options
+ if(k==='manage') options=[...new Set([...options.slice(0,4),'More services'])]
+ const send=v=>{pause();if(v==='More services'){controls(false);return}respond(v)}
+ const add=(v,label=v)=>{button(choices,label,()=>send(v));return choices.lastChild}
+ const heading=document.createElement('h3')
+ if(titles[k]){heading.textContent=titles[k];choices.append(heading)}
+ if(k==='debts'){
+   const selected=new Set(state.cards)
+   const rows=[]
+   const update=()=>{
+    let sum=state.cards.reduce((n,c)=>n+(selected.has(c)?c[1]:0),0)
+    apply.textContent='Continue with '+money(sum)
+    apply.disabled=!selected.size
+    rows.forEach((el,i)=>el.setAttribute('aria-pressed',String(selected.has(state.cards[i]))))
+   }
+   for(const c of state.cards){
+     button(choices,c[0]+' · '+money(c[1]),()=>{pause();selected.has(c)?selected.delete(c):selected.add(c);update()})
+     rows.push(choices.lastChild)
+   }
+   const apply=add('Keep all');apply.className='primary'
+   apply.onclick=()=>{pause();respond('Keep all',state.cards.filter(c=>selected.has(c)))}
+   update();add('Add a debt');return
+ }
+ if(k==='start')options=fdr?[menu[1],menu[0]]:[menu[1],menu[2],menu[3],menu[0]]
+ for(const v of options){
+   let label=v
+   if(k==='program'&&num(v))label=money(program(state.total,num(v)).monthly)+'/mo · '+v
+   if(k==='state')label=v+({Utah:' (UT)',Arizona:' (AZ)',California:' (CA)'}[v]||'')
+   const el=add(v,label)
+   if(/^(Sign |Confirm|Approve settlement|Use sample profile|Verify Jordan|See my plan)/.test(v))el.className='primary'
+ }
+}
+function respond(input,selected){
  if(busy||!input.trim())return
  clearTimeout(timer);field.value='';choices.replaceChildren();panel.hidden=true
  const s=state,k=current,a=scene(k,s),raw=input.trim(),low=raw.toLowerCase()
  history.push({k,s:structuredClone(s),count:log.children.length})
+ if(selected){s.cards=selected;s.total=selected.reduce((a,c)=>a+c[1],0)}
  let v=a.options.find(x=>x.toLowerCase()===low),next,prefix=''
  const match=productMatch.findIndex(r=>r.test(raw))
  const retry=t=>{prefix=t+'\n\n';next=k}
@@ -238,7 +381,7 @@ function respond(input){
  if(k==='program'&&program(s.total,s.term).monthly>s.income-s.expenses){next='budget';prefix='That deposit would exceed your budget. Let’s revisit it.\n\n'}
  }
  if(prefix&&next===k)pause()
- busy=true;bubble(raw,true);sync()
+ busy=true;bubble(selected?'Include '+selected.map(c=>c[0]).join(', ')+' · '+money(s.total):raw,true);sync()
  const dots=bubble('');dots.id='typing';dots.style.display='flex';dots.innerHTML='<i></i><i></i><i></i>'
  replyTimer=setTimeout(()=>{dots.remove();show(next,prefix)},800/speed)
 }
@@ -250,22 +393,26 @@ function sendIcon(){let ready=!!field.value.trim();$('#send').classList.toggle('
 function notice(t){clearTimeout(toastTimer);let el=$('#notice');el.textContent=t;el.hidden=false;toastTimer=setTimeout(()=>el.hidden=true,1600)}
 function sync(){
  clearTimeout(timer);field.readOnly=auto||busy;sendIcon()
- $('#play').innerHTML=svg(auto?'M8 5v14M16 5v14':'M6 4l13 8-13 8Z')
- if(!auto||busy||document.hidden||!panel.hidden)return
+ $('#play').setAttribute?.('aria-label',auto?'Pause auto-play':'Resume auto-play');$('#play').innerHTML=svg(auto?'M8 5v14M16 5v14':'M6 4l13 8-13 8Z')
+ if(opening||!auto||busy||document.hidden||!panel.hidden)return
  let a=scene(current,state),answer=a.options[0],i=0
  if(current==='manage'&&(!state.touring)&&!state.touring){pause();return}
  
  function type(){if(!auto)return;field.value=answer.slice(0,++i);sendIcon();timer=setTimeout(i<answer.length?type:()=>respond(answer),(i<answer.length?49:1000)/speed)}
- timer=setTimeout(type,Math.max(1800,a.text.length*31)/speed)
+ timer=setTimeout(()=>{
+ const target=choices.querySelector('button:not([aria-pressed])')
+ target?.classList.add('preview')
+ type()
+ },Math.max(1800,a.text.length*31)/speed)
 }
-function pause(){if(!auto)return;auto=false;field.value='';if(!busy)show(current,'',true);else sync();notice('Auto-paused')}
+function pause(){if(!auto)return;auto=false;field.value='';choices.querySelector('.preview')?.classList.remove('preview');sync();notice('Auto-paused')}
 function toggle(){panel.hidden=true;if(auto)return pause();auto=true;field.blur();field.value='';
- if(current==='manage'&&!state.touring){let answer=state.action;choices.replaceChildren();field.readOnly=true;$('#play').innerHTML=svg('M8 5v14M16 5v14');timer=setTimeout(()=>respond(answer),1800);return}
+ if(current==='manage'&&!state.touring){$('#play').setAttribute?.('aria-label','Pause auto-play');let answer=state.action;field.readOnly=true;$('#play').innerHTML=svg('M8 5v14M16 5v14');timer=setTimeout(()=>respond(answer),1800);return}
  show(current,'',true);notice('Resuming auto-play')}
 function undo(){pause();panel.hidden=true;let last=history.pop();if(!last)return;clearTimeout(replyTimer);state=last.s;while(log.children.length>last.count)log.lastChild.remove();show(last.k,'',true)}
 function controls(dev){
  if(!panel.hidden){panel.hidden=true;sync();return}
- clearTimeout(timer);panel.hidden=false;panel.innerHTML='<small>'+(dev?'Prototype controls · Simulated data':'Liv · '+(fdr?'Freedom Debt Relief':'Achieve'))+'</small>'
+ clearTimeout(timer);panel.className=dev?"devMenu":"";panel.hidden=false;panel.innerHTML='<small>'+(dev?'Prototype controls · Simulated data':'Liv · '+(fdr?'Freedom Debt Relief':'Achieve'))+'</small>'
  const add=(t,fn)=>button(panel,t,()=>{panel.hidden=true;fn()})
  if(dev){
  add(auto?'Pause auto-play':'Resume auto-play',toggle)
@@ -281,11 +428,12 @@ $('#play').onclick=toggle;$('#menu').onclick=()=>controls(true)
 $('#plus').onclick=$('#person').onclick=()=>controls(false)
 $('#video').onclick=()=>respond('Talk to someone');$('#back').onclick=undo
 field.oninput=sendIcon;$('form').onsubmit=e=>{e.preventDefault();if(!auto&&field.value.trim())respond(field.value);else if(!auto)controls(false)}
-document.addEventListener('pointerdown',e=>{if(!e.target.closest('#tools,aside')){if(!e.target.closest('#plus,#person'))panel.hidden=true;pause()}})
-document.addEventListener('wheel',e=>{if(!e.target.closest('aside'))pause()},{passive:true})
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){panel.hidden=true;sync()}else if(!e.target.closest('#tools,aside'))pause()})
-document.addEventListener('visibilitychange',()=>{clearTimeout(timer);if(auto&&!document.hidden){notice('Resuming auto-play');sync()}})
+document.addEventListener('pointerdown',e=>{if(!opening&&!e.target.closest('#tools,aside')){if(!e.target.closest('#plus,#person'))panel.hidden=true;pause()}})
+document.addEventListener('wheel',e=>{if(!opening&&!e.target.closest('aside'))pause()},{passive:true})
+document.addEventListener('keydown',e=>{if(opening)return;if(e.key==='Escape'){panel.hidden=true;sync()}else if(!e.target.closest('#tools,aside'))pause()})
+document.addEventListener('visibilitychange',()=>{clearTimeout(timer);if(!opening&&auto&&!document.hidden){notice('Resuming auto-play');sync()}})
 window.visualViewport?.addEventListener('resize',()=>{if(matchMedia('(max-width:600px)').matches){$('main').style.height=visualViewport.height+'px';scrollEnd()}})
 let product=q.get('product'),stage=q.get('stage'),path=q.get('path')
 init(!fdr&&names.includes(product)?'setup':Object.hasOwn(stages,stage)?stage:['debt',...fdr?[]:['invest','borrow']].includes(path)?path:'start',names.includes(product)?product:null)
+if(opening)introduce().finally(()=>{opening=false;sync()})
 </script></html>
