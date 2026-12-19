@@ -1,6 +1,7 @@
+import {preview} from './preview.js?v=20261219v';
 import {mobileHelp} from './mobile.js?v=20261219t';
 import {playback} from './playback.js?v=20261219s';
-import { plaidLink, plaidAuto } from './connect.js?v=20261219r';
+import { plaidLink, plaidAuto } from './connect.js?v=20261219v';
 import { bankMark } from './banks.js?v=20261219n';
 /* Digital enrollment prototype ("DEX"). One engine, two brands: /achieve1 and /fdr set window.DEX and load this file.
    The flow is a consolidation of the current FDR enrollment (LX intake, then the AI assistant, then enrollment), with its
@@ -8,7 +9,7 @@ import { bankMark } from './banks.js?v=20261219n';
 import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc } from './dom.js';
 import * as M from './model.js';
 import { BRANDS } from './brands.js';
-import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=20261219r';
+import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=20261219v';
 
 const B = BRANDS[window.DEX && window.DEX.brand] || BRANDS.achieve1;
 const L = B.legal;
@@ -127,26 +128,24 @@ function scrollToEl(el, frac) {
   const top = Math.max(0, el.getBoundingClientRect().top - stream.getBoundingClientRect().top + stream.scrollTop - stream.clientHeight * (frac == null ? 0.14 : frac));
   stream.scrollTo({ top, behavior: smooth() });
 }
-/* follow(): keep the newest element at a fixed spot while things above/below it animate (card collapse, font shrink,
-   fade-ins). The target is re-measured every frame for ~1.2s, so there is no late correction when layout settles. */
-let fUntil = 0, fRun = false;
-const stopFollow = () => { fUntil = 0; };
-['wheel', 'touchstart', 'keydown'].forEach((ev) => stream.addEventListener(ev, stopFollow, { passive: true }));
-function follow() {
-  fUntil = performance.now() + 1200;
-  if (fRun) return; fRun = true;
-  const step = () => {
-    let last = tail.previousElementSibling;
-    /* a card that follows the assistant's message: keep the message in view too */
-    if (last && last.classList.contains('turn') && last.previousElementSibling && last.previousElementSibling.classList.contains('msg')) last = last.previousElementSibling;
-    if (last && performance.now() < fUntil) {
-      const top = Math.max(0, last.getBoundingClientRect().top - stream.getBoundingClientRect().top + stream.scrollTop - stream.clientHeight * 0.18);
-      const d = top - stream.scrollTop;
-      stream.scrollTop = reduced() || Math.abs(d) < 1 ? top : stream.scrollTop + d * 0.16;
-      requestAnimationFrame(step);
-    } else fRun = false;
-  };
-  requestAnimationFrame(step);
+// Anchor to layout positions, independent of the entry transforms.
+let followFrame=0;
+function stopFollow(){cancelAnimationFrame(followFrame);followFrame=0}
+for(const event of ['wheel','touchstart','pointerdown','keydown'])stream.addEventListener(event,stopFollow,{passive:true});
+function follow(){
+ stopFollow();
+ let anchor=tail.previousElementSibling;
+ if(anchor?.matches('.turn:not(.folded)')&&anchor.previousElementSibling?.matches('.msg.bot'))anchor=anchor.previousElementSibling;
+ if(!anchor)return;
+ const from=stream.scrollTop,start=performance.now();
+ function step(now){
+  if(!anchor.isConnected)return;
+  const target=Math.max(0,anchor.offsetTop-Math.max(68,Math.min(116,stream.clientHeight*.16)));
+  const t=reduced()?1:Math.min(1,Math.max(0,(now-start)/520));
+  stream.scrollTop=from+(target-from)*t*t*(3-2*t);
+  if(t<1)followFrame=requestAnimationFrame(step);
+ }
+ followFrame=requestAnimationFrame(step);
 }
 
 /* ---------- conversation primitives ---------- */
@@ -223,7 +222,7 @@ async function ask(spec) {
     card._sync = sync; ['input', 'change', 'click', 'keyup'].forEach((ev) => card.addEventListener(ev, () => setTimeout(sync, 0))); sync();
   }
   requestAnimationFrame(() => card.classList.add('in'));
-  await sleep(reduced() ? 0 : 200); follow();
+  await sleep(reduced() ? 0 : 200); if(!spec.q)follow();
   const result = await new Promise((resolve) => {
     const go = () => { const v = built.get ? built.get() : {}; if (v === null) { card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); return; } resolve(v); };
     if (btn) btn.addEventListener('click', go);
@@ -243,8 +242,8 @@ async function ask(spec) {
     if (S.liv) { t.classList.add('folded'); const um = h('div', { class: 'msg user' }, h('div', { class: 'mb' }, text)); t.append(um); requestAnimationFrame(() => um.classList.add('in')); follow(); }
     else { const a = h('div', { class: 'ans' }, h('div', { class: 'bubble' }, text)); t.append(a); requestAnimationFrame(() => a.classList.add('in')); }
   } else if (S.liv) { /* silent card */ }
-  await sleep(reduced() ? 0 : 350);
-  setTimeout(() => card.remove(), 480);
+  await sleep(reduced() ? 0 : 520);
+  card.remove();
   return result;
 }
 /* auto-play: fills a card the way a person would, then presses its button */
@@ -258,12 +257,20 @@ async function autoRun(card, btn, built, g) {
   if(!built.sampled){
     const stopped=Symbol();
     const wait=async ms=>{await sleep(ms);if(!live())throw stopped};
+    wait.show=async(el,ms=1050)=>{
+      stopFollow();
+      if(!await preview(el,live,ms)){
+        if(live())userPause();
+        throw stopped;
+      }
+    };
     try { await built.sample(wait); } catch(error) { if(error===stopped)return; throw error; }
     if(!live())return;
     built.sampled=true;
   }
   if(card._sync)card._sync();
-  await sleep(1250);
+  stopFollow();
+  if(btn&&!await preview(btn,live)){if(live())userPause();return}
   if(!live())return;
   if(btn){tapFx(btn);await sleep(reduced()?0:410);if(!live())return}
   (btn || { click: built.submit }).click();
@@ -290,6 +297,7 @@ function stateSelect(id, label) {
   return { wrap, inp: sel, err, bad(msg) { wrap.classList.add('bad'); err.textContent = msg; } };
 }
 const typeSample = async (wait, f, text) => {
+  await wait.show(f.inp,100);
   f.inp.focus({ preventScroll: true });
   if (f.inp.tagName === 'SELECT') { f.inp.value = text; f.inp.dispatchEvent(new Event('change', { bubbles: true })); await wait(reduced() ? 0 : 350); return; }
   f.inp.value = '';
@@ -347,7 +355,7 @@ const longQ = (o) => ({
     const ta = h('textarea', { class: 'inp ta', rows: '5', placeholder: o.ph, 'aria-label': o.label });
     return { nodes: [ta, h('div', { class: 'ta-h' }, 'Take your time. A few sentences is perfect, and there are no wrong answers.')], btn: 'Continue',
       ready: () => ta.value.trim().length >= 3, get: () => { const t = ta.value.trim(); return t.length >= 3 ? { text: t } : null; },
-      sample: async (wait) => { ta.focus({ preventScroll: true }); for (const ch of o.sample.slice(o.sample.startsWith(ta.value)?ta.value.length:0)) { ta.value += ch; ta.dispatchEvent(new Event('input', { bubbles: true })); await wait(reduced() ? 0 : 20); } await wait(reduced() ? 0 : 500); } };
+      sample: async (wait) => { await wait.show(ta,120); ta.focus({ preventScroll: true }); for (const ch of o.sample.slice(o.sample.startsWith(ta.value)?ta.value.length:0)) { ta.value += ch; ta.dispatchEvent(new Event('input', { bubbles: true })); await wait(reduced() ? 0 : 20); } await wait(reduced() ? 0 : 500); } };
   },
 });
 /* asks a free-form question; a very short answer gets one gentle nudge to say more */
@@ -417,7 +425,7 @@ step('start', async () => {
           if (f3.inp.value.replace(/\D/g, '').length !== 10) { f3.bad('Enter a 10-digit phone number'); ok = false; }
           if (!emailOk(f4.inp.value)) { f4.bad('Enter a valid email address'); ok = false; }
           return ok ? { first: f1.inp.value.trim(), last: f2.inp.value.trim(), phone: f3.inp.value, email: f4.inp.value.trim(), sms: smsOk.checked, calls: callOk.checked } : null; },
-        sample: async (wait) => { await typeSample(wait, f1, SAMPLE.first); await typeSample(wait, f2, SAMPLE.last); await typeSample(wait, f3, SAMPLE.phone); await typeSample(wait, f4, SAMPLE.email); smsOk.checked = true; callOk.checked = true; },
+        sample: async (wait) => { await typeSample(wait, f1, SAMPLE.first); await typeSample(wait, f2, SAMPLE.last); await typeSample(wait, f3, SAMPLE.phone); await typeSample(wait, f4, SAMPLE.email); await wait.show(smsOk); smsOk.checked = true; await wait.show(callOk); callOk.checked = true; },
       };
     },
   });
@@ -515,7 +523,7 @@ step('verify', async () => {
         secondary: skipWrap,
         ready: () => (mode === 'd' ? devDone : skipped || picked.every((p) => p)),
         get: () => { if (mode === 'd') return devDone ? { idDone: true, device: true } : null; if (!skipped && picked.some((p) => !p)) return null; return { idDone: true, skipped }; },
-        sample: async (wait) => { if (mode === 'd') { for (let i = 0; i < 60 && !devDone; i++) await wait(100); await wait(reduced() ? 0 : 2200); return; } const all = $$('.card .idq .choice'); for (const c of all) { const b = c.lastElementChild; await wait(reduced() ? 0 : 450); b.click(); } },
+        sample: async (wait) => { if (mode === 'd') { for (let i = 0; i < 60 && !devDone; i++) await wait(100); await wait(reduced() ? 0 : 2200); return; } const all = $$('.card .idq .choice'); for (const c of all) { const b = c.lastElementChild; await wait(reduced() ? 0 : 450); await wait.show(b); b.click(); } },
       };
     },
   });
@@ -644,7 +652,7 @@ step('budget', async () => {
         btn: 'Continue',
         get: () => { let ok = true; if (!ep) ok = false; if (!M.num(f.income.inp.value)) { f.income.bad('Enter your monthly take-home pay'); ok = false; } if (!M.num(f.housing.inp.value) && f.housing.inp.value === '') { f.housing.bad('Enter 0 if none'); ok = false; }
           return ok ? Object.assign({ employ: ep }, Object.fromEntries(Object.keys(f).map((k) => [k, f[k].inp.value || '0']))) : null; },
-        sample: async (wait) => { echips[0].click(); for (const k of ['income', 'housing', 'transport', 'food', 'utilities']) await typeSample(wait, f[k], SAMPLE[k]); },
+        sample: async (wait) => { await wait.show(echips[0]); echips[0].click(); for (const k of ['income', 'housing', 'transport', 'food', 'utilities']) await typeSample(wait, f[k], SAMPLE[k]); },
       };
     },
   });
@@ -703,7 +711,7 @@ step('program', async () => {
           ex('info', 'Your credit along the way', 'Settling for less than you owe will likely lower your score for a while. For many people it starts to recover within a year or so after accounts are resolved, depending on their credit history. While you save, creditors may still contact you, report late payments or take legal action. Our legal partners can help negotiate with creditors on your enrolled accounts, and a specialist will guide you on what to do. Once an account is settled, it is resolved in full, including fees and interest.'),
           ex('shield', 'Staying on track', `Programs take about ${o.term} months. Not everyone completes a program, most often because deposits become hard to keep up, and results are not guaranteed. That is why we size your deposit to your budget, and a specialist is there if things change.`)),
         h('label', { class: 'check' }, ack, h('span', null, `I understand this is a debt relief plan, not a loan. I have read and understand how the program works, including the effect on my credit and that results are not guaranteed. I understand I will review all program materials before I enroll.`))],
-        btn: 'Enroll in this program', ready: () => ack.checked, get: () => (ack.checked ? {} : null), sample: async (wait) => { await wait(reduced() ? 0 : 1200); ack.checked = true; await wait(reduced() ? 0 : 400); },
+        btn: 'Enroll in this program', ready: () => ack.checked, get: () => (ack.checked ? {} : null), sample: async (wait) => { await wait(reduced() ? 0 : 1200); await wait.show(ack); ack.checked = true; await wait(reduced() ? 0 : 400); },
         secondary: h('div', { style: { textAlign: 'center', marginTop: '12px' } }, h('button', { class: 'lnk', type: 'button', onclick: openHuman }, 'I have questions. Talk to a person')) };
     },
   });
@@ -765,7 +773,7 @@ step('enroll', async () => {
         btn: 'Sign agreement',
         ready: () => c.every((x) => x.checked) && sig.value.trim().length >= 3,
         get: () => { if (c.some((x) => !x.checked)) { err.textContent = 'Please check all three boxes'; return null; } if (sig.value.trim().length < 3) { err.textContent = 'Type your full name to sign'; return null; } return { sig: sig.value.trim() }; },
-        sample: async (wait) => { for (const x of c) { await wait(reduced() ? 0 : 400); x.checked = true; } sig.focus({ preventScroll: true }); sig.value=''; for (const ch of (D().first + ' ' + D().last)) { sig.value += ch; await wait(reduced() ? 0 : 55); } } };
+        sample: async (wait) => { for (const x of c) { await wait(reduced() ? 0 : 400); await wait.show(x); x.checked = true; } await wait.show(sig,120); sig.focus({ preventScroll: true }); sig.value=''; for (const ch of (D().first + ' ' + D().last)) { sig.value += ch; await wait(reduced() ? 0 : 55); } } };
     },
   });
   if (!v) return; subDone('sign');
@@ -786,7 +794,7 @@ step('enroll', async () => {
       return { nodes: [h('div', null, h('div', { class: 'flabel' }, 'Your bank'), connectBtn, linkBox), h('div', null, h('div', { class: 'flabel' }, 'First deposit date'), h('div', { class: 'choice' }, db), h('div', { class: 'hint' }, 'Weekends and bank holidays are skipped.')),
         h('div', { class: 'mint secure' }, h('span', { class: 'ico', html: icon('lock', 18) }), `This is a simulated connection. No real payment will be made. Your deposit: ${money(o.monthly)} a month.`)],
         btn: 'Confirm deposit plan', ready: () => !!(bank && date), get: () => (bank && date ? { bank, date } : null),
-        sample: async (wait) => { await wait(reduced() ? 0 : 500); connectBtn.click(); await plaidAuto(wait); await wait(reduced() ? 0 : 500); db[0].click(); } };
+        sample: async (wait) => { await wait(reduced() ? 0 : 500); await wait.show(connectBtn); connectBtn.click(); await plaidAuto(wait); await wait(reduced() ? 0 : 500); await wait.show(db[0]); db[0].click(); } };
     },
   });
   if (!v) return; D().plan = v; subDone('bank');
@@ -810,6 +818,10 @@ step('enroll', async () => {
     h('div', { class: 'soft', style: { marginTop: '16px' } }, h('b', null, 'Questions? '), `Call ${B.dc.phone}.`, hours)));
   const foot = h('div', { class: 'foot' }, h('div', { class: 'legal' }, L.footer.map((x) => h('p', null, x)))); t.append(foot);
   follow();
+  // Treat the handoff like every other CTA, including pause and resume.
+  const btn=$('#dashBtn'),card=btn.closest('.card'),built={sample:async()=>{}};
+  S.cur={card,btn,built,g:S.gen};
+  autoRun(card,btn,built,S.gen);
 });
 
 /* ---------- bank holidays and the Plaid-style link (mock) ---------- */
@@ -824,6 +836,7 @@ function bankHoliday(d) {
 const BASE = '/' + B.id + '/', ACCT = BASE + 'account/';
 const onAcct = () => /\/account\/?$/.test(location.pathname);
 function dashHandoff() {
+  S.cur=null;
   if(B.id==='achieve1') { try { sessionStorage.removeItem('achieve-demo'); } catch {} }
   if (!onAcct()) history.pushState({ acct: 1 }, '', ACCT);
   openHub({ B, data: D(), plaidLink, plaidAuto, firstName, setAuto });

@@ -1,3 +1,4 @@
+import {preview} from './preview.js?v=20261219v';
 import { bankMark } from './banks.js?v=20261219n';
 import { apply } from './applications.js?v=20261219n';
 /* The account hub: where a client lands after enrolling. Shared by /achieve1 and /fdr (brand colors come from the page).
@@ -213,7 +214,7 @@ async function welcome() {
   let sx = null; body.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
   body.addEventListener('touchend', (e) => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (dx < -50 && idx < total - 1) { idx++; paint(); } else if (dx > 50 && idx > 0) { idx--; paint(); } });
   paint();
-  if (H.auto) setTimeout(() => runTour(), 300);
+  if (H.auto) setTimeout(() => { if (H.auto && root) runTour(); }, 300);
 }
 function qr() {
   let seed = 7; const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
@@ -256,12 +257,17 @@ function setAuto(on) { ctx.setAuto(on); }
 async function runTour() {
   const g = ++H.gen; H.auto = true;
   const live = () => H && H.auto && g === H.gen && root;
-  const w = async (ms) => { await sleep(reduced() ? 0 : ms*1.28); if (!live()) throw STOP; };
+  const w = async (ms) => { await sleep(ms*1.28); if (!live()) throw STOP; };
   const until = async (sel, n) => { for (let i = 0; i < (n || 50) && !$(sel, root); i++) await w(100); return $(sel, root); };
-  const click = async (sel, ms) => { const el = await until(sel); if (el) { el.classList.add('hb-tap'); await w(260); el.click(); setTimeout(() => el.classList.remove('hb-tap'), 400); } await w(ms == null ? 700 : ms); return el; };
-  const type = async (sel, text) => { const el = await until(sel); if (!el) return; for (const ch of text) { el.value += ch; el.dispatchEvent(new Event('input', { bubbles: true })); await w(70); } };
-  const tab = async (id, dwell) => { const el = $$('[data-tab="' + id + '"]', root).find((e) => e.offsetParent); if (el) el.click(); await w(dwell || 2200); };
-  const closeSheet = async () => { const x = $$('.hb-sheet.on .hb-sh-x', root).pop(); if (x) x.click(); await w(500); };
+  const press=async el=>{
+    if(!await preview(el,live)){if(live())ctx.setAuto(false);throw STOP}
+    el.classList.add('hb-tap');
+    try{await w(220);el.click()}finally{setTimeout(()=>el.classList.remove('hb-tap'),400)}
+  };
+  const click = async (sel, ms) => { const el = await until(sel); if (el) await press(el); await w(ms == null ? 700 : ms); return el; };
+  const type = async (sel, text) => { const el = await until(sel); if (!el||!await preview(el,live,150)) return; for (const ch of text) { el.value += ch; el.dispatchEvent(new Event('input', { bubbles: true })); await w(70); } };
+  const tab = async (id, dwell) => { const el = $$('[data-tab="' + id + '"]', root).find((e) => e.offsetParent); if (el) await press(el); await w(dwell || 2200); };
+  const closeSheet = async () => { await until('.hb-sheet.on .hb-sh-x'); const x = $$('.hb-sheet.on .hb-sh-x', root).pop(); if (x) await press(x); await w(500); };
   const phases = [
     async () => {
       while ($('.hbw', root)) {
@@ -274,9 +280,9 @@ async function runTour() {
       await until('.hb-wrap'); await w(2600);
     },
     async () => { setScen(2); await w(2800); },
-    async () => { await click('#hbMove', 700); const mi = $$('.hb-mi', root)[0]; if (mi) mi.click(); await w(600); await type('#mvAmt', '250'); await w(500); await click('#mvGo', 900); await click('#mvConfirm', 1600); await click('.hb-ok .btn', 600); },
-    async () => { await tab('climb', 2600); const a = $('.hb-accel', root); if (a) { a.click(); await w(1800); await click('.hb-sheet.on .btn', 1500); } },
-    async () => { await tab('accounts', 2000); const sp = $$('.hb-seg button', root)[1]; if (sp) sp.click(); await w(2400); const ac = $$('.hb-seg button', root)[0]; if (ac) ac.click(); await w(600); const t = $('.hb-tx', root); if (t) t.click(); await w(1800); await closeSheet(); },
+    async () => { await click(matchMedia('(min-width:900px)').matches?'.hb-sidemove':'#hbMove', 700); const mi = $$('.hb-mi', root)[0]; if (mi) await press(mi); await w(600); await type('#mvAmt', '250'); await w(500); await click('#mvGo', 900); await click('#mvConfirm', 1600); await click('.hb-ok .btn', 600); },
+    async () => { await tab('climb', 2600); const a = $('.hb-accel', root); if (a) { await press(a); await w(1800); await click('.hb-sheet.on .btn', 1500); } },
+    async () => { await tab('accounts', 2000); const sp = $$('.hb-seg button', root)[1]; if (sp) await press(sp); await w(2400); const ac = $$('.hb-seg button', root)[0]; if (ac) await press(ac); await w(600); const t = $('.hb-tx', root); if (t) await press(t); await w(1800); await closeSheet(); },
     async () => { await tab('grow', 1800); await click('[data-prod=savings]', 1800); await closeSheet(); },
     async () => { setScen(4); await w(600); await tab('home', 4200); },
   ];
@@ -348,7 +354,7 @@ function sheet(title, body, o) {
   const bodyEl = h('div', { class: 'hb-sh-body' }, body);
   const box = h('div', { class: 'hb-sh' + (o.tall ? ' tall' : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': title }, head, bodyEl);
   const wrap = h('div', { class: 'hb-sheet' }, back, box); root.append(wrap);
-  requestAnimationFrame(() => requestAnimationFrame(() => wrap.classList.add('on')));
+  if(reduced())wrap.classList.add('on');else requestAnimationFrame(() => requestAnimationFrame(() => wrap.classList.add('on')));
   function close() { wrap.classList.remove('on'); setTimeout(() => wrap.remove(), reduced() ? 0 : 280); const i = sheets.indexOf(api); if (i >= 0) sheets.splice(i, 1); o.onClose && o.onClose(); }
   /* drag down to dismiss on touch */
   let y0 = null; head.addEventListener('touchstart', (e) => { y0 = e.touches[0].clientY; }, { passive: true });
