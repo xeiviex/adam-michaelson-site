@@ -679,3 +679,38 @@ input[type=range] { width: 100%; accent-color: var(--ind); height: 40px; margin:
 .ap-impact .ap-summary { background:var(--ind-t); margin-bottom:6px; }
 .ap-impact .ap-note { margin-top:6px; font-size:13px; }
 .hb-sidemove.btn { justify-content:center; min-height:46px; font-size:15px; }
+
+/* Dedicated space for multi-step financial applications */
+.hb-sh:has(.ap-form) {
+  height:100%; max-height:100%; border-radius:0;
+  --gutter:clamp(18px,5vw,44px);
+}
+.hb-sh:has(.ap-form) .hb-sh-h {
+  min-height:68px; padding:12px 60px; border-bottom:1px solid var(--line);
+  background:var(--tint); padding-top:calc(12px + env(safe-area-inset-top));
+}
+.hb-sh:has(.ap-form) :is(.hb-sh-b,.hb-sh-x) {
+  background:white; top:calc(14px + env(safe-area-inset-top));
+}
+.hb-sh:has(.ap-form) .hb-grab { display:none }
+.hb-sh:has(.ap-form) .hb-sh-body {
+  padding:0 var(--gutter) calc(24px + env(safe-area-inset-bottom));
+  scrollbar-gutter:stable both-edges;
+}
+.hb .ap-form { padding:20px 0 0 }
+.hb .ap-progress { margin:0 0 18px; gap:8px }
+.hb .ap-progress i { height:5px }
+@media(min-width:900px) {
+  .hb-sh:has(.ap-form) {
+    width:min(844px,94vw); height:min(810px,92%); border-radius:24px; overflow:hidden;
+  }
+  .hb-sh:has(.ap-form) .hb-sh-h { min-height:76px }
+  .hb-sh:has(.ap-form) h3 { font-size:20px; font-weight:700; letter-spacing:-.02em }
+  .hb-sh:has(.ap-form) .hb-sh-b { left:24px; top:18px }
+  .hb-sh:has(.ap-form) .hb-sh-x { right:24px; top:18px }
+  .hb .ap-form { padding-top:26px }
+  .hb .ap-form h4 { font-size:32px; line-height:1.16; margin:8px 0 24px }
+  .hb .ap-summary { padding:6px 22px; margin-bottom:22px }
+  .hb .ap-form :is(.ap-note,.ap-consent,.hb-kv) { font-size:16px; line-height:1.5 }
+  .hb .ap-form > .btn { width:auto; min-width:240px; display:flex; margin:22px 0 0 auto; padding-inline:30px }
+}
