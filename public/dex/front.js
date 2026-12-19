@@ -1,5 +1,7 @@
+import {homeMenu} from './mobile.js?v=20261219t';
+const external='<svg class="outLink" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16 16 4M5.5 4H16v10.5"/></svg>';
 import {playback} from './playback.js?v=20261219s';
-import { B,base,fdr,nav,ico,money } from './common.js?v=20261219q';
+import { B,base,fdr,nav,ico,money } from './common.js?v=20261219t';
 document.title=fdr?'Freedom Debt Relief | Explore your options':'Achieve | Choose your financial path';
 const paths=[
  ['debt&auto=0','debt','Get out of debt','Explore a plan for your unsecured debt.'],
@@ -29,7 +31,7 @@ const hero=fdr?`<section id="estimate" class="coast"><div class="bound">
 <div class="scale"><span>$5,000</span><span>$100K+</span></div><input type="hidden" name="auto" value="0">
 <button class="cta">Get my free estimate ${ico('chevR')}</button><small>${ico('shield',16)} Checking your estimate won’t affect your credit.</small>
 </form></div></section>
-<div class="proof bound"><img src="/dex/proof0.webp" alt="Forbes Advisor Best of 2026"><img src="/dex/proof1.webp" alt="Money debt relief recognition"><a href="https://www.trustpilot.com/review/www.freedomdebtrelief.com">★ Trustpilot <small>Read client reviews ↗</small></a><a href="https://www.freedomdebtrelief.com/">1 million+ clients<small>Since 2002 · View source ↗</small></a></div>`:
+<div class="proof bound"><img src="/dex/proof0.webp" alt="Forbes Advisor Best of 2026"><img src="/dex/proof1.webp" alt="Money debt relief recognition"><a href="https://www.trustpilot.com/review/www.freedomdebtrelief.com">★ Trustpilot <small>Read client reviews ${external}</small></a><a href="https://www.freedomdebtrelief.com/">1 million+ clients<small>Since 2002 · View source ${external}</small></a></div>`:
 `<section class="summit" id="paths"><div class="bound"><div class="eyebrow">Choose your path</div><h1>What will you<br><em>achieve</em> next?</h1><p>Start with what matters to you. Build a plan for the money you need today and the life you want tomorrow.</p></div></section>
 <div class="path-grid bound">${paths.map(([path,i,t,d])=>`<a href="?path=${path}"><div>${ico(i,26)}${ico('chevR',20)}</div><h2>${t}</h2><p>${d}</p></a>`).join('')}</div>`;
 const steps=fdr?[
@@ -45,12 +47,12 @@ const host=fdr?'https://www.freedomdebtrelief.com':'https://www.achieve.com';
 document.body.innerHTML=nav()+`<main>${hero}
 <section id="process" class="bound story"><div class="story-art"><img loading="lazy" src="/dex/${fdr?'mountain.jpg':'peaks/home.jpg'}" alt=""></div><div><div class="eyebrow">${fdr?'How it works':'Your account'}</div><h2>${fdr?'A plan for the climb ahead.':'One goal at a time.'}</h2>
 ${steps.map(([t,p],i)=>`<article><span>0${i+1}</span><div><h3>${t}</h3><p>${p}</p></div></article>`).join('')}
-<a class="textlink" href="${action}">${fdr?'Get my estimate':'Choose my path'} →</a></div></section>
+<a class="textlink" href="${action}">${fdr?'Get my estimate':'Choose my path'} ${ico('chevR',16)}</a></div></section>
 ${fdr?`<section id="eligible"><div class="bound split"><div><div class="eyebrow">Eligibility</div><h2>Which debts count?</h2><p>Start with debt that isn’t backed by a home, car or other collateral.</p></div><div><h3>Often eligible</h3><p>Credit cards, medical bills, many personal loans and some collection accounts.</p><h3>Generally excluded</h3><p>Mortgages, auto loans, home equity lines, tax bills and federal student loans.</p></div></div></section>`:
-`<section class="ideas"><div class="bound"><div class="eyebrow">Explore your options</div><h2>What’s on your horizon?</h2><div class="tiles">${[['car','Buy a car','borrow&product=auto'],['career','Grow my business','borrow&product=business'],['retire','Plan for retirement','invest&product=ira']].map(([i,t,path])=>`<a href="?path=${path}"><img src="/dex/peaks/${i}.jpg" loading="lazy" alt="">${t} ${ico('chevR')}</a>`).join('')}</div></div></section>`}
-<section id="answers" class="bound split"><div><div class="eyebrow">FAQs</div><h2>Good questions.</h2><a class="textlink" href="${host}/">More about ${B.name} ↗</a></div><div>${faqs.map(([q,a])=>`<details><summary>${q}${ico('plus',18)}</summary><p>${a}</p></details>`).join('')}</div></section>
-<div class="final-band"><h2>${fdr?'Ready to explore debt relief?':'Where will you start?'}</h2><a class="cta" href="${action}">${fdr?'Get my free estimate':'Choose my path'} ↑</a></div></main>
-<footer><div class="bound"><div class="foot-links"><a href="${host}/">About ${B.name} ↗</a><a href="tel:${B.phoneHref}">${B.phone}</a><a href="${base}account/">Demo account</a><a href="#answers">FAQs</a>${fdr?'<a href="https://www.freedomfinancialnetwork.com/privacy-policy.pdf">Privacy</a><a href="https://www.freedomfinancialnetwork.com/terms_of_service">Terms</a><a href="https://www.freedomfinancialnetwork.com/terms-of-use#Disclaimers">Disclosures</a>':'<a href="https://www.achieve.com/licenses">Licenses</a>'}</div>
+`<section class="ideas"><div class="bound"><div class="eyebrow">Explore your options</div><h2>What’s on your horizon?</h2><div class="tiles">${[['car','Buy a car','borrow&product=auto'],['career','Grow my business','borrow&product=business'],['retire','Plan for retirement','invest&product=ira']].map(([i,t,path])=>`<a href="?path=${path}"><img src="/dex/peaks/${i}.jpg" loading="lazy" alt=""><span class="tileLabel">${t} ${ico('chevR')}</span></a>`).join('')}</div></div></section>`}
+<section id="answers" class="bound split"><div><div class="eyebrow">FAQs</div><h2>Good questions.</h2><a class="textlink" href="${host}/">More about ${B.name} ${external}</a></div><div>${faqs.map(([q,a])=>`<details><summary>${q}${ico('plus',18)}</summary><p>${a}</p></details>`).join('')}</div></section>
+<div class="final-band"><h2>${fdr?'Ready to explore debt relief?':'Where will you start?'}</h2><a class="cta" href="${action}">${fdr?'Get my free estimate':'Choose my path'} ${ico('up',17)}</a></div></main>
+<footer><div class="bound"><div class="foot-links"><a href="${host}/">About ${B.name} ${external}</a><a href="tel:${B.phoneHref}">${B.phone}</a><a href="${base}account/">Demo account</a><a href="#answers">FAQs</a>${fdr?'<a href="https://www.freedomfinancialnetwork.com/privacy-policy.pdf">Privacy</a><a href="https://www.freedomfinancialnetwork.com/terms_of_service">Terms</a><a href="https://www.freedomfinancialnetwork.com/terms-of-use#Disclaimers">Disclosures</a>':'<a href="https://www.achieve.com/licenses">Licenses</a>'}</div>
 <p><b>Independent design prototype.</b> Use sample information only. No actual enrollment, credit application, investment or banking service is provided. Products, rates and approvals in the demo are illustrative.</p>
 ${fdr?'<p>Freedom Debt Relief, LLC · NMLS 1248929. Debt settlement availability, fees and results vary. Clients may not complete the program. Missed payments can damage credit, increase balances and lead to collections or lawsuits. Debt forgiveness may be taxable. Freedom does not assume your debt. Any affiliated loan is a separate product subject to credit review and approval.</p>':'<p>Investment values can fall. This prototype does not offer securities or provide investment advice. Demo balances are fictional.</p>'}
 </div></footer>`;
@@ -60,6 +62,7 @@ if(fdr){
  range.addEventListener('input',paint);paint();
 }
 
+homeMenu();
 // Allow time for visitors to take over before the demo navigates.
 let target=document.querySelector(fdr?'.estimate .cta':'.path-grid a');
 document.body.insertAdjacentHTML('beforeend',`<div class="dev home-demo">
@@ -131,3 +134,53 @@ for(const type of ['pointerdown','wheel','keydown','input']){
 const notifyPause=playback(()=>active,()=>{clearTimeout(timer);ring?.remove();target.classList.remove('demo-press')},()=>{if(active&&menu.hidden)schedule(true,1900)});
 window.addEventListener('pagehide',stop);
 schedule(!location.hash&&!document.hidden&&performance.getEntriesByType('navigation')[0]?.type!=='back_forward');
+
+// Keep the destination in history while allowing a new gesture to take over.
+let scrollFrame;
+for(const event of ['wheel','touchstart','pointerdown','keydown']){
+ window.addEventListener(event,()=>cancelAnimationFrame(scrollFrame),{passive:true});
+}
+document.querySelectorAll('a[href="'+action+'"]').forEach(link=>link.addEventListener('click',e=>{
+ if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button)return;
+ e.preventDefault();
+ cancelAnimationFrame(scrollFrame);
+ if(location.hash!==action)history.pushState(null,'',action);
+ const start=performance.now(),from=scrollY;
+ const duration=matchMedia('(prefers-reduced-motion:reduce)').matches?0:Math.min(660,300+from*.12);
+ function tick(now){
+  const t=duration?Math.max(0,Math.min(1,(now-start)/duration)):1;
+  window.scrollTo({top:from*(1-t*t*(3-2*t)),behavior:'instant'});
+  if(t<1)scrollFrame=requestAnimationFrame(tick);
+  else document.querySelector(fdr?'#amount':'.path-grid a').focus({preventScroll:true});
+ }
+ tick(start);
+}));
+
+// Keep native summary keyboard handling. Measure the current height again
+// on each tap so even a quick reversal starts where the last frame left off.
+for(const row of document.querySelectorAll('#answers details')){
+ const summary=row.querySelector('summary');
+ let motion;
+ summary.addEventListener('click',event=>{
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||!row.animate)return;
+  event.preventDefault();
+  const opening=!row.open||row.classList.contains('closing');
+  const from=row.getBoundingClientRect().height;
+  motion?.cancel();
+  row.classList.toggle('closing',!opening);
+  row.open=true;
+  const to=opening?row.getBoundingClientRect().height:summary.getBoundingClientRect().height+1;
+  motion=row.animate([{height:from+'px'},{height:to+'px'}],{duration:opening?350:275,easing:'cubic-bezier(.3,.08,.22,1)'});
+  motion.onfinish=()=>{
+   row.open=opening;
+   row.classList.remove('closing');
+   motion=null;
+  };
+  if(opening){
+   const y=row.getBoundingClientRect().top;
+   const gap=innerWidth<900?78:24;
+   const offset=Math.min(y-gap,y+to+gap-innerHeight);
+   if(offset>0)window.scrollBy({top:offset,behavior:'smooth'});
+  }
+ });
+}

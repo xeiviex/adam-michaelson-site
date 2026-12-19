@@ -1,3 +1,4 @@
+import {mobileHelp} from './mobile.js?v=20261219t';
 import {playback} from './playback.js?v=20261219s';
 import { plaidLink, plaidAuto } from './connect.js?v=20261219r';
 import { bankMark } from './banks.js?v=20261219n';
@@ -112,8 +113,11 @@ function renderRoad() {
   }).join('') + '</ol>';
 }
 const sheet = $('#road');
-const openSheet = () => { sheet.classList.add('open'); $('#roadBack').classList.add('on'); };
-const closeSheet = () => { sheet.classList.remove('open'); $('#roadBack').classList.remove('on'); };
+$('#strip').setAttribute('aria-controls','road');
+$('#strip').setAttribute('aria-expanded','false');
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet.classList.contains('open'))closeSheet()});
+const openSheet = () => { sheet.classList.add('open'); $('#strip').setAttribute('aria-expanded','true'); $('#roadClose').focus(); $('#roadBack').classList.add('on'); };
+const closeSheet = () => { sheet.classList.remove('open'); $('#strip').setAttribute('aria-expanded','false'); $('#strip').focus(); $('#roadBack').classList.remove('on'); };
 $('#strip').addEventListener('click', openSheet); $('#roadBack').addEventListener('click', closeSheet); $('#roadClose').addEventListener('click', closeSheet);
 const subDone = (id) => { if (!S.subDone.includes(id)) S.subDone.push(id); renderRoad(); };
 
@@ -867,6 +871,7 @@ const KB = [
 const SUGG = ['Is this a loan?', 'What does it cost?', 'How long will it take?', 'How will this affect my credit?', 'What if I can’t keep up?', 'Where does my money sit?'];
 const sugg = $('#sugg');
 SUGG.forEach((s) => sugg.append(h('button', { type: 'button', onclick: () => ask2(s) }, s)));
+mobileHelp(sugg);
 async function ask2(text) {
   const t = (text || '').trim(); if (!t) return; $('#askInput').value = '';
   userSay(t);
