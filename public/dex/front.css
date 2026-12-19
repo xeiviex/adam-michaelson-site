@@ -194,3 +194,17 @@ body.public-site{height:auto;min-height:100%;margin:0;background:#fff;color:#122
  .public-site .mast:has(nav) .logo{min-width:0}
  .public-site .mast:has(nav) .logo img{max-width:100%}
 }
+
+/* Give the mountain room while keeping all three paths in the opening view. */
+@media(max-width:740px){
+ body.public-site .summit{
+   background-image:linear-gradient(#f5f4ff 44%,#f5f4ffcc 49%,transparent 64%),url(summit.webp);
+   background-position:center,77% bottom;
+   background-size:100% 100%,auto 56%;
+   padding-bottom:clamp(145px,26svh,280px);
+ }
+}
+@media(max-width:740px) and (min-height:780px){
+ body.public-site .summit{padding-top:30px}
+ body.public-site .path-grid a{padding-block:17px}
+}
