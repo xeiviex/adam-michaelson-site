@@ -4,7 +4,7 @@
 import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc } from './dom.js';
 import * as M from './model.js';
 import { BRANDS } from './brands.js';
-import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=20261219i';
+import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=20261219k';
 
 const B = BRANDS[window.DEX && window.DEX.brand] || BRANDS.achieve1;
 const L = B.legal;
@@ -77,7 +77,7 @@ document.body.innerHTML = `
 <div class="road-back" id="roadBack"></div>
 <div class="dev" id="dev"><div class="dev-menu" id="devMenu" hidden></div><button class="dev-main dev-play" id="devPlay" type="button" aria-label="Pause auto-play"><span class="ico" id="devPlayIc"></span></button><button class="dev-main dev-lbl" id="devBtn" type="button" aria-expanded="false"><span class="ico" id="devIc"></span><span>Prototype</span></button></div>
 <div class="modal" id="humanModal" hidden><div class="modal-box" id="humanBox"></div></div>
-<canvas id="confetti" aria-hidden="true"></canvas>`;
+`;
 const put = (id, n, s, w) => { const e = document.getElementById(id); if (e) e.innerHTML = icon(n, s, w); };
 put('telIc', 'phone', 18); put('stripIc', 'chevD', 20, 2.5); put('xIc', 'x', 20); put('sendBtn', 'send', 18, 2); put('hcIc', 'headset', 18); put('devIc', 'list', 16);
 
@@ -144,7 +144,7 @@ function follow() {
 
 /* ---------- conversation primitives ---------- */
 const turnEl = (cls) => { const t = h('section', { class: 'turn ' + (cls || '') }); stream.insertBefore(t, tail); return t; };
-const LIV = new URL('./liv.svg', import.meta.url).href + '?v=20261219i';
+const LIV = new URL('./liv.svg', import.meta.url).href + '?v=20261219k';
 const avatar = () => h('span', { class: 'mav', 'aria-hidden': 'true' }, h('img', { src: LIV, alt: '' }));
 async function livSay(parts, o) {
   const g = S.gen; const list = Array.isArray(parts) ? parts : [parts];
@@ -763,12 +763,13 @@ step('enroll', async () => {
 step('enroll', async () => {
   S.liv = true; const o = D().offer, p = D().plan;
   subDone('welcome'); S.stageDone.push('enroll'); S.stage = STAGES.length; renderRoad();
-  confetti();
   banner("You're enrolled");
   await livSay([`Welcome, ${esc(firstName())}. You're enrolled in ${esc(B.name)}'s debt relief program.`, `Your first deposit of <b>${money(o.monthly)}</b> is scheduled for <b>${esc(p.date)}</b>. Between now and then we will set up your account and introduce you to your team. Tell us right away if you receive any legal papers.`]);
   const t = turnEl('');
   const hours = B.dc.hours ? h('div', { style: { marginTop: '8px' } }, B.dc.hours.map(([d, hrs]) => h('div', { class: 'hr', style: { display: 'flex', justifyContent: 'space-between', fontSize: '13.5px', color: 'var(--mut)', padding: '2px 0' } }, d, h('b', { style: { color: 'var(--ink)' } }, hrs)))) : null;
-  t.append(h('div', { class: 'card in' }, h('div', { class: 'sec-title' }, 'What happens next'),
+  t.append(h('div', { class: 'card in enrollment-complete' },
+    h('div', { class: 'summit-view', 'aria-hidden': 'true' }),
+    h('div', { class: 'sec-title' }, 'What happens next'),
     h('div', { class: 'tl', style: { marginTop: '18px' } }, ...[['check', 'Today', 'Your agreement is signed and your account is being opened.'], ['chat', 'Within a day', 'A specialist reaches out to welcome you and answer anything on your mind.'], ['card', p.date, `Your first deposit of ${money(o.monthly)}.`], ['star', 'Then', 'Settlements begin, each one sent to you to approve before any money moves.'], ['sparkle', `About ${o.term} months`, 'Your enrolled debts are resolved and you are on your way to debt free. Timing depends on your creditors.']].map(([ic, t, d], i) => h('div', { class: 'tl-i' + (i === 0 ? ' now' : ''), style: { '--d': (i * 0.35) + 's' } }, h('span', { class: 'tl-dot' }, h('span', { class: 'ico', html: icon(ic, 15, 2) })), h('div', { class: 'tl-b' }, h('b', null, t), h('span', null, d))))),
     h('button', { type: 'button', class: 'btn cta-big', id: 'dashBtn', onclick: dashHandoff }, 'Go to your account', h('span', { class: 'ico', html: icon('up', 20, 2.4) })),
     h('div', { class: 'soft', style: { marginTop: '16px' } }, h('b', null, 'Questions? '), `Call ${B.dc.phone}.`, hours)));
@@ -951,16 +952,6 @@ function tapFx(el, x, y) {
   document.body.append(rip); setTimeout(() => rip.remove(), 700);
 }
 document.addEventListener('click', (e) => { const t = e.target.closest && e.target.closest(TAPPABLE); if (t && !t.disabled) tapFx(t, e.clientX, e.clientY); }, true);
-
-/* ---------- confetti, in the brand's two colors ---------- */
-function confetti() {
-  const cv = $('#confetti'), cx = cv.getContext('2d'); if (reduced()) return;
-  cv.width = innerWidth; cv.height = innerHeight; cv.classList.add('on');
-  const cols = [B.color, B.accent, '#38aa3a', '#ffffff55', '#f2b705'];
-  const ps = Array.from({ length: 140 }, () => ({ x: innerWidth / 2 + (Math.random() - .5) * 200, y: innerHeight * .35, vx: (Math.random() - .5) * 13, vy: -Math.random() * 12 - 3, r: Math.random() * 6 + 3, c: cols[(Math.random() * cols.length) | 0], a: Math.random() * 6 }));
-  let t = 0; (function tick() { cx.clearRect(0, 0, cv.width, cv.height); ps.forEach((p) => { p.vy += .35; p.x += p.vx; p.y += p.vy; p.a += .2; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.fillStyle = p.c; cx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); cx.restore(); });
-    if (++t < 150) requestAnimationFrame(tick); else cv.classList.remove('on'); })();
-}
 
 /* go */
 const startStage = params.get('stage');
