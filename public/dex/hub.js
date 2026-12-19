@@ -12,7 +12,9 @@ const livImg = (cls) => h('img', { class: 'liv-img' + (cls ? ' ' + cls : ''), sr
 import * as M from './model.js';
 
 /* ---------- icons (new ones local, the rest from dom.js) ---------- */
+const summitGreen = '#087753';
 const X = {
+  finish: '<path d="M5 21V4"/><path fill="currentColor" stroke="none" d="M5 4C10 0 15 7 20 3v11c-5 4-10-3-15 1Z"/>',
   download: '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
   mail: '<path d="M3 6h18v12H3zM3 7l9 7 9-7"/>',
   arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
@@ -145,14 +147,14 @@ function mountain(c, o) {
           <polyline points="${pl}" stroke="white" stroke-width="20"/>
           <polyline points="${pl}" stroke="#db1f32" stroke-width="13"/>
         </g>
-        <g class="mt-summit" transform="translate(${sx},${sy})"><path d="M0 0V-62" stroke="#2b2f3a" stroke-width="5" stroke-linecap="round"/><path class="mt-flag" d="M0 -62l46 15-46 17z"/></g>
+        <g class="mt-summit" transform="translate(${sx},${sy})"><path d="M0 0V-62" stroke="#2b2f3a" stroke-width="5" stroke-linecap="round"/><path class="mt-flag" style="fill:${summitGreen}" stroke="white" stroke-width="2" d="M2 -62C18 -74 36 -52 53 -64v31C36 -21 18 -43 2 -31Z"/></g>
         ${camps}
         <g class="route-head" transform="translate(${cx},${cy})">
           <circle r="36" fill="none" stroke="#db1f32" stroke-width="6"/>
           <circle class="pen" r="16" fill="#db1f32" stroke="white" stroke-width="6" visibility="hidden"/>
         </g>
       </g>
-      <g class="mt-k2r"><polyline class="mt-trail" points="${K2R}"/><circle class="mt-k2s" cx="1700" cy="395" r="9"/><g transform="translate(1832,256)"><path d="M0 0V-40" stroke="#2b2f3a" stroke-width="3" stroke-linecap="round"/><path class="mt-flag" d="M0 -40l28 9-28 11z"/></g></g>
+      <g class="mt-k2r"><polyline class="mt-trail" points="${K2R}"/><circle class="mt-k2s" cx="1700" cy="395" r="9"/><g transform="translate(1832,256)"><path d="M0 0V-40" stroke="#2b2f3a" stroke-width="3" stroke-linecap="round"/><path class="mt-flag" style="fill:${summitGreen}" stroke="white" stroke-width="1.4" d="M1 -40C11 -48 23 -34 34 -42v20C23 -14 11 -28 1 -20Z"/></g></g>
       ${o.next ? `<g class="mt-next" style="transform:${post ? 'translate(1841px,128px) scale(.7)' : 'translate(1841px,214px) scale(1)'}"><text x="0" y="0" text-anchor="middle" class="k">K2</text><text x="0" y="32" text-anchor="middle">${post ? 'Your next peak: ' : ''}${esc(H.goal)}</text></g>` : ''}
     </g>
     <rect class="mt-fog" x="-400" y="-300" width="3200" height="1400" fill="url(#fog${o.id})"/>
@@ -619,7 +621,9 @@ function vClimb(c) {
   /* debts as camps */
   const L = h('div', { class: 'hb-camps' });
   c.debts.forEach((d, i) => { const st = d.status; L.append(h('button', { type: 'button', class: 'hb-camp ' + st, onclick: () => debtSheet(d, i, c) }, h('span', { class: 'hb-camp-n' }, st === 'settled' ? ic('check', 16, 3) : i + 1), h('span', { class: 'hb-camp-b' }, h('b', null, d.name + ' ••' + d.last), h('small', null, st === 'settled' ? `Resolved, saved ${usd0(d.amt - d.paid - d.fee)}` : st === 'negotiating' ? 'In negotiation' : c.e === 0 ? 'Upcoming' : 'Building funds')), h('span', { class: 'hb-camp-a' }, usd0(d.amt)), ic('chevR', 16, 2.2))); });
-  L.append(h('div', { class: 'hb-camp summit' }, h('span', { class: 'hb-camp-n' }, ic('flag', 16, 2.2)), h('span', { class: 'hb-camp-b' }, h('b', null, 'Debt free'), h('small', null, c.free ? 'You are here' : `About ${c.monthsLeft} months to go. Timing depends on your creditors.`))));
+  L.append(h('div', { class: 'hb-camp summit' }, h('span', { class: 'hb-camp-n', 'aria-hidden': 'true',
+    style: { background: c.free ? summitGreen : '#e1f6ec', borderColor: c.free ? summitGreen : '#bde7d5', color: c.free ? '#fff' : summitGreen },
+    html: I('finish', 21, 2) }), h('span', { class: 'hb-camp-b' }, h('b', null, 'Debt free'), h('small', null, c.free ? 'You are here' : `About ${c.monthsLeft} months to go. Timing depends on your creditors.`))));
   a.append(h('section', { class: 'hb-sec' }, h('div', { class: 'hb-sec-h' }, h('h3', null, 'Your camps'), h('span', { class: 'hb-cnt' }, 'Best estimated order')), L));
   if (!c.free) a.append(accelCard(c));
   /* resolution account detail */
@@ -804,7 +808,9 @@ function ledger(a,c){
 .ledger .ld-totals{font-size:14px;color:var(--mut);margin:8px 0 16px;gap:8px 20px}
 .ledger .ld-totals b{color:#15263e}.ledger .ld-clear{margin-left:auto}
 .ledger .ld-row{display:grid;grid-template-columns:1fr 2fr 1.4fr .9fr 1fr;align-items:center;gap:12px;border:0;border-top:var(--edge);padding:16px 10px;color:#15263e;background:white;width:100%;text-align:left;font-size:15px;overflow-wrap:anywhere}
-.ledger button.ld-row{cursor:pointer}.ledger button.ld-row:hover{background:#f6f8fc}
+.ledger button.ld-row{cursor:pointer;transition:background-color 160ms ease-out}.ledger button.ld-row:hover{background:#f6f8fc}
+.ledger button.ld-row:active{transform:none;opacity:1;background:var(--ind-t);transition-duration:60ms}
+@media(prefers-reduced-motion:reduce){.ledger button.ld-row{transition:none}}
 .ledger .ld-row>span:last-child{text-align:right;font-weight:650}
 .ledger .ld-row>span:nth-child(2){font-weight:600}
 .ledger .ld-cols{font-size:13px;color:var(--mut);background:#f6f8fc;padding-block:11px}
