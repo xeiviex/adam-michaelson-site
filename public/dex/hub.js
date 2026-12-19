@@ -669,7 +669,19 @@ function debtSheet(d, i, c) {
 }
 
 /* ---------- views: Accounts ---------- */
-const acctRow = (a) => h('button', { type: 'button', class: 'hb-li', 'data-account':a.id, onclick: () => { H.accountId=a.id; H.acctMode='accounts'; H.tab='accounts'; render(); } }, h('span', { class: 'hb-li-i bank ' + a.type }, a.type === 'resolution' ? ic('shield', 19) : bankMark(a.bank)), h('span', { class: 'hb-li-b' }, h('b', null, a.type === 'resolution' ? 'Resolution account' : a.name), h('small', null, a.type === 'resolution' ? 'Set aside for your settlements' : a.bank + ' ••' + a.last)), h('span', { class: 'hb-li-a' }, usd(a.bal)));
+function resolutionMark() {
+  return h('span', { 'aria-hidden':'true', style:{display:'block',width:'100%',height:'100%',borderRadius:'50%',overflow:'hidden',background:'linear-gradient(155deg,var(--ind) 15%,#1689cf 100%)'},
+    html:`<svg viewBox="0 0 48 48" width="100%" height="100%">
+      <circle cx="33" cy="15" r="6" fill="#ffce67"/>
+      <path fill="#92dfff" d="M0 28 10 18 23 30 34 19 48 30V48H0Z"/>
+      <path fill="#fff" d="M0 39 21 10 43 38Z"/>
+      <path fill="#b6eaff" d="M21 10 43 38H30L23 23 26 24Z"/>
+      <path fill="#2765ad" d="M0 40 14 21 17 24 21 20 31 35Z"/>
+      <path fill="#0d315f" d="M0 28Q10 30 19 35Q32 27 48 26V48H0Z"/>
+      <path fill="#56dfdb" d="M4 46Q18 31 46 28Q24 33 16 48Z"/>
+    </svg>` });
+}
+const acctRow = (a) => h('button', { type: 'button', class: 'hb-li', 'data-account':a.id, onclick: () => { H.accountId=a.id; H.acctMode='accounts'; H.tab='accounts'; render(); } }, h('span', { class: 'hb-li-i bank ' + a.type }, a.type === 'resolution' ? resolutionMark() : bankMark(a.bank)), h('span', { class: 'hb-li-b' }, h('b', null, a.type === 'resolution' ? 'Resolution account' : a.name), h('small', null, a.type === 'resolution' ? 'Set aside for your settlements' : a.bank + ' ••' + a.last)), h('span', { class: 'hb-li-a' }, usd(a.bal)));
 function vAccounts(c) {
   if(H.accountId && findAcct(H.accountId))return ledger(findAcct(H.accountId),c);
   const page = h('div', { class: 'hb-grid' }), a = h('div', { class: 'hb-c1' }), b = h('div', { class: 'hb-c2' });
@@ -866,7 +878,7 @@ function ledger(a,c){
   }
   controls.forEach(el=>el.addEventListener('input',draw));
   page.append(css,h('nav',{'aria-label':'Breadcrumb'},h('button',{onclick:()=>go('accounts')},'All accounts'),ic('chevR',14),a.name+' ••'+a.last),
-    h('section',{class:'hb-card ld-head'},h('div', { class: 'hb-dh' }, h('span', { class: 'hb-li-i bank ' + a.type }, isRes ? ic('shield', 19) : bankMark(a.bank)), h('div', null, h('small', null, isRes ? 'Set aside for your settlements' : a.bank + ' ••' + a.last), h('div', { class: 'hb-big' }, usd(a.bal)))),
+    h('section',{class:'hb-card ld-head'},h('div', { class: 'hb-dh' }, h('span', { class: 'hb-li-i bank ' + a.type }, isRes ? resolutionMark() : bankMark(a.bank)), h('div', null, h('small', null, isRes ? 'Set aside for your settlements' : a.bank + ' ••' + a.last), h('div', { class: 'hb-big' }, usd(a.bal)))),
     a.brokerage ? h('p',{class:'hb-fine'},'Uninvested cash · Trading and withdrawals are outside this simulation.') :
     h('div', { class: 'hb-two' }, h('button', { type: 'button', class: 'btn sm', onclick: () => moveSheet(isRes ? 'resolution' : 'transfer', a.id) }, ic(isRes ? 'plus' : 'swap', 16, 2.4), isRes ? 'Add money' : 'Transfer'), h('button', { type: 'button', class: 'btn sm ghost', onclick: () => moveSheet('check', a.id) }, ic('camera', 16), 'Deposit a check'))),
     h('section',{class:'hb-card ld-main'},h('div',{class:'ld-title'},h('h2',null,'Transactions'),download),
