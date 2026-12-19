@@ -37,21 +37,25 @@ export function playback(active, hold=()=>setPaused(true), resume=()=>setPaused(
  }
  function back(){
   if(!away||document.hidden)return;
-  clearTimeout(returnTimer);status(true);
+  clearTimeout(returnTimer);
+  modal.classList.add('out');
   returnTimer=setTimeout(()=>{
-   modal.classList.add('out');
-   returnTimer=setTimeout(()=>{
-    modal.close();modal.remove();away=false;resume();
-   },250);
-  },1050);
+   if(document.hidden)return;
+   modal.close();modal.remove();away=false;
+   const announce=()=>{if(active()&&!away)show('Resuming auto-play')};
+   if(window.DEX?.intro)window.DEX.intro.then(announce);else announce();
+   resume();
+  },250);
  }
  // Autofill popovers can take window focus while the page stays visible.
  document.addEventListener('visibilitychange',()=>document.hidden?leave():back());
- window.addEventListener('pagehide',()=>{
+ window.addEventListener('pagehide',e=>{
+  if(e.persisted){leave();return}
   leaving=true;clearTimeout(returnTimer);clearNotice();
   if(away){modal.remove();away=false;setPaused(false)}
  });
- window.addEventListener('pageshow',()=>{leaving=false});
+ window.addEventListener('pageshow',()=>{leaving=false;if(document.hidden)leave();else back()});
+ setTimeout(()=>{if(document.hidden)leave()},0);
  document.addEventListener('click',e=>{
   if(!e.composedPath().some(el=>el.matches?.('#devPlay,#devAuto,#demoNow,[data-route]')))return;
   if(active())show('Resuming auto-play');else clearNotice();
