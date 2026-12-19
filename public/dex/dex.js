@@ -4,7 +4,7 @@
 import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc } from './dom.js';
 import * as M from './model.js';
 import { BRANDS } from './brands.js';
-import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=20261219d';
+import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=20261219e';
 
 const B = BRANDS[window.DEX && window.DEX.brand] || BRANDS.achieve1;
 const L = B.legal;
@@ -144,7 +144,7 @@ function follow() {
 
 /* ---------- conversation primitives ---------- */
 const turnEl = (cls) => { const t = h('section', { class: 'turn ' + (cls || '') }); stream.insertBefore(t, tail); return t; };
-const LIV = new URL('./liv.svg', import.meta.url).href + '?v=20261219d';
+const LIV = new URL('./liv.svg', import.meta.url).href + '?v=20261219e';
 const avatar = () => h('span', { class: 'mav', 'aria-hidden': 'true' }, h('img', { src: LIV, alt: '' }));
 async function livSay(parts, o) {
   const g = S.gen; const list = Array.isArray(parts) ? parts : [parts];
@@ -823,7 +823,10 @@ async function plaidAuto() {
   for (let i = 0; i < 40 && plRoot; i++) await sleep(100);
 }
 
+const BASE = '/' + B.id + '/', ACCT = BASE + 'account/';
+const onAcct = () => /\/account\/?$/.test(location.pathname);
 function dashHandoff() {
+  if (!onAcct()) history.pushState({ acct: 1 }, '', ACCT);
   openHub({ B, data: D(), plaidLink, plaidAuto, firstName, setAuto });
 }
 
@@ -842,8 +845,10 @@ async function run(from) {
     if (next && next.stage !== f.stage && !S.stageDone.includes(f.stage)) { S.stageDone.push(f.stage); S.stage = stageIdx(next.stage); if (f.stage === 'start') banner('Stage 1 complete'); if (f.stage === 'verify') banner('You are verified'); renderRoad(); }
   }
 }
-function reset(stage) {
+let booting = false;
+function reset(stage, noRun) {
   closeHub();
+  if (!booting && onAcct()) history.pushState({}, '', BASE);
   S.gen++; S.stageDone = []; S.subDone = []; S.stage = 0; S.liv = false; S.data = {}; lastPct = 0;
   $$('.turn, .msg, .stage-banner', stream).forEach((e) => e.remove());
   stream.scrollTop = 0;
@@ -856,7 +861,7 @@ function reset(stage) {
     if (idx >= 5) { S.data.term = M.recTerm(38800); S.data.offer = M.program(38800, S.data.term); }
     if (idx >= 1) S.liv = idx >= 2 && stage !== 'debts';
   }
-  renderRoad(); run(from);
+  renderRoad(); if (!noRun) run(from);
 }
 
 /* ---------- the assistant dock ---------- */
@@ -959,4 +964,6 @@ function confetti() {
 
 /* go */
 const startStage = params.get('stage');
-if (startStage && stageIdx(startStage) > 0) reset(startStage); else { renderRoad(); run(0); }
+if (onAcct()) { booting = true; reset('enroll', true); booting = false; dashHandoff(); }
+else if (startStage && stageIdx(startStage) > 0) reset(startStage); else { renderRoad(); run(0); }
+addEventListener('popstate', () => { if (onAcct()) { if (!hubOpen()) { booting = true; if (!S.data.debts) reset('enroll', true); booting = false; dashHandoff(); } } else if (hubOpen()) closeHub(); });
