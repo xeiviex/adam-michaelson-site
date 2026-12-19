@@ -782,22 +782,72 @@ function confirmations(records,title) {
 }
 
 /* ---------- Inbox, documents, help, profile, chat ---------- */
-function vNotifs(c) {
-  const page = h('div', { class: 'hb-grid' }), a = h('div', { class: 'hb-c1' }), b = h('div', { class: 'hb-c2' });
-  const L = notifs(), isNew = (n) => n.unreadAt && !H.read[n.id];
-  const item = (n) => h('div', { class: 'hb-card hb-nc' + (isNew(n) ? ' unread' : '') },
-    h('span', { class: 'hb-nc-i' }, ic(n.ic, 22)),
-    h('div', { class: 'hb-nc-b' }, h('b', null, n.t, isNew(n) ? h('i', { class: 'hb-udot' }) : null), h('p', null, n.d),
-      h('div', { class: 'hb-nc-a' }, h('button', { type: 'button', class: 'btn sm', onclick: () => { H.read[n.id] = true; n.on(); } }, n.act), isNew(n) ? h('button', { type: 'button', class: 'btn ghost sm', onclick: () => { H.read[n.id] = true; render(); } }, 'Mark as read') : null)));
-  const sec = (title, arr, cnt) => arr.length ? h('section', { class: 'hb-sec' }, h('div', { class: 'hb-sec-h' }, h('h3', null, title), cnt ? h('span', { class: 'hb-cnt' }, cnt) : null), h('div', { class: 'hb-ncs' }, arr.map(item))) : null;
-  const need = L.filter(isNew), rest = L.filter((n) => !isNew(n));
-  a.append(h('div', { class: 'hb-pks-h' }, h('h2', null, 'Notifications'), h('p', null, need.length ? `${need.length} need${need.length === 1 ? 's' : ''} your attention.` : 'You are all caught up.')));
-  const s1 = sec('Needs your attention', need, String(need.length)), s2 = sec(need.length ? 'Earlier' : 'All notifications', rest);
-  if (s1) a.append(s1); if (s2) a.append(s2);
-  const ch = [['push', 'Push notifications'], ['sms', 'Text messages'], ['email', 'Email'], ['budget', 'Weekly budget check-in']];
-  b.append(h('section', { class: 'hb-card' }, h('small', { class: 'hb-fine' }, 'How we reach you'), h('div', { class: 'hb-chs' }, ch.map(([k, t]) => h('div', { class: 'hb-ch' }, h('span', null, t), h('em', { class: H.notif[k] ? 'on' : '' }, H.notif[k] ? 'On' : 'Off')))), h('button', { type: 'button', class: 'btn ghost sm', onclick: () => go('profile') }, 'Manage notifications')));
-  b.append(h('button', { type: 'button', class: 'hb-card hb-liv', onclick: () => chatSheet() }, h('span', { class: 'hb-liv-a' }, livImg()), h('span', null, h('b', null, `Ask ${H.B.assistant}`, h('em', { class: 'hb-aitag' }, 'AI assistant')), h('small', null, 'Not sure what a notification means? Ask.')), ic('chevR', 18, 2.2)));
-  page.append(a, b); return page;
+function vNotifs() {
+  const page=h('div',{class:'inbox'}), feed=h('div',{class:'in-feed'}), side=h('aside',{class:'in-side'});
+  const messages=notifs(), fresh=n=>n.unreadAt&&!H.read[n.id], need=messages.filter(fresh);
+  const action=(label,fn,cls='')=>h('button',{class:'in-action '+cls,type:'button',onclick:fn},label,cls==='read'?null:ic('chevR',15,2.3));
+  function group(title,items,priority){
+    if(!items.length)return;
+    feed.append(h('section',{class:'hb-card in-group'+(priority?' priority':'')},
+      h('h3',null,title,priority?h('span',null,items.length):null),
+      items.map(n=>h('article',null,
+        h('span',{class:'in-icon'},ic(n.ic,20)),
+        h('div',null,h('h4',null,n.t),h('p',null,n.d),
+          h('div',{class:'in-actions'},
+            action(n.act,()=>{H.read[n.id]=true;n.on();}),
+            priority?action('Mark as read',()=>{H.read[n.id]=true;render()},'read'):null))))));
+  }
+  group('Needs your attention',need,true);
+  group(need.length?'Earlier':'All notifications',messages.filter(n=>!fresh(n)),false);
+  const channels=[['push','Push notifications'],['sms','Text messages'],['email','Email'],['budget','Weekly budget check-in']];
+  side.append(h('section',{class:'hb-card in-prefs'},h('h3',null,'Delivery settings'),
+    channels.map(([k,label])=>h('div',null,label,h('span',{class:H.notif[k]?'enabled':''},H.notif[k]?'On':'Off'))),
+    action('Manage notifications',()=>go('profile'))),
+    h('button',{type:'button',class:'hb-card hb-liv',onclick:()=>chatSheet()},
+      h('span',{class:'hb-liv-a'},livImg()),h('span',null,h('b',null,'Ask '+H.B.assistant,h('em',{class:'hb-aitag'},'AI assistant')),h('small',null,'Get help with a notification.')),ic('chevR',16)));
+  page.append(h('style',null,`
+.hb-wrap>.hb-page.inbox:not(.hb-pg){max-width:1280px;padding-top:30px}
+.inbox h2,.inbox h3,.inbox h4,.inbox p{margin:0}
+.inbox h2{font-size:29px;letter-spacing:-.035em;line-height:1.2}
+.inbox .in-layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(292px,26vw,340px);align-items:start;gap:24px;margin-top:22px}
+.inbox .in-feed,.inbox .in-side{display:grid;gap:20px;min-width:0}
+.inbox .hb-card{border:1px solid #e1e6ee;border-radius:16px;box-shadow:0 2px 5px #17284604;margin:0}
+.inbox .in-group{padding:0;overflow:hidden}
+.inbox h3{font-size:17px;font-weight:700;letter-spacing:-.015em;display:flex;align-items:center;gap:10px}
+.in-group h3{padding:17px 22px;border-bottom:1px solid #e9edf3}
+.in-group h3 span{display:inline-grid;place-items:center;background:var(--ind-t);color:var(--ind);font-size:13px;border-radius:20px;min-width:24px;height:24px}
+.inbox article{margin:0 22px;padding:19px 0 12px;display:grid;grid-template-columns:38px 1fr;gap:14px}
+.inbox article+article{border-top:1px solid #e9edf3}
+.in-icon{display:grid;place-items:center;background:#f3f5f9;color:#57667d;border-radius:12px;width:38px;height:38px}
+.priority .in-icon{background:var(--ind-t);color:var(--ind)}
+.inbox h4{font-size:16px;font-weight:650;line-height:1.4;letter-spacing:-.01em}
+.inbox article p{font-size:14px;color:#526078;line-height:1.5;margin:4px 0 3px}
+.in-actions{display:flex;align-items:center;gap:4px 22px;flex-wrap:wrap}
+.inbox .in-action{display:inline-flex;align-items:center;gap:4px;min-height:36px;font-size:14px;font-weight:650;color:var(--ind);border:0;background:none;padding:0;cursor:pointer}
+.inbox .in-action.read{font-weight:500;color:#536177}
+.inbox .in-action:hover{text-decoration:underline;text-underline-offset:3px}
+.inbox .in-prefs{padding:18px 20px 12px}
+.in-prefs h3{margin-bottom:14px}
+.in-prefs>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;font-size:14px}
+.in-prefs>div>span{color:var(--mut);font-size:13px;display:flex;align-items:center;gap:7px}
+.in-prefs>div>span:before{content:'';width:7px;height:7px;border-radius:50%;background:#a4adba}
+.in-prefs .enabled:before{background:#16836a}
+.inbox .in-prefs button{border-top:1px solid #e9edf3;width:100%;margin-top:10px;padding-top:10px;min-height:44px;justify-content:space-between}
+.inbox .hb-liv{padding:17px;gap:10px}
+.inbox .hb-liv small{font-size:13px;color:#526078}
+@media(max-width:1140px){.inbox .in-layout{grid-template-columns:1fr}.inbox .in-side{grid-template-columns:1fr 1fr;align-items:start}}
+@media(max-width:700px){
+.hb-wrap>.hb-page.inbox:not(.hb-pg){padding-top:18px}
+.inbox h2{font-size:24px}.inbox .in-layout,.inbox .in-side,.inbox .in-feed{grid-template-columns:minmax(0,1fr);gap:16px}
+.inbox .in-layout{margin-top:16px}.in-group h3{padding:15px 16px;font-size:16px}
+.inbox article{margin:0 15px;grid-template-columns:30px 1fr;gap:10px;padding:16px 0 8px}
+.inbox .in-icon{width:30px;height:30px;border-radius:9px}
+.inbox .in-actions{gap:0 14px;padding-top:4px}
+.inbox .in-action{min-height:44px;font-size:13.5px}
+@media(max-width:374px){.inbox .in-actions{margin-left:-40px;gap:0 10px}.inbox .in-action{font-size:13px}}
+}
+`),h('h2',null,'Notifications'),need.length?'':h('p',{class:'hb-fine'},"You’re all caught up."),h('div',{class:'in-layout'},feed,side));
+  return page;
 }
 function signSheet() {
   const s = sheet('Sign your documents', h('div', null, h('p', { class: 'hb-fine' }, 'Two short forms finish setting up your resolution account.'), ['Resolution account agreement', 'Authorization to settle on your behalf'].map((t) => h('div', { class: 'hb-doc' }, ic('file', 20), h('span', null, t), h('em', null, 'Ready'))), h('button', { type: 'button', class: 'btn', id: 'signGo', onclick: () => { H.todo.sign = 1; H.read.sign = true; s.set('Signed', ok('You are all signed', 'Copies are saved in your documents.', 'Done', () => { s.close(); render(); })); } }, 'Sign both documents')));
