@@ -662,8 +662,8 @@ function debtSheet(d, i, c) {
         h('button',{class:'btn',id:'acceptSample',onclick:()=>{
           H.firstApproved=true;
           detail.set('Offer approved',ok('Your first agreement','In this demo, the settlement is paid from your resolution account.','Done',detail.close));
-        }},'Approve sample offer')));
-    }},'Review sample offer');
+        }},'Approve offer')));
+    }},'Review offer');
     body.append(offer);
   }
 }
