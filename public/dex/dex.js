@@ -208,6 +208,10 @@ async function ask(spec) {
   if (!t) t = turnEl('');
   const built = spec.build({ turn: t });
   const card = h('div', { class: 'card' }, built.nodes);
+  if(built.playbackFields){
+    card.playbackFields=built.playbackFields;
+    card.playbackFields(S.auto);
+  }
   let btn = null;
   if (built.btn !== null) {
     btn = h('button', { class: 'btn', type: 'button' }, built.btn || 'Continue', h('span', { class: 'ico', html: icon('chevR', 18, 2.6) }));
@@ -298,11 +302,15 @@ function stateSelect(id, label) {
   return { wrap, inp: sel, err, bad(msg) { wrap.classList.add('bad'); err.textContent = msg; } };
 }
 const typeSample = async (wait, f, text) => {
-  await wait.show(f.inp,100);
-  f.inp.focus({ preventScroll: true });
+  const display=f.display?.isConnected?f.display:f.inp;
+  await wait.show(display,100);
+  // Real focus can open password manager suggestions or the mobile keyboard.
+  display.classList.add('sample-writing');
+  try {
   if (f.inp.tagName === 'SELECT') { f.inp.value = text; f.inp.dispatchEvent(new Event('change', { bubbles: true })); await wait(reduced() ? 0 : 350); return; }
   f.inp.value = '';
   for (const ch of String(text)) { f.inp.value += ch; f.inp.dispatchEvent(new Event('input', { bubbles: true })); await wait(reduced() ? 0 : 38); }
+  } finally { display.classList.remove("sample-writing"); }
 };
 const emailOk = (v) => /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v);
 const consentBlock = (...paras) => h('div', { class: 'consent' }, paras.map((p) => h('p', null, p)));
@@ -356,7 +364,7 @@ const longQ = (o) => ({
     const ta = h('textarea', { class: 'inp ta', rows: '5', placeholder: o.ph, 'aria-label': o.label });
     return { nodes: [ta, h('div', { class: 'ta-h' }, 'Take your time. A few sentences is perfect, and there are no wrong answers.')], btn: 'Continue',
       ready: () => ta.value.trim().length >= 3, get: () => { const t = ta.value.trim(); return t.length >= 3 ? { text: t } : null; },
-      sample: async (wait) => { await wait.show(ta,120); ta.focus({ preventScroll: true }); for (const ch of o.sample.slice(o.sample.startsWith(ta.value)?ta.value.length:0)) { ta.value += ch; ta.dispatchEvent(new Event('input', { bubbles: true })); await wait(reduced() ? 0 : 20); } await wait(reduced() ? 0 : 500); } };
+      sample: async (wait) => { await wait.show(ta,120); ta.classList.add('sample-writing'); try { for (const ch of o.sample.slice(o.sample.startsWith(ta.value)?ta.value.length:0)) { ta.value += ch; ta.dispatchEvent(new Event('input', { bubbles: true })); await wait(reduced() ? 0 : 20); } await wait(reduced() ? 0 : 500); } finally { ta.classList.remove('sample-writing'); } } };
   },
 });
 /* asks a free-form question; a very short answer gets one gentle nudge to say more */
@@ -414,8 +422,26 @@ step('start', async () => {
     build: () => {
       const f1 = fld('first', 'First name', { ac: 'given-name' }), f2 = fld('last', 'Last name', { ac: 'family-name' });
       const f3 = fld('phone', 'Mobile phone', { type: 'tel', ac: 'tel', ph: '(___) ___-____', fmt: fmtPhone, mode: 'tel' }), f4 = fld('email', 'Email address', { type: 'email', ac: 'email', ph: 'example@email.com' });
+      // Keep contact inputs out of the live DOM during the demo. Their detached
+      // values still use the same formatters and validation as manual entry.
+      const contacts=[f1,f2,f3,f4];
+      for(const f of contacts){
+        f.display=h('div',{class:'inp demo-contact','data-contact':f.inp.id});
+        f.inp.addEventListener('input',()=>{f.display.textContent=f.inp.value});
+      }
+      function playbackFields(playing){
+        for(const f of contacts){
+          if(playing){
+            f.display.textContent="";
+            f.inp.replaceWith(f.display);
+          }else if(f.display.isConnected){
+            f.display.replaceWith(f.inp);
+          }
+        }
+      }
       const smsOk = h('input', { type: 'checkbox', id: 'smsok' }), callOk = h('input', { type: 'checkbox', id: 'callok' });
       return {
+        playbackFields,
         nodes: [h('div', { class: 'row2' }, f1.wrap, f2.wrap), f3.wrap, f4.wrap,
           h('div', { class: 'soft' }, h('b', null, 'No upfront fees. '), 'You pay nothing to see your estimate or to talk to us.'),
           h('label', { class: 'check' }, smsOk, h('span', null, L.sms)), h('label', { class: 'check' }, callOk, h('span', null, L.calls)),
@@ -774,7 +800,7 @@ step('enroll', async () => {
         btn: 'Sign agreement',
         ready: () => c.every((x) => x.checked) && sig.value.trim().length >= 3,
         get: () => { if (c.some((x) => !x.checked)) { err.textContent = 'Please check all three boxes'; return null; } if (sig.value.trim().length < 3) { err.textContent = 'Type your full name to sign'; return null; } return { sig: sig.value.trim() }; },
-        sample: async (wait) => { for (const x of c) { await wait(reduced() ? 0 : 400); await wait.show(x); x.checked = true; } await wait.show(sig,120); sig.focus({ preventScroll: true }); sig.value=''; for (const ch of (D().first + ' ' + D().last)) { sig.value += ch; await wait(reduced() ? 0 : 55); } } };
+        sample: async (wait) => { for (const x of c) { await wait(reduced() ? 0 : 400); await wait.show(x); x.checked = true; } await wait.show(sig,120); sig.classList.add('sample-writing'); try { sig.value=''; for (const ch of (D().first + ' ' + D().last)) { sig.value += ch; await wait(reduced() ? 0 : 55); } } finally { sig.classList.remove('sample-writing'); } } };
     },
   });
   if (!v) return; subDone('sign');
@@ -893,8 +919,42 @@ const KB = [
   [/person|human|agent|speak|call|consultant|specialist|talk/i, () => `Of course. You can talk to a person any time with the button below, or call ${B.dc.phone}. Your progress here will not be lost.`],
 ];
 const SUGG = ['Is this a loan?', 'What does it cost?', 'How long will it take?', 'How will this affect my credit?', 'What if I can’t keep up?', 'Where does my money sit?'];
+// Keep the same questions in the desktop popover and the mobile bottom sheet.
 const sugg = $('#sugg');
-SUGG.forEach((s) => sugg.append(h('button', { type: 'button', onclick: () => ask2(s) }, s)));
+const trigger=h('button',{type:'button',id:'questionsToggle','aria-controls':'sugg','aria-expanded':'false'},'Questions',h('span',{class:'ico',html:icon('chevD',15)}));
+const picker=h('div',{class:'question-picker'},trigger,sugg);
+$('.dock-row').prepend(picker);
+function toggleQuestions(open){
+  trigger.setAttribute('aria-expanded',String(open));
+  sugg.hidden=!open;
+}
+toggleQuestions(false);
+trigger.onclick=()=>toggleQuestions(sugg.hidden);
+SUGG.forEach(s=>sugg.append(h('button',{type:'button',onclick:()=>{
+  if(!sugg.hidden){toggleQuestions(false);trigger.focus({preventScroll:true})}
+  ask2(s);
+}},s)));
+picker.onkeydown=e=>{
+  if(e.key==='Escape'&&!sugg.hidden){toggleQuestions(false);trigger.focus({preventScroll:true})}
+};
+for(const event of ['pointerdown','focusin'])document.addEventListener(event,e=>{
+  if(!sugg.hidden&&!picker.contains(e.target))toggleQuestions(false);
+});
+matchMedia('(max-width:899px)').addEventListener('change',()=>toggleQuestions(false));
+document.head.append(h('style',null,`
+.dex .demo-contact{display:flex;align-items:center;overflow:hidden;white-space:nowrap;cursor:text}
+@media(min-width:900px) and (max-width:1320px){.dex .dock{padding-bottom:62px}}
+.dex .sample-writing{border-color:var(--ind);box-shadow:0 0 0 3px var(--ind-a)}
+.dex .question-picker{position:relative;flex:none}
+.dex #questionsToggle{display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:0 12px;border:0;border-radius:24px;font:650 14px var(--font);background:var(--ind-t);color:var(--ind);cursor:pointer}
+.dex #questionsToggle[aria-expanded=true] .ico{transform:rotate(180deg)}
+.dex #sugg[hidden]{display:none}
+.dex #sugg:not([hidden]){position:absolute;z-index:20;bottom:calc(100% + 12px);left:0;display:grid;gap:0;margin:0;padding:7px;width:300px;max-height:55dvh;overflow:auto;background:white;border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 36px #17274422}
+.dex #sugg button{border:0;border-radius:10px;color:var(--ink);padding:12px 13px;text-align:left;font:550 14px var(--font)}
+.dex #sugg button:hover,.dex #sugg button:focus-visible{background:var(--ind-t);color:var(--ind)}
+.dex .dock-row .ask,.dex .ask input{min-width:0}
+@media(max-width:899px){.dex .question-picker{display:none}}
+`));
 mobileHelp(sugg);
 async function ask2(text) {
   const t = (text || '').trim(); if (!t) return; $('#askInput').value = '';
@@ -926,7 +986,10 @@ function syncDev() {
 }
 /* play: turn auto-play on and carry on with whatever card is waiting */
 function setAuto(on) {
-  if (S.auto === on) return; runID++; S.auto = on; syncDev(); hubAuto(on);
+  if (S.auto === on) return; runID++; S.auto = on;
+  for(const card of stream.querySelectorAll('.card'))card.playbackFields?.(on);
+  if(on&&S.cur?.built.playbackFields)S.cur.built.sampled=false;
+  syncDev(); hubAuto(on);
   if (on && S.cur && S.cur.g === S.gen && document.contains(S.cur.card)) autoRun(S.cur.card, S.cur.btn, S.cur.built, S.cur.g);
 }
 $('#devPlay').addEventListener('click', () => setAuto(!S.auto));
@@ -951,7 +1014,11 @@ $('#devBtn').addEventListener('click', () => { const m = $('#devMenu'); if (m.hi
 document.addEventListener('pointerdown',e=>{
   if(e.target.closest('#dev,.play-status,.demo-curtain'))return;
   $('#devMenu').hidden=true;
-  if(e.isTrusted)userPause();
+  if(e.isTrusted){
+    const contact=e.target.closest('[data-contact]')?.dataset.contact;
+    userPause();
+    if(contact){e.preventDefault();document.getElementById(contact)?.focus({preventScroll:true})}
+  }
 },true);
 document.addEventListener('keydown',e=>{
   if(e.isTrusted&&!e.target.closest('#dev,.play-status,.demo-curtain'))userPause();
