@@ -449,7 +449,7 @@ function vHome(c) {
   main.append(res);
   if (!c.free && c.next) main.append(nextDebtCard(c, c.next));
   /* quick actions */
-  const qa = h('div', { class: 'hb-qa' }, [['swap', 'Transfer', () => moveSheet('transfer')], ['camera', 'Deposit a check', () => moveSheet('check')], ['bank', 'Add a bank', async () => { const r = await ctx.plaidLink(); if (r) { addLinked(r); render(); } }], ['upload', 'Upload a document', () => go('docs')]].map(([i, t, fn]) => h('button', { type: 'button', class: 'hb-q', onclick: fn }, h('span', null, ic(i, 22)), t)));
+  const qa = h('div', { class: 'hb-qa' }, [['swap', 'Transfer', () => moveSheet('transfer')], ['camera', 'Deposit a check', () => moveSheet('check')], ['bank', 'Add a bank', async () => { const r = await ctx.plaidLink(); if (r) { addLinked(r); render(); } }], ['upload', 'Upload a document', () => {go('docs');uploadDoc()}]].map(([i, t, fn]) => h('button', { type: 'button', class: 'hb-q', onclick: fn }, h('span', null, ic(i, 22)), t)));
   const wc = whyCard();
   rail.append(h('section', { class: 'hb-sec' }, h('div', { class: 'hb-sec-h' }, h('h3', null, 'Quick actions')), qa));
   if (wc) rail.append(wc);
@@ -474,7 +474,7 @@ function nextDebtCard(c, d) {
 }
 function todoCard() {
   const c = calc();
-  const items = [['phone', 'Download the app', 'Your climb and alerts in your pocket', H.todo.app, appSheet], ['receipt', 'Start budgeting', 'See where your money goes each month', H.todo.budget, () => { H.todo.budget = 1; H.acctMode = 'spending'; go('accounts'); }], ['bank', 'Connect your other banks', 'See everything in one place', H.accts.length > 1, async () => { const r = await ctx.plaidLink(); if (r) { addLinked(r); H.todo.bank = 1; render(); } }], ['phone', 'Book your welcome call', '15 minutes with your success team', H.todo.call, callSheet], ['file', 'Sign your welcome documents', 'Two short forms', H.todo.sign, signSheet], ['upload', 'Upload any collection letters', 'If you have received any', H.todo.doc, () => go('docs')]];
+  const items = [['phone', 'Download the app', 'Your climb and alerts in your pocket', H.todo.app, appSheet], ['receipt', 'Start budgeting', 'See where your money goes each month', H.todo.budget, () => { H.todo.budget = 1; H.acctMode = 'spending'; go('accounts'); }], ['bank', 'Connect your other banks', 'See everything in one place', H.accts.length > 1, async () => { const r = await ctx.plaidLink(); if (r) { addLinked(r); H.todo.bank = 1; render(); } }], ['phone', 'Book your welcome call', '15 minutes with your success team', H.todo.call, callSheet], ['file', 'Sign your welcome documents', 'Two short forms', H.todo.sign, signSheet], ['upload', 'Upload any collection letters', 'If you have received any', H.todo.doc, () => {go('docs');uploadDoc('Collection letter')}]];
   const left = items.filter((i) => !i[3]).length;
   return h('section', { class: 'hb-sec' }, h('div', { class: 'hb-sec-h' }, h('h3', null, 'Your next steps'), h('span', { class: 'hb-cnt' }, left ? left + ' to go' : 'All done')),
     h('div', { class: 'hb-card hb-list' }, items.map(([i, t, d, done, fn]) => h('button', { type: 'button', class: 'hb-li' + (done ? ' done' : ''), onclick: fn }, h('span', { class: 'hb-li-i' }, done ? ic('check', 18, 3) : ic(i, 19)), h('span', { class: 'hb-li-b' }, h('b', null, t), h('small', null, d)), done ? null : ic('chevR', 18, 2.200)))));
@@ -867,26 +867,74 @@ function newDebtSheet() {
   const s = sheet('A possible new debt', h('div', null, h('div', { class: 'hb-dh' }, h('span', { class: 'pl-logo big' }, 'P'), h('div', null, h('b', null, 'Portfolio Recovery'), h('small', null, 'Collection account'))), row('Reported balance', '$1,246.00'), row('Opened', 'Aug 2024'), h('p', { class: 'hb-fine' }, 'This showed up on your latest credit report. Is it yours? If so, we can add it to your climb.'), h('button', { type: 'button', class: 'btn', onclick: () => { H.read.new = true; s.set('Added', ok('Added to your climb', 'We will fold it into your plan and update your timeline.', 'Done', () => s.close())); } }, 'Yes, add it'), h('button', { type: 'button', class: 'btn ghost', onclick: () => { H.read.new = true; s.close(); } }, 'Not mine')));
 }
 /* ---------- Documents area ---------- */
-function uploadDoc(t) {
-  const add = () => { H.docs.unshift({ n: t.replace(/s$/, '') + ' ' + (H.docs.length + 1) + '.pdf', d: 'Uploaded just now' }); H.todo.doc = 1; s.set('Uploaded', ok('Document received', 'It is safely with the right team. We will let you know if we need anything else.', 'Done', () => { s.close(); render(); })); };
-  const s = sheet(t, h('div', null, h('p', { class: 'hb-fine' }, 'Take a photo or choose a file. We route it to the right team for you.'), h('div', { class: 'hb-two' }, h('button', { type: 'button', class: 'hb-q lg', id: 'docCam', onclick: add }, h('span', null, ic('camera', 22)), 'Take a photo'), h('button', { type: 'button', class: 'hb-q lg', onclick: add }, h('span', null, ic('clip', 22)), 'Choose a file'))));
+function uploadDoc(initial='') {
+  const types=['Account statement','Past due notice','Collection letter','Legal document','Other document'];
+  const kind=sel([['','Choose a type'],...types.map(t=>[t,t])],initial);
+  const picker=h('input',{type:'file',hidden:true,accept:'.pdf,.png,.jpg,.jpeg,.heic,.heif,.webp'});
+  const camera=h('input',{type:'file',hidden:true,accept:'image/*',capture:'environment'});
+  const error=h('div',{role:'alert',style:{color:'#ac2435',fontSize:'14px'}});
+  const name=h('strong',{'aria-live':'polite',style:{overflowWrap:'anywhere',maxWidth:'100%'}},'Drop a file here');
+  const browse=h('button',{type:'button',class:'hb-link',onclick:()=>picker.click()},'Choose a file');
+  const zone=h('div',{style:{display:'flex',flexDirection:'column',alignItems:'center',gap:'8px',textAlign:'center',margin:'18px 0 12px',padding:'24px 14px',border:'2px dashed #b9c5d9',borderRadius:'16px',background:'var(--tint)',color:'var(--ink)'}},
+    ic('upload',26),name,browse,h('small',{class:'hb-fine'},'PDF, JPG, PNG, HEIC or WebP · Up to 10 MB'));
+  let file;
+  const submit=h('button',{type:'button',class:'btn',onclick:()=>{
+    if(!kind.value||!file)return;
+    H.docs.unshift({n:file.name,d:kind.value+' · Demo only'});
+    H.todo.doc=1;
+    s.close();render();toast('Added to your uploads · Demo only');
+    $('#addDoc',root)?.focus({preventScroll:true});
+  }},'Upload document');
+  function sync(){
+    submit.disabled=!file||!kind.value;
+    submit.classList.toggle('is-off',submit.disabled);
+  }
+  function choose(files){
+    file=null;
+    const f=files[0];
+    error.textContent=files.length!==1?'Choose one file at a time.':!f.size?'This file is empty.':f.size>10*1024*1024?'Choose a file under 10 MB.':!/[.](pdf|png|jpe?g|heic|heif|webp)$/i.test(f.name)?'Choose a PDF or a supported image.':'';
+    if(!error.textContent)file=f;
+    name.textContent=file?file.name:'Drop a file here';
+    browse.textContent=file?'Choose another file':'Choose a file';
+    sync();
+  }
+  for(const input of [picker,camera])input.onchange=()=>{if(input.files.length)choose(input.files);input.value=''};
+  zone.ondragover=e=>{e.preventDefault();zone.style.borderColor='var(--ind)';zone.style.background='var(--ind-t)'};
+  zone.ondragleave=()=>{zone.style.borderColor='#b9c5d9';zone.style.background='var(--tint)'};
+  zone.ondrop=e=>{e.preventDefault();zone.ondragleave();choose(e.dataTransfer.files)};
+  kind.onchange=sync;sync();
+  const opener=document.activeElement;
+  const s=sheet('Upload a document',h('div',null,field('Document type',kind),picker,camera,zone,error,
+    matchMedia('(pointer:coarse)').matches?h('button',{class:'hb-link',onclick:()=>camera.click()},ic('camera',18),'Take a photo'):null,
+    h('p',{class:'hb-fine',style:{margin:'14px 0 4px'}},'Demo only. Use a sample file. Only its name and type appear in this session.'),submit),
+    {onClose:()=>opener?.focus({preventScroll:true})});
+  s.el.onkeydown=e=>{
+    if(e.key==='Escape'){e.preventDefault();s.close()}
+    if(e.key==='Tab'){
+      const targets=[...s.el.querySelectorAll('button:enabled,select')];
+      const first=targets[0],last=targets.at(-1);
+      if(e.shiftKey&&e.target===first){e.preventDefault();last.focus()}
+      else if(!e.shiftKey&&e.target===last){e.preventDefault();first.focus()}
+    }
+  };
+  kind.focus({preventScroll:true});
 }
 function vDocs(c) {
-  const page = h('div', { class: 'hb-grid' }), a = h('div', { class: 'hb-c1' }), b = h('div', { class: 'hb-c2' });
-  const types = [['Account statements', 'Bill or statement from a creditor', 'receipt'], ['Past due notices', 'Notice about missed payments', 'info'], ['Collection letters', 'Letter from a collector', 'file'], ['Legal documents', 'Anything about a lawsuit', 'shield'], ['Other documents', 'Anything not listed', 'clip']];
+  const a=h('div',{class:'hb-c1',style:{maxWidth:'1040px'}});
   const dl = (n) => toast('Downloading ' + n + ' (prototype)');
-  const row = (n, d, kind, extra) => h('div', { class: 'hb-li hb-dr' }, h('span', { class: 'hb-li-i' }, ic(kind || 'file', 19)), h('span', { class: 'hb-li-b' }, h('b', null, n), h('small', null, d)), extra || h('button', { type: 'button', class: 'btn ghost sm', onclick: () => dl(n) }, ic('download', 16, 2.2), 'Download'));
+  const row = (n, d, kind, extra) => h('div', { class: 'hb-li hb-dr' }, h('span', { class: 'hb-li-i' }, ic(kind || 'file', 19)), h('span', { class: 'hb-li-b',style:{overflowWrap:'anywhere',minWidth:0} }, h('b', null, n), h('small', null, d)), extra || h('button', { type: 'button', class: 'btn ghost sm', onclick: () => dl(n) }, ic('download', 16, 2.2), 'Download'));
   const signed = !!H.todo.sign;
   const prog = [row('Program agreement.pdf', 'Signed today'), signed ? row('Resolution account agreement.pdf', 'Signed just now') : row('Resolution account agreement', 'Needs your signature', 'file', h('button', { type: 'button', class: 'btn sm', onclick: () => signSheet() }, 'Review and sign')), signed ? row('Authorization to settle.pdf', 'Signed just now') : row('Authorization to settle on your behalf', 'Needs your signature', 'file', h('button', { type: 'button', class: 'btn sm', onclick: () => signSheet() }, 'Review and sign')), row('Welcome letter.pdf', 'Sent at enrollment')];
   const stm = c.e > 0 ? Array.from({ length: Math.min(3, c.e) }, (_, i) => row('Resolution account statement, month ' + (c.e - i) + '.pdf', 'Monthly statement')) : [];
-  a.append(h('div', { class: 'hb-pks-h' }, h('h2', null, 'Documents'), h('p', null, 'Everything for your program in one place.')));
+  a.append(h('div',{style:{display:'flex',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:'14px'}},
+    h('div',{class:'hb-pks-h'},h('h2',null,'Documents')),
+    h('button',{id:'addDoc',type:'button',class:'btn sm',style:{width:'auto',margin:0},onclick:()=>uploadDoc()},ic('upload',18),'Upload a document')));
   if(H.records.length) a.append(confirmations(H.records,'Applications and agreements'));
   a.append(h('div', { class: 'hb-warn' }, ic('info', 20), h('span', null, h('b', null, 'Served with legal papers? '), `Upload them here and call ${H.B.dc.phone} right away.`)));
   a.append(h('section', { class: 'hb-sec' }, h('div', { class: 'hb-sec-h' }, h('h3', null, 'Program documents')), h('div', { class: 'hb-card hb-list' }, prog)));
   if (stm.length) a.append(h('section', { class: 'hb-sec' }, h('div', { class: 'hb-sec-h' }, h('h3', null, 'Statements')), h('div', { class: 'hb-card hb-list' }, stm)));
-  a.append(h('section', { class: 'hb-sec' }, h('div', { class: 'hb-sec-h' }, h('h3', null, 'Your uploads'), h('span', { class: 'hb-cnt' }, H.docs.length ? String(H.docs.length) : '')), H.docs.length ? h('div', { class: 'hb-card hb-list' }, H.docs.map((x) => row(x.n, x.d))) : h('div', { class: 'hb-card hb-empty' }, 'Nothing uploaded yet. Add a statement, letter or notice and we route it to the right team.')));
-  b.append(h('section', { class: 'hb-sec' }, h('div', { class: 'hb-sec-h' }, h('h3', null, 'Upload a document')), h('div', { class: 'hb-card hb-list' }, types.map(([t, d, i]) => h('button', { type: 'button', class: 'hb-li', 'data-doc': t, onclick: () => uploadDoc(t) }, h('span', { class: 'hb-li-i' }, ic('upload', 19)), h('span', { class: 'hb-li-b' }, h('b', null, t), h('small', null, d)), ic('chevR', 18, 2.2))))));
-  page.append(a, b); return page;
+  a.append(h('section', { class: 'hb-sec' }, h('div', { class: 'hb-sec-h' }, h('h3', null, 'Your uploads'), h('span', { class: 'hb-cnt' }, H.docs.length ? String(H.docs.length) : '')), H.docs.length ? h('div', { class: 'hb-card hb-list' }, H.docs.map((x) => row(x.n, x.d,'file',h('span',{class:'hb-fine'},'Added')))) : h('div', { class: 'hb-card hb-empty' }, 'Your uploaded documents will appear here.')));
+  return a;
 }
 function helpSheet() {
   const dc = H.B.dc;
