@@ -29,5 +29,8 @@
   "fallback": "Puedes seguir escribiéndole a Liv donde te quedaste. Para volver a intentar hablar, toca el micrófono.",
   "title": "La voz no está disponible"
  },
- "dismiss": "Entendido"
+ "dismiss": "Entendido",
+ "layer": {
+  "back": "Volver"
+ }
 }

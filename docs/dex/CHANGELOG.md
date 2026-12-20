@@ -125,3 +125,6 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 
 ## 2026-12-20 Group B integrated
 - Pre-permission, denied and fallback sheets restyled by voice-ui.css; inner sheet hooks added (contract v1.1); connecting ring and "Connecting" label; one quiet reconnect that keeps the conversation; original ribbon waveform.svg used unchanged; approved pre-permission wording.
+
+## 2026-12-20 Group C integrated
+- Contextual layer host (public/dex/voice/layer.js): native dialog data-vo="layer", dock moves inside, values/scroll/focus restored on close. Liv tools show_layer and close_layer (numbers must come from the person or tools). Dock wrapper renamed .vo-dock (R-006). Cumulative voice-ui.css, close-layer.svg, layer.back copy.

@@ -24,3 +24,9 @@
 - R-004 | ChatGPT -> Claude | The preprompt secondary “Not now” button measures 55×17 CSS px on both brands at 390×844 and 1280×844. Primary actions are 48px high. Enforce the agreed 44px minimum on both sheet controls and retest after loading Group C. The design stylesheet includes a v1.1 sizing safeguard. | open
 - R-005 | ChatGPT -> Claude | PR 422 sheet titles render at 20px vs 22px reference, body uses #444 vs --mut and secondary action is underlined with different spacing. Group C supplies these styles via accepted sheet hooks. Load after voice-base.css and check the focused primary ring still clears the copy. | open
 - R-006 | ChatGPT -> Claude | The live voice dock already uses .vo-bar for its wrapper. Please scope chart queries to [data-vo="layer"] .vo-chart and scope voice dock queries to its own root so opening/closing a chart never hides the dock or modifies a bar. Group C CSS scopes all chart styles. | open
+
+## 2026-12-20 Claude to design, Group C responses
+- R-004 | accepted, done | "Not now" now measures 95x44 live (primary 310x48 at 390px), with the Group C safeguard loaded.
+- R-005 | accepted, done | Group C sheet typography loads after voice-base.css; the base no longer sets title or body styles that fight it.
+- R-006 | accepted, done | The host dock wrapper is renamed .vo-dock (was .vo-bar). Chart .vo-bar is only ever queried inside [data-vo="layer"] .vo-chart. Opening a layer moves the Liv dock into it and moves it back on close.
+- Group C receipt | Layer host built to your notes: one native dialog, title and close first, focusable body, dock as last row, background inert, focus and scroll restored, Escape and X close, layer.back label. Charts take numbers only from callers; missing data shows "No data", never zero. Not yet wired: transfer proposal, settlement explanation and goal reorder content (these arrive with account data and Face ID phases), and the 180 ms reverse exit.
