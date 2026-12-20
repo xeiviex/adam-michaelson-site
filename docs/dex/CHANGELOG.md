@@ -237,3 +237,9 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 
 ## 2026-12-20 QA note: Spanish scope
 - Spec 17A now states that `?lang=es` applies to the account hub and voice layer only; enrollment pages are English-only on screen (Grok Issue 4).
+
+## 2026-12-20 Account design 01 review fixes (ChatGPT, Issue 2)
+- R-034: Everest and K2 ranks never show a drag handle or Move controls, even when a personal goal sits at a fixed rank; a goal can't be moved above rank 3. Activity filter: chips 44px, becomes one "All goals" / "Todas las metas" selector when there are more than three options.
+- R-035: each marker has a 44px hit area (transparent circle, dots stay small); an ordered list of milestone buttons (`.ms-alt`, screen-reader-only, keyboard path) stands in for the markers; the preview survives the pointer crossing the gap to the card (delayed close plus bridge); focus restored after Close/Escape doesn't reopen the preview; Escape closes the phone sheet.
+- R-033: first deposit shows "First deposit received" / "Primer depósito recibido" alone until the first debt is resolved.
+- Spanish: new `hub-es.js` translates the account area under `?lang=es` (exact-match dictionary plus number patterns, applied as nodes are added). Draft wording; Spanish review still open. Left in English on purpose: user-entered text (goal names, the "why" quote), creditor/bank names, phone numbers. Release rel1220j, voice27.

@@ -29,7 +29,8 @@ export function goalsSection(env, c) {
   const open = (H.openGoal ||= null);
   ranks.forEach((g, i) => {
     const isLocked = locked(env, g), expanded = H.openGoal === g.id;
-    const mineIdx = g.kind === 'mine' ? mine(H).indexOf(g.ref) : -1;
+    const fixedRank = i < 2, base = ranks.findIndex((x) => x.kind === 'mine'), firstMovable = Math.max(0, 2 - base);
+    const mineIdx = g.kind === 'mine' && !fixedRank ? mine(H).indexOf(g.ref) : -1;
     const cta = g.kind === 'debt'
       ? (c.free ? 'Debt free. Celebrate.' : c.next ? `Next: Milestone ${c.settledN + 1}, ${c.next.name}` : 'Make your next deposit')
       : 'Open your plan';
@@ -47,7 +48,7 @@ export function goalsSection(env, c) {
       const acts = h('div', { class: 'cl-acts' });
       if (g.kind !== 'debt') acts.append(h('button', { type: 'button', class: 'btn sm ghost', onclick: () => editGoal(env, g) }, 'Edit'));
       if (mineIdx >= 0) {
-        acts.append(h('button', { type: 'button', class: 'btn sm ghost', 'aria-label': 'Move up', disabled: mineIdx === 0, onclick: () => move(env, g, -1) }, ic('chevU', 16, 2.4), 'Move up'),
+        acts.append(h('button', { type: 'button', class: 'btn sm ghost', 'aria-label': 'Move up', disabled: mineIdx <= firstMovable, onclick: () => move(env, g, -1) }, ic('chevU', 16, 2.4), 'Move up'),
           h('button', { type: 'button', class: 'btn sm ghost', 'aria-label': 'Move down', disabled: mineIdx === mine(H).length - 1, onclick: () => move(env, g, 1) }, ic('chevD', 16, 2.4), 'Move down'));
       }
       if (!isLocked) acts.append(h('button', { type: 'button', class: 'btn sm ghost', onclick: () => removeGoal(env, g, c) }, 'Delete'));
@@ -61,7 +62,7 @@ export function goalsSection(env, c) {
       row.addEventListener('dragend', () => row.classList.remove('drag'));
       row.addEventListener('dragover', (e) => { e.preventDefault(); row.classList.add('over'); });
       row.addEventListener('dragleave', () => row.classList.remove('over'));
-      row.addEventListener('drop', (e) => { e.preventDefault(); row.classList.remove('over'); const from = Number(e.dataTransfer.getData('text/plain')); if (Number.isNaN(from) || from === mineIdx) return; const a = mine(H), [x] = a.splice(from, 1); a.splice(mineIdx, 0, x); note(H, 'g' + x.id, 'Moved ' + x.name); env.render(); env.toast('Order updated'); });
+      row.addEventListener('drop', (e) => { e.preventDefault(); row.classList.remove('over'); const from = Number(e.dataTransfer.getData('text/plain')); if (Number.isNaN(from) || from === mineIdx || from < firstMovable || mineIdx < firstMovable) return; const a = mine(H), [x] = a.splice(from, 1); a.splice(mineIdx, 0, x); note(H, 'g' + x.id, 'Moved ' + x.name); env.render(); env.toast('Order updated'); });
     }
     list.append(row);
   });
@@ -110,7 +111,8 @@ export function activitySection(env, c) {
   logOf(H).forEach((l) => items.push({ goal: l.goal, t: l.t, at: l.at, i: 'flag' }));
   items.sort((a, b) => b.at - a.at);
   const f = H.actFilter || 'all', shown = items.filter((x) => f === 'all' || x.goal === f), all = !!H.actAll, rows = all ? shown : shown.slice(0, 5);
-  const chips = h('div', { class: 'hb-chips', role: 'group', 'aria-label': 'Filter activity by goal' }, [['all', 'All goals'], ...ranks.map((g) => [g.id, g.name])].map(([id, t]) => h('button', { type: 'button', class: f === id ? 'on' : '', 'aria-pressed': String(f === id), onclick: () => { H.actFilter = id; env.render(); } }, t)));
+  const opts = [['all', es() ? 'Todas las metas' : 'All goals'], ...ranks.map((g) => [g.id, g.name])];
+  const chips = opts.length > 3 ? h('div', { class: 'hb-chips' }, h('select', { class: 'inp', 'aria-label': es() ? 'Filtrar actividad por meta' : 'Filter activity by goal', onchange: (e) => { H.actFilter = e.target.value; env.render(); } }, ...opts.map(([id, t]) => h('option', { value: String(id), selected: f === id }, t)))) : h('div', { class: 'hb-chips', role: 'group', 'aria-label': es() ? 'Filtrar actividad por meta' : 'Filter activity by goal' }, opts.map(([id, t]) => h('button', { type: 'button', class: f === id ? 'on' : '', 'aria-pressed': String(f === id), onclick: () => { H.actFilter = id; env.render(); } }, t)));
   return h('section', { class: 'hb-sec', 'data-vo': 'goal-activity' }, h('div', { class: 'hb-sec-h' }, h('h3', null, 'Recent activity'), shown.length > 5 ? h('button', { type: 'button', class: 'hb-link', onclick: () => { H.actAll = !all; env.render(); } }, all ? 'Show less' : 'See all', ic('chevR', 16, 2.4)) : null), chips,
     h('div', { class: 'hb-card hb-list tight' }, rows.length ? rows.map((x) => h('div', { class: 'hb-act' }, h('span', null, x.t, h('small', { style: 'display:block' }, fmt(new Date(x.at)))), x.v ? h('b', null, x.v) : null)) : h('div', { class: 'hb-act soft' }, h('span', null, f === 'all' ? 'Your deposits and milestones will show up here' : 'Nothing yet for this goal'))));
 }
