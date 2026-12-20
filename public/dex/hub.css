@@ -815,3 +815,35 @@ input[type=range] { width: 100%; accent-color: var(--ind); height: 40px; margin:
 .hb .cl-acts .btn.sm { height: 44px; min-height: 44px; }
 .hb-liv-side:focus-visible, .hb-liv-fab:focus-visible { outline: 3px solid var(--ind); outline-offset: 3px; }
 .hb .hb-ask .hb-chips button { min-height: 44px; }
+
+/* R-032 account menu: 344px anchored card on desktop, bottom sheet on phones */
+.hb-menu-wrap { position: absolute; inset: 0; z-index: 40; pointer-events: none; }
+.hb-menu-back { position: absolute; inset: 0; pointer-events: auto; background: transparent; }
+.hb-menu-wrap.phone .hb-menu-back { background: #0f1c3366; }
+.hb .hb-menu-pop { pointer-events: auto; position: absolute; top: 64px; right: 16px; width: 344px; max-width: calc(100% - 24px); min-width: 0; padding: 0; gap: 0; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; max-height: calc(100% - 80px); }
+.hb-menu-h { display: flex; align-items: center; gap: 12px; padding: 16px 12px 12px 16px; border-bottom: 1px solid var(--line); }
+.hb-menu-av { width: 44px; height: 44px; flex: none; border-radius: 50%; background: var(--ind); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 18px; }
+.hb-menu-who { flex: 1; min-width: 0; padding: 0; color: var(--mut); }
+.hb-menu-title { margin: 0; font-size: 18px; color: var(--ink); line-height: 1.2; }
+.hb-menu-title:focus-visible { outline: 3px solid var(--ind); outline-offset: 2px; border-radius: 6px; }
+.hb-menu-x { width: 44px; height: 44px; flex: none; border: 0; border-radius: 50%; background: none; cursor: pointer; display: grid; place-items: center; color: var(--ink); }
+.hb-menu-x:hover { background: var(--ind-t, #f0f3ff); }
+.hb-menu-b { overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 2px; -webkit-overflow-scrolling: touch; }
+.hb-mrow { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 12px; border: 0; border-radius: 12px; background: none; font: inherit; font-size: 15.5px; font-weight: 700; color: #43465a; text-align: left; cursor: pointer; }
+.hb-mrow-t { flex: 1; }
+.hb-mrow:hover, .hb-mrow.on { background: var(--ind-t, #f0f3ff); color: var(--ind); }
+.hb-mrow.out { margin-top: 6px; border-top: 1px solid var(--line); border-radius: 0 0 12px 12px; }
+.hb-mrow:focus-visible, .hb-menu-x:focus-visible { outline: 3px solid var(--ind); outline-offset: -3px; }
+@media (max-width: 899px) {
+  .hb .hb-menu-pop.sheet { top: auto; right: 0; left: 0; bottom: 0; width: auto; max-width: none; max-height: 86%; border-radius: 22px 22px 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); box-shadow: 0 -10px 40px #13284133; }
+}
+
+/* R-035 milestone preview and pinned card */
+.waypoint.ms { cursor: pointer; }
+.waypoint.ms:focus-visible { outline: none; }
+.waypoint.ms:focus-visible circle { stroke: var(--ind); stroke-width: 8; }
+.hb-mscard { position: absolute; z-index: 45; width: 280px; max-width: calc(100% - 16px); padding: 14px 16px; background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 14px 40px #13284124; }
+.hb-mscard b { display: block; font-size: 17px; margin: 2px 0; }
+.hb-mscard p { margin: 4px 0 10px; color: var(--mut); font-size: 14px; }
+.hb-hero-ms { margin: 6px 0 0; font-size: 13.5px; }
+.hb-hero-ms b { color: var(--ind); }

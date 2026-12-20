@@ -226,3 +226,11 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 
 ## 2026-12-20 Spending ask details (R-036)
 - Suggested and saved-question chips 44px min; visible placeholder "Ask about spending" / "Pregunta sobre tus gastos" (full label stays as aria-label); while the context is a question the action reads "Discuss with Liv" / "Hablar con Liv" (seed "About this question:"); "Ask Liv about this report" is reserved for a real report. Release rel1220h, voice25.
+
+## 2026-12-20 Account design 01 (R-032 to R-036)
+- R-032 account menu: 344px anchored card "My account" with avatar, close X and chevron rows (Log out last) on desktop; bottom sheet with safe-area padding and scrollable body on phones. Focus goes to the first destination on desktop and the sheet title on phones; Escape and close restore focus to the avatar; navigating focuses the new page heading. EN/ES.
+- R-033 Home: milestone callout in the hero ("Milestone N · Reached"), one next step with Later, "✓ You're all caught up" with Finish sooner when no steps remain, and a "Your next peaks" strip with Manage goals under Your money.
+- R-034 goal controls: rank labels read "Everest · Fixed", "K2 · Up next", "On deck N"; after Move up/down focus stays on the moved goal and a polite live region announces the new position.
+- R-035 milestones: markers on the hero mountain are focusable buttons. Hover or focus previews; click, tap or Enter pins (anchored card on desktop, sheet on phones); Escape and Close restore marker focus. Marker aria-labels give an ordered text alternative.
+- R-036 accounts: Transfer and Deposit a check under the total, plus "Add to resolution account" and "Connect a bank".
+- hub.css link now uses the release string (was a stale `20261219n`). Release rel1220i, voice26.

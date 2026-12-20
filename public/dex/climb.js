@@ -16,7 +16,8 @@ export function goalRanks(env) {
   mine(H).forEach((x) => { x.id ||= Date.now() + Math.random(); out.push({ id: 'g' + x.id, kind: 'mine', ref: x, name: x.name, sub: x.draft ? 'Draft plan' : 'Your goal' }); });
   return out;
 }
-const rankLabel = (i) => (i === 0 ? 'Everest' : i === 1 ? 'K2, up next' : 'On deck ' + (i + 1));
+const es = () => document.body.dataset.lang === 'es';
+const rankLabel = (i) => (i === 0 ? (es() ? 'Everest · Fijo' : 'Everest · Fixed') : i === 1 ? (es() ? 'K2 · Sigue' : 'K2 · Up next') : (es() ? 'En espera ' : 'On deck ') + (i - 1));
 /* The lock shows only once the person has signed the enrollment agreement. */
 const locked = (env, g) => g.kind === 'debt' && !!env.H.todo.sign;
 
@@ -33,12 +34,12 @@ export function goalsSection(env, c) {
       ? (c.free ? 'Debt free. Celebrate.' : c.next ? `Next: Milestone ${c.settledN + 1}, ${c.next.name}` : 'Make your next deposit')
       : 'Open your plan';
     const go = () => { if (g.kind === 'debt') { if (c.next) env.openDebt(c.next, c.settledN, c); else env.accelSheet(c); } else if (g.kind === 'k2') goalSheet(env); else goalSheet(env, g.ref); };
-    const head = h('button', { type: 'button', class: 'hb-li cl-head', 'aria-expanded': String(expanded), 'data-vo': 'goal-card', 'data-rank': String(i + 1), 'data-pinned': String(isLocked),
+    const head = h('button', { type: 'button', class: 'hb-li cl-head', 'data-gid-h': g.id, 'aria-expanded': String(expanded), 'data-vo': 'goal-card', 'data-rank': String(i + 1), 'data-pinned': String(isLocked),
         onclick: () => { H.openGoal = expanded ? null : g.id; env.render(); } },
       h('span', { class: 'hb-li-i' }, isLocked ? ic('lock', 19) : ic('flag', 19)),
       h('span', { class: 'hb-li-b' }, h('small', { class: 'cl-rank' }, rankLabel(i)), h('b', null, g.name), h('small', null, cta)),
       ic(expanded ? 'chevU' : 'chevD', 18, 2.2));
-    const row = h('div', { class: 'cl-row' + (expanded ? ' on' : '') }, head);
+    const row = h('div', { class: 'cl-row' + (expanded ? ' on' : ''), 'data-gid': g.id }, head);
     if (expanded) {
       const body = h('div', { class: 'cl-body' });
       body.append(h('button', { type: 'button', class: 'btn sm', onclick: go }, cta));
@@ -71,7 +72,17 @@ export function goalsSection(env, c) {
 function move(env, g, dir) {
   const { H } = env, a = mine(H), i = a.indexOf(g.ref), j = i + dir;
   if (j < 0 || j >= a.length) return;
-  [a[i], a[j]] = [a[j], a[i]]; note(H, g.id, 'Moved ' + g.name + (dir < 0 ? ' up' : ' down')); env.render(); env.toast('Order updated');
+  [a[i], a[j]] = [a[j], a[i]]; note(H, g.id, 'Moved ' + g.name + (dir < 0 ? ' up' : ' down')); env.render(); announce(env, g, dir < 0 ? 'Move up' : 'Move down'); env.toast('Order updated');
+}
+/* Keep focus on the moved goal and say where it landed (R-034). */
+function announce(env, g, which) {
+  const ranks = goalRanks(env), pos = ranks.findIndex((x) => x.ref === g.ref) + 1;
+  const row = document.querySelector('[data-gid="' + g.id + '"]');
+  const btn = row && (row.querySelector('[aria-label="' + which + '"]:not([disabled])') || row.querySelector('.cl-head'));
+  if (btn) btn.focus();
+  let live = document.getElementById('clLive');
+  if (!live) { live = h('div', { id: 'clLive', class: 'sr-only', role: 'status', 'aria-live': 'polite', style: 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)' }); (document.querySelector('.hb') || document.body).append(live); }
+  live.textContent = g.name + (es() ? ', posición ' : ', position ') + pos + (es() ? ' de ' : ' of ') + ranks.length;
 }
 function editGoal(env, g) {
   const { H, sheet } = env, inp = h('input', { class: 'inp', value: g.name, maxlength: 80, 'aria-label': 'Goal name' });
