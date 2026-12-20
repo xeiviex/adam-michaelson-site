@@ -10,7 +10,6 @@
 .vo-sheet-in h3 { margin: 0; font-size: 20px; }
 .vo-sheet-in p { margin: 0; color: #444; line-height: 1.45; }
 .vo-sheet-in .lnk { align-self: center; }
-.vo-help { background: #fff7e0; border: 1.5px solid #e0b84a; border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .vo-top { justify-content: flex-start; }
 .vo-who { display: inline-flex; align-items: center; gap: 8px; }
 .vo-who img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
@@ -26,8 +25,6 @@
 [data-vo="layer"] .dock { padding: 8px 0 0; background: none; }
 [data-vo="layer"] .dock-row { gap: 8px; }
 [data-vo="layer"] .ask { min-width: 0; flex: 1 1 140px; }
-[data-vo="human"] { display: block; margin: 4px auto 0; min-height: 44px; padding: 0 12px; font-size: 14px; background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-[data-vo="human"][hidden] { display: none; }
 .vo-total { margin: 0 0 6px; display: grid; gap: 2px; }
 [data-vo="layer"] .vo-total strong.vo-value { font-size: clamp(29px, 5vw, 38px); letter-spacing: -.04em; line-height: 1.15; }
 .vo-fd-actions { display: grid; gap: 8px; }
