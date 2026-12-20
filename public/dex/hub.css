@@ -758,3 +758,17 @@ input[type=range] { width: 100%; accent-color: var(--ind); height: 40px; margin:
 .hj-res li{padding-left:28px;position:relative;color:var(--mut);transition:color .3s}
 .hj-res li::before{content:"";position:absolute;left:0;top:2px;width:16px;height:16px;border-radius:50%;border:2px solid #cfd4e6}
 .hj-res li.done{color:inherit}.hj-res li.done::before{background:var(--ind);border-color:var(--ind)}
+
+/* Liv start: prominent center nav button and the Talk with Liv sheet */
+.hb-liv-fab { width: 68px; height: 68px; margin-top: -34px; flex-direction: column; gap: 0; padding: 0; background: #fff; color: var(--ink); border-color: var(--ind); overflow: visible; }
+.hb-liv-fab .liv-img.fab { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; margin-top: 2px; }
+.hb-liv-fab .hb-fab-t { font-size: 11px; font-weight: 800; line-height: 1; margin-top: 1px; color: var(--ind); }
+.hb-livstart { display: grid; gap: 12px; }
+.hb-livopt { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 76px; padding: 14px 16px; border: 2px solid var(--line); border-radius: 18px; background: #fff; color: var(--ink); text-align: left; font: inherit; cursor: pointer; }
+.hb-livopt.voice { background: var(--ind); border-color: var(--ind); color: #fff; }
+.hb-livopt b { display: block; font-size: 17px; font-weight: 800; }
+.hb-livopt small { display: block; font-size: 13px; opacity: .85; margin-top: 2px; }
+.hb-livopt-i { flex: none; width: 48px; height: 48px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--tint); color: var(--ind); }
+.hb-livopt.voice .hb-livopt-i { background: rgba(255, 255, 255, .2); color: #fff; }
+.hb-livopt:focus-visible { outline: 3px solid var(--ind); outline-offset: 2px; }
+.hb-livopt.voice small { opacity: 1; color: #fff; }
