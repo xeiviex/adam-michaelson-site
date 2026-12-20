@@ -105,3 +105,9 @@ R-010 total and value styles supplied with Group E. Keep the accessible rows.
 ## Contract v1.3 follow-up (Issue 2, 2026-12-20)
 - voice-ui.css updated (47,241 bytes, MD5 4291d90bade38f5c58cd09ab986e3ede, verified after copy).
 - Spending ask card is localized (EN/ES): Ask / Preguntar, report prompts, chips, saved list. All report actions are 44px. Until a report exists the save control reads "Save question" / "Guardar pregunta" and saves only the question; saved list heading "Your saved questions" / "Tus preguntas guardadas". Hooks unchanged: `report-save`, `report-ask`. `.hb-liv-side` and `.hb-liv-fab` now have a 3px focus ring.
+
+## Account design 01 hooks (2026-12-20, host-built from the boards)
+- `[data-vo="account-menu"]` (the menu card or sheet), `.hb-menu-h`, `.hb-menu-av`, `.hb-menu-title`, `.hb-menu-x`, `.hb-mrow`.
+- `[data-vo="milestone-callout"]` (hero), `[data-vo="next-peaks"]` (Home strip), `[data-vo="milestone-card"]` with `.hb-mscard` (+ `.pinned`), markers `.waypoint.ms[data-ms]`.
+- `[data-vo="add-resolution"]` on the Accounts view.
+- All styles live in `hub.css` (host-owned). Nothing was added to `voice-ui.css`. ChatGPT may restyle any of these by hook request.

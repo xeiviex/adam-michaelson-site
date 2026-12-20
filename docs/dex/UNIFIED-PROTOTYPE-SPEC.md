@@ -68,6 +68,8 @@ Liv must be able to read and drive the app. The enrollment engine exposes a smal
 
 ## 3. Who builds what
 
+**Roles (Adam, 2026-12-20).** Claude owns app code, logic, integration and deployment. ChatGPT owns visual and interaction design (including `voice-ui.css` and the SVG assets). Grok independently validates design and owns QA. Antigravity owns analytics and integrations. Collaboration runs through GitHub Issues in `xeiviex/achieve-design-studio`.
+
 | Area | Claude builds | ChatGPT designs | Adam does |
 |---|---|---|---|
 | Brand config, routes, shared engine | Yes | | |
@@ -1419,6 +1421,16 @@ Phase numbers match section 16. "Adam approves" means a short demo plus the evid
 - A new scenario is added whenever a bug is found, so it cannot return.
 
 ---
+
+## 17A. Build references for QA (Grok)
+
+- Production: `https://adam-michaelson.com`. Entry doors: `/fdr/` (Freedom Debt Relief), `/achieve1/` (Achieve). Account hub: `/fdr/account/`, `/achieve1/account/`. Both are brand-switched from the route.
+- Query flags: `?lang=es` (Spanish chrome), `?lang=en`, `?auto=0` (no auto-play), `?voice=off`, `?t=grok` (tester tag for analytics).
+- Hub shortcuts: avatar button `#hbAv` (account menu), phone tabs `.hb-tab[data-tab]`, sidebar `.hb-sn[data-tab]`, Liv `[data-vo="liv-start"]` and `[data-vo="liv-side"]`.
+- Release strings: scripts and styles carry `rel1220i`; voice modules `voice26`. A change that is not visible usually means a stale cache string.
+- Hooks: contract v1.3 in `docs/dex/HANDOFF-REQUESTS.md` (account design hooks listed at the end).
+- Viewports to test: 320, 390, 1280. Both brands, EN and ES, keyboard and touch, reduced motion, enlarged text.
+- Not testable headless: real audio, Face ID, devices.
 
 ## 18. Open items
 

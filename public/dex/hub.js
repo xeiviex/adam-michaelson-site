@@ -6,11 +6,11 @@ import { apply } from './applications.js?v=20261219n';
    It is a home for all their money, with the climb out of debt at the center. Everything here is sample data.
    Entry point: openHub(ctx). ctx = { B, data, plaidLink, firstName, onExit }.  Not called "dashboard" anywhere on purpose. */
 import { h, $, $$, sleep, isPaused, reduced, icon, esc } from './dom.js';
-const V = 'rel1220h';
+const V = 'rel1220i';
 const LIV = new URL('./liv.webp', import.meta.url).href + '?v=' + V;
 const livImg = (cls) => h('img', { class: 'liv-img' + (cls ? ' ' + cls : ''), src: LIV, alt: '' });
 import * as M from './model.js';
-import { goalsSection, activitySection, reorderByText, goalOrderList, applyGoalOrder } from './climb.js?v=rel1220h';
+import { goalsSection, activitySection, reorderByText, goalOrderList, applyGoalOrder, goalRanks } from './climb.js?v=rel1220i';
 import { journeyCard, journeySheet, checkinSheet, goalCard, myGoalsCard } from './journey.js?v=j5';
 
 /* ---------- icons (new ones local, the rest from dom.js) ---------- */
@@ -122,7 +122,9 @@ function mountain(c, o) {
   const camps = Array.from({length:n+1}, (_,i)=>{
     const [x,y]=trailAt(i/n), done=i<=c.settledN;
     const r=innerWidth<700?29:21;
-    return `<g transform="translate(${x},${y})" class="waypoint">
+    const hot = (o.id === 'h' || o.id === 'c') && !ctx.product;
+    const nm = i === 0 ? '' : (c.debts && c.debts[i - 1] ? String(c.debts[i - 1].name).split('"').join('') : '');
+    return `<g transform="translate(${x},${y})" class="waypoint${hot ? ' ms' : ''}"${hot ? ` tabindex="0" role="button" data-ms="${i}" aria-label="${i === 0 ? 'Base camp' : 'Milestone ' + i}${nm ? ', ' + nm : ''}, ${done ? 'reached' : 'ahead'}"` : ''}>
       <circle r="${r}" fill="${done?'#ce2031':'white'}" stroke="${done?'white':'#243b57'}" stroke-width="4"/>
       ${done?'<path d="M-10 0l7 7 14-15" stroke="white" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>':
       `<text y="1" dominant-baseline="middle" text-anchor="middle" fill="#14263e" font-size="${r*1.25}" font-weight="700">${i}</text>`}
@@ -184,6 +186,44 @@ function mountain(c, o) {
   return wrap;
 }
 
+/* R-035: milestone preview on hover or focus, pinned detail on click, tap or Enter */
+function msInfo(i) {
+  const c = calc(), d = i > 0 ? c.debts[i - 1] : null, done = i <= c.settledN, es = isEs();
+  const state = done ? (es ? 'Logrado' : 'Reached') : i === c.settledN + 1 ? (es ? 'Sigue' : 'Up next') : (es ? 'Más adelante' : 'Ahead');
+  const name = i === 0 ? (es ? 'Campamento base' : 'Base camp') : d ? d.name : (es ? 'Hito' : 'Milestone');
+  const body = i === 0 ? (es ? 'Aquí empieza tu ascenso.' : 'Your climb starts here.') : !d ? '' : done ? (es ? `Resolviste esta deuda y ahorraste ${usd0(d.amt - d.paid - d.fee)}.` : `You resolved this debt and saved ${usd0(d.amt - d.paid - d.fee)}.`) : (es ? 'Trabajaremos en esta deuda cuando haya fondos para una oferta sólida.' : 'We will work on this debt once there are enough funds for a strong offer.');
+  return { c, d, i, done, state, name, body, title: (i === 0 ? '' : (es ? 'Hito ' : 'Milestone ') + i + ' · ') + state };
+}
+const closeMs = () => $$('.hb-mscard', root).forEach((x) => x.remove());
+function msPreview(g, pinned) {
+  closeMs();
+  const i = Number(g.dataset.ms), m = msInfo(i), phone = matchMedia('(max-width: 899px)').matches;
+  if (pinned && phone) {
+    const sh = sheet(m.name, h('div', { 'data-vo': 'milestone-card' }, h('small', { class: 'cl-rank' }, m.title), h('p', null, m.body), m.d ? h('button', { type: 'button', class: 'btn ghost', onclick: () => { sh.close(); debtSheet(m.d, i - 1, m.c); } }, isEs() ? 'Ver detalles' : 'See details') : null), { onClose: () => { if (g.isConnected) g.focus(); } });
+    return;
+  }
+  const card = h('div', { class: 'hb-mscard' + (pinned ? ' pinned' : ''), role: pinned ? 'dialog' : 'tooltip', 'data-vo': 'milestone-card', 'aria-label': m.name },
+    h('small', { class: 'cl-rank' }, m.title), h('b', null, m.name), h('p', null, m.body),
+    pinned ? h('div', { class: 'cl-acts' }, m.d ? h('button', { type: 'button', class: 'btn sm', onclick: () => { closeMs(); debtSheet(m.d, i - 1, m.c); } }, isEs() ? 'Ver detalles' : 'See details') : null, h('button', { type: 'button', class: 'btn sm ghost', onclick: () => { closeMs(); g.focus(); } }, isEs() ? 'Cerrar' : 'Close')) : null);
+  root.append(card);
+  const r = g.getBoundingClientRect(), R = root.getBoundingClientRect(), w = card.offsetWidth || 280;
+  card.style.left = Math.max(8, Math.min(R.width - w - 8, r.left - R.left + r.width / 2 - w / 2)) + 'px';
+  const below = r.top - R.top < 220; card.style.top = (below ? r.bottom - R.top + 10 : Math.max(8, r.top - R.top - card.offsetHeight - 10)) + 'px';
+  if (pinned) { const f = card.querySelector('button'); if (f) f.focus(); card.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); closeMs(); g.focus(); } }); }
+  else card.addEventListener('pointerleave', () => closeMs());
+}
+function wireMilestones() {
+  if (root.dataset.msWired) return; root.dataset.msWired = '1';
+  const at = (e) => e.target.closest && e.target.closest('.waypoint.ms');
+  const pinned = () => $('.hb-mscard.pinned', root);
+  root.addEventListener('pointerover', (e) => { const g = at(e); if (g && e.pointerType !== 'touch' && !pinned()) msPreview(g, false); });
+  root.addEventListener('pointerout', (e) => { const g = at(e), t = e.relatedTarget; if (g && !(t && t.closest && (t.closest('.hb-mscard') || t.closest('.waypoint.ms'))) && !pinned()) closeMs(); });
+  root.addEventListener('focusin', (e) => { const g = at(e); if (g && !pinned()) msPreview(g, false); });
+  root.addEventListener('focusout', (e) => { if (at(e) && !pinned()) closeMs(); });
+  root.addEventListener('click', (e) => { const g = at(e); if (g) msPreview(g, true); });
+  root.addEventListener('keydown', (e) => { const g = at(e); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); msPreview(g, true); } else if (e.key === 'Escape' && $('.hb-mscard', root)) closeMs(); });
+}
+
 /* ---------- shell ---------- */
 const NAV = [['home', 'Home', 'home'], ['climb', 'My climb', 'mountain'], ['accounts', 'Accounts', 'bank']];
 /* Grow is no longer a main destination. It opens from the avatar menu as Explore. */
@@ -192,7 +232,7 @@ export async function openHub(c) {
   { const ql = new URLSearchParams(location.search).get('lang'); if (ql === 'es' || ql === 'en') document.body.dataset.lang = ql; } // QA path: ?lang=es shows the Spanish hub chrome
   ensureVoice(); // so the Summit and Liv voice are ready
   init(c); H.auto = c.product?c.auto:true; c.setAuto(H.auto);
-  if (!document.getElementById('hb-css')) document.head.append(h('link', { id: 'hb-css', rel: 'stylesheet', href: new URL('./hub.css', import.meta.url).href + '?v=20261219n' }));
+  if (!document.getElementById('hb-css')) document.head.append(h('link', { id: 'hb-css', rel: 'stylesheet', href: new URL('./hub.css', import.meta.url).href + '?v=rel1220i' }));
   await new Promise((r) => { const l = document.getElementById('hb-css'); if (l.sheet) r(); else { l.addEventListener('load', r); l.addEventListener('error', r); setTimeout(r, 1500); } });
   document.body.classList.add('modal-open');
   root = h('div', { class: 'hb hb-intro', id: 'hb' }); document.body.append(root);
@@ -499,7 +539,7 @@ async function runTour() {
 /* ---------- main shell ---------- */
 let view = null, scroller = null, tabbar = null, side = null;
 function shell() {
-  root.classList.remove('hb-intro');
+  root.classList.remove('hb-intro'); wireMilestones();
   side = h('aside', { class: 'hb-side', 'aria-label': 'Main' });
   const sideNav = () => {
     side.replaceChildren(
@@ -509,22 +549,34 @@ function shell() {
         ...NAV.map(([id, label, ico]) => h('button', { type: 'button', class: 'hb-sn' + (H.tab === id ? ' on' : ''), 'data-tab': id, onclick: () => go(id) }, ic(ico, 20), label))));
   };
   const menuItems = () => [['upload', 'Documents', 'docs'], ['lock', 'Vault', 'vault'], ['user', 'Profile and settings', 'profile'], ['chart', 'Explore', 'grow'], ['headset', 'Help and support', 'help']];
-  const closeMenu = () => { const m = $('.hb-menu-pop', root); if (m) m.remove(); const b = $('#hbAv', root); if (b) b.setAttribute('aria-expanded', 'false'); };
+  const mq = () => matchMedia('(max-width: 899px)').matches;
+  const closeMenu = (restore) => { const m = $('.hb-menu-wrap', root); if (m) m.remove(); const b = $('#hbAv', root); if (b) { b.setAttribute('aria-expanded', 'false'); if (restore) b.focus(); } document.removeEventListener('keydown', menuKeys, true); };
+  const menuKeys = (e) => {
+    const m = $('.hb-menu-pop', root); if (!m) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeMenu(true); return; }
+    if (e.key === 'Tab' && mq()) { const f = [...m.querySelectorAll('button')].filter((x) => !x.disabled); if (!f.length) return; const i = f.indexOf(document.activeElement); if (e.shiftKey && (i <= 0)) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); } }
+  };
   const toggleMenu = () => {
-    if ($('.hb-menu-pop', root)) { closeMenu(); return; }
-    const pop = h('div', { class: 'hb-menu-pop', role: 'menu', 'aria-label': 'Your account' },
-      h('div', { class: 'hb-menu-who' }, h('b', null, H.first)),
-      ...menuItems().map(([i, t, id]) => h('button', { type: 'button', role: 'menuitem', class: 'hb-sn' + (H.tab === id ? ' on' : ''), 'data-menu': id, onclick: () => { closeMenu(); id === 'help' ? helpSheet() : go(id); } }, ic(i, 20), t)),
-      h('button', { type: 'button', role: 'menuitem', class: 'hb-sn', onclick: () => { closeMenu(); closeSheets(); closeHub(); } }, ic('x', 20), 'Log out'));
-    root.append(pop); const b = $('#hbAv', root); if (b) b.setAttribute('aria-expanded', 'true'); const f = pop.querySelector('button'); if (f) f.focus();
-    const away = (e) => { if (!pop.contains(e.target) && !e.target.closest('#hbAv')) { closeMenu(); document.removeEventListener('pointerdown', away, true); } };
-    document.addEventListener('pointerdown', away, true);
-    pop.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeMenu(); const a = $('#hbAv', root); if (a) a.focus(); } });
+    if ($('.hb-menu-wrap', root)) { closeMenu(true); return; }
+    const phone = mq(), ES = isEs();
+    const T = ES ? { title: 'Mi cuenta', close: 'Cerrar', Documents: 'Documentos', Vault: 'Bóveda', Profile: 'Perfil y ajustes', Explore: 'Explorar', Help: 'Ayuda y soporte', Out: 'Cerrar sesión' } : { title: 'My account', close: 'Close', Documents: 'Documents', Vault: 'Vault', Profile: 'Profile and settings', Explore: 'Explore', Help: 'Help and support', Out: 'Log out' };
+    const names = { docs: T.Documents, vault: T.Vault, profile: T.Profile, grow: T.Explore, help: T.Help };
+    const rowBtn = (i, t, id, fn, cls) => h('button', { type: 'button', class: 'hb-mrow' + (cls ? ' ' + cls : '') + (H.tab === id ? ' on' : ''), 'data-menu': id, onclick: fn }, h('span', { class: 'hb-mrow-i' }, ic(i, 20)), h('span', { class: 'hb-mrow-t' }, t), ic('chevR', 18, 2.2));
+    const nav = (id) => () => { closeMenu(false); if (id === 'help') helpSheet(); else { go(id); const hd = $('.hb-page h1, .hb-page h2', root); if (hd) { hd.tabIndex = -1; hd.focus({ preventScroll: true }); } } };
+    const title = h('h2', { class: 'hb-menu-title', id: 'hbMenuT', tabindex: '-1' }, T.title);
+    const pop = h('div', { class: 'hb-menu-pop' + (phone ? ' sheet' : ''), role: 'dialog', 'aria-modal': phone ? 'true' : 'false', 'aria-labelledby': 'hbMenuT', 'data-vo': 'account-menu' },
+      h('div', { class: 'hb-menu-h' }, h('span', { class: 'hb-menu-av', 'aria-hidden': 'true' }, (H.first[0] || 'J').toUpperCase()), h('div', { class: 'hb-menu-who' }, title, h('small', null, H.first)),
+        h('button', { type: 'button', class: 'hb-menu-x', 'aria-label': T.close, onclick: () => closeMenu(true) }, ic('x', 20, 2.2))),
+      h('div', { class: 'hb-menu-b' }, ...menuItems().map(([i, t, id]) => rowBtn(i, names[id] || t, id, nav(id))), rowBtn('x', T.Out, 'out', () => { closeMenu(false); closeSheets(); closeHub(); }, 'out')));
+    const wrap = h('div', { class: 'hb-menu-wrap' + (phone ? ' phone' : '') }, h('div', { class: 'hb-menu-back', onclick: () => closeMenu(true) }), pop);
+    root.append(wrap); const b = $('#hbAv', root); if (b) b.setAttribute('aria-expanded', 'true');
+    if (phone) title.focus(); else { const f = pop.querySelector('.hb-menu-b button'); if (f) f.focus(); }
+    document.addEventListener('keydown', menuKeys, true);
   };
   const top = h('header', { class: 'hb-top' },
     h('div', { class: 'hb-hi' }, h('small', null, greeting()), h('b', null, H.first)),
     h('div', { class: 'hb-top-r' }, h('button', { type: 'button', class: 'hb-ib', 'aria-label': 'Notifications', id: 'hbBell', onclick: () => go('notifs') }, ic('bell', 21), h('em', { class: 'hb-dot', hidden: !unread() })),
-      h('button', { type: 'button', class: 'hb-av', id: 'hbAv', 'aria-label': 'Your account menu', 'aria-haspopup': 'menu', 'aria-expanded': 'false', onclick: toggleMenu }, (H.first[0] || 'J').toUpperCase())));
+      h('button', { type: 'button', class: 'hb-av', id: 'hbAv', 'aria-label': 'Your account menu', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', onclick: toggleMenu }, (H.first[0] || 'J').toUpperCase())));
   scroller = h('main', { class: 'hb-scroll', id: 'hbScroll' }); view = h('div', { class: 'hb-wrap' }); scroller.append(view);
   tabbar = h('nav', { class: 'hb-tabs', 'aria-label': 'Main' });
   const tabs = () => tabbar.replaceChildren(...[NAV[0], NAV[1], NAV[2], null].map((t) => t ? h('button', { type: 'button', class: 'hb-tab' + (H.tab === t[0] ? ' on' : ''), 'data-tab': t[0], onclick: () => go(t[0]) }, ic(t[2], 23), h('span', null, t[1])) : h('button', { type: 'button', class: 'hb-fab hb-liv-fab', 'aria-label': livT('fab'), id: 'hbLiv', 'data-vo': 'liv-start', onclick: () => livStart() }, livImg('fab'), h('span', { class: 'hb-fab-t' }, H.B.assistant))));
@@ -694,6 +746,7 @@ function vHome(c) {
     h('div', { class: 'hb-hero-in' },
       h('div', { class: 'hb-hero-t' }, h('div', null, h('small', null, c.free ? 'You made it' : 'Your climb'), h('h2', null, c.free ? 'You’re debt-free!' : c.settledN === 0 ? 'Base camp. Your climb starts here.' : `Milestone ${c.settledN} of ${c.n} reached`)), h('button', { type: 'button', class: 'hb-link', onclick: () => go('climb') }, 'Details', ic('chevR', 16, 2.4))),
       c.free ? null : h('p', { class: 'hb-hero-goal', 'data-vo': 'everest-goal' }, h('b', null, 'Everest: Debt freedom'), ' · about ' + c.monthsLeft + ' months to go', H.why ? h('span', { class: 'hb-hero-why' }, '“' + H.why.text + '”') : null),
+      c.free ? null : msCallout(c),
       h('div', { class: 'hb-hero-s' }, stat(`${c.settledN} of ${c.n}`, 'debts resolved'), stat(usd0(c.resolved), 'resolved so far'), stat(c.free ? usd0(c.saved) : c.monthsLeft + ' mo', c.free ? 'saved' : 'estimated to go'))));
   if (c.free) {
     const fund=H.accts.find(a=>a.id===H.demoFund);
@@ -724,8 +777,22 @@ function vHome(c) {
   if (wc) rail.append(wc);
   rail.append(todoCard());
   rail.append(moneyCard(c));
+  { const pk = c.free ? null : peaksStrip(); if (pk) rail.append(pk); }
   rail.append(h('button', { type: 'button', class: 'hb-card hb-liv', onclick: () => chatSheet() }, h('span', { class: 'hb-liv-a' }, livImg()), h('span', null, h('b', null, `Ask ${H.B.assistant}`, h('em', { class: 'hb-aitag' }, 'AI assistant')), h('small', null, 'When is my first settlement? What happens if a creditor calls?')), ic('chevR', 18, 2.2)));
   page.append(main, rail); const pg = h('div', { class: 'hb-pg' }, hero, page); return pg;
+}
+const L2 = (en, es) => (isEs() ? es : en);
+function msCallout(c) {
+  const done = c.debts.filter((d) => d.status === 'settled'), last = done[done.length - 1];
+  if (!last && !(c.e > 0)) return null;
+  return h('p', { class: 'hb-hero-ms', 'data-vo': 'milestone-callout' }, h('b', null, last ? L2(`Milestone ${done.length} · Reached`, `Hito ${done.length} · Logrado`) : L2('Milestone 1 · Reached', 'Hito 1 · Logrado')), ' ', last ? last.name : L2('First deposit received', 'Primer depósito recibido'));
+}
+/* R-033: next peaks with Manage goals, from the ordered goals list */
+function peaksStrip() {
+  const ranks = goalRanks(climbEnv()).slice(1);
+  if (!ranks.length) return null;
+  return h('section', { class: 'hb-sec', 'data-vo': 'next-peaks' }, h('div', { class: 'hb-sec-h' }, h('h3', null, L2('Your next peaks', 'Tus próximas cumbres')), h('button', { type: 'button', class: 'hb-link', onclick: () => go('climb') }, L2('Manage goals', 'Administrar metas'), ic('chevR', 16, 2.4))),
+    h('div', { class: 'hb-card hb-list tight' }, ranks.slice(0, 3).map((g, i) => h('div', { class: 'hb-act' }, h('span', null, g.name), h('small', { class: 'cl-rank' }, i === 0 ? L2('Up next', 'Sigue') : L2('On deck ', 'En espera ') + i)))));
 }
 function nextStepCard(c) {
   const skipped = (H.skipNext ||= []);
@@ -733,8 +800,8 @@ function nextStepCard(c) {
   const open = todoItems().filter((i) => !i[3]).sort((a, b) => order.indexOf(a[1]) - order.indexOf(b[1]));
   const pick = open.find((i) => !skipped.includes(i[1])) || open[0];
   const ms = c.free ? '' : `Moves you toward Milestone ${c.settledN + 1}.`;
-  if (!pick) return h('section', { class: 'hb-card cl-next', 'data-vo': 'next-step' }, h('small', null, 'Your next step'), h('b', null, c.free ? 'You made it. Choose your next peak.' : 'You are on track. Finish sooner?'), h('p', null, c.free ? 'Pick what comes next and we will help you plan it.' : 'A little extra each month can take months off your climb. ' + ms),
-    h('button', { type: 'button', class: 'btn', onclick: () => (c.free ? go('grow') : accelSheet(c)) }, c.free ? 'Pick my next peak' : 'See how much sooner'));
+  if (!pick) return h('section', { class: 'hb-card cl-next', 'data-vo': 'next-step' }, h('small', null, L2('Your next step', 'Tu siguiente paso')), h('b', null, c.free ? 'You made it. Choose your next peak.' : L2('✓ You’re all caught up', '✓ Estás al día')), h('p', null, c.free ? 'Pick what comes next and we will help you plan it.' : L2('See how an extra deposit could bring your finish date closer.', 'Mira cómo un depósito extra podría acercar tu fecha final.')),
+    h('button', { type: 'button', class: 'btn', onclick: () => (c.free ? go('grow') : accelSheet(c)) }, c.free ? 'Pick my next peak' : L2('Finish sooner', 'Terminar antes')));
   return h('section', { class: 'hb-card cl-next', 'data-vo': 'next-step' }, h('small', null, 'Your next step'), h('b', null, pick[1]), h('p', null, pick[2] + '. ' + ms),
     h('div', { class: 'cl-acts' }, h('button', { type: 'button', class: 'btn', onclick: pick[4] }, ic(pick[0], 18), pick[1]), open.length > 1 ? h('button', { type: 'button', class: 'btn ghost', onclick: () => { skipped.push(pick[1]); render(); } }, 'Later') : null));
 }
@@ -863,9 +930,10 @@ function vAccounts(c) {
   const accts = allAccts(c), liquid = H.accts.reduce((s, x) => s + x.bal, 0);
   a.append(h('section', { class: 'hb-card hb-net' }, h('small', null, 'Total across accounts'), h('div', { class: 'hb-big' }, usd(liquid)), h('div', { class: 'hb-net-r' }, h('span', null, ic('bank', 16), `${H.accts.length} account${H.accts.length === 1 ? '' : 's'} at ${new Set(H.accts.map((x) => x.bank)).size} bank${new Set(H.accts.map((x) => x.bank)).size === 1 ? '' : 's'}`))));
   a.lastElementChild.append(h('div',{class:'hb-two',style:{margin:'18px 0 0',gridTemplateColumns:'minmax(0,1fr) minmax(0,1.25fr)',gap:'8px'}},
-    ...[['transfer','swap','Transfer'],['check','camera','Deposit a check']].map(([mode,icon,label])=>
+    ...[['transfer','swap',L2('Transfer','Transferir')],['check','camera',L2('Deposit a check','Depositar un cheque')]].map(([mode,icon,label])=>
       h('button',{type:'button',class:'btn sm'+(mode==='check'?' ghost':''),style:{padding:'0 5px',margin:0,minHeight:'46px',fontSize:'clamp(13px,1.5vw,16px)'},onclick:()=>moveSheet(mode)},ic(icon,18),label))));
-  a.append(h('section', { class: 'hb-sec' }, h('div', { class: 'hb-sec-h' }, h('h3', null, 'Your accounts')), h('div', { class: 'hb-card hb-list' }, ctx.product?null:acctRow(accts[0]), ...H.accts.map(acctRow)), h('button', { type: 'button', class: 'btn ghost hb-addbank', onclick: async () => { const r = await ctx.plaidLink(); if (r) { addLinked(r); render(); } } }, ic('plus', 18, 2.4), 'Connect another bank')));
+  if (!ctx.product) a.lastElementChild.append(h('button', { type: 'button', class: 'btn ghost', 'data-vo': 'add-resolution', style: { marginTop: '8px', minHeight: '46px' }, onclick: () => moveSheet('resolution') }, ic('rocket', 18), L2('Add to resolution account', 'Agregar a la cuenta de resolución')));
+  a.append(h('section', { class: 'hb-sec' }, h('div', { class: 'hb-sec-h' }, h('h3', null, 'Your accounts')), h('div', { class: 'hb-card hb-list' }, ctx.product?null:acctRow(accts[0]), ...H.accts.map(acctRow)), h('button', { type: 'button', class: 'btn ghost hb-addbank', onclick: async () => { const r = await ctx.plaidLink(); if (r) { addLinked(r); render(); } } }, ic('plus', 18, 2.4), L2('Connect a bank', 'Conectar un banco'))));
   if(ctx.product?.loan)a.append(relationshipCard());
   const loans=H.records.filter(r=>r.loan);
   if(loans.length) a.append(confirmations(loans,'Loans'));
@@ -1364,7 +1432,7 @@ function formSheet(title, fields, save) {
 }
 function vVault() {
   const wrap = h('div', { class: 'hb-grid' }, h('div', { class: 'hb-c1' }));
-  import('./voice/vault.js?v=voice25').then((m) => wrap.firstChild.append(m.vaultPage()));
+  import('./voice/vault.js?v=voice26').then((m) => wrap.firstChild.append(m.vaultPage()));
   return wrap;
 }
 function vProfile(c) {
@@ -1395,7 +1463,7 @@ function vProfile(c) {
   b.append(h('section', { class: 'hb-card' }, h('small', { class: 'hb-fine' }, 'Notifications'), h('div', { class: 'hb-setcard flat' }, sw(H.notif, 'push', 'Push notifications', 'Deposits, offers and your climb'), sw(H.notif, 'sms', 'Text messages', 'Time-sensitive alerts'), sw(H.notif, 'email', 'Email', 'Statements and updates'), sw(H.notif, 'budget', 'Weekly budget check-in', 'A short summary each week')), h('small', { class: 'hb-fine' }, 'Check-in call with your rep'), chips(H, 'checkin', ['Weekly', 'Every two weeks', 'Monthly', 'Only when needed'])));
   b.append(h('section', { class: 'hb-card' }, h('small', { class: 'hb-fine' }, 'Security'), h('div', { class: 'hb-setcard flat' }, sw(P, 'twofa', 'Two-step verification', 'A code by text when you sign in'), sw(P, 'face', 'Face ID or fingerprint', 'Sign in on your phone faster')), h('button', { type: 'button', class: 'btn ghost sm', onclick: () => formSheet('Change password', [['cur', 'Current password', '', 'password'], ['neu', 'New password', '', 'password']], () => {}) }, 'Change password')));
   b.append(h('section', { class: 'hb-card' }, h('small', { class: 'hb-fine' }, 'Preferences'), h('div', { class: 'hb-setcard flat' }, sw(P, 'paperless', 'Paperless statements', 'Get documents here instead of by mail'), sw(P, 'offers', 'Offers and tips', 'Optional product news')), h('div', { class: 'hb-set' }, h('b', null, 'Language'), h('span', { class: 'hb-muted' }, 'English'))));
-  b.append(h('section', { class: 'hb-card hb-list' }, rw('lock', 'Your private vault', 'Saved details, Face ID protected', () => go('vault')), rw('shield', 'Clear Liv’s notes', 'Choose what to forget', () => import('./voice/vault.js?v=voice25').then((m) => m.forgetMe()))));
+  b.append(h('section', { class: 'hb-card hb-list' }, rw('lock', 'Your private vault', 'Saved details, Face ID protected', () => go('vault')), rw('shield', 'Clear Liv’s notes', 'Choose what to forget', () => import('./voice/vault.js?v=voice26').then((m) => m.forgetMe()))));
   b.append(h('section', { class: 'hb-card hb-list' }, rw('file', 'Terms of use', 'How the program works', () => toast('Opening terms')), rw('shield', 'Privacy notice', 'How we use your information', () => toast('Opening privacy notice')), rw('phone', 'Communication consent', 'Review what you agreed to', () => toast('Opening consent')), rw('pause', 'Change or pause my program', 'Talk with a specialist', () => callSheet())));
   b.append(h('button', { type: 'button', class: 'btn ghost', id: 'hbLogout', onclick: () => { closeSheets(); closeHub(); } }, 'Log out'));
   page.append(a, b); return page;
@@ -1443,7 +1511,7 @@ function livStart() {
   setTimeout(() => { const f = s.el.querySelector('.hb-livopt'); (f || foc()[0]) && (f || foc()[0]).focus({ preventScroll: true }); }, reduced() ? 0 : 60);
 }
 /* Voice in the account: the Liv dock (mic, indicator, captions) moves into a contextual layer. Account mode tells Liv there is no form and no live account data. */
-const VQ = '?v=voice25';
+const VQ = '?v=voice26';
 function ensureVoice() {
   if (window.__voLoad !== undefined) return window.__voLoad;
   if (new URLSearchParams(location.search).get('voice') === 'off') return (window.__voLoad = Promise.resolve(null));
