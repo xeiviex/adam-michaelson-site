@@ -65,6 +65,7 @@ async function platformVerify() {
   } catch (e) { return 'failed'; }
 }
 
+export const verify = (C, returnTo) => faceId(C, returnTo);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function faceId(C, returnTo) {

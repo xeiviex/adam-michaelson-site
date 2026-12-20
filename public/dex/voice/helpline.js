@@ -4,7 +4,7 @@ const BASE = new URL('./', import.meta.url).href;
 let cache = {};
 async function copyFor(lang) {
   if (cache[lang]) return cache[lang];
-  try { const r = await fetch(BASE + 'copy.' + lang + '.json?v=voice12'); if (r.ok) cache[lang] = await r.json(); } catch (_) {}
+  try { const r = await fetch(BASE + 'copy.' + lang + '.json?v=voice13'); if (r.ok) cache[lang] = await r.json(); } catch (_) {}
   return cache[lang] || null;
 }
 const mk = (tag, attrs = {}, text) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); if (text) n.textContent = text; return n; };

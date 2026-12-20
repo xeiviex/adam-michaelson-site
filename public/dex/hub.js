@@ -514,7 +514,7 @@ const greeting = () => { const hr = new Date().getHours(); return hr < 12 ? 'Goo
 function go(tab) { const detail=H.accountId;H.accountId=null; if (!detail && tab === H.tab) { scroller.scrollTo({ top: 0, behavior: 'smooth' }); return; } H.tab = tab; shell.paint(); render(); }
 function render(first) {
   if(ctx.product)persistProduct();
-  const c = calc(); const fns = { home: vHome, climb: vClimb, accounts: vAccounts, grow: vGrow, notifs: vNotifs, docs: vDocs, profile: vProfile };
+  const c = calc(); const fns = { home: vHome, climb: vClimb, accounts: vAccounts, grow: vGrow, notifs: vNotifs, docs: vDocs, profile: vProfile, vault: vVault };
   const el = fns[H.tab](c); el.classList.add('hb-page'); view.replaceChildren(el); scroller.scrollTop = 0;
   const bell = $('#hbBell .hb-dot'); if (bell) bell.hidden = !unread();
   animateIn(el);
@@ -1278,6 +1278,11 @@ function formSheet(title, fields, save) {
   const inputs = fields.map(([k, label, val, type, opts]) => { const el = opts ? sel(opts, val) : h('input', { class: 'inp', type: type || 'text', value: val || '', id: 'pf_' + k }); return [k, label, el]; });
   const s = sheet(title, h('div', null, inputs.map(([k, label, el]) => h('label', { class: 'hb-f' }, h('span', null, label), el)), h('button', { type: 'button', class: 'btn', id: 'pfSave', onclick: () => { const o = {}; inputs.forEach(([k, , el]) => { o[k] = el.value.trim(); }); save(o); s.close(); toast('Saved'); render(); } }, 'Save changes')));
 }
+function vVault() {
+  const wrap = h('div', { class: 'hb-grid' }, h('div', { class: 'hb-c1' }));
+  import('./voice/vault.js?v=voice13').then((m) => wrap.firstChild.append(m.vaultPage()));
+  return wrap;
+}
 function vProfile(c) {
   const d = ctx.data, P = H.prof || (H.prof = { phone: d.phone || '', email: d.email || '', addr: d.addr || '', city: d.city || '', zip: d.zip || '', state: d.state || '', depDay: '1st', best: 'Afternoon', paperless: true, offers: false, face: true, twofa: true, lang: 'English', trusted: '' });
   const page = h('div', { class: 'hb-grid' }), a = h('div', { class: 'hb-c1' }), b = h('div', { class: 'hb-c2' });
@@ -1306,6 +1311,7 @@ function vProfile(c) {
   b.append(h('section', { class: 'hb-card' }, h('small', { class: 'hb-fine' }, 'Notifications'), h('div', { class: 'hb-setcard flat' }, sw(H.notif, 'push', 'Push notifications', 'Deposits, offers and your climb'), sw(H.notif, 'sms', 'Text messages', 'Time-sensitive alerts'), sw(H.notif, 'email', 'Email', 'Statements and updates'), sw(H.notif, 'budget', 'Weekly budget check-in', 'A short summary each week')), h('small', { class: 'hb-fine' }, 'Check-in call with your rep'), chips(H, 'checkin', ['Weekly', 'Every two weeks', 'Monthly', 'Only when needed'])));
   b.append(h('section', { class: 'hb-card' }, h('small', { class: 'hb-fine' }, 'Security'), h('div', { class: 'hb-setcard flat' }, sw(P, 'twofa', 'Two-step verification', 'A code by text when you sign in'), sw(P, 'face', 'Face ID or fingerprint', 'Sign in on your phone faster')), h('button', { type: 'button', class: 'btn ghost sm', onclick: () => formSheet('Change password', [['cur', 'Current password', '', 'password'], ['neu', 'New password', '', 'password']], () => {}) }, 'Change password')));
   b.append(h('section', { class: 'hb-card' }, h('small', { class: 'hb-fine' }, 'Preferences'), h('div', { class: 'hb-setcard flat' }, sw(P, 'paperless', 'Paperless statements', 'Get documents here instead of by mail'), sw(P, 'offers', 'Offers and tips', 'Optional product news')), h('div', { class: 'hb-set' }, h('b', null, 'Language'), h('span', { class: 'hb-muted' }, 'English'))));
+  b.append(h('section', { class: 'hb-card hb-list' }, rw('lock', 'Your private vault', 'Saved details, Face ID protected', () => go('vault')), rw('shield', 'Clear Liv’s notes', 'Choose what to forget', () => import('./voice/vault.js?v=voice13').then((m) => m.forgetMe()))));
   b.append(h('section', { class: 'hb-card hb-list' }, rw('file', 'Terms of use', 'How the program works', () => toast('Opening terms')), rw('shield', 'Privacy notice', 'How we use your information', () => toast('Opening privacy notice')), rw('phone', 'Communication consent', 'Review what you agreed to', () => toast('Opening consent')), rw('pause', 'Change or pause my program', 'Talk with a specialist', () => callSheet())));
   b.append(h('button', { type: 'button', class: 'btn ghost', id: 'hbLogout', onclick: () => { closeSheets(); closeHub(); } }, 'Log out'));
   page.append(a, b); return page;

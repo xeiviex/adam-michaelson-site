@@ -66,14 +66,42 @@
     "privacy": "Tú decides qué se guarda, cuándo se usa y quién tiene acceso. Liv puede ayudarte a usar tu información sin ver tus datos confidenciales.",
     "details_link": "Cómo funciona tu bóveda",
     "details_title": "Solo en este dispositivo",
-    "details_body": "Este navegador guarda tu bóveda cifrada en este dispositivo. No aparecerá en otros dispositivos. Si borras los datos del navegador, tu bóveda y las notas de Liv se eliminarán para siempre. No podrás recuperarlas."
+    "details_body": "Este navegador guarda tu bóveda cifrada en este dispositivo. No aparecerá en otros dispositivos. Si borras los datos del navegador, tu bóveda y las notas de Liv se eliminarán para siempre. No podrás recuperarlas.",
+    "add": "Agrega tu primer dato",
+    "lock_now": "Bloquear ahora",
+    "category": "Categoría",
+    "label": "Nombre (por ejemplo, número de Seguro Social)",
+    "value": "Valor",
+    "save_item": "Guardar en la bóveda",
+    "reveal": "Mostrar",
+    "hide": "Ocultar",
+    "delete": "Eliminar",
+    "activity": "Actividad",
+    "no_activity": "Aún no hay actividad.",
+    "categories": {
+      "identity": "Identidad",
+      "contact": "Contacto y dirección",
+      "banks": "Bancos y tarjetas",
+      "income": "Ingresos y empleo",
+      "ids": "Identificaciones y documentos",
+      "other": "Otros"
+    },
+    "events": {
+      "unlocked": "Abierta",
+      "locked": "Bloqueada",
+      "auto_locked": "Bloqueada automáticamente",
+      "item_added": "Dato agregado",
+      "item_deleted": "Dato eliminado",
+      "revealed": "Mostrado"
+    }
   },
   "forget": {
     "title": "¿Borrar las notas de Liv?",
     "body": "Liv solo usa sus notas para personalizar la ayuda que te ofrece. Tu bóveda se conserva a menos que elijas borrarla también. Si borras los datos del navegador, se eliminan ambas cosas. Esta acción es irreversible.",
     "confirm": "Borrar notas",
     "include_vault": "Borrar también mi bóveda",
-    "confirm_both": "Borrar notas y bóveda"
+    "confirm_both": "Borrar notas y bóveda",
+    "done": "Listo. Se borraron las notas de Liv."
   },
   "celebrate": {
     "small": {
