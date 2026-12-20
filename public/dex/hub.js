@@ -161,17 +161,24 @@ function mountain(c, o) {
     <rect class="mt-fog" x="-400" y="-300" width="3200" height="1400" fill="url(#fog${o.id})"/>
   </svg>`;
   const wrap = h('div', { class: 'mt-wrap', html: svg });
-  if(fly)requestAnimationFrame(()=>{
-    if(!wrap.isConnected)return;
-    const note=c.n+' '+(c.n===1?'debt':'debts')+' resolved · '+usd0(c.saved)+' saved';
-    if(window.DEX&&window.DEX.milestone)window.DEX.milestone('debt_free','',note);else celebrate(wrap,'You’re debt-free!',note); // The Summit (R-022) replaces the generic overlay when the voice layer is loaded
-  });
-  if (fly) sleep(4750).then(() => {
+  const flight = () => {
     const sv = wrap.querySelector('svg'); if (!sv || !sv.isConnected) return;
+    const rm = reduced(), t = (ms) => (rm ? 0 : ms);
     sv.classList.add('fly'); const w = sv.querySelector('.mt-world'), nx = sv.querySelector('.mt-next');
-    w.style.transform = fin; if (nx) { nx.style.transform = 'translate(1841px,128px) scale(.7)'; const t = nx.querySelectorAll('text')[1]; setTimeout(() => { t.textContent = 'Your next peak: ' + H.goal; }, 2400); }
-    setTimeout(() => sv.classList.add('post'), 200);
-  });
+    w.style.transform = fin; if (nx) { nx.style.transform = 'translate(1841px,128px) scale(.7)'; const tx = nx.querySelectorAll('text')[1]; setTimeout(() => { tx.textContent = 'Your next peak: ' + H.goal; }, t(2400)); }
+    setTimeout(() => sv.classList.add('post'), t(200));
+  };
+  if (fly) {
+    const es = (document.body.dataset.lang || (navigator.language || 'en').slice(0, 2)) === 'es';
+    const note = es ? (c.n === 1 ? 'Resolviste 1 deuda y ahorraste ' + usd0(c.saved) + '.' : 'Resolviste ' + c.n + ' deudas y ahorraste ' + usd0(c.saved) + '.') : c.n + ' ' + (c.n === 1 ? 'debt' : 'debts') + ' resolved · ' + usd0(c.saved) + ' saved';
+    requestAnimationFrame(() => {
+      if (!wrap.isConnected) return;
+      if (window.DEX && window.DEX.milestone) {
+        // The Summit (R-022): the next-peak flight waits for an explicit Continue. Skip, Escape and a helpline interruption never start it.
+        window.DEX.milestone('debt_free', '', note).then((r) => { if (r && r.continued) flight(); });
+      } else { celebrate(wrap, 'You’re debt-free!', note); sleep(4750).then(flight); }
+    });
+  }
   return wrap;
 }
 
