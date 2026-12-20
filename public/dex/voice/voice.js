@@ -2,6 +2,7 @@
    live indicator, captions, speaker toggle, tool bridge to the flow adapter.
    Contract: body[data-voice], [data-vo="..."] hooks (see docs/dex/UNIFIED-PROTOTYPE-SPEC.md section 3.5). */
 import * as F from './flow-adapter.js';
+import * as L from './layer.js';
 
 const B = document.body;
 const BASE = new URL('./', import.meta.url).href;
@@ -18,10 +19,10 @@ const el = (tag, attrs = {}, ...kids) => {
 const brand = () => (window.DEX && window.DEX.brand) || 'achieve1';
 const lang = () => B.dataset.lang || ((navigator.language || 'en').slice(0, 2) === 'es' ? 'es' : 'en');
 
-let COPY = { indicator: { listening: 'Listening', thinking: 'Thinking', speaking: 'Liv is speaking', muted: 'Mic muted', connecting: 'Connecting' }, speaker: { on: 'Spoken replies on', off: 'Spoken replies off' }, mic: { start: 'Talk to Liv', stop: 'Stop voice' }, preprompt: { title: 'Talk to Liv', body: 'Your browser will ask for microphone access so that Liv can work with you vocally. She\'ll have you type any sensitive data. You can mute or stop through the on-screen controls. Hit Continue if you\'re ready.', allow: 'Continue', notnow: 'Not now' }, denied: { title: 'Your microphone is off', body: 'You can still type to Liv. To talk, allow microphone access for this site in your browser settings, then tap the mic again.' }, error: { title: 'Voice is unavailable', reconnecting: 'Reconnecting\u2026', fallback: 'You can keep typing to Liv right where you left off. To try voice again, tap the mic.' }, dismiss: 'Got it' };
+let COPY = { indicator: { listening: 'Listening', thinking: 'Thinking', speaking: 'Liv is speaking', muted: 'Mic muted', connecting: 'Connecting' }, speaker: { on: 'Spoken replies on', off: 'Spoken replies off' }, mic: { start: 'Talk to Liv', stop: 'Stop voice' }, preprompt: { title: 'Talk to Liv', body: 'Your browser will ask for microphone access so that Liv can work with you vocally. She\'ll have you type any sensitive data. You can mute or stop through the on-screen controls. Hit Continue if you\'re ready.', allow: 'Continue', notnow: 'Not now' }, denied: { title: 'Your microphone is off', body: 'You can still type to Liv. To talk, allow microphone access for this site in your browser settings, then tap the mic again.' }, error: { title: 'Voice is unavailable', reconnecting: 'Reconnecting\u2026', fallback: 'You can keep typing to Liv right where you left off. To try voice again, tap the mic.' }, dismiss: 'Got it', layer: { back: 'Back' } };
 async function loadCopy() {
   const l = lang(); B.dataset.lang = l; B.dataset.brand = brand();
-  try { const r = await fetch(BASE + 'copy.' + l + '.json?v=voice5'); if (r.ok) COPY = await r.json(); } catch (_) {}
+  try { const r = await fetch(BASE + 'copy.' + l + '.json?v=voice6'); if (r.ok) COPY = await r.json(); } catch (_) {}
   labels();
 }
 function labels() {
@@ -46,7 +47,7 @@ function mount() {
   row.insertBefore(mic, row.firstChild); // beside the chat field
   mic.addEventListener('click', onMic);
 
-  const bar = el('div', { class: 'vo-bar', hidden: '' });
+  const bar = el('div', { class: 'vo-dock', hidden: '' });
   const ind = el('div', { class: 'vo-ind', 'data-vo': 'indicator', role: 'status' });
   ind.append(el('span', { 'data-vo': 'level', 'aria-hidden': 'true' }), el('span', { class: 'vo-label' }));
   const spk = el('button', { type: 'button', 'data-vo': 'speaker', 'aria-label': COPY.speaker.on, 'aria-pressed': 'true' });
@@ -120,7 +121,7 @@ function pauseAuto() { const b = $('#devPlay'); if (b && /pause/i.test(b.getAttr
 async function start() {
   pauseAuto();
   setState('connecting');
-  $('.vo-bar').hidden = false; $('[data-vo="mic"]').setAttribute('aria-pressed', 'true');
+  $('.vo-dock').hidden = false; $('[data-vo="mic"]').setAttribute('aria-pressed', 'true');
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
   } catch (e) {
@@ -173,7 +174,7 @@ function teardown() {
   stream && stream.getTracks().forEach((t) => t.stop());
   audioEl && audioEl.remove(); try { ac && ac.close(); } catch (_) {}
   pc = dc = stream = audioEl = ac = analyser = null; cutoff = 0; reconnecting = false; hadLive = false;
-  const bar = $('.vo-bar'); if (bar) bar.hidden = true;
+  const bar = $('.vo-dock'); if (bar) bar.hidden = true;
   const m = $('[data-vo="mic"]'); if (m) m.setAttribute('aria-pressed', 'false');
   if (capUser) { capUser.textContent = ''; capLiv.textContent = ''; }
   B.style.removeProperty('--vo-level');
@@ -241,6 +242,8 @@ const TOOLS = {
   submit_step: () => F.submitStep(),
   handoff_human: () => { const b = $('#humanBtn'); if (b) b.click(); return { ok: true }; },
   show_helpline: () => { helpline(); return { ok: true }; },
+  show_layer: (a) => L.openLayer({ title: String(a.title || ''), summary: a.summary, rows: (a.rows || []).map((r) => ({ label: String(r.label), value: r.value == null ? null : String(r.value), n: typeof r.number === 'number' ? r.number : null })), kind: a.chart === 'bars' ? 'bars' : 'list', note: a.note, backLabel: (COPY.layer && COPY.layer.back) || 'Back' }),
+  close_layer: () => L.closeLayer(),
   set_language: (a) => { B.dataset.lang = a.lang === 'es' ? 'es' : 'en'; return { ok: true }; },
 };
 async function handleCalls(output) {

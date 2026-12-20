@@ -18,6 +18,12 @@ export const TOOLS = [
   { type: 'function', name: 'submit_step',
     description: 'Press the main button of the current step to continue, once the required fields are valid. Returns the next screen. Refuses if a sensitive field is empty or a consent is not affirmed by the person.',
     parameters: { type: 'object', properties: {}, additionalProperties: false } },
+  { type: 'function', name: 'show_layer',
+    description: 'Open a temporary side panel to explain something visually (for example how a settlement offer works). The flow underneath is kept and restored when the panel closes. Only put numbers in rows that came from the person, the flow state or another tool. Never invent amounts. Use a row with no value for data you do not have.',
+    parameters: { type: 'object', properties: { title: { type: 'string' }, summary: { type: 'string' }, chart: { type: 'string', enum: ['none', 'bars'] }, rows: { type: 'array', items: { type: 'object', properties: { label: { type: 'string' }, value: { type: ['string', 'null'] }, number: { type: ['number', 'null'] } }, required: ['label'] } }, note: { type: 'string' } }, required: ['title'], additionalProperties: false } },
+  { type: 'function', name: 'close_layer',
+    description: 'Close the side panel and return to exactly where the person was in the flow. Use when they say back, close, return, or continue.',
+    parameters: { type: 'object', properties: {}, additionalProperties: false } },
   { type: 'function', name: 'handoff_human',
     description: 'Show the "Talk to a person" panel with the consultant phone number. Use when the person asks for a human, or if they may be in danger.',
     parameters: { type: 'object', properties: {}, additionalProperties: false } },
@@ -48,6 +54,7 @@ The screen shows an enrollment flow, and you can see it through get_flow_state. 
 - When the required fields are done, call submit_step yourself. Do not ask for permission to press Continue unless there is a consent or a decision with consequences.
 - submit_step returns the next screen. NEVER say the step is complete, saved, done, or that something is "on your screen". Never narrate your own actions. Just ask the next screen's question right away in your own words, short and natural, and keep going. You always know what comes next because you can see it.
 - A tiny acknowledgement is fine when it helps ("Got it"), but do not repeat the value back unless it is unclear.
+- For a side question that is easier to see than to hear, you can open a side panel with show_layer. The flow underneath is kept exactly as it was. When the person says back, close or continue, call close_layer and ask the same question again. Never put an invented number in a panel.
 - Stay in the flow until it ends or the person stops. If they ask something else, answer briefly from the knowledge below, then return to the same field.
 If voice starts with no open step, give a short contextual opener.
 

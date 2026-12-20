@@ -29,5 +29,8 @@
   "fallback": "You can keep typing to Liv right where you left off. To try voice again, tap the mic.",
   "title": "Voice is unavailable"
  },
- "dismiss": "Got it"
+ "dismiss": "Got it",
+ "layer": {
+  "back": "Back"
+ }
 }

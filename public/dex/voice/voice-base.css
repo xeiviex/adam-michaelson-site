@@ -1,6 +1,6 @@
 /* Claude-owned layout for the voice layer. Visual styling of the hooks lives in voice-ui.css (ChatGPT-owned), loaded after this. */
-.vo-bar { padding: 6px 4px 8px; display: grid; gap: 8px; }
-.vo-bar[hidden] { display: none; }
+.vo-dock { padding: 6px 4px 8px; display: grid; gap: 8px; }
+.vo-dock[hidden] { display: none; }
 .vo-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .vo-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .dock-row > [data-vo="mic"] { margin-inline-end: 8px; }
@@ -18,3 +18,13 @@
 .vo-id { display: grid; line-height: 1.15; }
 .vo-id small { font-size: 12px; opacity: .7; }
 .vo-top .vo-ind { margin-inline-start: auto; }
+
+/* Layer host helpers (the layer itself is styled by voice-ui.css). */
+[data-vo="layer"] .vo-dock, [data-vo="layer"] .dock { grid-column: 1 / -1; }
+.vo-rows { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.vo-rows li { display: flex; justify-content: space-between; gap: 12px; }
+[data-vo="layer"] .dock { padding: 8px 0 0; background: none; }
+[data-vo="layer"] .dock-row { gap: 8px; }
+[data-vo="layer"] .ask { min-width: 0; flex: 1 1 140px; }
+[data-vo="layer"] .human-cta { padding-inline: 12px; min-width: 48px; }
+[data-vo="layer"] .human-cta span:last-child { display: none; }
