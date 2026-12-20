@@ -164,7 +164,7 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 - Summit follow-ups (ChatGPT QA, Issue 3): hub note localized (ES "Resolviste 1 deuda y ahorraste $X." / "Resolviste N deudas y ahorraste $X."); the next-peak flight now waits for the Summit promise to resolve with continued (explicit Continue). Skip, Escape and helpline interruption never start it; waiting any time before Continue still leaves it ready; reduced motion removes the flight delays. Old overlay path keeps its 4.75 s timer.
 
 ## 2026-12-20 Goals rename and Liv start button
-- Account "My climb" and "Your climb" labels now say Goals / Your goals (hub.js, dex.js).
+- Goals rename reverted (Adam keeps "My climb" / "Your climb"; vocabulary per PR 437: peaks are goals, markers are Milestones, plan steps are Stages).
 - Mobile center tab is now a prominent Liv button (`data-vo="liv-start"`), replacing the Add money plus. Add money stays on the Home card and desktop side nav. Header chat icon and desktop "Chat with Liv" open the same sheet.
 - Sheet "Talk with Liv": `liv-voice` (Talk to Liv), `liv-text` (Type to Liv, existing scripted hub chat), quiet `human` link.
 - Account-mode voice: `/api/liv/session` accepts `mode: 'account'`; Liv has no form, no live account data yet, and says so. Voice opens in a contextual layer with `body[data-mode="account"]`.
