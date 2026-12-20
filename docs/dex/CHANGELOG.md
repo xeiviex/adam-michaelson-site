@@ -178,3 +178,9 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 - Liv start sheet: new EN/ES copy, localized assistant label and Close, 44px Close, focus containment and return, text becomes primary when voice is unavailable.
 - Helpline dialog: card is the single surface, equal 48px actions, Close pill last inside the card.
 - Consultant view lives inside the helpline card with a Back path (no more hidden #humanModal). Added `window.DEX.humanInfo()`.
+
+## 2026-12-20 Voice UI v1.2 stylesheet, consultant copy, ES hours (Issue 3)
+- voice-ui.css replaced byte-exact with ChatGPT's production file (43,622 bytes, MD5 064f652841ce314121c2cf0bae4cc718, verified before and after copy).
+- Consultant copy: consultant_body EN/ES and ES back "Volver a la línea 988" per ChatGPT; other keys unchanged.
+- Spanish: FDR hours labels (Lunes – jueves, Viernes, Sábado – domingo, a. m./p. m.) in the consultant view and Help sheet; desktop sidebar "Chatea con Liv" / "Asistente de IA".
+- Verified in the real hub: consultant to Back inside an open layer (card stays in the layer, no extra dialog), and the unavailable-voice fallback (note shown, text option primary and focused).
