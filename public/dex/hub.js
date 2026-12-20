@@ -10,6 +10,7 @@ const V = '20261219n';
 const LIV = new URL('./liv.webp', import.meta.url).href + '?v=' + V;
 const livImg = (cls) => h('img', { class: 'liv-img' + (cls ? ' ' + cls : ''), src: LIV, alt: '' });
 import * as M from './model.js';
+import { journeyCard, journeySheet, checkinSheet } from './journey.js?v=j1';
 
 /* ---------- icons (new ones local, the rest from dom.js) ---------- */
 const summitGreen = '#087753';
@@ -530,6 +531,8 @@ function notifs() {
   const c = calc(), list = [];
   list.push({ id: 'sign', ic: 'file', t: 'Sign your welcome documents', d: 'Two short forms finish setting up your resolution account.', act: 'Review and sign', on: () => signSheet(), unreadAt: true });
   list.push({ id: 'dep', ic: 'card', t: `Your ${c.nextDep} deposit of ${usd0(H.monthly + H.extra)}`, d: 'Make sure the money is in your account. We will draw it automatically.', act: 'See my accounts', on: () => { closeSheets(); go('accounts'); }, unreadAt: true });
+  list.push({ id: 'plan', ic: 'flag', t: 'Your plan: your next step is ready', d: 'Six peaks to financial confidence, one small step at a time.', act: 'Open my plan', on: () => { closeSheets(); journeySheet(journeyEnv()); } });
+  list.push({ id: 'chk', ic: 'heart', t: 'Monthly check-in', d: 'Three quick questions so ' + H.B.assistant + ' can tune your plan.', act: 'Start check-in', on: () => { closeSheets(); checkinSheet(journeyEnv()); } });
   list.push({ id: 'call', ic: 'phone', t: 'Book your welcome call', d: 'A 15 minute call with your success team to walk through your plan.', act: 'Pick a time', on: () => callSheet() });
   list.push({ id: 'new', ic: 'info', t: 'We may have found another debt', d: 'A new collection account showed up on your credit report. Add it to your climb if it is yours.', act: 'Take a look', on: () => newDebtSheet() });
   if (c.settledN > 0) list.push({ id: 'set', ic: 'trophy', t: `${c.debts[c.settledN - 1].name} is resolved`, d: `You saved ${usd0(c.debts[c.settledN - 1].amt - c.debts[c.settledN - 1].paid - c.debts[c.settledN - 1].fee)} on this one.`, act: 'See my climb', on: () => { closeSheets(); go('climb'); } });
@@ -561,6 +564,10 @@ const row = (k, v, cls) => h('div', { class: 'hb-kv ' + (cls || '') }, h('span',
 const ok = (title, sub, btnText, fn) => h('div', { class: 'hb-ok' }, h('div', { class: 'hb-ok-c' }, ic('check', 34, 3)), h('h4', null, title), h('p', null, sub), h('button', { type: 'button', class: 'btn', onclick: fn }, btnText || 'Done'));
 const field = (label, input, hint) => h('label', { class: 'hb-f' }, h('span', null, label), input, hint ? h('small', null, hint) : null);
 const sel = (opts, val) => { const s = h('select', { class: 'inp' }, opts.map(([v, t]) => h('option', { value: v }, t))); if (val != null) s.value = val; return s; };
+
+/* ---------- guided goal journey ---------- */
+const journeyEnv = () => ({ H, M, ic, sheet, toast, row, usd0, usd, calc, spendCats, accelSheet, go, chatSheet, render, livImg, nextPeaks: () => {},
+  celebrate: (t, d) => celebrate($('.mt-wrap', root), t, d) });
 
 /* ---------- views: Home ---------- */
 // A lending or banking relationship in the same account shell.
@@ -680,6 +687,7 @@ function vHome(c) {
     h('div', { class: 'hb-streak' }, h('div', { class: 'hb-streak-h' }, h('b', null, c.streak === 0 ? 'Make your first deposit to start your streak' : `${c.streak} deposit${c.streak === 1 ? '' : 's'} in a row`)),
       h('div', { class: 'hb-pips' }, Array.from({ length: 12 }, (_, i) => { const start = Math.max(0, c.streak - 4), k = start + i; return h('i', { class: k < c.streak ? 'on' : k === c.streak && !c.free ? 'next' : '', title: 'Deposit ' + (k + 1) }); }))),
     h('div', { class: 'hb-res-f' }, h('button', { type: 'button', class: 'hb-link', onclick: () => { go('climb'); } }, 'Deposits and activity', ic('chevR', 16, 2.4)), h('button', { type: 'button', class: 'hb-link', onclick: () => accelSheet(c) }, ic('rocket', 16, 2), 'Finish sooner')));
+  if (!ctx.product) main.append(journeyCard(journeyEnv()));
   main.append(res);
   if (!c.free && c.next) main.append(nextDebtCard(c, c.next));
   /* quick actions */
@@ -1318,6 +1326,7 @@ function vProfile(c) {
 }
 const CHAT_KB = [
   [/first settlement|when.*settle/i, () => { const c = calc(); return c.e === 0 ? `Your first settlement is usually estimated within 1 to 3 months of your first deposit. That is an estimate, not a guaranteed date, because it depends on building up funds in your resolution account and on negotiating with your creditors.` : `Right now we are working on ${c.next ? c.next.name : 'your last debt'}. You will see any offer here to approve before money moves.`; }],
+  [/\b(my plan|six peaks|next step|check-?in|cushion|budget plan)\b/i, () => 'Your plan has six peaks, from seeing your debts clearly to choosing your next goal. Open Your plan on Home to see your next step. I can also run a quick monthly check-in.'],
   [/personal loan|home loan|auto loan|mortgage|apply for a loan/i, () => 'Go to Grow, then Borrow. Choose a loan to compare payments and complete an application online.'],
   [/open.*(checking|saving|investment|brokerage|ira)/i, () => 'In Grow, choose Open an account. Review your saved details, select funding and sign online.'],
   [/creditor|collector|call|calling|lawsuit|sued|served/i, () => `If a creditor or collector contacts you, you can tell them you are enrolled in a program. If you receive any legal papers, upload them under Documents and call ${H.B.dc.phone} right away.`],
