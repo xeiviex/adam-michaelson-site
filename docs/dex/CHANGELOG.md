@@ -116,3 +116,4 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 - voice-ui.css (design Group A) loads after voice-base.css; mic is now the 48px stop/start control beside the chat field (no separate End button), speaker 44px, indicator with waveform/dots, two-line captions (user, Liv). Labels load from voice/copy.en.json and copy.es.json (host added a mic.start/mic.stop pair).
 - Mockups and the 14 MB zip stay out of the repo; they live in Drive.
 - Speaker toggle moved beside Liv's name, before the waveform (design follow-up).
+- Ribbon (Option C) replaces the vertical waveform: 48-frame mask sprite animated by CSS (1.56 s listening, 0.74 s speaking, level-driven while hearing), speaker beside "Liv / AI assistant", mobile status under the ribbon.

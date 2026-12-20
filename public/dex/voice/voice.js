@@ -21,7 +21,7 @@ const lang = () => B.dataset.lang || ((navigator.language || 'en').slice(0, 2) =
 let COPY = { indicator: { listening: 'Listening', thinking: 'Thinking', speaking: 'Liv is speaking', muted: 'Mic muted' }, speaker: { on: 'Spoken replies on', off: 'Spoken replies off' }, mic: { start: 'Talk to Liv', stop: 'Stop voice' } };
 async function loadCopy() {
   const l = lang(); B.dataset.lang = l; B.dataset.brand = brand();
-  try { const r = await fetch(BASE + 'copy.' + l + '.json?v=voice2'); if (r.ok) COPY = await r.json(); } catch (_) {}
+  try { const r = await fetch(BASE + 'copy.' + l + '.json?v=voice3'); if (r.ok) COPY = await r.json(); } catch (_) {}
   labels();
 }
 function labels() {
@@ -54,7 +54,7 @@ function mount() {
   cap = el('div', { 'data-vo': 'caption', tabindex: '0', role: 'log', 'aria-label': 'Captions' });
   capUser = el('p', { 'data-vo-line': 'user' }); capLiv = el('p', { 'data-vo-line': 'liv' });
   cap.append(capUser, capLiv);
-  const who = el('span', { class: 'vo-who' }, el('img', { src: new URL('../liv.webp', import.meta.url).href, alt: '', width: '28', height: '28' }), el('b', { text: 'Liv' }));
+  const who = el('span', { class: 'vo-who' }, el('img', { src: new URL('../liv.webp', import.meta.url).href, alt: '', width: '28', height: '28' }), el('span', { class: 'vo-id' }, el('b', { text: 'Liv' }), el('small', { text: 'AI assistant' })));
   const top = el('div', { class: 'vo-top' }, who, spk, ind); // speaker sits right beside Liv, before the waveform
   bar.append(top, cap);
   dockIn.insertBefore(bar, row);
