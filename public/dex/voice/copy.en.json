@@ -127,7 +127,13 @@
     "call": "Call 988",
     "text": "Text 988",
     "consultant": "Talk to a consultant",
-    "paused": "Your application is paused."
+    "paused": "Your application is paused.",
+    "consultant_title": "Talk to a consultant",
+    "consultant_body": "A specialist can pick up right where you left off. Your progress stays saved.",
+    "consultant_call": "Call {phone}",
+    "consultant_hours": "Hours of operation",
+    "back": "Back to 988 support",
+    "close": "Close"
   },
   "sensitive": {
     "hint": "Type this instead of saying it aloud."

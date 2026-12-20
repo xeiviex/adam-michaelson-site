@@ -173,3 +173,8 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 ## 2026-12-20 Helpline over the hub, Spanish QA path
 - helpline.js: when the account hub (.hb, opaque, z-index 40) is open and no layer is open, the 988 card opens in its own modal dialog (top layer) with a Close button, so it is never covered. Focus lands on the heading. Verified at 390 and 1280 px with a stubbed hub: Summit interrupted (`interrupted:true`), no flight after 12.5 s, links 44px+.
 - QA path for Spanish hub chrome: add `?lang=es` to the account URL (e.g. /fdr/account/?lang=es). Also works for the helpline copy.
+
+## 2026-12-20 Liv start copy, helpline surface, consultant view (R-024 to R-026)
+- Liv start sheet: new EN/ES copy, localized assistant label and Close, 44px Close, focus containment and return, text becomes primary when voice is unavailable.
+- Helpline dialog: card is the single surface, equal 48px actions, Close pill last inside the card.
+- Consultant view lives inside the helpline card with a Back path (no more hidden #humanModal). Added `window.DEX.humanInfo()`.
