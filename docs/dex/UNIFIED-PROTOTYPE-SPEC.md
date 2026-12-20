@@ -1425,7 +1425,8 @@ Phase numbers match section 16. "Adam approves" means a short demo plus the evid
 ## 17A. Build references for QA (Grok)
 
 - Production: `https://adam-michaelson.com`. Entry doors: `/fdr/` (Freedom Debt Relief), `/achieve1/` (Achieve). Account hub: `/fdr/account/`, `/achieve1/account/`. Both are brand-switched from the route.
-- Query flags: `?lang=es` (Spanish chrome), `?lang=en`, `?auto=0` (no auto-play), `?voice=off`, `?t=grok` (tester tag for analytics).
+- Spanish scope today: `?lang=es` is read ONLY when the account hub opens (`/fdr/account/`, `/achieve1/account/`) and translates the hub chrome, account menu, Liv start sheet, helpline and voice layer. The enrollment pages (`/fdr/`, `/achieve1/`) and the post-enrollment screens of the flow are English-only on screen; `?lang=es` there is ignored. Liv can switch spoken language and layer copy to Spanish by voice. Full on-screen Spanish for enrollment is not built (open item).
+- Query flags: `?lang=es` (hub only, see above), `?lang=en`, `?auto=0` (no auto-play), `?voice=off`, `?t=grok` (tester tag for analytics).
 - Hub shortcuts: avatar button `#hbAv` (account menu), phone tabs `.hb-tab[data-tab]`, sidebar `.hb-sn[data-tab]`, Liv `[data-vo="liv-start"]` and `[data-vo="liv-side"]`.
 - Release strings: scripts and styles carry `rel1220i`; voice modules `voice26`. A change that is not visible usually means a stale cache string.
 - Hooks: contract v1.3 in `docs/dex/HANDOFF-REQUESTS.md` (account design hooks listed at the end).

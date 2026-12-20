@@ -234,3 +234,6 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 - R-035 milestones: markers on the hero mountain are focusable buttons. Hover or focus previews; click, tap or Enter pins (anchored card on desktop, sheet on phones); Escape and Close restore marker focus. Marker aria-labels give an ordered text alternative.
 - R-036 accounts: Transfer and Deposit a check under the total, plus "Add to resolution account" and "Connect a bank".
 - hub.css link now uses the release string (was a stale `20261219n`). Release rel1220i, voice26.
+
+## 2026-12-20 QA note: Spanish scope
+- Spec 17A now states that `?lang=es` applies to the account hub and voice layer only; enrollment pages are English-only on screen (Grok Issue 4).
