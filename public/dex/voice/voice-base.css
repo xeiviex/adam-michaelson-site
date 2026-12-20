@@ -14,3 +14,6 @@
 .vo-who { display: inline-flex; align-items: center; gap: 8px; }
 .vo-who img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
 .vo-top .vo-ind { margin-inline-start: 4px; }
+.vo-id { display: grid; line-height: 1.15; }
+.vo-id small { font-size: 12px; opacity: .7; }
+.vo-top .vo-ind { margin-inline-start: auto; }
