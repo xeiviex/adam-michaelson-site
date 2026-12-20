@@ -68,5 +68,8 @@
     "confirm": "Clear notes",
     "include_vault": "Also delete my vault",
     "confirm_both": "Clear notes and delete vault"
+  },
+  "human": {
+    "link": "Talk to a person"
   }
 }

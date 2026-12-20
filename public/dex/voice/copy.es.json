@@ -68,5 +68,8 @@
     "confirm": "Borrar notas",
     "include_vault": "Borrar también mi bóveda",
     "confirm_both": "Borrar notas y bóveda"
+  },
+  "human": {
+    "link": "Hablar con una persona"
   }
 }
