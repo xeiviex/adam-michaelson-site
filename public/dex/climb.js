@@ -6,7 +6,7 @@ import { addGoalSheet, goalSheet } from './journey.js?v=j5';
 const mine = (H) => (H.myGoals ||= []);
 const logOf = (H) => (H.actLog ||= []);
 const note = (H, goal, t) => logOf(H).unshift({ goal, t, at: Date.now() });
-const fmt = (d) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+const fmt = (d) => d.toLocaleDateString(document.body.dataset.lang === 'es' ? 'es-US' : 'en-US', { month: document.body.dataset.lang === 'es' ? 'long' : 'short', day: 'numeric' });
 
 /* Goals in rank order. Rank 1 is debt relief (Everest) while a program exists, rank 2 is the plan goal (K2), then the rest. */
 export function goalRanks(env) {
@@ -17,7 +17,7 @@ export function goalRanks(env) {
   return out;
 }
 const es = () => document.body.dataset.lang === 'es';
-const rankLabel = (i) => (i === 0 ? (es() ? 'Everest · Fijo' : 'Everest · Fixed') : i === 1 ? (es() ? 'K2 · Sigue' : 'K2 · Up next') : (es() ? 'En espera ' : 'On deck ') + (i - 1));
+const rankLabel = (i) => (i === 0 ? (es() ? 'Everest · Meta fija' : 'Everest · Fixed') : i === 1 ? (es() ? 'K2 · Próxima meta' : 'K2 · Up next') : (es() ? 'En espera ' : 'On deck ') + (i - 1));
 /* The lock shows only once the person has signed the enrollment agreement. */
 const locked = (env, g) => g.kind === 'debt' && !!env.H.todo.sign;
 

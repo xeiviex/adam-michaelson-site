@@ -47,17 +47,35 @@ const D = {
   'Your plan: your next step is ready': 'Tu plan: tu siguiente paso está listo', 'A 15 minute call with your success team to walk through your plan.': 'Una llamada de 15 minutos con tu equipo de éxito para repasar tu plan.', 'Spending by category over the last 30 days': 'Gastos por categoría en los últimos 30 días', 'Your climb: 0 of 4 debts resolved': 'Tu ascenso: 0 de 4 deudas resueltas',
   'Milestone 1': 'Hito 1', 'Order updated': 'Orden actualizado', 'Goal updated': 'Meta actualizada', 'Goal deleted': 'Meta eliminada',
 };
+Object.assign(D, {
+  'We may have found another debt': 'Es posible que hayamos encontrado otra deuda', 'A new collection account showed up on your credit report. Add it to your climb if it is yours.': 'En tu informe de crédito aparece una nueva cuenta en cobranza. Si es tuya, agrégala a tu plan.',
+  'Two short forms finish setting up your resolution account.': 'Firma estos dos formularios para terminar de configurar tu cuenta de resolución.', 'Your success team': 'Tu equipo de apoyo', '15 minutes with your success team': '15 minutos con tu equipo de apoyo',
+  'A 15 minute call with your success team to walk through your plan.': 'En esta llamada de 15 minutos, tu equipo de apoyo repasará el plan contigo.', 'A code by text when you sign in': 'Al iniciar sesión, recibirás un código por mensaje de texto.',
+  'Why you are climbing': 'Lo que te motiva', 'First thing after:': 'Lo primero que haré al salir de deudas:', 'Start budgeting': 'Crear un presupuesto', 'What are you looking forward to after debt?': '¿Qué te gustaría hacer cuando termines de pagar tus deudas?',
+  'Save for a down payment': 'Ahorrar para el pago inicial', 'Start check-in': 'Iniciar revisión', 'Mark as read': 'Marcar como leída', 'Choose what to forget': 'Elige qué quieres que Liv olvide.',
+  'Jordan Rivera (contact us to change a legal name)': 'Jordan Rivera · Para cambiar tu nombre legal, comunícate con nosotros.',
+  'Everest: Debt freedom': 'Everest · Salir de deudas', 'Base camp. Your climb starts here.': 'Aquí empieza tu ascenso.', 'estimated to go': 'tiempo restante estimado', 'resolved so far': 'monto resuelto',
+  'Your first deposit starts the clock. We begin once there are enough funds to make a strong offer.': 'Tu primer depósito inicia el proceso. Cuando haya fondos suficientes, podremos presentar una oferta a tu acreedor.',
+  'Later': 'Más tarde', 'Keep it': 'Conservar meta', 'Delete goal': 'Eliminar meta', 'Delete this goal?': '¿Quieres eliminar esta meta?', 'Edit goal': 'Editar meta', 'Use your own words.': 'Describe tu meta con tus propias palabras.', 'Talk to my team': 'Hablar con mi equipo',
+  'You made it. Choose your next peak.': '¡Lo lograste!', 'Pick what comes next and we will help you plan it.': 'Te ayudaremos a planear cómo llegar.', 'Pick my next peak': 'Elegir mi próxima cima', 'You’re debt-free!': '¡Ya no tienes deudas!',
+  'Resolution account agreement': 'Acuerdo de la cuenta de resolución', 'Authorization to settle on your behalf': 'Autorización para llegar a acuerdos con tus acreedores en tu nombre', 'Set aside for your settlements': 'Fondos reservados para pagar tus acuerdos con los acreedores', 'Direct deposit, employer': 'Depósito directo de tu empleador',
+  'Enrolled debt': 'Deuda incluida en el plan', 'Deposits made': 'Depósitos realizados', 'Select a category to see its share.': 'Elige una categoría para ver qué porcentaje de tus gastos representa.',
+  'Make sure the money is in your account. We will draw it automatically.': 'Asegúrate de tener fondos suficientes en tu cuenta. Retiraremos el dinero automáticamente.',
+  'Show milestone list': 'Mostrar lista de hitos', 'Hide milestone list': 'Ocultar lista de hitos', 'Download CSV': 'Descargar CSV', 'All activity': 'Toda la actividad', 'Money in': 'Entradas', 'Money out': 'Salidas', 'All categories': 'Todas las categorías', 'Search transactions': 'Buscar transacciones',
+  'No transactions yet.': 'Aún no hay transacciones.', 'No transactions match these filters.': 'Ninguna transacción coincide con estos filtros.',
+});
 const P = [
-  [/^Jordan Rivera \(contact us to change a legal name\)$/, () => 'Jordan Rivera (contáctanos para cambiar un nombre legal)'], [/^••(\d+) · deposits come from here$/, (m) => '••' + m[1] + ' · los depósitos salen de aquí'], [/^(\d+) goals?$/, (m) => m[1] + (m[1] === '1' ? ' meta' : ' metas')], [/^(\d+) to go$/, (m) => 'faltan ' + m[1]], [/^(\d+) of (\d+) milestones reached$/, (m) => m[1] + ' de ' + m[2] + ' hitos logrados'],
-  [/^· about (\d+) months to go$/, (m) => '· unos ' + m[1] + ' meses restantes'], [/^(\$[\d,]+) resolved$/, (m) => m[1] + ' resuelto'], [/^(\$[\d,]+) enrolled$/, (m) => m[1] + ' inscrito'],
-  [/^About (\d+) months to go\. Timing depends on your creditors\.$/, (m) => 'Unos ' + m[1] + ' meses restantes. El tiempo depende de tus acreedores.'], [/^Next: Milestone (\d+), (.+)$/, (m) => 'Siguiente: Hito ' + m[1] + ', ' + m[2]],
-  [/^Stage (\d+) of (\d+)$/, (m) => 'Etapa ' + m[1] + ' de ' + m[2]], [/^Up next · (.+)$/, (m) => 'Sigue · ' + m[1]], [/^Next step · about (\d+) min$/, (m) => 'Siguiente paso · unos ' + m[1] + ' min'], [/^Two short forms\. Moves you toward Milestone (\d+)\.$/, (m) => 'Dos formularios cortos. Te acerca al Hito ' + m[1] + '.'],
+  [/^Jordan Rivera \(contact us to change a legal name\)$/, () => 'Jordan Rivera (contáctanos para cambiar un nombre legal)'], [/^••(\d+) · deposits come from here$/, (m) => '••' + m[1] + ' · los depósitos salen de aquí'], [/^(\d+) goals?$/, (m) => m[1] + (m[1] === '1' ? ' meta' : ' metas')], [/^(\d+) to go$/, (m) => 'faltan ' + m[1]], [/^(\d+) of (\d+) milestones reached$/, (m) => 'Alcanzaste el hito ' + m[1] + ' de ' + m[2] + '.'],
+  [/^· about (\d+) months to go$/, (m) => '· aproximadamente ' + m[1] + (m[1] === '1' ? ' mes' : ' meses') + ' restantes'], [/^(\$[\d,]+) resolved$/, (m) => m[1] + ' resuelto'], [/^(\$[\d,]+) enrolled$/, (m) => m[1] + ' inscrito'],
+  [/^About (\d+) months to go\. Timing depends on your creditors\.$/, (m) => 'Aproximadamente ' + m[1] + (m[1] === '1' ? ' mes' : ' meses') + ' restantes. El tiempo depende de tus acreedores.'], [/^Next: Milestone (\d+), (.+)$/, (m) => 'Próximo hito (' + m[1] + ') · ' + m[2]],
+  [/^Stage (\d+) of (\d+)$/, (m) => 'Etapa ' + m[1] + ' de ' + m[2]], [/^Up next · (.+)$/, (m) => 'Próxima meta · ' + m[1]], [/^Next step · about (\d+) min$/, (m) => 'Siguiente paso · unos ' + m[1] + ' min'], [/^Two short forms\. Moves you toward Milestone (\d+)\.$/, (m) => 'Completa dos formularios breves para avanzar hacia el hito ' + m[1] + '.'],
   [/^(\d+) accounts? at (\d+) banks?$/, (m) => m[1] + (m[1] === '1' ? ' cuenta' : ' cuentas') + ' en ' + m[2] + (m[2] === '1' ? ' banco' : ' bancos')], [/^(.+) ••(\d+) funds this account\..*$/, (m) => m[1] + ' ••' + m[2] + ' financia esta cuenta. Una cuenta asegurada por la FDIC a tu nombre que puedes ver en cualquier momento.'],
   [/^We started from the budget you gave us at enrollment\. Staying near it is what keeps your (\$[\d,]+) deposit comfortable\.$/, (m) => 'Partimos del presupuesto que nos diste al inscribirte. Mantenerte cerca es lo que hace cómodo tu depósito de ' + m[1] + '.'],
-  [/^Your (.+) deposit of (\$[\d,]+)$/, (m) => 'Tu depósito de ' + m[2] + ' del ' + m[1]], [/^Your climb: (\d+) of (\d+) debts resolved$/, (m) => 'Tu ascenso: ' + m[1] + ' de ' + m[2] + ' deudas resueltas'], [/^(\d+) percent of your plan done$/, (m) => m[1] + ' por ciento de tu plan completado'],
+  [/^(\d+) mo$/, (m) => m[1] + (m[1] === '1' ? ' mes' : ' meses')], [/^(\d+) steps? left$/, (m) => (m[1] === '1' ? 'Queda 1 paso' : 'Quedan ' + m[1] + ' pasos')], [/^Your (.+) deposit of (\$[\d,]+)$/, (m) => 'Tu depósito de ' + m[2] + ' del ' + m[1]], [/^Your climb: (\d+) of (\d+) debts resolved$/, (m) => 'Tu ascenso. Has resuelto ' + m[1] + ' de ' + m[2] + ' deudas.'], [/^(\d+) percent of your plan done$/, (m) => m[1] + ' por ciento de tu plan completado'],
   [/^(\$[\d,]+) on the (\d+)(st|nd|rd|th)$/, (m) => m[1] + ' el día ' + m[2]], [/^(\d+) deposits? in a row$/, (m) => m[1] + (m[1] === '1' ? ' depósito seguido' : ' depósitos seguidos')],
 ];
-const tr = (t) => { const k = t.trim(); if (!k) return null; let v = D[k]; if (!v) for (const [re, f] of P) { const m = k.match(re); if (m) { v = f(m); break; } } return v ? t.replace(k, v) : null; };
+let prot = () => [];
+const tr = (t) => { const k = t.trim(); if (!k) return null; if (prot().includes(k.toLowerCase())) return null; let v = D[k]; if (!v) for (const [re, f] of P) { const m = k.match(re); if (m) { v = f(m); break; } } return v ? t.replace(k, v) : null; };
 const ATTRS = ['aria-label', 'placeholder', 'title', 'alt'];
 function walk(n) {
   if (n.nodeType === 3) { const v = tr(n.nodeValue); if (v != null && v !== n.nodeValue) n.nodeValue = v; return; }
@@ -66,7 +84,8 @@ function walk(n) {
   for (const a of ATTRS) { const v = n.getAttribute(a); if (v) { const t = tr(v); if (t != null && t !== v) n.setAttribute(a, t); } }
   n.childNodes.forEach(walk);
 }
-export function startEs(root) {
+export function startEs(root, protect) {
+  if (protect) prot = protect;
   if (root.__es) return; root.__es = true; walk(root);
   new MutationObserver((ms) => { for (const m of ms) m.addedNodes.forEach(walk); }).observe(root, { childList: true, subtree: true });
 }
