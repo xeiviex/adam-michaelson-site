@@ -810,3 +810,7 @@ input[type=range] { width: 100%; accent-color: var(--ind); height: 40px; margin:
 .cl-row.drag { opacity: .5; } .cl-row.over { box-shadow: inset 0 3px 0 var(--ind); }
 .hb-ask { padding: 16px; display: grid; gap: 10px; }
 .hb-ask-h { display: flex; gap: 12px; align-items: center; } .hb-ask-h small { display: block; color: var(--mut); }
+
+/* R-036 follow-up: 44px report actions, focus ring on the desktop Liv card */
+.hb .cl-acts .btn.sm { height: 44px; min-height: 44px; }
+.hb-liv-side:focus-visible, .hb-liv-fab:focus-visible { outline: 3px solid var(--ind); outline-offset: 3px; }

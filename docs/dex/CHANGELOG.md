@@ -220,3 +220,6 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 
 ## 2026-12-20 Spec reconciliation
 - UNIFIED-PROTOTYPE-SPEC.md: 14C.4 phone tab bar and sidebar Liv as built, 7B rank rule note (rank 1 and 2 fixed in the prototype), voice reorder confirm card, new 3.5 item 7 (contract v1.2 and v1.3 hooks), status note on the 14C.3 sitemap.
+
+## 2026-12-20 Contract v1.3 follow-up
+- voice-ui.css 47,241 bytes (MD5 4291d90bade38f5c58cd09ab986e3ede). Spending ask card localized, 44px actions, "Save question" label, focus rings on Liv sidebar card and phone button. Release rel1220g, voice24.
