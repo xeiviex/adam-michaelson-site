@@ -774,9 +774,12 @@ input[type=range] { width: 100%; accent-color: var(--ind); height: 40px; margin:
 .hb-livopt.voice small, .hb-livopt.primary small { opacity: 1; color: #fff; }
 
 /* Account flows: nav (avatar menu, larger Liv), next step, goals list */
-.hb-tabs { grid-template-columns: 1fr 1fr 104px 1fr; }
-.hb-liv-fab { width: 84px; height: 84px; margin-top: -46px; }
-.hb-liv-fab .liv-img.fab { width: 56px; height: 56px; }
+.hb-tabs { grid-template-columns: repeat(3, 1fr); }
+.hb-liv-fab { position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); width: 76px; height: 76px; margin: 0; }
+.hb-liv-fab:active { transform: translateX(-50%) scale(.94); }
+.hb-col .hb-scroll { scroll-padding-bottom: 96px; }
+@media (max-width: 899px) { .hb-wrap { padding-bottom: 150px; } }
+.hb-liv-fab .liv-img.fab { width: 50px; height: 50px; }
 .hb-liv-fab .hb-fab-t { font-size: 12px; }
 .hb-liv-side { display: flex; align-items: center; gap: 12px; width: 100%; margin: 6px 0 14px; padding: 14px; border: 1.5px solid var(--ind); border-radius: 16px; background: var(--ind-t, #f0f3ff); color: var(--ink); font: inherit; font-weight: 800; font-size: 16px; text-align: left; cursor: pointer; }
 .hb-liv-side .liv-img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }

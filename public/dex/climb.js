@@ -114,3 +114,15 @@ export function reorderByText(env, text) {
   a.splice(i, 1); a.unshift(x); note(H, 'g' + x.id, 'Moved ' + x.name + ' to the top of your other goals'); env.render();
   return 'Done. ' + x.name + ' is now the first of your other goals, right after your plan goal. I never move a goal without you asking, and you can change this on My climb.';
 }
+
+/* Voice reorder (R-034): the confirmation card shows the proposed order; confirming applies it here. Locked goals (debt, plan goal) never move. */
+export function goalOrderList(env) { return goalRanks(env).map((g) => g.name); }
+export function applyGoalOrder(env, names) {
+  const { H } = env, a = mine(H), want = (names || []).map((n) => String(n).toLowerCase());
+  const next = want.map((n) => a.find((g) => g.name && g.name.toLowerCase() === n)).filter(Boolean);
+  if (!next.length || next.length !== new Set(next).size) return { ok: false, error: 'no_match' };
+  const rest = a.filter((g) => !next.includes(g));
+  a.splice(0, a.length, ...next, ...rest);
+  const first = next[0]; note(H, 'g' + first.id, 'Reordered your goals by voice'); env.render();
+  return { ok: true, order: goalOrderList(env) };
+}
