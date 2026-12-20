@@ -584,3 +584,16 @@ section[data-vo="helpline"] > :is(button,a):focus-visible { outline:3px solid va
 @media (forced-colors:active) {
   [data-vo="history"] .vo-turn[data-who="liv"] {border:1px solid CanvasText}
 }
+
+/* R-028 · The history is a sibling of the dock in the layer grid.
+   Span the close-button column and leave room for the underlying task. */
+[data-vo="layer"] > [data-vo="history"]:not([hidden]) {
+  grid-column:1 / -1;
+  max-height:clamp(112px,80vh - 390px,300px);
+  max-height:clamp(112px,80dvh - 390px,300px);
+}
+@media (min-height:561px) {
+  [data-vo="layer"][open]:has(> [data-vo="history"]:not([hidden]):not(:empty)) {
+    grid-template-rows:auto minmax(112px,1fr) auto auto;
+  }
+}
