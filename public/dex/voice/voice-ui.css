@@ -477,7 +477,7 @@ body[data-liv="open"] .hb-livstart button[data-vo="human"]:not([hidden]) {
     background:color-mix(in srgb,var(--ind) 88%,black);
   }
 }
-:is(button[data-vo="liv-start"],.hb-side-foot .hb-sn,.hb-top-r .hb-ib:first-child,.hb-livstart button,.hb-sh:has(.hb-livstart) .hb-sh-x):active {
+:is(.hb-side-foot .hb-sn,.hb-top-r .hb-ib:first-child,.hb-livstart button,.hb-sh:has(.hb-livstart) .hb-sh-x):active {
   transform:none; background:color-mix(in srgb,var(--ind) 13%,white);
 }
 .hb-livstart button.hb-livopt[data-vo="liv-text"]:not(.primary):active { background:color-mix(in srgb,var(--ind) 13%,white); }
@@ -596,4 +596,46 @@ section[data-vo="helpline"] > :is(button,a):focus-visible { outline:3px solid va
   [data-vo="layer"][open]:has(> [data-vo="history"]:not([hidden]):not(:empty)) {
     grid-template-rows:auto minmax(112px,1fr) auto auto;
   }
+}
+
+/* Contract v1.3 · Liv launchers, voice reorder and report actions */
+nav button[data-vo="liv-start"] {
+  width:76px; height:76px; margin:0;
+}
+nav button[data-vo="liv-start"] > img:first-child {
+  width:50px; height:50px;
+}
+/* Preserve the host's centering transform throughout the press. */
+nav button[data-vo="liv-start"]:active { transform:translateX(-50%); }
+button[data-vo="liv-side"] { min-height:72px; overflow-wrap:anywhere; }
+button[data-vo="liv-side"]:active { transform:none; background:var(--ind-t); }
+button:is([data-vo="liv-side"],[data-vo="report-ask"],[data-vo="report-save"]):focus-visible {
+  outline:3px solid var(--ink); outline-offset:3px; box-shadow:0 0 0 3px white;
+}
+body[data-layer="goal"] [data-vo="confirm-summary"] dl {
+  grid-template-columns:minmax(0,1fr) fit-content(40%);
+  gap:4px 0; padding:6px; background:var(--tint);
+}
+body[data-layer="goal"] [data-vo="confirm-summary"] :is(dt,dd) {
+  min-width:0; padding:10px; overflow-wrap:anywhere;
+}
+body[data-layer="goal"] [data-vo="confirm-summary"] [data-emph="true"] {
+  background:var(--ind-t); color:var(--ind-d); font-weight:750;
+}
+body[data-layer="goal"] [data-vo="confirm-summary"] dt[data-emph="true"] {
+  border-inline-start:3px solid var(--ind); padding-inline-start:7px;
+  border-radius:10px 0 0 10px;
+}
+body[data-layer="goal"] [data-vo="confirm-summary"] dd[data-emph="true"] {
+  border-radius:0 10px 10px 0;
+}
+body[data-brand] button:is([data-vo="report-ask"],[data-vo="report-save"])[type="button"] {
+  min-height:44px; height:auto; max-width:100%; padding-block:10px;
+  white-space:normal; overflow-wrap:anywhere; line-height:1.35;
+}
+@media (prefers-reduced-motion:reduce) {
+  button:is([data-vo="liv-side"],[data-vo="report-ask"],[data-vo="report-save"]) {transition:none}
+}
+@media (forced-colors:active) {
+  button:is([data-vo="liv-side"],[data-vo="report-ask"],[data-vo="report-save"]):focus-visible {outline-color:Highlight}
 }
