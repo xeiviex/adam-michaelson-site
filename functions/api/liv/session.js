@@ -46,7 +46,7 @@ export async function onRequestPost({ request, env }) {
     output_modalities: ['audio'],
     audio: {
       input: {
-        transcription: { model: 'gpt-4o-mini-transcribe' },
+        transcription: { model: 'gpt-4o-mini-transcribe', language: lang },
         turn_detection: { type: 'semantic_vad', create_response: true, interrupt_response: true },
         noise_reduction: { type: 'near_field' }
       },
