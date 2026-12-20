@@ -6,11 +6,11 @@ import { apply } from './applications.js?v=20261219n';
    It is a home for all their money, with the climb out of debt at the center. Everything here is sample data.
    Entry point: openHub(ctx). ctx = { B, data, plaidLink, firstName, onExit }.  Not called "dashboard" anywhere on purpose. */
 import { h, $, $$, sleep, isPaused, reduced, icon, esc } from './dom.js';
-const V = 'rel1220j';
+const V = 'rel1220k';
 const LIV = new URL('./liv.webp', import.meta.url).href + '?v=' + V;
 const livImg = (cls) => h('img', { class: 'liv-img' + (cls ? ' ' + cls : ''), src: LIV, alt: '' });
 import * as M from './model.js';
-import { goalsSection, activitySection, reorderByText, goalOrderList, applyGoalOrder, goalRanks } from './climb.js?v=rel1220j';
+import { goalsSection, activitySection, reorderByText, goalOrderList, applyGoalOrder, goalRanks } from './climb.js?v=rel1220k';
 import { journeyCard, journeySheet, checkinSheet, goalCard, myGoalsCard } from './journey.js?v=j5';
 
 /* ---------- icons (new ones local, the rest from dom.js) ---------- */
@@ -48,8 +48,10 @@ const ic = (n, s, sw) => h('span', { class: 'ico', html: I(n, s, sw) });
 const usd = (n, c) => (n < 0 ? '-' : '') + '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: c === false ? 0 : 2, maximumFractionDigits: c === false ? 0 : 2 });
 const usd0 = (n) => usd(n, false);
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const shortDate = (d) => MON[d.getMonth()] + ' ' + d.getDate();
-const longDate = (d) => MON[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
+const MONES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const esOn = () => document.body.dataset.lang === 'es';
+const shortDate = (d) => esOn() ? d.getDate() + ' de ' + MONES[d.getMonth()] : MON[d.getMonth()] + ' ' + d.getDate();
+const longDate = (d) => esOn() ? d.getDate() + ' de ' + MONES[d.getMonth()] + ' de ' + d.getFullYear() : MON[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
 const addMonths = (d, n) => { const x = new Date(d); x.setMonth(x.getMonth() + n); return x; };
 const daysAgo = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return d; };
 
@@ -85,7 +87,7 @@ function calc() {
   const spent = done.reduce((a, x) => a + x.paid + x.fee, 0), made = e * (H.monthly + H.extra);
   const next = debts.find((x) => x.status !== 'settled');
   const pct = settledN / n, free = settledN === n;
-  const dm = H.depositDate && String(H.depositDate).match(/([A-Za-z]{3})[a-z]* (\d+)/), nextDep = H.scen === 0 && dm ? dm[1] + ' ' + dm[2] : shortDate(addMonths(new Date(), 1));
+  const dm = H.depositDate && String(H.depositDate).match(/([A-Za-z]{3})[a-z]* (\d+)/), nextDep = H.scen === 0 && dm ? (esOn() ? dm[2] + ' de ' + MONES[Math.max(0, MON.indexOf(dm[1]))] : dm[1] + ' ' + dm[2]) : shortDate(addMonths(new Date(), 1));
   return { debts, settledN, n, e, resolved, bal: Math.max(0, made - spent + (H.resAdd || 0)), made, next, pct, free, saved: done.reduce((a, x) => a + (x.amt - x.paid - x.fee), 0), streak: e, nextDep, monthsLeft: Math.max(0, H.term - e) };
 }
 function seedTx() {
@@ -142,7 +144,7 @@ function mountain(c, o) {
   const fin = `translate(${(v0 - S * p0[0]).toFixed(1)}px,${(-S * p0[1]).toFixed(1)}px) scale(${S})`, ini = 'translate(0px,0px) scale(1)';
   const post = c.free && !fly;
   const K2R = '1700,395 1740,372 1714,352 1768,330 1748,306 1806,288 1790,270 1832,256';
-  const svg = `<svg class="mt mt2${post ? ' post still' : ''}" viewBox="${vb}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Your climb: ${c.settledN} of ${n} ${ctx.product?"milestones reached":"debts resolved"}">
+  const svg = `<svg class="mt mt2${post ? ' post still' : ''}" viewBox="${vb}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${isEs() ? `Tu ascenso. Has resuelto ${c.settledN} de ${n} ${ctx.product ? 'hitos' : 'deudas'}.` : `Your climb: ${c.settledN} of ${n} ${ctx.product ? 'milestones reached' : 'debts resolved'}`}">
     <defs><radialGradient id="fog${o.id}" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#eef4fc" stop-opacity=".9"/></radialGradient></defs>
     <g class="mt-world" style="transform-origin:0 0;transform:${post ? fin : ini}">
       <image href="${new URL('./mountain.jpg', import.meta.url).href}?v=${V}" x="0" y="0" width="2172" height="724" preserveAspectRatio="none"/>
@@ -190,9 +192,9 @@ function mountain(c, o) {
 /* R-035: milestone preview on hover or focus, pinned detail on click, tap or Enter */
 function msInfo(i) {
   const c = calc(), d = i > 0 ? c.debts[i - 1] : null, done = i <= c.settledN, es = isEs();
-  const state = done ? (es ? 'Logrado' : 'Reached') : i === c.settledN + 1 ? (es ? 'Sigue' : 'Up next') : (es ? 'Más adelante' : 'Ahead');
+  const state = done ? (es ? 'Alcanzado' : 'Reached') : i === c.settledN + 1 ? (es ? 'Próximo' : 'Up next') : (es ? 'Más adelante' : 'Ahead');
   const name = i === 0 ? (es ? 'Campamento base' : 'Base camp') : d ? d.name : (es ? 'Hito' : 'Milestone');
-  const body = i === 0 ? (es ? 'Aquí empieza tu ascenso.' : 'Your climb starts here.') : !d ? '' : done ? (es ? `Resolviste esta deuda y ahorraste ${usd0(d.amt - d.paid - d.fee)}.` : `You resolved this debt and saved ${usd0(d.amt - d.paid - d.fee)}.`) : (es ? 'Trabajaremos en esta deuda cuando haya fondos para una oferta sólida.' : 'We will work on this debt once there are enough funds for a strong offer.');
+  const body = i === 0 ? (es ? 'Aquí empieza tu ascenso.' : 'Your climb starts here.') : !d ? '' : done ? (es ? `Resolviste esta deuda y ahorraste ${usd0(d.amt - d.paid - d.fee)}.` : `You resolved this debt and saved ${usd0(d.amt - d.paid - d.fee)}.`) : (es ? 'Cuando haya fondos suficientes, podremos presentar una oferta a tu acreedor.' : 'We will work on this debt once there are enough funds for a strong offer.');
   return { c, d, i, done, state, name, body, title: (i === 0 ? '' : (es ? 'Hito ' : 'Milestone ') + i + ' · ') + state };
 }
 const closeMs = () => $$('.hb-mscard', root).forEach((x) => x.remove());
@@ -202,10 +204,15 @@ const msLater = () => { msClear(); msTimer = setTimeout(closeMs, 220); };
 const msRestore = (g) => { msQuiet = Date.now() + 400; if (g && g.isConnected) g.focus && g.focus(); };
 const msGroup = (i) => $('.waypoint.ms[data-ms="' + i + '"]', root);
 /* Ordered text alternative to the markers: one button per milestone, in route order. */
+function sizeHits() {
+  $$('.waypoint.ms .ms-hit', root).forEach((e) => { const k = e.getScreenCTM && e.getScreenCTM(); if (k && k.a > 0) e.setAttribute('r', String(Math.ceil((23 / k.a) * 10) / 10)); });
+}
 function msList(c) {
   const items = [];
   for (let i = 0; i <= c.n; i++) { const m = msInfo(i); items.push(h('li', null, h('button', { type: 'button', class: 'ms-alt', 'data-ms-alt': String(i), 'aria-label': (i === 0 ? m.name : m.title + ', ' + m.name) }, i === 0 ? m.name : m.title + ' · ' + m.name))); }
-  return h('ol', { class: 'ms-list sr-only', 'aria-label': isEs() ? 'Hitos de tu ascenso' : 'Milestones on your climb' }, ...items);
+  const open = !!H.msOpen, ol = h('ol', { id: 'msList', class: 'ms-list' + (open ? ' open' : ' sr-only'), 'aria-label': isEs() ? 'Hitos de tu ascenso' : 'Milestones on your climb' }, ...items);
+  const tg = h('button', { type: 'button', class: 'ms-toggle', 'aria-expanded': String(open), 'aria-controls': 'msList', onclick: () => { H.msOpen = !H.msOpen; ol.classList.toggle('open', H.msOpen); ol.classList.toggle('sr-only', !H.msOpen); tg.setAttribute('aria-expanded', String(H.msOpen)); tg.lastChild.textContent = H.msOpen ? L2('Hide milestone list', 'Ocultar lista de hitos') : L2('Show milestone list', 'Mostrar lista de hitos'); } }, ic('flag', 16, 2), h('span', null, open ? L2('Hide milestone list', 'Ocultar lista de hitos') : L2('Show milestone list', 'Mostrar lista de hitos')));
+  return h('div', { class: 'ms-wrap' }, tg, ol);
 }
 function msPreview(g, pinned) {
   closeMs(); msClear(); $$('.waypoint.ms.hl', root).forEach((x) => x.classList.remove('hl')); g.classList.add('hl');
@@ -227,7 +234,7 @@ function msPreview(g, pinned) {
 }
 const altOf = (g) => $('.ms-alt[data-ms-alt="' + g.dataset.ms + '"]', root) || g;
 function wireMilestones() {
-  if (root.dataset.msWired) return; root.dataset.msWired = '1';
+  if (root.dataset.msWired) return; root.dataset.msWired = '1'; addEventListener('resize', () => requestAnimationFrame(sizeHits));
   const at = (e) => { const t = e.target; if (!t.closest) return null; const g = t.closest('.waypoint.ms'); if (g) return g; const a = t.closest('.ms-alt'); return a ? msGroup(a.dataset.msAlt) : null; };
   const pinned = () => $('.hb-mscard.pinned', root);
   root.addEventListener('pointerover', (e) => { const g = at(e); if (g && e.pointerType !== 'touch' && !pinned()) msPreview(g, false); });
@@ -246,7 +253,7 @@ export async function openHub(c) {
   { const ql = new URLSearchParams(location.search).get('lang'); if (ql === 'es' || ql === 'en') document.body.dataset.lang = ql; } // QA path: ?lang=es shows the Spanish hub chrome
   ensureVoice(); // so the Summit and Liv voice are ready
   init(c); H.auto = c.product?c.auto:true; c.setAuto(H.auto);
-  if (!document.getElementById('hb-css')) document.head.append(h('link', { id: 'hb-css', rel: 'stylesheet', href: new URL('./hub.css', import.meta.url).href + '?v=rel1220j' }));
+  if (!document.getElementById('hb-css')) document.head.append(h('link', { id: 'hb-css', rel: 'stylesheet', href: new URL('./hub.css', import.meta.url).href + '?v=rel1220k' }));
   await new Promise((r) => { const l = document.getElementById('hb-css'); if (l.sheet) r(); else { l.addEventListener('load', r); l.addEventListener('error', r); setTimeout(r, 1500); } });
   document.body.classList.add('modal-open');
   root = h('div', { class: 'hb hb-intro', id: 'hb' }); document.body.append(root);
@@ -554,7 +561,7 @@ async function runTour() {
 let view = null, scroller = null, tabbar = null, side = null;
 function shell() {
   root.classList.remove('hb-intro'); wireMilestones();
-  if (isEs()) import('./hub-es.js?v=rel1220j').then((m) => m.startEs(root));
+  if (isEs()) import('./hub-es.js?v=rel1220k').then((m) => m.startEs(root, () => [H.goal, H.goal2 && H.goal2.name, ...(H.myGoals || []).map((x) => x.name), H.why && H.why.text, H.after && H.after.goal, H.first].filter(Boolean).map((x) => String(x).trim().toLowerCase())));
   side = h('aside', { class: 'hb-side', 'aria-label': 'Main' });
   const sideNav = () => {
     side.replaceChildren(
@@ -606,7 +613,7 @@ function render(first) {
   const c = calc(); const fns = { home: vHome, climb: vClimb, accounts: vAccounts, grow: vGrow, notifs: vNotifs, docs: vDocs, profile: vProfile, vault: vVault };
   const el = fns[H.tab](c); el.classList.add('hb-page'); view.replaceChildren(el); scroller.scrollTop = 0;
   const bell = $('#hbBell .hb-dot'); if (bell) bell.hidden = !unread();
-  animateIn(el);
+  animateIn(el); requestAnimationFrame(sizeHits);
   shell.paint && shell.paint();
 }
 function animateIn(el) {
@@ -757,7 +764,7 @@ function vHome(c) {
   const main = h('div', { class: 'hb-c1' }), rail = h('div', { class: 'hb-c2' });
   /* climb hero */
   const hero = h('section', { class: 'hb-hero' + (c.free ? ' free' : '') },
-    mountain(c, { id: 'h', next: true }), c.free ? null : msList(c),
+    mountain(c, { id: 'h', next: true }),
     h('div', { class: 'hb-hero-in' },
       h('div', { class: 'hb-hero-t' }, h('div', null, h('small', null, c.free ? 'You made it' : 'Your climb'), h('h2', null, c.free ? 'You’re debt-free!' : c.settledN === 0 ? 'Base camp. Your climb starts here.' : `Milestone ${c.settledN} of ${c.n} reached`)), h('button', { type: 'button', class: 'hb-link', onclick: () => go('climb') }, 'Details', ic('chevR', 16, 2.4))),
       c.free ? null : h('p', { class: 'hb-hero-goal', 'data-vo': 'everest-goal' }, h('b', null, 'Everest: Debt freedom'), ' · about ' + c.monthsLeft + ' months to go', H.why ? h('span', { class: 'hb-hero-why' }, '“' + H.why.text + '”') : null),
@@ -794,21 +801,21 @@ function vHome(c) {
   rail.append(moneyCard(c));
   { const pk = c.free ? null : peaksStrip(); if (pk) rail.append(pk); }
   rail.append(h('button', { type: 'button', class: 'hb-card hb-liv', onclick: () => chatSheet() }, h('span', { class: 'hb-liv-a' }, livImg()), h('span', null, h('b', null, `Ask ${H.B.assistant}`, h('em', { class: 'hb-aitag' }, 'AI assistant')), h('small', null, 'When is my first settlement? What happens if a creditor calls?')), ic('chevR', 18, 2.2)));
-  page.append(main, rail); const pg = h('div', { class: 'hb-pg' }, hero, page); return pg;
+  page.append(main, rail); const pg = h('div', { class: 'hb-pg' }, hero, c.free ? null : msList(c), page); return pg;
 }
 const L2 = (en, es) => (isEs() ? es : en);
 function msCallout(c) {
   const done = c.debts.filter((d) => d.status === 'settled'), last = done[done.length - 1];
   if (!last && !(c.e > 0)) return null;
   if (!last) return h('p', { class: 'hb-hero-ms', 'data-vo': 'milestone-callout' }, h('b', null, L2('First deposit received', 'Primer depósito recibido')));
-  return h('p', { class: 'hb-hero-ms', 'data-vo': 'milestone-callout' }, h('b', null, L2(`Milestone ${done.length} · Reached`, `Hito ${done.length} · Logrado`)), ' ', last.name);
+  return h('p', { class: 'hb-hero-ms', 'data-vo': 'milestone-callout' }, h('b', null, L2(`Milestone ${done.length} · Reached`, `Hito ${done.length} · Alcanzado`)), ' ', last.name);
 }
 /* R-033: next peaks with Manage goals, from the ordered goals list */
 function peaksStrip() {
   const ranks = goalRanks(climbEnv()).slice(1);
   if (!ranks.length) return null;
   return h('section', { class: 'hb-sec', 'data-vo': 'next-peaks' }, h('div', { class: 'hb-sec-h' }, h('h3', null, L2('Your next peaks', 'Tus próximas cumbres')), h('button', { type: 'button', class: 'hb-link', onclick: () => go('climb') }, L2('Manage goals', 'Administrar metas'), ic('chevR', 16, 2.4))),
-    h('div', { class: 'hb-card hb-list tight' }, ranks.slice(0, 3).map((g, i) => h('div', { class: 'hb-act' }, h('span', null, g.name), h('small', { class: 'cl-rank' }, i === 0 ? L2('Up next', 'Sigue') : L2('On deck ', 'En espera ') + i)))));
+    h('div', { class: 'hb-card hb-list tight' }, ranks.slice(0, 3).map((g, i) => h('div', { class: 'hb-act' }, h('span', null, g.name), h('small', { class: 'cl-rank' }, i === 0 ? L2('Up next', 'Próxima meta') : L2('On deck ', 'En espera ') + i)))));
 }
 function nextStepCard(c) {
   const skipped = (H.skipNext ||= []);
@@ -816,7 +823,7 @@ function nextStepCard(c) {
   const open = todoItems().filter((i) => !i[3]).sort((a, b) => order.indexOf(a[1]) - order.indexOf(b[1]));
   const pick = open.find((i) => !skipped.includes(i[1])) || open[0];
   const ms = c.free ? '' : `Moves you toward Milestone ${c.settledN + 1}.`;
-  if (!pick) return h('section', { class: 'hb-card cl-next', 'data-vo': 'next-step' }, h('small', null, L2('Your next step', 'Tu siguiente paso')), h('b', null, c.free ? 'You made it. Choose your next peak.' : L2('✓ You’re all caught up', '✓ Estás al día')), h('p', null, c.free ? 'Pick what comes next and we will help you plan it.' : L2('See how an extra deposit could bring your finish date closer.', 'Mira cómo un depósito extra podría acercar tu fecha final.')),
+  if (!pick) return h('section', { class: 'hb-card cl-next', 'data-vo': 'next-step' }, h('small', null, L2('Your next step', 'Tu siguiente paso')), h('b', null, c.free ? 'You made it. Choose your next peak.' : L2('✓ You’re all caught up', '✓ Estás al día.')), h('p', null, c.free ? 'Pick what comes next and we will help you plan it.' : L2('See how an extra deposit could bring your finish date closer.', 'Descubre cómo un depósito adicional podría ayudarte a terminar antes.')),
     h('button', { type: 'button', class: 'btn', onclick: () => (c.free ? go('grow') : accelSheet(c)) }, c.free ? 'Pick my next peak' : L2('Finish sooner', 'Terminar antes')));
   return h('section', { class: 'hb-card cl-next', 'data-vo': 'next-step' }, h('small', null, 'Your next step'), h('b', null, pick[1]), h('p', null, pick[2] + '. ' + ms),
     h('div', { class: 'cl-acts' }, h('button', { type: 'button', class: 'btn', onclick: pick[4] }, ic(pick[0], 18), pick[1]), open.length > 1 ? h('button', { type: 'button', class: 'btn ghost', onclick: () => { skipped.push(pick[1]); render(); } }, 'Later') : null));
@@ -867,7 +874,7 @@ function nextPeaks() { return peakBlock('You are free. What is next?', 'Pick the
 function vClimb(c) {
   if(ctx.product)return productHome();
   const page = h('div', { class: 'hb-grid' }), a = h('div', { class: 'hb-c1' }), b = h('div', { class: 'hb-c2' });
-  const hero = h('section', { class: 'hb-hero' + (c.free ? ' free' : '') }, mountain(c, { id: 'c', next: true }), c.free ? null : msList(c),
+  const hero = h('section', { class: 'hb-hero' + (c.free ? ' free' : '') }, mountain(c, { id: 'c', next: true }),
     h('div', { class: 'hb-hero-in' }, h('div', { class: 'hb-hero-t' }, h('div', null, h('small', null, 'My climb'), h('h2', null, c.free ? 'Summit reached' : `${c.settledN} of ${c.n} milestones reached`))),
       h('div', { class: 'hb-prog' }, h('div', { class: 'hb-prog-t' }, h('span', null, usd0(c.resolved) + ' resolved'), h('span', null, usd0(H.total) + ' enrolled')), h('div', { class: 'hb-bar' }, h('i', { 'data-bar': Math.round((c.resolved / H.total) * 100) + '%' })))));
   /* debts as camps */
@@ -888,7 +895,7 @@ function vClimb(c) {
   b.append(activitySection(climbEnv(), c));
   { const wc = whyCard(); if (wc) b.append(wc); }
   b.append(h('button', { type: 'button', class: 'hb-card hb-liv', onclick: () => chatSheet('When is my first settlement?') }, h('span', { class: 'hb-liv-a' }, livImg()), h('span', null, h('b', null, 'When is my first settlement?'), h('small', null, `Ask ${H.B.assistant}, our AI assistant`)), ic('chevR', 18, 2.2)));
-  page.append(a, b); return h('div', { class: 'hb-pg' }, hero, page);
+  page.append(a, b); return h('div', { class: 'hb-pg' }, hero, c.free ? null : msList(c), page);
 }
 function accelCard(c) {
   return h('button', { type: 'button', class: 'hb-card hb-accel', onclick: () => accelSheet(c) }, h('span', { class: 'hb-accel-i' }, ic('rocket', 26, 1.8)), h('span', { class: 'hb-accel-b' }, h('b', null, H.extra ? `You are adding ${usd0(H.extra)} a month` : 'Reach the summit sooner'), h('small', null, H.extra ? 'Nice. Tap to adjust.' : 'A little extra each month can take months off your climb.')), ic('chevR', 18, 2.2));
@@ -948,7 +955,7 @@ function vAccounts(c) {
   a.lastElementChild.append(h('div',{class:'hb-two',style:{margin:'18px 0 0',gridTemplateColumns:'minmax(0,1fr) minmax(0,1.25fr)',gap:'8px'}},
     ...[['transfer','swap',L2('Transfer','Transferir')],['check','camera',L2('Deposit a check','Depositar un cheque')]].map(([mode,icon,label])=>
       h('button',{type:'button',class:'btn sm'+(mode==='check'?' ghost':''),style:{padding:'0 5px',margin:0,minHeight:'46px',fontSize:'clamp(13px,1.5vw,16px)'},onclick:()=>moveSheet(mode)},ic(icon,18),label))));
-  if (!ctx.product) a.lastElementChild.append(h('button', { type: 'button', class: 'btn ghost', 'data-vo': 'add-resolution', style: { marginTop: '8px', minHeight: '46px' }, onclick: () => moveSheet('resolution') }, ic('rocket', 18), L2('Add to resolution account', 'Agregar a la cuenta de resolución')));
+  if (!ctx.product) a.lastElementChild.append(h('button', { type: 'button', class: 'btn ghost', 'data-vo': 'add-resolution', style: { marginTop: '8px', minHeight: '46px' }, onclick: () => moveSheet('resolution') }, ic('rocket', 18), L2('Add to resolution account', 'Depositar en la cuenta de resolución')));
   a.append(h('section', { class: 'hb-sec' }, h('div', { class: 'hb-sec-h' }, h('h3', null, 'Your accounts')), h('div', { class: 'hb-card hb-list' }, ctx.product?null:acctRow(accts[0]), ...H.accts.map(acctRow)), h('button', { type: 'button', class: 'btn ghost hb-addbank', onclick: async () => { const r = await ctx.plaidLink(); if (r) { addLinked(r); render(); } } }, ic('plus', 18, 2.4), L2('Connect a bank', 'Conectar un banco'))));
   if(ctx.product?.loan)a.append(relationshipCard());
   const loans=H.records.filter(r=>r.loan);
@@ -1448,7 +1455,7 @@ function formSheet(title, fields, save) {
 }
 function vVault() {
   const wrap = h('div', { class: 'hb-grid' }, h('div', { class: 'hb-c1' }));
-  import('./voice/vault.js?v=voice27').then((m) => wrap.firstChild.append(m.vaultPage()));
+  import('./voice/vault.js?v=voice28').then((m) => wrap.firstChild.append(m.vaultPage()));
   return wrap;
 }
 function vProfile(c) {
@@ -1479,7 +1486,7 @@ function vProfile(c) {
   b.append(h('section', { class: 'hb-card' }, h('small', { class: 'hb-fine' }, 'Notifications'), h('div', { class: 'hb-setcard flat' }, sw(H.notif, 'push', 'Push notifications', 'Deposits, offers and your climb'), sw(H.notif, 'sms', 'Text messages', 'Time-sensitive alerts'), sw(H.notif, 'email', 'Email', 'Statements and updates'), sw(H.notif, 'budget', 'Weekly budget check-in', 'A short summary each week')), h('small', { class: 'hb-fine' }, 'Check-in call with your rep'), chips(H, 'checkin', ['Weekly', 'Every two weeks', 'Monthly', 'Only when needed'])));
   b.append(h('section', { class: 'hb-card' }, h('small', { class: 'hb-fine' }, 'Security'), h('div', { class: 'hb-setcard flat' }, sw(P, 'twofa', 'Two-step verification', 'A code by text when you sign in'), sw(P, 'face', 'Face ID or fingerprint', 'Sign in on your phone faster')), h('button', { type: 'button', class: 'btn ghost sm', onclick: () => formSheet('Change password', [['cur', 'Current password', '', 'password'], ['neu', 'New password', '', 'password']], () => {}) }, 'Change password')));
   b.append(h('section', { class: 'hb-card' }, h('small', { class: 'hb-fine' }, 'Preferences'), h('div', { class: 'hb-setcard flat' }, sw(P, 'paperless', 'Paperless statements', 'Get documents here instead of by mail'), sw(P, 'offers', 'Offers and tips', 'Optional product news')), h('div', { class: 'hb-set' }, h('b', null, 'Language'), h('span', { class: 'hb-muted' }, 'English'))));
-  b.append(h('section', { class: 'hb-card hb-list' }, rw('lock', 'Your private vault', 'Saved details, Face ID protected', () => go('vault')), rw('shield', 'Clear Liv’s notes', 'Choose what to forget', () => import('./voice/vault.js?v=voice27').then((m) => m.forgetMe()))));
+  b.append(h('section', { class: 'hb-card hb-list' }, rw('lock', 'Your private vault', 'Saved details, Face ID protected', () => go('vault')), rw('shield', 'Clear Liv’s notes', 'Choose what to forget', () => import('./voice/vault.js?v=voice28').then((m) => m.forgetMe()))));
   b.append(h('section', { class: 'hb-card hb-list' }, rw('file', 'Terms of use', 'How the program works', () => toast('Opening terms')), rw('shield', 'Privacy notice', 'How we use your information', () => toast('Opening privacy notice')), rw('phone', 'Communication consent', 'Review what you agreed to', () => toast('Opening consent')), rw('pause', 'Change or pause my program', 'Talk with a specialist', () => callSheet())));
   b.append(h('button', { type: 'button', class: 'btn ghost', id: 'hbLogout', onclick: () => { closeSheets(); closeHub(); } }, 'Log out'));
   page.append(a, b); return page;
@@ -1527,7 +1534,7 @@ function livStart() {
   setTimeout(() => { const f = s.el.querySelector('.hb-livopt'); (f || foc()[0]) && (f || foc()[0]).focus({ preventScroll: true }); }, reduced() ? 0 : 60);
 }
 /* Voice in the account: the Liv dock (mic, indicator, captions) moves into a contextual layer. Account mode tells Liv there is no form and no live account data. */
-const VQ = '?v=voice27';
+const VQ = '?v=voice28';
 function ensureVoice() {
   if (window.__voLoad !== undefined) return window.__voLoad;
   if (new URLSearchParams(location.search).get('voice') === 'off') return (window.__voLoad = Promise.resolve(null));

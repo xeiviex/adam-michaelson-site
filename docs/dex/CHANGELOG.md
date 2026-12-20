@@ -243,3 +243,10 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 - R-035: each marker has a 44px hit area (transparent circle, dots stay small); an ordered list of milestone buttons (`.ms-alt`, screen-reader-only, keyboard path) stands in for the markers; the preview survives the pointer crossing the gap to the card (delayed close plus bridge); focus restored after Close/Escape doesn't reopen the preview; Escape closes the phone sheet.
 - R-033: first deposit shows "First deposit received" / "Primer depósito recibido" alone until the first debt is resolved.
 - Spanish: new `hub-es.js` translates the account area under `?lang=es` (exact-match dictionary plus number patterns, applied as nodes are added). Draft wording; Spanish review still open. Left in English on purpose: user-entered text (goal names, the "why" quote), creditor/bank names, phone numbers. Release rel1220j, voice27.
+
+## 2026-12-20 Spanish review and R-035 sizing (ChatGPT, PR 460 follow-up)
+- Integrated Account-ES-review-460: "Es posible que hayamos encontrado otra deuda", "equipo de apoyo", "K2 · Próxima meta", "Everest · Meta fija", "Alcanzado/Próximo/Más adelante", "Más tarde", budget, caught-up and graduation lines, etc. Kept "Primer depósito recibido" and "Guardar orden".
+- Dates localized ("20 de enero"), month and step counts pluralized, SVG summary label "Tu ascenso. Has resuelto N de M deudas.".
+- User input is never translated: goal names, the "why" quote, first name are protected even if they equal a label such as "Home".
+- LEGAL (for the Spanish-speaking reviewer, spec section 13): touched "Authorization to settle on your behalf" (now "llegar a acuerdos con tus acreedores en tu nombre"), "Set aside for your settlements", resolution account agreement title, "podremos presentar una oferta a tu acreedor". Not changed: fee, insurance, negotiation wording elsewhere.
+- R-035: hit circle is sized from the rendered map scale (46px at 320, 390 and 1280). A visible "Show milestone list" toggle opens the ordered list as 44px rows for touch. Release rel1220k, voice28.
