@@ -131,3 +131,6 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 
 ## 2026-12-20 Korean caption fix
 - Transcription is pinned to the session language (English or Spanish) and re-pinned on set_language; captions drop any non-Latin text; Liv is told to speak only English or Spanish.
+
+## 2026-12-20 End voice by speaking
+- "Hang up", "stop listening", "goodbye", "end the call" (and Spanish equivalents) end the session: a deterministic phrase match plus an end_voice tool for natural phrasing. Liv says one short goodbye, then voice stops when her audio ends (6 s cap).
