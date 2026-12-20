@@ -160,3 +160,107 @@ export function checkinSheet(env) {
   };
   draw();
 }
+
+/* ====================== Second goal (K2): home playbook and the generic save-for-it playbook ====================== */
+/* Same pattern, same library. Each step is a library component: choose, number, check (checklist) or confirm. */
+export function playbookFor(goal) {
+  const g = String(goal || '');
+  if (/home/i.test(g)) return 'home';
+  return 'save';
+}
+export const HOME = [
+  { id: 'time', name: 'Is now the time', steps: [
+    { id: 'where', c: 'choose', t: 'Where do you want to live?', why: 'Location drives price more than anything else.', o: ['Where I live now', 'Nearby', 'A new city', 'Not sure yet'] },
+    { id: 'type', c: 'choose', t: 'What kind of home?', why: 'Type changes cost, upkeep and fees.', o: ['Single-family house', 'Townhome', 'Condo', 'Not sure yet'] },
+    { id: 'when', c: 'choose', t: 'When would you like to buy?', why: 'Your date sets how much you need to save each month.', o: ['In 1 to 2 years', 'In 2 to 3 years', '3 to 5 years', 'Someday'] },
+  ] },
+  { id: 'money', name: 'Money readiness', steps: [
+    { id: 'price', c: 'number', t: 'What price range feels right?', why: 'A rough number lets us test it against your income. You can change it any time.', def: 350000, min: 50000 },
+    { id: 'afford', c: 'confirm', t: 'Check what fits your income', why: 'Lenders look at housing cost and total debt against income. Your debt plan comes first, and it lowers that debt ratio over time.', b: 'Got it' },
+  ] },
+  { id: 'save', name: 'Save and prepare', steps: [
+    { id: 'down', c: 'choose', t: 'How much down payment?', why: 'Less than 20 percent usually means mortgage insurance, but a smaller down payment gets you in sooner.', o: ['3.5%', '5%', '10%', '20%'] },
+    { id: 'auto', c: 'confirm', t: 'Plan a monthly set-aside', why: 'A steady automatic amount works better than a perfect plan. You start after your debt plan is rolling.', b: 'Make this my target' },
+  ] },
+  { id: 'path', name: 'Choose your path', steps: [
+    { id: 'how', c: 'choose', t: 'How do you want to shop?', why: 'An agent costs nothing up front and does the legwork. Self-serve is faster and puts you in control. Both work.', o: ['With a real estate agent', 'Self-serve', 'Not sure, compare for me'] },
+  ] },
+  { id: 'approve', name: 'Get pre-approved', steps: [
+    { id: 'docs', c: 'check', t: 'Gather your documents', why: 'Having these ready speeds up a lender.', o: ['Last two pay stubs', 'Last two years of tax returns', 'Two months of bank statements', 'Photo ID'] },
+    { id: 'lender', c: 'confirm', t: 'Compare lenders', why: 'Compare rates, fees and loan types using each Loan Estimate. We can set up a call with a home loan specialist.', b: 'Schedule a call' },
+  ] },
+  { id: 'close', name: 'Find, offer and close', steps: [
+    { id: 'tour', c: 'check', t: 'Before you make an offer', why: 'Inspection, budget limits and your must-haves keep an exciting moment from becoming a costly one.', o: ['Home inspection planned', 'Offer stays inside my budget', 'No new debt or job change until closing'] },
+    { id: 'keys', c: 'confirm', t: 'Close and get your keys', why: 'Compare closing costs to your Loan Estimate before you sign.', b: 'I got my keys' },
+  ] },
+];
+export const SAVE = (goal) => [
+  { id: 'define', name: 'Name it and size it', steps: [
+    { id: 'cost', c: 'number', t: 'About how much will ' + goal.toLowerCase() + ' cost?', why: 'A real number turns a wish into a plan. A rough guess is fine.', def: 5000, min: 100 },
+    { id: 'by', c: 'choose', t: 'By when?', why: 'Your date sets the monthly amount.', o: ['In 6 months', 'In 1 year', 'In 2 years', 'In 5 years'] },
+  ] },
+  { id: 'plan', name: 'Make the plan', steps: [
+    { id: 'plan', c: 'confirm', t: 'Your monthly amount', why: 'Small and steady beats big and rare. You start after your debt plan is rolling.', b: 'Use this amount' },
+  ] },
+  { id: 'fund', name: 'Set it on autopilot', steps: [
+    { id: 'auto', c: 'confirm', t: 'Move the money automatically', why: 'Money you never see is money you keep.', b: 'Set up automatic saving' },
+  ] },
+  { id: 'do', name: 'Make it happen', steps: [
+    { id: 'go', c: 'check', t: 'Ready to go?', why: 'A short checklist keeps the last mile easy.', o: ['I have the full amount or a funding plan', 'I compared options', 'I picked a date'] },
+  ] },
+];
+export const playbook = (goal) => playbookFor(goal) === 'home' ? HOME : SAVE(goal);
+const answered = (st, a) => st.c === 'check' ? (a[st.id] || []).length === st.o.length : a[st.id] != null;
+export function goalStatus(peaks, a) {
+  const done = peaks.map((p) => p.steps.every((s) => answered(s, a)));
+  let cur = done.findIndex((d) => !d); const finished = cur < 0; if (finished) cur = peaks.length - 1;
+  const step = finished ? null : peaks[cur].steps.find((s) => !answered(s, a));
+  return { done, cur, finished, step };
+}
+/* Illustrative affordability: housing cost at 28% of gross income; 6.5% 30-year rate plus 0.25% a month tax and insurance. */
+export function afford(income, down) {
+  const pay = 0.28 * income / 12, f = (1 - down) * 0.00632 + 0.0025;
+  return { payment: Math.round(pay), price: Math.round(pay / f / 1000) * 1000 };
+}
+export const downPct = (s) => (parseFloat(String(s)) || 5) / 100;
+export const monthlyFor = (cost, by) => Math.ceil(cost / ({ 'In 6 months': 6, 'In 1 year': 12, 'In 2 years': 24, 'In 5 years': 60 }[by] || 12) / 5) * 5;
+
+export function goalCard(env) {
+  const { H, ic } = env, a = (H.goal2 ||= {}), g = H.goal, peaks = playbook(g), st = goalStatus(peaks, a);
+  const pct = Math.round(st.done.filter(Boolean).length / peaks.length * 100);
+  return h('section', { class: 'hb-card hj-card hj-k2' },
+    h('div', { class: 'hj-top' }, h('small', null, 'Up next · ' + g), h('span', { class: 'hb-cnt' }, st.finished ? 'Done' : `Peak ${st.cur + 1} of ${peaks.length}`)),
+    h('h3', null, st.finished ? 'Plan complete' : peaks[st.cur].name),
+    h('div', { class: 'hb-bar hj-bar', role: 'img', 'aria-label': pct + ' percent done' }, h('i', { style: { width: Math.max(4, pct) + '%' } })),
+    h('button', { type: 'button', class: 'hj-next', onclick: () => goalSheet(env) }, h('span', { class: 'hj-next-b' }, h('small', null, 'Start light. Your debt plan stays first.'), h('b', null, st.finished ? 'Review your plan' : st.step.t), h('span', null, st.finished ? 'Everything is set.' : st.step.why)), ic('chevR', 18, 2.4)));
+}
+
+export function goalSheet(env) {
+  const { H, ic, sheet, usd0, row } = env, a = (H.goal2 ||= {}), g = H.goal, peaks = playbook(g), home = playbookFor(g) === 'home';
+  const s = sheet('Your next peak: ' + g, h('div'), { tall: true });
+  let closed = false;
+  const save = (fn) => { const before = goalStatus(peaks, a); fn(); env.render(); const after = goalStatus(peaks, a); const hit = after.done.findIndex((d, i) => d && !before.done[i]);
+    if (hit >= 0) { closed = true; s.close(); env.go('home'); env.toast('Peak reached: ' + peaks[hit].name); env.celebrate(peaks[hit].name, after.finished ? 'Your plan for ' + g.toLowerCase() + ' is complete' : 'Next: ' + peaks[after.cur].name); } if (!closed) draw(); };
+  const income = () => Number(String(H.b.income).replace(/[^0-9.]/g, '')) * 12 || 60000;
+  function control(st) {
+    const out = [h('p', { class: 'hb-fine' }, 'Why this: ' + st.why)];
+    if (st.c === 'choose') st.o.forEach((o) => out.push(h('button', { type: 'button', class: 'hj-opt', onclick: () => save(() => { a[st.id] = o; }) }, h('span', null, h('b', null, o)))));
+    if (st.c === 'number') { const inp = h('input', { class: 'inp', type: 'number', min: st.min, step: 100, value: String(a[st.id] || st.def), 'aria-label': st.t }); out.push(inp, h('button', { type: 'button', class: 'btn', onclick: () => { if (Number(inp.value) >= st.min) save(() => { a[st.id] = Number(inp.value); }); else inp.focus(); } }, 'Save')); }
+    if (st.c === 'check') { const have = a[st.id] || []; st.o.forEach((o) => { const on = have.includes(o); out.push(h('button', { type: 'button', class: 'hj-opt' + (on ? ' on' : ''), 'aria-pressed': String(on), onclick: () => save(() => { a[st.id] = on ? have.filter((x) => x !== o) : [...have, o]; }) }, h('span', null, h('b', null, o)), on ? ic('check', 18, 3) : null)); }); }
+    if (st.c === 'confirm') {
+      if (st.id === 'afford') { const r = afford(income(), downPct(a.down)); out.push(row('Housing cost that fits (28% of income)', usd0(r.payment) + '/mo'), row('Home price that fits, illustrative', usd0(r.price)), row('Your price range', usd0(a.price || 0)), h('p', { class: 'hb-fine' }, (a.price || 0) > r.price ? 'Your range is above what fits today. Saving a bigger down payment or finishing your debt plan can close the gap.' : 'Your range fits. Rates and taxes change this, so treat it as a starting point.')); }
+      if (st.id === 'auto' && home) { const down = a.price * downPct(a.down), close = a.price * 0.03, mo = monthlyFor(down + close, { 'In 1 to 2 years': 'In 2 years', 'In 2 to 3 years': 'In 2 years', '3 to 5 years': 'In 5 years' }[a.when] || 'In 5 years'); out.push(row('Down payment', usd0(down)), row('Closing costs (about 3%)', usd0(close)), row('Monthly set-aside to get there', usd0(mo))); }
+      if (st.id === 'plan') out.push(row('Monthly set-aside', usd0(monthlyFor(a.cost || 0, a.by))));
+      out.push(h('button', { type: 'button', class: 'btn', onclick: () => save(() => { a[st.id] = 1; }) }, st.b));
+    }
+    return out;
+  }
+  function draw() {
+    const st = goalStatus(peaks, a);
+    s.set('Your next peak: ' + g, h('div', { class: 'hj-body' },
+      h('div', { class: 'hj-liv' }, env.livImg('md'), h('p', null, st.finished ? `Your plan for ${g.toLowerCase()} is set. I will check in monthly and help when your debt plan wraps up.` : `This is your next peak. We plan it lightly now so it is ready when your debt plan is done. Nothing here moves money.`)),
+      h('div', { class: 'hj-list' }, peaks.map((p, i) => h('div', { class: 'hj-pk ' + (st.done[i] ? 'done' : i === st.cur ? 'cur' : 'later') }, h('span', { class: 'hj-dot' }, st.done[i] ? ic('check', 14, 3) : i + 1), h('span', { class: 'hj-pk-b' }, h('b', null, p.name))))),
+      st.finished ? null : h('div', { class: 'hj-now' }, h('h4', null, st.step.t), ...control(st.step))));
+  }
+  draw();
+}

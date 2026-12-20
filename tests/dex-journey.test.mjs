@@ -26,3 +26,21 @@ test('trims are rounded suggestions from discretionary spending and the surplus 
 test('check-in scores into levels', () => {
   assert.equal(J.checkin([2, 2, 2]).level, 'strong'); assert.equal(J.checkin([1, 1, 1]).level, 'steady'); assert.equal(J.checkin([0, 1, 0]).level, 'support');
 });
+
+test('home goals get the home playbook and others get the generic save playbook', () => {
+  assert.equal(J.playbookFor('Buy a home'), 'home'); assert.equal(J.playbookFor('A new car'), 'save');
+  assert.equal(J.playbook('Buy a home').length, 6); assert.equal(J.playbook('Travel').length, 4);
+});
+test('a peak completes only when all of its steps are answered, checklists need every item', () => {
+  const pb = J.playbook('Buy a home'), a = {};
+  assert.equal(J.goalStatus(pb, a).cur, 0);
+  Object.assign(a, { where: 'Nearby', type: 'Condo', when: 'In 1 to 2 years' });
+  const s = J.goalStatus(pb, a); assert.equal(s.cur, 1); assert.equal(s.done[0], true);
+  Object.assign(a, { price: 300000, afford: 1, down: '5%', auto: 1, how: 'Self-serve', docs: ['Photo ID'] });
+  assert.equal(J.goalStatus(pb, a).step.id, 'docs');
+});
+test('affordability uses the 28 percent rule and a bigger down payment raises the price that fits', () => {
+  const a = J.afford(60000, 0.05), b = J.afford(60000, 0.2);
+  assert.equal(a.payment, 1400); assert.ok(b.price > a.price);
+  assert.equal(J.downPct('3.5%'), 0.035); assert.equal(J.monthlyFor(12000, 'In 1 year'), 1000);
+});
