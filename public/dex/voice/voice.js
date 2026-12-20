@@ -6,7 +6,7 @@ import * as F from './flow-adapter.js';
 const B = document.body;
 const BASE = new URL('./', import.meta.url).href;
 const FLAG = 'liv.voice.seen';
-let pc = null, dc = null, stream = null, audioEl = null, analyser = null, raf = 0, capTimer = 0, capLive = '', cap = null;
+let capUser = null, capLiv = null, pc = null, dc = null, stream = null, audioEl = null, analyser = null, raf = 0, capTimer = 0, capLive = '', cap = null;
 let state = 'off', cutoff = 0, ac = null, speakerOn = true, pendingSensitiveItem = false;
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -18,35 +18,45 @@ const el = (tag, attrs = {}, ...kids) => {
 const brand = () => (window.DEX && window.DEX.brand) || 'achieve1';
 const lang = () => B.dataset.lang || ((navigator.language || 'en').slice(0, 2) === 'es' ? 'es' : 'en');
 
-function setState(s) { state = s; B.dataset.voice = s; announce(s); }
+let COPY = { indicator: { listening: 'Listening', thinking: 'Thinking', speaking: 'Liv is speaking', muted: 'Mic muted' }, speaker: { on: 'Spoken replies on', off: 'Spoken replies off' }, mic: { start: 'Talk to Liv', stop: 'Stop voice' } };
+async function loadCopy() {
+  const l = lang(); B.dataset.lang = l; B.dataset.brand = brand();
+  try { const r = await fetch(BASE + 'copy.' + l + '.json?v=voice2'); if (r.ok) COPY = await r.json(); } catch (_) {}
+  labels();
+}
+function labels() {
+  const m = $('[data-vo="mic"]'), sp = $('[data-vo="speaker"]');
+  if (m) m.setAttribute('aria-label', state === 'off' || state === 'prompting' || state === 'error' || state === 'denied' ? COPY.mic.start : COPY.mic.stop);
+  if (sp) sp.setAttribute('aria-label', speakerOn ? COPY.speaker.on : COPY.speaker.off);
+}
+function setState(s) { state = s; B.dataset.voice = s; labels(); announce(s); }
 function announce(s) {
-  const live = $('[data-vo="indicator"] .vo-sr');
-  const t = { listening: 'Liv is listening', hearing: 'Hearing you', thinking: 'Liv is thinking', speaking: 'Liv is speaking', muted: 'Microphone muted', error: 'Voice unavailable', connecting: 'Connecting' }[s];
-  if (live && t) live.textContent = t;
+  const lab = $('[data-vo="indicator"] .vo-label');
+  const key = { listening: 'listening', hearing: 'listening', thinking: 'thinking', speaking: 'speaking', muted: 'muted', connecting: 'thinking' }[s];
+  if (lab) lab.textContent = key ? COPY.indicator[key] : '';
 }
 
 /* ---------- UI ---------- */
 function mount() {
-  if ($('.vo-mic')) return;
-  const form = $('#askForm'), dockIn = $('.dock-in');
-  if (!form || !dockIn) return;
+  if ($('[data-vo="mic"]')) return;
+  const row = $('.dock-row'), dockIn = $('.dock-in');
+  if (!row || !dockIn) return;
   if (!navigator.mediaDevices || !window.RTCPeerConnection) return; // typing stays the whole experience
-  const mic = el('button', { type: 'button', class: 'vo-mic', 'data-vo': 'mic', 'aria-label': 'Talk to Liv', 'aria-pressed': 'false' });
-  mic.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
-  form.insertBefore(mic, $('#sendBtn'));
+  const mic = el('button', { type: 'button', 'data-vo': 'mic', 'aria-label': COPY.mic.start, 'aria-pressed': 'false' });
+  row.insertBefore(mic, row.firstChild); // beside the chat field
   mic.addEventListener('click', onMic);
 
   const bar = el('div', { class: 'vo-bar', hidden: '' });
   const ind = el('div', { class: 'vo-ind', 'data-vo': 'indicator', role: 'status' });
-  ind.append(el('span', { class: 'vo-dot', 'data-vo': 'level' }), el('span', { class: 'vo-sr', 'aria-live': 'polite' }));
-  cap = el('div', { class: 'vo-cap', 'data-vo': 'caption', 'aria-live': 'off' });
-  const spk = el('button', { type: 'button', class: 'vo-spk', 'data-vo': 'speaker', 'aria-label': 'Mute Liv\u2019s voice', 'aria-pressed': 'true' });
-  spk.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>';
+  ind.append(el('span', { 'data-vo': 'level', 'aria-hidden': 'true' }), el('span', { class: 'vo-label' }));
+  const spk = el('button', { type: 'button', 'data-vo': 'speaker', 'aria-label': COPY.speaker.on, 'aria-pressed': 'true' });
   spk.addEventListener('click', toggleSpeaker);
-  const end = el('button', { type: 'button', class: 'vo-end', 'aria-label': 'End voice', text: 'End' });
-  end.addEventListener('click', () => stop());
-  bar.append(ind, cap, spk, end);
-  dockIn.insertBefore(bar, $('.dock-row'));
+  cap = el('div', { 'data-vo': 'caption', tabindex: '0', role: 'log', 'aria-label': 'Captions' });
+  capUser = el('p', { 'data-vo-line': 'user' }); capLiv = el('p', { 'data-vo-line': 'liv' });
+  cap.append(capUser, capLiv);
+  const top = el('div', { class: 'vo-top' }, ind, spk);
+  bar.append(top, cap);
+  dockIn.insertBefore(bar, row);
   B.dataset.speaker = 'on';
 }
 
@@ -68,12 +78,15 @@ function sheet(kind) {
     s.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeSheet(); res(false); } });
   });
 }
-function closeSheet() { document.querySelectorAll('.vo-sheet').forEach((n) => n.remove()); }
+function closeSheet() { const had = document.querySelector('.vo-sheet'); document.querySelectorAll('.vo-sheet').forEach((n) => n.remove()); const m = $('[data-vo="mic"]'); if (had && m) m.focus({ preventScroll: true }); }
 
-function caption(text, final) {
+function caption(text, final, who = 'liv') {
   if (!cap) return;
-  cap.textContent = F.redact(text).text; cap.classList.toggle('final', !!final);
-  clearTimeout(capTimer); if (final) capTimer = setTimeout(() => { cap.textContent = ''; }, 6000);
+  const node = who === 'user' ? capUser : capLiv;
+  node.textContent = F.redact(text).text;
+  if (who === 'user') capLiv.textContent = '';
+  clearTimeout(capTimer); if (final && who === 'liv') capTimer = setTimeout(() => { capUser.textContent = ''; capLiv.textContent = ''; }, 8000);
+  cap.scrollTop = cap.scrollHeight;
 }
 
 /* ---------- controls ---------- */
@@ -91,8 +104,7 @@ async function onMic() {
 }
 function toggleSpeaker() {
   speakerOn = !speakerOn; B.dataset.speaker = speakerOn ? 'on' : 'off';
-  const b = $('[data-vo="speaker"]'); b.setAttribute('aria-pressed', String(speakerOn));
-  b.setAttribute('aria-label', speakerOn ? 'Mute Liv\u2019s voice' : 'Unmute Liv\u2019s voice');
+  $('[data-vo="speaker"]').setAttribute('aria-pressed', String(speakerOn)); labels();
   if (audioEl) audioEl.muted = !speakerOn;
 }
 
@@ -102,7 +114,7 @@ function pauseAuto() { const b = $('#devPlay'); if (b && /pause/i.test(b.getAttr
 async function start() {
   pauseAuto();
   setState('connecting');
-  $('.vo-bar').hidden = false; $('.vo-mic').setAttribute('aria-pressed', 'true');
+  $('.vo-bar').hidden = false; $('[data-vo="mic"]').setAttribute('aria-pressed', 'true');
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
   } catch (e) {
@@ -139,8 +151,8 @@ function teardown() {
   audioEl && audioEl.remove(); try { ac && ac.close(); } catch (_) {}
   pc = dc = stream = audioEl = ac = analyser = null;
   const bar = $('.vo-bar'); if (bar) bar.hidden = true;
-  const m = $('.vo-mic'); if (m) m.setAttribute('aria-pressed', 'false');
-  if (cap) cap.textContent = '';
+  const m = $('[data-vo="mic"]'); if (m) m.setAttribute('aria-pressed', 'false');
+  if (capUser) { capUser.textContent = ''; capLiv.textContent = ''; }
   B.style.removeProperty('--vo-level');
 }
 function meter(s) {
@@ -168,8 +180,8 @@ function onEvent(e) {
       const t = e.transcript || '';
       if (F.redact(t).hit) { // a person spoke sensitive digits: remove the turn from the model's memory
         send({ type: 'conversation.item.delete', item_id: e.item_id });
-        caption('Please type that one. I will wait.', true);
-      } else caption(t, true);
+        caption('Please type that one. I will wait.', true, 'user');
+      } else caption(t, true, 'user');
       break;
     }
     case 'response.created': aiText = ''; setState('thinking'); break;
@@ -209,5 +221,5 @@ function helpline() {
   const d = $('.dock-in'); d && d.prepend(n);
 }
 
-export function initVoice() { mount(); }
+export async function initVoice() { await loadCopy(); mount(); }
 initVoice();

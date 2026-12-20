@@ -111,3 +111,7 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 - `public/dex/voice/` : voice.js (client), flow-adapter.js (DOM bridge, sensitive fields never read or written by voice), voice-base.css (placeholder styles; voice-ui.css from design loads over it if present).
 - Spoken digits that look like SSN, card or DOB are removed from the model's context and never captioned.
 - Not yet: account hub and /achieve/mobile mic, Plaid, vault, goals, Face ID.
+
+## 2026-12-20 Group A integrated
+- voice-ui.css (design Group A) loads after voice-base.css; mic is now the 48px stop/start control beside the chat field (no separate End button), speaker 44px, indicator with waveform/dots, two-line captions (user, Liv). Labels load from voice/copy.en.json and copy.es.json (host added a mic.start/mic.stop pair).
+- Mockups and the 14 MB zip stay out of the repo; they live in Drive.
