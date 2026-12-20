@@ -34,7 +34,7 @@ export function propose({ kind, title, amount, rows = [], notice, copy, onDone }
     go.onclick = async () => {
       if (!money) { L.closeLayer(); return done('confirmed'); }
       const ok = await faceId(C, go);
-      if (ok) { L.closeLayer(); done('confirmed'); }
+      if (ok) { L.closeLayer(); done(ok === 'simulated' ? 'simulated' : 'confirmed'); }
       // on cancel the proposal is kept and focus returns to the original action
     };
     // closing the layer any other way (Escape, X) cancels the proposal
@@ -77,11 +77,24 @@ async function faceId(C, returnTo) {
     document.body.append(fd);
     B.dataset.faceid = 'waiting';
     fd.showModal();
-    const result = await Promise.race([platformVerify(), new Promise((r) => { fd.addEventListener('cancel', (e) => { e.preventDefault(); r('canceled'); }, { once: true }); })]);
+    // R-012: a visible Cancel while waiting (also on unsupported devices); Escape does the same. Stale completions are ignored.
+    const cancelWait = mk('button', { type: 'button', 'data-vo': 'confirm-cancel', text: C.confirm.cancel });
+    actions.append(cancelWait);
+    const result = await Promise.race([platformVerify(), new Promise((r) => { cancelWait.onclick = () => r('canceled'); fd.addEventListener('cancel', (e) => { e.preventDefault(); r('canceled'); }, { once: true }); })]);
     let outcome = result;
-    if (result === 'unsupported') { await sleep(1200); outcome = 'ok'; } // prototype stand-in on devices without biometrics
+    if (result === 'unsupported') {
+      // R-011: never report verified identity from a timer. Say so, and offer an explicitly simulated walkthrough.
+      B.dataset.faceid = 'failed'; title.textContent = C.faceid.unavailable_title; body.textContent = C.faceid.unavailable_body;
+      actions.textContent = '';
+      const sim = mk('button', { type: 'button', 'data-vo': 'sheet-primary', text: C.faceid.simulate });
+      const cancel2 = mk('button', { type: 'button', 'data-vo': 'confirm-cancel', text: C.confirm.cancel });
+      actions.append(sim, cancel2); sim.focus();
+      const pick = await new Promise((res) => { sim.onclick = () => res('simulated'); cancel2.onclick = () => res('canceled'); fd.addEventListener('cancel', (e) => { e.preventDefault(); res('canceled'); }, { once: true }); });
+      if (pick === 'simulated') { closeFd(returnTo, false); return 'simulated'; }
+      closeFd(returnTo, true); return false;
+    }
     if (outcome === 'ok') {
-      B.dataset.faceid = 'success'; title.textContent = C.faceid.success_title; body.textContent = C.faceid.success_body;
+      B.dataset.faceid = 'success'; title.textContent = C.faceid.success_title; body.textContent = C.faceid.success_body; actions.textContent = '';
       await sleep(800); closeFd(returnTo, false); return true;
     }
     if (outcome === 'canceled') { closeFd(returnTo, true); return false; }
@@ -100,6 +113,6 @@ async function faceId(C, returnTo) {
 }
 function closeFd(returnTo, restore) {
   if (fd) { try { fd.close(); } catch (_) {} fd.remove(); fd = null; }
-  delete B.dataset.faceid;
+  B.dataset.faceid = 'idle';
   if (restore && returnTo && returnTo.isConnected) returnTo.focus({ preventScroll: true });
 }

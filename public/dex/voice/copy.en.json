@@ -1,59 +1,72 @@
 {
- "indicator": {
-  "listening": "Listening",
-  "thinking": "Thinking",
-  "speaking": "Liv is speaking",
-  "muted": "Mic muted",
-  "connecting": "Connecting"
- },
- "speaker": {
-  "on": "Spoken replies on",
-  "off": "Spoken replies off"
- },
- "mic": {
-  "start": "Talk to Liv",
-  "stop": "Stop voice"
- },
- "preprompt": {
-  "title": "Talk to Liv",
-  "body": "Your browser will ask for microphone access so that Liv can work with you vocally. She'll have you type any sensitive data. You can mute or stop through the on-screen controls. Hit Continue if you're ready.",
-  "allow": "Continue",
-  "notnow": "Not now"
- },
- "denied": {
-  "title": "Your microphone is off",
-  "body": "You can still type to Liv. To talk, allow microphone access for this site in your browser settings, then tap the mic again."
- },
- "error": {
-  "reconnecting": "Reconnecting…",
-  "fallback": "You can keep typing to Liv right where you left off. To try voice again, tap the mic.",
-  "title": "Voice is unavailable"
- },
- "dismiss": "Got it",
- "layer": {
-  "back": "Back",
-  "nodata": "No data"
- },
- "confirm": {
-  "go": "Confirm with Face ID",
-  "cancel": "Cancel",
-  "prototype_note": "Prototype: no real money moves.",
-  "save": "Save order",
-  "voice_hint": "Say “yes” or tap below to save.",
-  "retry": "Try again",
-  "canceled": "Canceled. No money moved."
- },
- "faceid": {
-  "title": "Face ID",
-  "waiting": "Look at your device to confirm.",
-  "failed": "Face ID couldn’t verify you. Nothing has changed.",
-  "fallback": "Use your device passcode to unlock your vault.",
-  "retry": "Try Face ID again",
-  "success_title": "Identity verified",
-  "success_body": "Face ID confirmed your identity.",
-  "failed_title": "Face ID"
- },
- "vault": {
-  "title": "Unlock your vault"
- }
+  "indicator": {
+    "listening": "Listening",
+    "thinking": "Thinking",
+    "speaking": "Liv is speaking",
+    "muted": "Mic muted",
+    "connecting": "Connecting"
+  },
+  "speaker": {
+    "on": "Spoken replies on",
+    "off": "Spoken replies off"
+  },
+  "mic": {
+    "start": "Talk to Liv",
+    "stop": "Stop voice"
+  },
+  "preprompt": {
+    "title": "Talk to Liv",
+    "body": "Your browser will ask for microphone access so that Liv can work with you vocally. She'll have you type any sensitive data. You can mute or stop through the on-screen controls. Hit Continue if you're ready.",
+    "allow": "Continue",
+    "notnow": "Not now"
+  },
+  "denied": {
+    "title": "Your microphone is off",
+    "body": "You can still type to Liv. To talk, allow microphone access for this site in your browser settings, then tap the mic again."
+  },
+  "error": {
+    "reconnecting": "Reconnecting…",
+    "fallback": "You can keep typing to Liv right where you left off. To try voice again, tap the mic.",
+    "title": "Voice is unavailable"
+  },
+  "dismiss": "Got it",
+  "layer": {
+    "back": "Back",
+    "nodata": "No data"
+  },
+  "confirm": {
+    "go": "Confirm with Face ID",
+    "cancel": "Cancel",
+    "prototype_note": "Prototype: no real money moves.",
+    "save": "Save order",
+    "voice_hint": "Say “yes” or tap below to save.",
+    "retry": "Try again",
+    "canceled": "Canceled. No money moved."
+  },
+  "faceid": {
+    "title": "Face ID",
+    "waiting": "Look at your device to confirm.",
+    "failed": "Face ID couldn’t verify you. Nothing has changed.",
+    "fallback": "Use your device passcode to unlock your vault.",
+    "retry": "Try Face ID again",
+    "success_title": "Identity verified",
+    "success_body": "Face ID confirmed your identity.",
+    "failed_title": "Couldn’t verify your identity",
+    "unavailable_title": "Device verification unavailable",
+    "unavailable_body": "This device can’t confirm your identity, so nothing was approved. In this prototype you can run a simulated walkthrough instead.",
+    "simulate": "Run simulated walkthrough"
+  },
+  "vault": {
+    "title": "Unlock your vault",
+    "save_prompt": "Keep this in your vault for next time?",
+    "fill_prompt": "Fill from my vault",
+    "empty": "Save details on this device so you can fill out forms faster."
+  },
+  "forget": {
+    "title": "Clear Liv’s notes?",
+    "body": "Liv uses notes only to make her help more personal. Your vault stays unless you choose to delete it too. Clearing your browser data erases both. You can’t undo this.",
+    "confirm": "Clear notes",
+    "include_vault": "Also delete my vault",
+    "confirm_both": "Clear notes and delete vault"
+  }
 }

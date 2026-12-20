@@ -1,59 +1,72 @@
 {
- "indicator": {
-  "listening": "Escuchando",
-  "thinking": "Pensando",
-  "speaking": "Liv está hablando",
-  "muted": "Micrófono silenciado",
-  "connecting": "Conectando"
- },
- "speaker": {
-  "on": "Respuestas de voz activadas",
-  "off": "Respuestas de voz desactivadas"
- },
- "mic": {
-  "start": "Hablar con Liv",
-  "stop": "Detener la voz"
- },
- "preprompt": {
-  "title": "Hablar con Liv",
-  "body": "Tu navegador pedirá acceso al micrófono para que puedas hablar con Liv. Ella te pedirá que escribas los datos sensibles. Usa los controles en pantalla para silenciar el micrófono o detener la voz. Cuando quieras empezar, toca Continuar.",
-  "allow": "Continuar",
-  "notnow": "Ahora no"
- },
- "denied": {
-  "title": "El micrófono está apagado",
-  "body": "Puedes seguir escribiéndole a Liv. Para hablar, permite que este sitio use el micrófono en la configuración del navegador y vuelve a tocar el micrófono."
- },
- "error": {
-  "reconnecting": "Reconectando…",
-  "fallback": "Puedes seguir escribiéndole a Liv donde te quedaste. Para volver a intentar hablar, toca el micrófono.",
-  "title": "La voz no está disponible"
- },
- "dismiss": "Entendido",
- "layer": {
-  "back": "Volver",
-  "nodata": "Sin datos"
- },
- "confirm": {
-  "go": "Confirmar con Face ID",
-  "cancel": "Cancelar",
-  "prototype_note": "Prototipo: no se mueve dinero real.",
-  "save": "Guardar orden",
-  "voice_hint": "Di “sí” o toca el botón para guardar.",
-  "retry": "Reintentar",
-  "canceled": "Cancelado. No se movió dinero."
- },
- "faceid": {
-  "title": "Face ID",
-  "waiting": "Mira tu dispositivo para confirmar.",
-  "failed": "Face ID no pudo verificar tu identidad. No se hizo ningún cambio.",
-  "fallback": "Usa el código de tu dispositivo para abrir tu bóveda.",
-  "retry": "Vuelve a usar Face ID",
-  "success_title": "Identidad verificada",
-  "success_body": "Face ID confirmó tu identidad.",
-  "failed_title": "Face ID"
- },
- "vault": {
-  "title": "Abre tu bóveda"
- }
+  "indicator": {
+    "listening": "Escuchando",
+    "thinking": "Pensando",
+    "speaking": "Liv está hablando",
+    "muted": "Micrófono silenciado",
+    "connecting": "Conectando"
+  },
+  "speaker": {
+    "on": "Respuestas de voz activadas",
+    "off": "Respuestas de voz desactivadas"
+  },
+  "mic": {
+    "start": "Hablar con Liv",
+    "stop": "Detener la voz"
+  },
+  "preprompt": {
+    "title": "Hablar con Liv",
+    "body": "Tu navegador pedirá acceso al micrófono para que puedas hablar con Liv. Ella te pedirá que escribas los datos sensibles. Usa los controles en pantalla para silenciar el micrófono o detener la voz. Cuando quieras empezar, toca Continuar.",
+    "allow": "Continuar",
+    "notnow": "Ahora no"
+  },
+  "denied": {
+    "title": "El micrófono está apagado",
+    "body": "Puedes seguir escribiéndole a Liv. Para hablar, permite que este sitio use el micrófono en la configuración del navegador y vuelve a tocar el micrófono."
+  },
+  "error": {
+    "reconnecting": "Reconectando…",
+    "fallback": "Puedes seguir escribiéndole a Liv donde te quedaste. Para volver a intentar hablar, toca el micrófono.",
+    "title": "La voz no está disponible"
+  },
+  "dismiss": "Entendido",
+  "layer": {
+    "back": "Volver",
+    "nodata": "Sin datos"
+  },
+  "confirm": {
+    "go": "Confirmar con Face ID",
+    "cancel": "Cancelar",
+    "prototype_note": "Prototipo: no se mueve dinero real.",
+    "save": "Guardar orden",
+    "voice_hint": "Di “sí” o toca el botón para guardar.",
+    "retry": "Reintentar",
+    "canceled": "Cancelado. No se movió dinero."
+  },
+  "faceid": {
+    "title": "Face ID",
+    "waiting": "Mira tu dispositivo para confirmar.",
+    "failed": "Face ID no pudo verificar tu identidad. No se hizo ningún cambio.",
+    "fallback": "Usa el código de tu dispositivo para abrir tu bóveda.",
+    "retry": "Vuelve a usar Face ID",
+    "success_title": "Identidad verificada",
+    "success_body": "Face ID confirmó tu identidad.",
+    "failed_title": "No pudimos verificar tu identidad",
+    "unavailable_title": "Verificación del dispositivo no disponible",
+    "unavailable_body": "Este dispositivo no puede confirmar tu identidad, así que no se aprobó nada. En este prototipo puedes hacer un recorrido simulado.",
+    "simulate": "Hacer recorrido simulado"
+  },
+  "vault": {
+    "title": "Abre tu bóveda",
+    "save_prompt": "¿Quieres guardar este dato en tu bóveda para la próxima vez?",
+    "fill_prompt": "Completar desde mi bóveda",
+    "empty": "Guarda datos en este dispositivo para completar formularios más rápido."
+  },
+  "forget": {
+    "title": "¿Borrar las notas de Liv?",
+    "body": "Liv solo usa sus notas para personalizar la ayuda que te ofrece. Tu bóveda se conserva a menos que elijas borrarla también. Si borras los datos del navegador, se eliminan ambas cosas. Esta acción es irreversible.",
+    "confirm": "Borrar notas",
+    "include_vault": "Borrar también mi bóveda",
+    "confirm_both": "Borrar notas y bóveda"
+  }
 }
