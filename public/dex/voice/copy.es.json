@@ -147,7 +147,8 @@
     "questions": "Preguntas",
     "ask_placeholder": "Haz una pregunta...",
     "ask_label": "Haz una pregunta",
-    "send": "Enviar"
+    "send": "Enviar",
+    "conversation": "Conversación"
   },
   "summit": {
     "skip": "Omitir animación",
