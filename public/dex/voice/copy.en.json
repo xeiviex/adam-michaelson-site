@@ -1,1 +1,33 @@
-{"indicator":{"listening":"Listening","thinking":"Thinking","speaking":"Liv is speaking","muted":"Mic muted"},"speaker":{"on":"Spoken replies on","off":"Spoken replies off"},"mic":{"start":"Talk to Liv","stop":"Stop voice"}}
+{
+ "indicator": {
+  "listening": "Listening",
+  "thinking": "Thinking",
+  "speaking": "Liv is speaking",
+  "muted": "Mic muted",
+  "connecting": "Connecting"
+ },
+ "speaker": {
+  "on": "Spoken replies on",
+  "off": "Spoken replies off"
+ },
+ "mic": {
+  "start": "Talk to Liv",
+  "stop": "Stop voice"
+ },
+ "preprompt": {
+  "title": "Talk to Liv",
+  "body": "Your browser will ask for microphone access so that Liv can work with you vocally. She'll have you type any sensitive data. You can mute or stop through the on-screen controls. Hit Continue if you're ready.",
+  "allow": "Continue",
+  "notnow": "Not now"
+ },
+ "denied": {
+  "title": "Your microphone is off",
+  "body": "You can still type to Liv. To talk, allow microphone access for this site in your browser settings, then tap the mic again."
+ },
+ "error": {
+  "reconnecting": "Reconnecting…",
+  "fallback": "You can keep typing to Liv right where you left off. To try voice again, tap the mic.",
+  "title": "Voice is unavailable"
+ },
+ "dismiss": "Got it"
+}
