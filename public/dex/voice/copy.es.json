@@ -105,7 +105,7 @@
     "confirm_both": "Borrar notas y bóveda",
     "done": "Se borraron las notas de Liv.",
     "pending": "Eliminando…",
-    "failed": "No pudimos eliminar todo. No se informó nada como eliminado. Cierra otras pestañas que usen a Liv e inténtalo de nuevo.",
+    "failed": "No pudimos terminar de borrar tus datos. Cierra las demás pestañas donde uses Liv y vuelve a intentarlo.",
     "retry": "Reintentar",
     "done_both": "Listo. Se eliminaron las notas de Liv y tu bóveda."
   },
@@ -142,5 +142,11 @@
     "ask_placeholder": "Haz una pregunta...",
     "ask_label": "Haz una pregunta",
     "send": "Enviar"
+  },
+  "summit": {
+    "skip": "Omitir animación",
+    "continue": "Ver lo que sigue",
+    "headline_1": "¡Ya no tienes",
+    "headline_2": "deudas!"
   }
 }
