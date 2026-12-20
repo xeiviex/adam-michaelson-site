@@ -10,7 +10,7 @@ const V = '20261219n';
 const LIV = new URL('./liv.webp', import.meta.url).href + '?v=' + V;
 const livImg = (cls) => h('img', { class: 'liv-img' + (cls ? ' ' + cls : ''), src: LIV, alt: '' });
 import * as M from './model.js';
-import { journeyCard, journeySheet, checkinSheet, goalCard, myGoalsCard } from './journey.js?v=j3';
+import { journeyCard, journeySheet, checkinSheet, goalCard, myGoalsCard } from './journey.js?v=j4';
 
 /* ---------- icons (new ones local, the rest from dom.js) ---------- */
 const summitGreen = '#087753';
@@ -213,7 +213,7 @@ async function welcome() {
   /* 1 app */
   slides.push(appSlide);
   /* 2 climb */
-  slides.push(() => { const c = calc(); return h('div', { class: 'hbw-s' }, h('div', { class: 'hbw-art' }, mountain(c, { id: 'w' })), h('h2', null, 'Your climb to freedom'), h('p', { class: 'hbw-lead' }, `${c.n} debts, ${c.n} camps. As each one is resolved you move up the mountain, and we line up the next. Your monthly deposit of ${usd0(H.monthly)} into your resolution account is what powers every step.`)); });
+  slides.push(() => { const c = calc(); return h('div', { class: 'hbw-s' }, h('div', { class: 'hbw-art' }, mountain(c, { id: 'w' })), h('h2', null, 'Your climb to freedom'), h('p', { class: 'hbw-lead' }, `${c.n} debts, ${c.n} milestones. As each one is resolved you move up the mountain, and we line up the next. Your monthly deposit of ${usd0(H.monthly)} into your resolution account is what powers every step.`)); });
   /* 2 banks */
   slides.push(() => {
     const list = h('div', { class: 'hbw-banks' });
@@ -533,7 +533,7 @@ function notifs() {
   const c = calc(), list = [];
   list.push({ id: 'sign', ic: 'file', t: 'Sign your welcome documents', d: 'Two short forms finish setting up your resolution account.', act: 'Review and sign', on: () => signSheet(), unreadAt: true });
   list.push({ id: 'dep', ic: 'card', t: `Your ${c.nextDep} deposit of ${usd0(H.monthly + H.extra)}`, d: 'Make sure the money is in your account. We will draw it automatically.', act: 'See my accounts', on: () => { closeSheets(); go('accounts'); }, unreadAt: true });
-  list.push({ id: 'plan', ic: 'flag', t: 'Your plan: your next step is ready', d: 'Six peaks to financial confidence, one small step at a time.', act: 'Open my plan', on: () => { closeSheets(); journeySheet(journeyEnv()); } });
+  list.push({ id: 'plan', ic: 'flag', t: 'Your plan: your next step is ready', d: 'Six stages to financial confidence, one small step at a time.', act: 'Open my plan', on: () => { closeSheets(); journeySheet(journeyEnv()); } });
   list.push({ id: 'chk', ic: 'heart', t: 'Monthly check-in', d: 'Three quick questions so ' + H.B.assistant + ' can tune your plan.', act: 'Start check-in', on: () => { closeSheets(); checkinSheet(journeyEnv()); } });
   list.push({ id: 'call', ic: 'phone', t: 'Book your welcome call', d: 'A 15 minute call with your success team to walk through your plan.', act: 'Pick a time', on: () => callSheet() });
   list.push({ id: 'new', ic: 'info', t: 'We may have found another debt', d: 'A new collection account showed up on your credit report. Add it to your climb if it is yours.', act: 'Take a look', on: () => newDebtSheet() });
@@ -570,6 +570,9 @@ const sel = (opts, val) => { const s = h('select', { class: 'inp' }, opts.map(([
 /* ---------- guided goal journey ---------- */
 const journeyEnv = () => ({ H, M, ic, sheet, toast, row, usd0, usd, calc, spendCats, accelSheet, go, chatSheet, render, livImg, nextPeaks: () => {},
   celebrate: (t, d) => celebrate($('.mt-wrap', root), t, d) });
+/* A loan account gets the same plan; the payoff step is a loan payment. */
+const loanJourneyEnv = () => { const s = ctx.product, free = !s.balance; return { ...journeyEnv(), loan: true, total: s.amount, monthly: s.payment, bank: s.bank, accelSheet: () => productAction('pay'),
+  calc: () => ({ free, debts: [{ name: s.name, amt: s.amount }], settledN: free ? 1 : 0, n: 1, monthsLeft: Math.ceil(s.balance / Math.max(1, s.payment)), e: 0 }) }; };
 
 /* ---------- views: Home ---------- */
 // A lending or banking relationship in the same account shell.
@@ -647,11 +650,12 @@ function productHome(){
  const overlay=hero.querySelector('.hb-hero-in');
  overlay.style.gridTemplateColumns='minmax(0,1fr)';
  main.append(hero);
+ if(ctx.product.loan&&H.tab==='home')main.append(journeyCard(loanJourneyEnv()));
  if(g.k!=='paydown')main.append(h('button',{class:'btn',onclick:()=>productAction('goal')},'Update goal progress'));
  const next=h('section',{class:'hb-sec hb-pks'},h('div',{class:'hb-pks-h'},h('h2',null,'Your next peaks')),
   h('div',{class:'hb-pks-g'},s.goals.slice(1).map(x=>h('button',{class:'hb-pk',onclick:editPeaks,style:"--img:url('"+(['reserve','paydown'].includes(x.k)?'/dex/summit.webp':peakUrl(x.k))+"')"},h('span',{class:'hb-pk-img'}),h('span',{class:'hb-pk-t'},h('b',null,label(x.k)),h('small',null,usd0(x.total)))))));
  if(H.tab==='climb'){
-  main.append(h('section',{class:'hb-card'},[1,2,3,4].map(i=>row(i===4?label(g.k):'Camp '+i,(fraction*4>=i?'✓ ':'')+usd(g.total*i/4)))));
+  main.append(h('section',{class:'hb-card'},[1,2,3,4].map(i=>row(i===4?label(g.k):'Milestone '+i,(fraction*4>=i?'✓ ':'')+usd(g.total*i/4)))));
   rail.append(next,relationshipCard());
  }else{
   if(g.k==='paydown'){main.append(relationshipCard());rail.append(moneyCard(calc()),next)}
@@ -669,7 +673,7 @@ function vHome(c) {
   const hero = h('section', { class: 'hb-hero' + (c.free ? ' free' : '') },
     mountain(c, { id: 'h', next: true }),
     h('div', { class: 'hb-hero-in' },
-      h('div', { class: 'hb-hero-t' }, h('div', null, h('small', null, c.free ? 'You made it' : 'Your climb'), h('h2', null, c.free ? 'You’re debt-free!' : c.settledN === 0 ? 'Base camp. Your climb starts here.' : `Camp ${c.settledN} of ${c.n} reached`)), h('button', { type: 'button', class: 'hb-link', onclick: () => go('climb') }, 'Details', ic('chevR', 16, 2.4))),
+      h('div', { class: 'hb-hero-t' }, h('div', null, h('small', null, c.free ? 'You made it' : 'Your climb'), h('h2', null, c.free ? 'You’re debt-free!' : c.settledN === 0 ? 'Base camp. Your climb starts here.' : `Milestone ${c.settledN} of ${c.n} reached`)), h('button', { type: 'button', class: 'hb-link', onclick: () => go('climb') }, 'Details', ic('chevR', 16, 2.4))),
       h('div', { class: 'hb-hero-s' }, stat(`${c.settledN} of ${c.n}`, 'debts resolved'), stat(usd0(c.resolved), 'resolved so far'), stat(c.free ? usd0(c.saved) : c.monthsLeft + ' mo', c.free ? 'saved' : 'estimated to go'))));
   if (c.free) {
     const fund=H.accts.find(a=>a.id===H.demoFund);
@@ -746,7 +750,7 @@ function vClimb(c) {
   if(ctx.product)return productHome();
   const page = h('div', { class: 'hb-grid' }), a = h('div', { class: 'hb-c1' }), b = h('div', { class: 'hb-c2' });
   const hero = h('section', { class: 'hb-hero' + (c.free ? ' free' : '') }, mountain(c, { id: 'c', next: true }),
-    h('div', { class: 'hb-hero-in' }, h('div', { class: 'hb-hero-t' }, h('div', null, h('small', null, 'My climb'), h('h2', null, c.free ? 'Summit reached' : `${c.settledN} of ${c.n} camps reached`))),
+    h('div', { class: 'hb-hero-in' }, h('div', { class: 'hb-hero-t' }, h('div', null, h('small', null, 'My climb'), h('h2', null, c.free ? 'Summit reached' : `${c.settledN} of ${c.n} milestones reached`))),
       h('div', { class: 'hb-prog' }, h('div', { class: 'hb-prog-t' }, h('span', null, usd0(c.resolved) + ' resolved'), h('span', null, usd0(H.total) + ' enrolled')), h('div', { class: 'hb-bar' }, h('i', { 'data-bar': Math.round((c.resolved / H.total) * 100) + '%' })))));
   /* debts as camps */
   const L = h('div', { class: 'hb-camps' });
@@ -754,7 +758,7 @@ function vClimb(c) {
   L.append(h('div', { class: 'hb-camp summit' }, h('span', { class: 'hb-camp-n', 'aria-hidden': 'true',
     style: { background: c.free ? summitGreen : '#e1f6ec', borderColor: c.free ? summitGreen : '#bde7d5', color: c.free ? '#fff' : summitGreen },
     html: I('finish', 21, 2) }), h('span', { class: 'hb-camp-b' }, h('b', null, 'Debt free'), h('small', null, c.free ? 'You are here' : `About ${c.monthsLeft} months to go. Timing depends on your creditors.`))));
-  a.append(h('section', { class: 'hb-sec' }, h('div', { class: 'hb-sec-h' }, h('h3', null, 'Your camps'), h('span', { class: 'hb-cnt' }, 'Best estimated order')), L));
+  a.append(h('section', { class: 'hb-sec' }, h('div', { class: 'hb-sec-h' }, h('h3', null, 'Your milestones'), h('span', { class: 'hb-cnt' }, 'Best estimated order')), L));
   if (!ctx.product&&!c.free) a.append(accelCard(c));
   /* resolution account detail */
   const act = [['Program deposits', c.made, H.monthly + H.extra], ['Paid to creditors', c.debts.filter((x) => x.status === 'settled').reduce((s, x) => s + x.paid, 0), 0], ['Program fees', c.debts.filter((x) => x.status === 'settled').reduce((s, x) => s + x.fee, 0), 0]];
@@ -780,7 +784,7 @@ function accelSheet(c) {
 function debtSheet(d, i, c) {
   const st = d.status, body = h('div', null, h('div', { class: 'hb-dh' }, bankMark(d.name), h('div', null, h('b', null, d.name), h('small', null, d.kind + ' ••' + d.last))), row('Enrolled debt', usd(d.amt)), row('Current balance', st === 'settled' ? '$0.00' : usd(d.amt)),
     row('Status', st === 'settled' ? 'Resolved' : st === 'negotiating' ? 'In negotiation' : 'Upcoming'),
-    st === 'settled' ? h('div', null, row('Settled for', usd(d.paid)), row('Program fee', usd(d.fee)), h('div', { class: 'hb-win' }, ic('trophy', 18), `You saved ${usd0(d.amt - d.paid - d.fee)}`)) : h('div', null, row('Debt phase', st === 'negotiating' ? 'Negotiation' : 'Upcoming'), row('Order on your climb', `Camp ${i + 1} of ${c.n}`), h('p', { class: 'hb-fine' }, st === 'negotiating' ? 'When we reach an offer you will see it here to approve. Nothing is paid until you say yes.' : 'This is our best estimated order and may change as funds build.')),
+    st === 'settled' ? h('div', null, row('Settled for', usd(d.paid)), row('Program fee', usd(d.fee)), h('div', { class: 'hb-win' }, ic('trophy', 18), `You saved ${usd0(d.amt - d.paid - d.fee)}`)) : h('div', null, row('Debt phase', st === 'negotiating' ? 'Negotiation' : 'Upcoming'), row('Order on your climb', `Milestone ${i + 1} of ${c.n}`), h('p', { class: 'hb-fine' }, st === 'negotiating' ? 'When we reach an offer you will see it here to approve. Nothing is paid until you say yes.' : 'This is our best estimated order and may change as funds build.')),
     h('button', { type: 'button', class: 'btn ghost', onclick: () => { chatSheet(`Tell me about ${d.name}`); } }, ic('chat', 18), `Ask ${H.B.assistant} about this debt`));
   const detail=sheet(d.name, body);
   if(H.auto&&i===0&&!c.settledN){
@@ -1328,7 +1332,7 @@ function vProfile(c) {
 }
 const CHAT_KB = [
   [/first settlement|when.*settle/i, () => { const c = calc(); return c.e === 0 ? `Your first settlement is usually estimated within 1 to 3 months of your first deposit. That is an estimate, not a guaranteed date, because it depends on building up funds in your resolution account and on negotiating with your creditors.` : `Right now we are working on ${c.next ? c.next.name : 'your last debt'}. You will see any offer here to approve before money moves.`; }],
-  [/\b(my plan|six peaks|next step|check-?in|cushion|budget plan)\b/i, () => 'Your plan has six peaks, from seeing your debts clearly to choosing your next goal. Open Your plan on Home to see your next step. I can also run a quick monthly check-in.'],
+  [/\b(my plan|six peaks|next step|check-?in|cushion|budget plan)\b/i, () => 'Your plan has six stages, from seeing your debts clearly to choosing your next goal. Open Your plan on Home to see your next step. I can also run a quick monthly check-in.'],
   [/personal loan|home loan|auto loan|mortgage|apply for a loan/i, () => 'Go to Grow, then Borrow. Choose a loan to compare payments and complete an application online.'],
   [/open.*(checking|saving|investment|brokerage|ira)/i, () => 'In Grow, choose Open an account. Review your saved details, select funding and sign online.'],
   [/creditor|collector|call|calling|lawsuit|sued|served/i, () => `If a creditor or collector contacts you, you can tell them you are enrolled in a program. If you receive any legal papers, upload them under Documents and call ${H.B.dc.phone} right away.`],
