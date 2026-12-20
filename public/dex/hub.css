@@ -814,3 +814,4 @@ input[type=range] { width: 100%; accent-color: var(--ind); height: 40px; margin:
 /* R-036 follow-up: 44px report actions, focus ring on the desktop Liv card */
 .hb .cl-acts .btn.sm { height: 44px; min-height: 44px; }
 .hb-liv-side:focus-visible, .hb-liv-fab:focus-visible { outline: 3px solid var(--ind); outline-offset: 3px; }
+.hb .hb-ask .hb-chips button { min-height: 44px; }

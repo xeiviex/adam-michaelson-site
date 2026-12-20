@@ -223,3 +223,6 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 
 ## 2026-12-20 Contract v1.3 follow-up
 - voice-ui.css 47,241 bytes (MD5 4291d90bade38f5c58cd09ab986e3ede). Spending ask card localized, 44px actions, "Save question" label, focus rings on Liv sidebar card and phone button. Release rel1220g, voice24.
+
+## 2026-12-20 Spending ask details (R-036)
+- Suggested and saved-question chips 44px min; visible placeholder "Ask about spending" / "Pregunta sobre tus gastos" (full label stays as aria-label); while the context is a question the action reads "Discuss with Liv" / "Hablar con Liv" (seed "About this question:"); "Ask Liv about this report" is reserved for a real report. Release rel1220h, voice25.

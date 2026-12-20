@@ -6,11 +6,11 @@ import { apply } from './applications.js?v=20261219n';
    It is a home for all their money, with the climb out of debt at the center. Everything here is sample data.
    Entry point: openHub(ctx). ctx = { B, data, plaidLink, firstName, onExit }.  Not called "dashboard" anywhere on purpose. */
 import { h, $, $$, sleep, isPaused, reduced, icon, esc } from './dom.js';
-const V = 'rel1220g';
+const V = 'rel1220h';
 const LIV = new URL('./liv.webp', import.meta.url).href + '?v=' + V;
 const livImg = (cls) => h('img', { class: 'liv-img' + (cls ? ' ' + cls : ''), src: LIV, alt: '' });
 import * as M from './model.js';
-import { goalsSection, activitySection, reorderByText, goalOrderList, applyGoalOrder } from './climb.js?v=rel1220g';
+import { goalsSection, activitySection, reorderByText, goalOrderList, applyGoalOrder } from './climb.js?v=rel1220h';
 import { journeyCard, journeySheet, checkinSheet, goalCard, myGoalsCard } from './journey.js?v=j5';
 
 /* ---------- icons (new ones local, the rest from dom.js) ---------- */
@@ -897,14 +897,15 @@ function findAcct(id) { if (id === 'res') return { id: 'res', type: 'resolution'
 function askLivCard() {
   const saved = (H.reports ||= []), es = isEs(), A = H.B.assistant;
   const T = es
-    ? { ph: 'Por ejemplo: ¿cuánto gasté en restaurantes?', al: `Pregúntale a ${A} sobre tus gastos`, title: `Pregúntale a ${A} sobre tus gastos`, sub: 'Haz una pregunta o pide que te armen un informe nuevo.', ask: 'Preguntar', save: 'Guardar pregunta', saved: 'Pregunta guardada', about: 'Sobre este informe: ', askAbout: `Pregúntale a ${A} sobre este informe`, list: 'Tus preguntas guardadas', ai: 'Asistente de IA', chips: ['¿Dónde puedo gastar menos?', 'Compara este mes con el anterior', '¿Cuáles son mis cargos recurrentes?'] }
-    : { ph: 'For example: how much did I spend on dining out?', al: 'Ask ' + A + ' about your spending', title: `Ask ${A} about your spending`, sub: 'Ask a question, or have a new report built for you.', ask: 'Ask', save: 'Save question', saved: 'Question saved', about: 'About this report: ', askAbout: `Ask ${A} about this report`, list: 'Your saved questions', ai: 'AI assistant', chips: ['Where can I cut back?', 'Compare this month to last month', 'What are my recurring charges?'] };
+    ? { ph: 'Pregunta sobre tus gastos', al: `Pregúntale a ${A} sobre tus gastos`, title: `Pregúntale a ${A} sobre tus gastos`, sub: 'Haz una pregunta o pide que te armen un informe nuevo.', ask: 'Preguntar', save: 'Guardar pregunta', saved: 'Pregunta guardada', about: 'Sobre esta pregunta: ', discuss: `Hablar con ${A}`, askAbout: `Pregúntale a ${A} sobre este informe`, list: 'Tus preguntas guardadas', ai: 'Asistente de IA', chips: ['¿Dónde puedo gastar menos?', 'Compara este mes con el anterior', '¿Cuáles son mis cargos recurrentes?'] }
+    : { ph: 'Ask about spending', al: 'Ask ' + A + ' about your spending', title: `Ask ${A} about your spending`, sub: 'Ask a question, or have a new report built for you.', ask: 'Ask', save: 'Save question', saved: 'Question saved', about: 'About this question: ', discuss: `Discuss with ${A}`, askAbout: `Ask ${A} about this report`, // askAbout is reserved for an actual report
+    list: 'Your saved questions', ai: 'AI assistant', chips: ['Where can I cut back?', 'Compare this month to last month', 'What are my recurring charges?'] };
   const inp = h('input', { class: 'inp', placeholder: T.ph, 'aria-label': T.al, maxlength: 140 });
   const ask = (q) => { q = (q || '').trim(); if (q.length < 3) { inp.focus(); return; } H.reportReady = q; render(); chatSheet(q); };
   inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') ask(inp.value); });
   return h('section', { class: 'hb-card hb-ask', 'data-vo': 'spend-ask' }, h('div', { class: 'hb-ask-h' }, livImg('md'), h('span', null, h('b', null, T.title, h('em', { class: 'hb-aitag' }, T.ai)), h('small', null, T.sub))), inp,
     h('div', { class: 'cl-acts' }, h('button', { type: 'button', class: 'btn sm', onclick: () => ask(inp.value) }, T.ask), H.reportReady ? h('button', { type: 'button', class: 'btn sm ghost', 'data-vo': 'report-save', onclick: () => { const q = H.reportReady; if (!saved.includes(q)) saved.push(q); toast(T.saved); render(); } }, T.save) : null,
-      H.reportReady ? h('button', { type: 'button', class: 'btn sm ghost', 'data-vo': 'report-ask', onclick: () => chatSheet(T.about + H.reportReady) }, T.askAbout) : null),
+      H.reportReady ? h('button', { type: 'button', class: 'btn sm ghost', 'data-vo': 'report-ask', onclick: () => chatSheet(T.about + H.reportReady) }, T.discuss) : null),
     h('div', { class: 'hb-chips' }, T.chips.map((q) => h('button', { type: 'button', onclick: () => ask(q) }, q))),
     saved.length ? h('div', null, h('small', { class: 'hb-fine' }, T.list), h('div', { class: 'hb-chips' }, saved.map((q) => h('button', { type: 'button', onclick: () => ask(q) }, q)))) : null);
 }
@@ -1363,7 +1364,7 @@ function formSheet(title, fields, save) {
 }
 function vVault() {
   const wrap = h('div', { class: 'hb-grid' }, h('div', { class: 'hb-c1' }));
-  import('./voice/vault.js?v=voice24').then((m) => wrap.firstChild.append(m.vaultPage()));
+  import('./voice/vault.js?v=voice25').then((m) => wrap.firstChild.append(m.vaultPage()));
   return wrap;
 }
 function vProfile(c) {
@@ -1394,7 +1395,7 @@ function vProfile(c) {
   b.append(h('section', { class: 'hb-card' }, h('small', { class: 'hb-fine' }, 'Notifications'), h('div', { class: 'hb-setcard flat' }, sw(H.notif, 'push', 'Push notifications', 'Deposits, offers and your climb'), sw(H.notif, 'sms', 'Text messages', 'Time-sensitive alerts'), sw(H.notif, 'email', 'Email', 'Statements and updates'), sw(H.notif, 'budget', 'Weekly budget check-in', 'A short summary each week')), h('small', { class: 'hb-fine' }, 'Check-in call with your rep'), chips(H, 'checkin', ['Weekly', 'Every two weeks', 'Monthly', 'Only when needed'])));
   b.append(h('section', { class: 'hb-card' }, h('small', { class: 'hb-fine' }, 'Security'), h('div', { class: 'hb-setcard flat' }, sw(P, 'twofa', 'Two-step verification', 'A code by text when you sign in'), sw(P, 'face', 'Face ID or fingerprint', 'Sign in on your phone faster')), h('button', { type: 'button', class: 'btn ghost sm', onclick: () => formSheet('Change password', [['cur', 'Current password', '', 'password'], ['neu', 'New password', '', 'password']], () => {}) }, 'Change password')));
   b.append(h('section', { class: 'hb-card' }, h('small', { class: 'hb-fine' }, 'Preferences'), h('div', { class: 'hb-setcard flat' }, sw(P, 'paperless', 'Paperless statements', 'Get documents here instead of by mail'), sw(P, 'offers', 'Offers and tips', 'Optional product news')), h('div', { class: 'hb-set' }, h('b', null, 'Language'), h('span', { class: 'hb-muted' }, 'English'))));
-  b.append(h('section', { class: 'hb-card hb-list' }, rw('lock', 'Your private vault', 'Saved details, Face ID protected', () => go('vault')), rw('shield', 'Clear Liv’s notes', 'Choose what to forget', () => import('./voice/vault.js?v=voice24').then((m) => m.forgetMe()))));
+  b.append(h('section', { class: 'hb-card hb-list' }, rw('lock', 'Your private vault', 'Saved details, Face ID protected', () => go('vault')), rw('shield', 'Clear Liv’s notes', 'Choose what to forget', () => import('./voice/vault.js?v=voice25').then((m) => m.forgetMe()))));
   b.append(h('section', { class: 'hb-card hb-list' }, rw('file', 'Terms of use', 'How the program works', () => toast('Opening terms')), rw('shield', 'Privacy notice', 'How we use your information', () => toast('Opening privacy notice')), rw('phone', 'Communication consent', 'Review what you agreed to', () => toast('Opening consent')), rw('pause', 'Change or pause my program', 'Talk with a specialist', () => callSheet())));
   b.append(h('button', { type: 'button', class: 'btn ghost', id: 'hbLogout', onclick: () => { closeSheets(); closeHub(); } }, 'Log out'));
   page.append(a, b); return page;
@@ -1442,7 +1443,7 @@ function livStart() {
   setTimeout(() => { const f = s.el.querySelector('.hb-livopt'); (f || foc()[0]) && (f || foc()[0]).focus({ preventScroll: true }); }, reduced() ? 0 : 60);
 }
 /* Voice in the account: the Liv dock (mic, indicator, captions) moves into a contextual layer. Account mode tells Liv there is no form and no live account data. */
-const VQ = '?v=voice24';
+const VQ = '?v=voice25';
 function ensureVoice() {
   if (window.__voLoad !== undefined) return window.__voLoad;
   if (new URLSearchParams(location.search).get('voice') === 'off') return (window.__voLoad = Promise.resolve(null));
