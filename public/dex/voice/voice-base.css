@@ -10,3 +10,7 @@
 .vo-sheet-in p { margin: 0; color: #444; line-height: 1.45; }
 .vo-sheet-in .lnk { align-self: center; }
 .vo-help { background: #fff7e0; border: 1.5px solid #e0b84a; border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.vo-top { justify-content: flex-start; }
+.vo-who { display: inline-flex; align-items: center; gap: 8px; }
+.vo-who img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+.vo-top .vo-ind { margin-inline-start: 4px; }

@@ -54,7 +54,8 @@ function mount() {
   cap = el('div', { 'data-vo': 'caption', tabindex: '0', role: 'log', 'aria-label': 'Captions' });
   capUser = el('p', { 'data-vo-line': 'user' }); capLiv = el('p', { 'data-vo-line': 'liv' });
   cap.append(capUser, capLiv);
-  const top = el('div', { class: 'vo-top' }, ind, spk);
+  const who = el('span', { class: 'vo-who' }, el('img', { src: new URL('../liv.webp', import.meta.url).href, alt: '', width: '28', height: '28' }), el('b', { text: 'Liv' }));
+  const top = el('div', { class: 'vo-top' }, who, spk, ind); // speaker sits right beside Liv, before the waveform
   bar.append(top, cap);
   dockIn.insertBefore(bar, row);
   B.dataset.speaker = 'on';
