@@ -142,5 +142,11 @@
     "ask_placeholder": "Ask a question...",
     "ask_label": "Ask a question",
     "send": "Send"
+  },
+  "summit": {
+    "skip": "Skip animation",
+    "continue": "See what’s next",
+    "headline_1": "You’re",
+    "headline_2": "debt-free!"
   }
 }

@@ -330,3 +330,59 @@ body[data-liv="open"] [data-vo="human"]:focus-visible,[data-vo="vault-details"] 
 [data-vo="forget"] [role="status"]:empty{display:none}
 [data-vo="forget"] label{padding:8px 0;margin-bottom:14px}
 [data-vo="forget"] [data-vo="confirm-go"]{margin-bottom:6px}
+
+
+/* R-022 · The Summit */
+dialog.vo-summit{padding:0;border:0;border-radius:24px;background:#061639;color:white;width:min(100%,1080px,144dvh);max-width:none;max-height:100dvh;overflow:auto;margin:auto}
+dialog.vo-summit::backdrop{background:rgb(4 14 39 / .78)}
+.vo-summit [data-vo="celebrate"][data-tier="summit"]{border:0;border-radius:inherit;position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(#061638,#21437a 32%,#ffbd8c 53%,#203863);color:white;display:flex;align-items:center;flex-direction:column;text-align:center;padding:56dvh 20px max(4dvh,env(safe-area-inset-bottom));padding-top:min(54dvh,405px);min-height:min(100dvh,750px);box-sizing:border-box}
+.vo-summit [data-tier="summit"]::before{display:none}
+.vo-summit [data-vo="summit-art"],.vo-summit [data-vo="summit-trail"],.vo-summit [data-tier="summit"]::after{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.vo-summit [data-vo="summit-art"]{z-index:-2;transform-origin:50% 48%;background:url(assets/summit-sky.svg) center top/cover}
+.vo-summit [data-vo="summit-trail"] image{filter:brightness(.82) saturate(1.1)}
+.vo-summit [data-tier="summit"]::after{content:"";z-index:-1;background:linear-gradient(transparent 43%,#041634e0 65%,#051533 94%)}
+[data-vo="summit-route"],[data-vo="summit-route-fill"]{fill:none;stroke:white;stroke-width:5;stroke-linecap:round;stroke-dasharray:1 12}
+[data-vo="summit-route-fill"]{stroke:#d2242a;stroke-dasharray:1;filter:drop-shadow(0 0 2px white)}
+[data-vo="summit-checkpoint"]{transform-box:fill-box;transform-origin:center;fill:#d2242a;stroke:white;stroke-width:4}
+[data-vo="summit-flag"]{transform-box:fill-box;transform-origin:bottom center}
+.vo-summit [data-tier="summit"] h2{font-size:clamp(36px,min(13vw,8.4dvh),68px);line-height:.99;color:white;letter-spacing:-.045em;font-weight:760;margin:0;text-wrap:balance}
+[data-vo="summit-line"]{display:block}
+[data-vo="summit-line"]:last-child{color:#ffe6ae}
+.vo-summit [data-vo="summit-note"]{margin:18px 0 0;max-width:34ch;line-height:1.4;font-size:clamp(17px,2.35dvh,21px);color:white;text-wrap:balance}
+.vo-summit [data-tier="summit"] [data-vo="summit-continue"]{margin-top:clamp(18px,4vh,36px);border-color:white;min-width:min(236px,94%);min-height:52px}
+.vo-summit [data-tier="summit"] [data-vo="summit-skip"]{position:absolute;right:14px;top:max(14px,env(safe-area-inset-top));min-height:44px;font-size:15px;background:#071839db;color:white;border:1px solid #ffffff73;padding:8px 16px}
+.vo-summit [data-tier="summit"] button:focus-visible{outline:3px solid white;box-shadow:0 0 0 3px var(--ind);outline-offset:3px}
+.vo-summit [data-stage="action"] [data-vo="summit-skip"],.vo-summit [data-vo][hidden]{display:none}
+[data-vo="summit-burst"]{position:absolute;width:min(38%,30dvh);aspect-ratio:1;top:9%;left:4%;background:url(assets/summit-gold.svg) center/contain no-repeat;pointer-events:none;opacity:0}
+[data-vo="summit-burst"]+[data-vo="summit-burst"]{left:auto;right:3%;top:12%;filter:hue-rotate(165deg)}
+[data-vo="summit-burst"]+[data-vo="summit-burst"]+[data-vo="summit-burst"]{left:40%;right:auto;top:4%;width:min(22%,20dvh);filter:hue-rotate(-26deg)}
+@media(max-width:600px){dialog.vo-summit{border-radius:0}.vo-summit [data-vo="celebrate"][data-tier="summit"]{min-height:100dvh;padding-top:55dvh}}
+@media(prefers-reduced-motion:no-preference){
+ .vo-summit [data-stage]:not([data-stage="action"]){
+  & [data-vo="summit-art"]{animation:sum-view 4.2s cubic-bezier(.28,0,.19,1) both}
+  &::after{animation:sum-shade 1s 3.44s both}
+  & [data-vo="summit-route-fill"]{animation:sum-line 3.25s .18s linear both}
+  & [data-vo="summit-checkpoint"]{animation:sum-point .24s 1.24s both}
+  & [data-vo="summit-checkpoint"]:nth-of-type(2){animation-delay:2.13s}
+  & [data-vo="summit-checkpoint"]:nth-of-type(3){animation-delay:2.88s}
+  & [data-vo="summit-flag"]{animation:sum-rise .52s 3.42s both}
+  & [data-vo="summit-line"]{animation:sum-rise .86s 4s both}
+  & [data-vo="summit-line"]:last-child{animation-delay:4.22s}
+  & [data-vo="summit-note"]{animation:sum-rise .85s 5.10s both}
+  & [data-vo="summit-burst"]{animation:sum-light 1.26s 4.48s ease-out both}
+  & [data-vo="summit-burst"]+[data-vo="summit-burst"]{animation-delay:5.18s}
+  & [data-vo="summit-burst"]+[data-vo="summit-burst"]+[data-vo="summit-burst"]{animation-delay:5.98s}
+  & [data-vo="summit-continue"]{visibility:hidden}
+ }
+}
+@keyframes sum-view{from{transform:scale(1.65) translateY(-14%)}}
+@keyframes sum-shade{from{opacity:.18}}
+@keyframes sum-line{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes sum-point{from{scale:.1;opacity:0}}
+@keyframes sum-rise{from{opacity:0;transform:translateY(18px)}}
+@keyframes sum-light{0%{opacity:0;scale:.04}24%{opacity:1}68%{opacity:.9}100%{opacity:0;scale:1;translate:0 10px}}
+[data-vo="summit-trail"]{background:radial-gradient(ellipse at 50% 40%,#ffeabf88,transparent 35%)}
+@media(prefers-reduced-motion:no-preference){
+ .vo-summit [data-stage]:not([data-stage="action"]) [data-vo="summit-art"]::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 41%,#fff7c6,#ffbf5e77 10%,transparent 33%);animation:sum-glow 2s 3.12s both}
+}
+@keyframes sum-glow{0%,100%{opacity:0}22%{opacity:1}}
