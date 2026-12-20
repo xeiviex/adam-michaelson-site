@@ -22,7 +22,7 @@ const lang = () => B.dataset.lang || ((navigator.language || 'en').slice(0, 2) =
 let COPY = { indicator: { listening: 'Listening', thinking: 'Thinking', speaking: 'Liv is speaking', muted: 'Mic muted', connecting: 'Connecting' }, speaker: { on: 'Spoken replies on', off: 'Spoken replies off' }, mic: { start: 'Talk to Liv', stop: 'Stop voice' }, preprompt: { title: 'Talk to Liv', body: 'Your browser will ask for microphone access so that Liv can work with you vocally. She\'ll have you type any sensitive data. You can mute or stop through the on-screen controls. Hit Continue if you\'re ready.', allow: 'Continue', notnow: 'Not now' }, denied: { title: 'Your microphone is off', body: 'You can still type to Liv. To talk, allow microphone access for this site in your browser settings, then tap the mic again.' }, error: { title: 'Voice is unavailable', reconnecting: 'Reconnecting\u2026', fallback: 'You can keep typing to Liv right where you left off. To try voice again, tap the mic.' }, dismiss: 'Got it', layer: { back: 'Back' } };
 async function loadCopy() {
   const l = lang(); B.dataset.lang = l; B.dataset.brand = brand();
-  try { const r = await fetch(BASE + 'copy.' + l + '.json?v=voice6'); if (r.ok) COPY = await r.json(); } catch (_) {}
+  try { const r = await fetch(BASE + 'copy.' + l + '.json?v=voice7'); if (r.ok) COPY = await r.json(); } catch (_) {}
   labels();
 }
 function labels() {
@@ -87,8 +87,11 @@ function sheet(kind) {
 }
 function closeSheet() { const had = document.querySelector('.vo-sheet'); document.querySelectorAll('.vo-sheet').forEach((n) => n.remove()); const m = $('[data-vo="mic"]'); if (had && m) m.focus({ preventScroll: true }); }
 
+/* Captions only ever show English or Spanish (Latin script). Anything else is a mis-heard transcript and is not displayed. */
+const latin = (t) => !/[^\u0000-\u024F\u2000-\u206F\u20AC]/.test(String(t || ''));
 function caption(text, final, who = 'liv') {
   if (!cap) return;
+  if (!latin(text)) return;
   const node = who === 'user' ? capUser : capLiv;
   node.textContent = F.redact(text).text;
   if (who === 'user') capLiv.textContent = '';
@@ -244,7 +247,7 @@ const TOOLS = {
   show_helpline: () => { helpline(); return { ok: true }; },
   show_layer: (a) => L.openLayer({ title: String(a.title || ''), summary: a.summary, rows: (a.rows || []).map((r) => ({ label: String(r.label), value: r.value == null ? null : String(r.value), n: typeof r.number === 'number' ? r.number : null })), kind: a.chart === 'bars' ? 'bars' : 'list', note: a.note, backLabel: (COPY.layer && COPY.layer.back) || 'Back' }),
   close_layer: () => L.closeLayer(),
-  set_language: (a) => { B.dataset.lang = a.lang === 'es' ? 'es' : 'en'; return { ok: true }; },
+  set_language: (a) => { const l = a.lang === 'es' ? 'es' : 'en'; B.dataset.lang = l; send({ type: 'session.update', session: { type: 'realtime', audio: { input: { transcription: { model: 'gpt-4o-mini-transcribe', language: l } } } } }); loadCopy(); return { ok: true }; },
 };
 async function handleCalls(output) {
   const calls = (output || []).filter((o) => o.type === 'function_call'); if (!calls.length) return;

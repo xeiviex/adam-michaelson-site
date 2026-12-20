@@ -128,3 +128,6 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 
 ## 2026-12-20 Group C integrated
 - Contextual layer host (public/dex/voice/layer.js): native dialog data-vo="layer", dock moves inside, values/scroll/focus restored on close. Liv tools show_layer and close_layer (numbers must come from the person or tools). Dock wrapper renamed .vo-dock (R-006). Cumulative voice-ui.css, close-layer.svg, layer.back copy.
+
+## 2026-12-20 Korean caption fix
+- Transcription is pinned to the session language (English or Spanish) and re-pinned on set_language; captions drop any non-Latin text; Liv is told to speak only English or Spanish.
