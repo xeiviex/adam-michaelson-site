@@ -67,11 +67,11 @@
     "details_link": "Cómo funciona tu bóveda",
     "details_title": "Solo en este dispositivo",
     "details_body": "Este navegador guarda tu bóveda cifrada en este dispositivo. No aparecerá en otros dispositivos. Si borras los datos del navegador, tu bóveda y las notas de Liv se eliminarán para siempre. No podrás recuperarlas.",
-    "add": "Agrega tu primer dato",
+    "add": "Agregar el primer dato",
     "lock_now": "Bloquear ahora",
     "category": "Categoría",
-    "label": "Nombre (por ejemplo, número de Seguro Social)",
-    "value": "Valor",
+    "label": "Nombre del dato",
+    "value": "Valor del dato",
     "save_item": "Guardar en la bóveda",
     "reveal": "Mostrar",
     "hide": "Ocultar",
@@ -87,13 +87,15 @@
       "other": "Otros"
     },
     "events": {
-      "unlocked": "Abierta",
-      "locked": "Bloqueada",
-      "auto_locked": "Bloqueada automáticamente",
+      "unlocked": "Bóveda desbloqueada",
+      "locked": "Bóveda bloqueada",
+      "auto_locked": "Bóveda bloqueada automáticamente",
       "item_added": "Dato agregado",
       "item_deleted": "Dato eliminado",
-      "revealed": "Mostrado"
-    }
+      "revealed": "Dato mostrado"
+    },
+    "label_visible": "Nombre",
+    "value_visible": "Valor"
   },
   "forget": {
     "title": "¿Borrar las notas de Liv?",
@@ -101,7 +103,11 @@
     "confirm": "Borrar notas",
     "include_vault": "Borrar también mi bóveda",
     "confirm_both": "Borrar notas y bóveda",
-    "done": "Listo. Se borraron las notas de Liv."
+    "done": "Se borraron las notas de Liv.",
+    "pending": "Eliminando…",
+    "failed": "No pudimos eliminar todo. No se informó nada como eliminado. Cierra otras pestañas que usen a Liv e inténtalo de nuevo.",
+    "retry": "Reintentar",
+    "done_both": "Listo. Se eliminaron las notas de Liv y tu bóveda."
   },
   "celebrate": {
     "small": {
@@ -128,5 +134,13 @@
   },
   "human": {
     "link": "Hablar con una persona"
+  },
+  "host": {
+    "ai_assistant": "Asistente de IA",
+    "captions": "Subtítulos",
+    "questions": "Preguntas",
+    "ask_placeholder": "Haz una pregunta...",
+    "ask_label": "Haz una pregunta",
+    "send": "Enviar"
   }
 }
