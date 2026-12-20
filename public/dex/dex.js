@@ -996,7 +996,7 @@ async function ask2(text) {
   userSay(t);
   const covered = () => !!(document.querySelector('.hb') || document.querySelector('dialog[data-vo="layer"][open]')); // stream is hidden: mirror typed turns into the layer history
   const kept = covered() && window.DEX.voiceTurn ? window.DEX.voiceTurn('user', t) : null; // false: sensitive, so its reply is not mirrored either
-  import('./voice/helpline.js?v=voice21').then((m) => { if (m.DISTRESS_RE.test(t)) m.showHelpline(); });
+  import('./voice/helpline.js?v=voice22').then((m) => { if (m.DISTRESS_RE.test(t)) m.showHelpline(); });
   const hit = KB.find(([re]) => re.test(t));
   const ans = window.DEX.product ? (/goal|peak/i.test(t)?'Choose a first goal and two more to follow. You can update them from My climb.':/credit|information|privacy/i.test(t)?'You can review the details before you continue.':'Follow the questions in Your path. You can pause, review your terms and choose whether to continue.') : hit ? hit[1]() : `Good question. I can help with the basics, such as cost, timeline, credit impact, and where your money sits. A person can answer anything else. Use “Talk to a person” and they can pick up from here.`;
   if (kept !== false && covered() && window.DEX.voiceTurn) window.DEX.voiceTurn('liv', String(ans).split('<').join(' <').replace(/ <[^>]*>/g, ' ').trim());
@@ -1226,7 +1226,7 @@ addEventListener('popstate', () => { if (onAcct()) { if (!hubOpen()) { booting =
 (function loadVoice() {
   try {
     if (new URLSearchParams(location.search).get('voice') === 'off') return;
-    const V = '?v=voice21', base = new URL('./voice/', import.meta.url).href;
+    const V = '?v=voice22', base = new URL('./voice/', import.meta.url).href;
     const css = (href) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.append(l); };
     css(base + 'voice-base.css' + V);
     css(base + 'voice-ui.css' + V);

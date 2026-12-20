@@ -198,3 +198,7 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 ## 2026-12-20 History follow-up (R-028)
 - voice-ui.css updated (44,854 bytes, MD5 701baee83a8f03a2ffc233952a97316a).
 - Typed turns and their replies mirror into the layer history once each when the stream is covered; sensitive typed text and its reply excluded. Fixed a double-append when the log was first built. Release strings rel1220c / voice21. R-030 held, hooks documented.
+
+## 2026-12-20 History layout recheck (R-028 QA)
+- voice-ui.css updated (45,343 bytes, MD5 9f208a15774344092b983801f6aff7f8). History max height now clamp(96px, 26dvh, 320px) so layer content keeps its room on short phones. voice22.
+- Measured with open layer, history and live caption text, both brands: history spans both columns and matches the dock (352 px at 390 wide, 454 px at 1280 wide) at 390x667, 390x844 (ES) and 1280x800. Layer content area at 390x667 with six turns is about 220 px (above the 156 px target).
