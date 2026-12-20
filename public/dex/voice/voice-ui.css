@@ -558,3 +558,29 @@ section[data-vo="helpline"] > :is(button,a):focus-visible { outline:3px solid va
   .hb-livstart button.hb-livopt,section[data-vo="helpline"] > :is(a,button) { border-color:ButtonText; }
   :is([data-vo="liv-start"],.hb-side-foot .hb-sn,.hb-top-r .hb-ib:first-child,.hb-livstart button,.hb-sh:has(.hb-livstart) .hb-sh-x,section[data-vo="helpline"] > :is(button,a)):focus-visible { outline-color:Highlight; }
 }
+
+/* R-028 · Session history in the hub and contextual layers. */
+[data-vo="history"]:not([hidden]) {
+  display:flex; flex-direction:column; gap:12px;
+  min-width:0; min-height:0; max-height:min(38vh,320px);
+  max-height:min(38dvh,320px); overflow-y:auto; overscroll-behavior:contain;
+  padding:6px 4px 12px; margin:0; background:#fff;
+}
+[data-vo="history"][hidden], [data-vo="history"]:empty:not([hidden]) {display:none}
+[data-vo="history"]:focus-visible {outline:3px solid var(--ind);outline-offset:-3px;border-radius:12px}
+[data-vo="history"] .vo-turn {
+  box-sizing:border-box; flex:none; margin:0; min-width:0; max-width:min(86%,54ch);
+  padding:10px 15px; border-radius:20px; font:inherit;
+  font-size:1rem; line-height:1.45; white-space:pre-wrap; overflow-wrap:anywhere;
+  color:var(--ink); text-align:start;
+}
+[data-vo="history"] .vo-turn[data-who="liv"] {
+  align-self:flex-start; border-bottom-left-radius:5px; background:var(--ind-t);
+}
+[data-vo="history"] .vo-turn[data-who="user"] {
+  align-self:flex-end; border-bottom-right-radius:5px; background:#fff;
+  border:1px solid var(--ind); color:var(--ind-d);
+}
+@media (forced-colors:active) {
+  [data-vo="history"] .vo-turn[data-who="liv"] {border:1px solid CanvasText}
+}

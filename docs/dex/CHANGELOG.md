@@ -194,3 +194,7 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 - Voice turns persist in the conversation (page stream, or a log above the dock in a layer) instead of disappearing after seconds; sensitive and non-Latin turns excluded; auto-follow only when at the bottom.
 - Send button 44px, centered with equal insets (mobile.css had overridden it to 40px / top 4px). Release strings now rel1220b (css, entry, dex, hub), voice20.
 - Not covered: typed messages while a layer is open still land in the covered stream, and Liv's reply to them is not shown in the layer log.
+
+## 2026-12-20 History follow-up (R-028)
+- voice-ui.css updated (44,854 bytes, MD5 701baee83a8f03a2ffc233952a97316a).
+- Typed turns and their replies mirror into the layer history once each when the stream is covered; sensitive typed text and its reply excluded. Fixed a double-append when the log was first built. Release strings rel1220c / voice21. R-030 held, hooks documented.
