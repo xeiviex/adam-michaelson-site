@@ -202,3 +202,11 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 ## 2026-12-20 History layout recheck (R-028 QA)
 - voice-ui.css updated (45,343 bytes, MD5 9f208a15774344092b983801f6aff7f8). History max height now clamp(96px, 26dvh, 320px) so layer content keeps its room on short phones. voice22.
 - Measured with open layer, history and live caption text, both brands: history spans both columns and matches the dock (352 px at 390 wide, 454 px at 1280 wide) at 390x667, 390x844 (ES) and 1280x800. Layer content area at 390x667 with six turns is about 220 px (above the 156 px target).
+
+## 2026-12-20 Account flows: nav, Home next step, My climb goals and activity (release rel1220d)
+- Nav is now Home, My climb, Accounts. Grow and the Move money sidebar button are removed; Grow content opens from the avatar menu as Explore. The old sidebar Account group moved into the avatar menu at top right (Documents, Vault, Profile and settings, Explore, Help and support, Log out); the duplicate Liv icon in the top bar is gone.
+- Liv is larger: a card at the top of the sidebar, and an enlarged center tab on phone (84px). Phone tabs are Home, My climb, Liv, Accounts.
+- Home: "Your next step" card (one action, tied to the next milestone, Later skips), Everest line and the person's own words in the hero.
+- My climb: ordered "Your goals" list (rank labels, CTA, expand, Edit, Move up and down for On deck goals, Delete, lock only after the agreement is signed) and "Recent activity" with a per-goal filter and See all. New file public/dex/climb.js.
+- Not done yet: drag and voice reorder, reordering Everest and K2, Ask Liv prompt in spending reports, combined transactions view. Design asks sent to ChatGPT through the design studio thread.
+

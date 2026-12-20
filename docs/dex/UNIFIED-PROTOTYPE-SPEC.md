@@ -326,7 +326,7 @@ A person can have **more than two goals**. The account needs a clear home for th
 8. **Monthly check-in** (7 rule 5) covers rank 2 and below for enrolled people; Liv may suggest reordering but never moves a goal without confirmation.
 
 **Information architecture (account)**
-- **Goals** becomes a first-level destination in the account, named **Goals** (the existing "My climb" page becomes its home, with a Goals header; the nav label "My climb" is replaced by "Goals" **[OPEN: confirm label]**). It is reachable from the sidebar, the phone tab bar, the hero ("See all goals"), and by voice ("show my goals").
+- **Goals** becomes a first-level destination in the account, named **Goals** (the existing "My climb" page becomes its home, with a Goals header; the nav label stays **My climb** (Adam, 2026-12-20); "Goals" is the list heading inside the page). It is reachable from the sidebar, the phone tab bar, the hero ("See all goals"), and by voice ("show my goals").
 - **Page structure, top to bottom:**
   1. **Summit view:** the existing mountain with Everest and K2 only, and the current progress marker.
   2. **Priority list:** the ordered list as cards. Rank 1 and 2 are labeled "Everest" and "K2 (up next)"; ranks 3 and below are labeled "On deck 3", "On deck 4", and so on. Each card shows title in the person's own words, source product badge (debt relief, loan, investing, bank), progress (amount, percent or milestone), target date if any, linked accounts, and status. A lock icon on the debt-relief card explains why it is first.
@@ -903,11 +903,11 @@ Notes: **Redirects keep old links working** (`/account/` tabs `climb→goals`, `
 ### 14C.4 Navigation
 **Desktop sidebar**
 1. Primary button (context aware): **Add to my resolution account** while enrolled; **Transfer** after graduation or for non-debt-relief users.
-2. Main: **Home, Goals, Accounts, Grow** (FDR label: **Next steps**).
-3. Account group: **Notifications, Documents, Vault, Profile and settings, Help and support**.
-4. Top bar: brand, search (optional, **[OPEN]**), **Liv** (mic and chat), bell (notifications), avatar menu (You pages, Sign out).
+2. Main: **Home, My climb, Accounts** only (Adam, 2026-12-20; see 14E). Grow and Move money are no longer main destinations.
+3. **Liv** is a large card at the top of the sidebar ("Ask Liv", AI assistant tag).
+4. Top bar, right side: bell (notifications, with badge) and the **avatar menu**: Documents, Vault, Profile and settings, Explore (the old Grow content), Help and support, Log out. The duplicate Liv icon is removed.
 **Phone**
-1. Tab bar: **Home, Goals, [+ primary action], Accounts, Grow**.
+1. Tab bar: **Home, My climb, Liv (large, center), Accounts**. The avatar menu (top right) holds everything else.
 2. Top bar: bell (notifications), avatar opens **You** (a menu page listing Notifications, Documents, Vault, Profile, Security, Privacy, Help, Legal), and the Liv mic always beside the chat field.
 3. Vault and Documents are never tab-bar items (kept off the primary level so sensitive areas are one deliberate step away).
 **Everywhere:** breadcrumbs on deep pages (Goals > Goal detail), a persistent "back to where you were" after any layer, and consistent page titles equal to nav labels.
@@ -1176,6 +1176,31 @@ The **explainer screen** (14D.2 step 3) comes **before** this sequence; the unve
 - **Acceptance (added to 17.7):** phase 11 passes scenarios 41 to 48 and the guard tests; Adam approves the transformation moment on iPhone and desktop.
 
 ---
+
+## 14E. Post-onboarding account flows (Adam, 2026-12-20)
+
+Source: the flows document agreed with Adam on 2026-12-20. Vocabulary: **My climb / Your climb**, peaks are goals, markers are **Milestone N**, plan steps are **Stage N of 6**.
+
+**Navigation:** Home, My climb, Accounts. Liv is large (sidebar card on desktop, center tab on phone). The avatar menu at top right holds Documents, Vault, Profile and settings, Explore (old Grow content, reached also through Add a goal and Liv), Help and support, Log out. Move money is gone as a button: Transfer, Deposit a check, Add to resolution account and Connect a bank live in Accounts, Home and Liv.
+
+**Home**
+- H1 Everest hero: goal name, a line saying what it is and time to go, the person's own words (their "why"), mountain with milestones and position.
+- H2 One **Your next step** card, chosen from the welcome to-do list by priority (sign documents, welcome call, link a bank, app, budgeting, upload letters), tied to the next milestone, with a **Later** action. When nothing is open it offers Finish sooner (or the next peak after graduation).
+- H3 Your money: total across accounts with All accounts.
+- H4 Next peaks and a Manage goals path (Home goals card, My climb list).
+
+**My climb**
+- C1 Mountain with milestone markers (hover or tap to see each) and the next peak behind.
+- C2 **Your goals** ordered list (Everest, K2 up next, On deck N). Each row: rank label, the person's words, next-action CTA, expand for Edit, Move up and Move down (On deck goals), Delete, and a lock tip.
+- C3 **Recent activity** with a goal filter (All goals or one goal) and See all.
+- C4 Add a goal opens the goal gate. Delete is blocked for debt relief **only after the enrollment agreement is signed** (lock icon, explanatory tip, `data-pinned`); before signing, Delete routes to the success team. The K2 goal cannot be deleted until another goal exists, then the next goal is promoted.
+- Reordering in the prototype covers On deck goals; Everest and K2 stay fixed. Drag handles and voice reorder follow in the design pass (7B).
+
+**Accounts** (existing: list with balances, account detail with transactions, filter and CSV export, spending reports, link a bank, transfer, make a payment on liability accounts). Open items: the Ask Liv prompt under spending reports with save-a-report, and a combined transactions view.
+
+**Flows outside the three pages** (Keep, as agreed): notifications, documents and statements, vault, profile and security, privacy and Liv memory, help and talk to a person, Liv conversations, settlement offers, deposits, celebrations, monthly check-in, welcome checklist, start something new (goal gate), graduation, language, legal library.
+
+**Plaid** build is assigned to Antigravity (design studio Issue 9); Claude owns the data contract and architecture sign-off.
 
 ## 15. Setup walkthrough for Adam **[ADAM]** (do when implementation begins)
 
