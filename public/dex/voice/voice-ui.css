@@ -281,3 +281,52 @@ body[data-liv="open"] [data-vo="human"]:focus-visible,[data-vo="vault-details"] 
 [data-vo="layer"] [data-vo="human"]:not([hidden]){flex-shrink:0;align-self:center}
 [data-vo="vault-details"] summary{display:list-item}
 [data-vo="vault-details"] strong{display:block}
+
+
+/* PR 429 · Direct children of the contracted voice components */
+[data-vo="celebrate"][data-tier="small"]{display:grid;grid-template-columns:36px minmax(0,1fr);gap:3px 14px;text-align:start}
+[data-vo="celebrate"][data-tier="small"]::before{grid-column:1;grid-row:1/3;align-self:center}
+[data-vo="celebrate"][data-tier="small"]>:is(h2,p){grid-column:2;margin:0;line-height:1.4}
+[data-vo="celebrate"][data-tier="small"]>h2{font-size:18px}
+[data-vo="celebrate"][data-tier="small"]>p{font-size:16px}
+[data-vo="celebrate"]:is([data-tier="small"],[data-tier="medium"]){margin-block:16px}
+[data-vo="celebrate"][data-tier="medium"]>h2{font-size:clamp(24px,3vw,32px);line-height:1.15;margin:0}
+[data-vo="celebrate"][data-tier="medium"]>p{margin:10px 0 0}
+[data-vo="celebrate"][data-tier="big"]{max-height:96svh;overflow:auto;justify-content:safe flex-end}
+[data-vo="celebrate"][data-tier="big"]>h2{color:white;font-size:clamp(38px,6vw,66px);letter-spacing:-.045em;line-height:1.04;text-wrap:balance;margin:0}
+[data-vo="celebrate"][data-tier="big"]>p{color:white;font-size:clamp(17px,2vw,21px);max-width:36ch;margin:14px auto 24px;line-height:1.4;text-wrap:balance}
+[data-vo="celebrate"][data-tier="big"]>button{min-width:165px;flex-shrink:0}
+:is([data-vo="celebrate"],[data-vo="helpline"])>h2[tabindex="-1"]:focus{outline:none!important;box-shadow:none!important}
+[data-vo="helpline"]{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px;padding:clamp(16px,2vw,24px);max-height:70dvh;overflow:auto}
+[data-vo="helpline"]::before{margin:0;width:32px;height:32px}
+[data-vo="helpline"]>h2{flex:1 1 calc(100% - 44px);margin:0;font-size:clamp(20px,2vw,24px);line-height:1.16}
+[data-vo="helpline"]>p{flex-basis:100%;margin:0;line-height:1.38}
+[data-vo="helpline"]>a{flex:1 1 125px;padding:10px 8px;text-align:center}
+[data-vo="helpline"]>button{flex:1 0 100%;padding:8px;border-color:transparent;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+[data-vo="helpline"] :is(a,button):focus-visible{outline:3px solid var(--ind);outline-offset:2px}
+
+/* R-018 · Vault add, category rows and activity */
+:where(.vo-vault-add,.vo-vault-row,[data-vo="vault-card"] ~ section){box-sizing:border-box;min-width:0;overflow-wrap:anywhere}
+.vo-vault-add,[data-vo="vault-card"] ~ section{
+ background:white;border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2vw,24px);margin-block:16px
+}
+.vo-vault-add{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.vo-vault-add :is(input,select,button),.vo-vault-row button{font:inherit;font-size:16px;box-sizing:border-box;min-width:0;min-height:48px;border:1px solid var(--line-d);border-radius:12px;color:var(--ink);background:white;padding:10px 12px}
+.vo-vault-add :is(input,select,button){width:100%}
+.vo-vault-add button,.vo-vault-row button{font-weight:650;cursor:pointer;color:var(--ind);border:0;background:var(--tint);border-radius:28px}
+.vo-vault-add button{background:var(--ind);color:white}
+.vo-vault-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;padding:14px 0 0}
+.vo-vault-row+.vo-vault-row{border-top:1px solid var(--line);margin-top:14px}
+.vo-vault-row b,.vo-vault-row .vo-vault-val{grid-column:1/-1}
+.vo-vault-val{font-variant-numeric:tabular-nums;overflow-wrap:anywhere;line-height:1.4}
+.vo-vault-val[data-masked="true"]{letter-spacing:.06em;color:var(--mut)}
+.vo-vault-row button:last-child{color:#a52232;background:white;border:1px solid var(--line)}
+[data-vo="vault-card"] ~ section h3{font-size:19px;margin:0;line-height:1.3}
+[data-vo="vault-card"] ~ section ul{list-style:none;padding:0;margin:8px 0 0}
+[data-vo="vault-card"] ~ section li{font-size:15px;line-height:1.5;color:var(--mut);font-variant-numeric:tabular-nums;padding:12px 0}
+[data-vo="vault-card"] ~ section li+li{border-top:1px solid var(--line)}
+:is(.vo-vault-add,.vo-vault-row) :focus-visible{outline:3px solid var(--ind);outline-offset:2px}
+[data-vo="layer"] [data-vo="forget"]{padding:16px;border:0}
+[data-vo="forget"] [role="status"]:empty{display:none}
+[data-vo="forget"] label{padding:8px 0;margin-bottom:14px}
+[data-vo="forget"] [data-vo="confirm-go"]{margin-bottom:6px}

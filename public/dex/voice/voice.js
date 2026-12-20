@@ -3,8 +3,8 @@
    Contract: body[data-voice], [data-vo="..."] hooks (see docs/dex/UNIFIED-PROTOTYPE-SPEC.md section 3.5). */
 import * as F from './flow-adapter.js';
 import * as L from './layer.js';
-import * as H from './helpline.js?v=voice13';
-import * as M from './milestone.js?v=voice13';
+import * as H from './helpline.js?v=voice14';
+import * as M from './milestone.js?v=voice14';
 import * as K from './confirm.js';
 
 const B = document.body;
@@ -25,7 +25,7 @@ const lang = () => B.dataset.lang || ((navigator.language || 'en').slice(0, 2) =
 let COPY = { indicator: { listening: 'Listening', thinking: 'Thinking', speaking: 'Liv is speaking', muted: 'Mic muted', connecting: 'Connecting' }, speaker: { on: 'Spoken replies on', off: 'Spoken replies off' }, mic: { start: 'Talk to Liv', stop: 'Stop voice' }, preprompt: { title: 'Talk to Liv', body: 'Your browser will ask for microphone access so that Liv can work with you vocally. She\'ll have you type any sensitive data. You can mute or stop through the on-screen controls. Hit Continue if you\'re ready.', allow: 'Continue', notnow: 'Not now' }, denied: { title: 'Your microphone is off', body: 'You can still type to Liv. To talk, allow microphone access for this site in your browser settings, then tap the mic again.' }, error: { title: 'Voice is unavailable', reconnecting: 'Reconnecting\u2026', fallback: 'You can keep typing to Liv right where you left off. To try voice again, tap the mic.' }, dismiss: 'Got it', layer: { back: 'Back', nodata: 'No data' }, confirm: { go: 'Confirm with Face ID', cancel: 'Cancel', save: 'Save order', voice_hint: 'Say \u201cyes\u201d or tap below to save.', retry: 'Try again', canceled: 'Canceled. No money moved.', prototype_note: 'Prototype: no real money moves.' }, faceid: { title: 'Face ID', waiting: 'Look at your device to confirm.', failed: 'Face ID couldn\u2019t verify you. Nothing has changed.', retry: 'Try Face ID again', success_title: 'Identity verified', success_body: 'Face ID confirmed your identity.', failed_title: 'Face ID' } };
 async function loadCopy() {
   const l = lang(); B.dataset.lang = l; B.dataset.brand = brand();
-  try { const r = await fetch(BASE + 'copy.' + l + '.json?v=voice13'); if (r.ok) COPY = await r.json(); } catch (_) {}
+  try { const r = await fetch(BASE + 'copy.' + l + '.json?v=voice14'); if (r.ok) COPY = await r.json(); } catch (_) {}
   labels();
 }
 function labels() {
@@ -33,6 +33,13 @@ function labels() {
   if (m) m.setAttribute('aria-label', state === 'off' || state === 'prompting' || state === 'error' || state === 'denied' ? COPY.mic.start : COPY.mic.stop);
   if (sp) sp.setAttribute('aria-label', speakerOn ? COPY.speaker.on : COPY.speaker.off);
   const hl = $('[data-vo="human"]'); if (hl && COPY.human) hl.textContent = COPY.human.link;
+  const Hh = COPY.host; if (Hh) {
+    const sm = $('.vo-id small'); if (sm) sm.textContent = Hh.ai_assistant;
+    if (cap) cap.setAttribute('aria-label', Hh.captions);
+    const qt = $('#questionsToggle'); if (qt && qt.firstChild && qt.firstChild.nodeType === 3) qt.firstChild.nodeValue = Hh.questions;
+    const ai = $('#askInput'); if (ai) { ai.placeholder = Hh.ask_placeholder; ai.setAttribute('aria-label', Hh.ask_label); }
+    const sb = $('#sendBtn'); if (sb) sb.setAttribute('aria-label', Hh.send);
+  }
 }
 function setState(s) { state = s; B.dataset.voice = s; labels(); announce(s); }
 function announce(s) {
@@ -289,6 +296,6 @@ async function handleCalls(output) {
   if (calls.some((c) => c.name === 'end_voice')) return endVoice();
   send({ type: 'response.create' });
 }
-export async function initVoice() { await loadCopy(); mount(); }
+export async function initVoice() { await loadCopy(); mount(); labels(); }
 window.DEX = window.DEX || {}; window.DEX.milestone = (event, headline, message) => M.celebrate({ event, headline, message, copy: COPY });
 initVoice();

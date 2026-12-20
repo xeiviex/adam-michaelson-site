@@ -93,7 +93,9 @@
       "item_added": "Item added",
       "item_deleted": "Item deleted",
       "revealed": "Revealed"
-    }
+    },
+    "label_visible": "Name",
+    "value_visible": "Value"
   },
   "forget": {
     "title": "Clear Liv’s notes?",
@@ -101,7 +103,11 @@
     "confirm": "Clear notes",
     "include_vault": "Also delete my vault",
     "confirm_both": "Clear notes and delete vault",
-    "done": "Done. Liv’s notes were cleared."
+    "done": "Done. Liv’s notes were cleared.",
+    "pending": "Deleting…",
+    "failed": "We couldn’t delete everything. Nothing was reported as deleted. Close other tabs that use Liv, then try again.",
+    "retry": "Try again",
+    "done_both": "Done. Liv’s notes and your vault were deleted."
   },
   "celebrate": {
     "small": {
@@ -128,5 +134,13 @@
   },
   "human": {
     "link": "Talk to a person"
+  },
+  "host": {
+    "ai_assistant": "AI assistant",
+    "captions": "Captions",
+    "questions": "Questions",
+    "ask_placeholder": "Ask a question...",
+    "ask_label": "Ask a question",
+    "send": "Send"
   }
 }

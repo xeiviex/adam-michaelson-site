@@ -9,6 +9,7 @@ const B = document.body;
 let pending = null; // { kind, resolve, el, goBtn }
 let fd = null;
 
+export function abortFaceId() { if (fd) { fd.dispatchEvent(new Event('cancel', { cancelable: true })); } }
 export function hasPending() { return !!pending; }
 export function pendingKind() { return pending ? pending.kind : null; }
 
@@ -48,7 +49,9 @@ export function spokenConfirm() {
   return false;
 }
 
+let vctl = null;
 async function platformVerify() {
+  if (vctl) vctl.abort(); vctl = new AbortController(); const signal = vctl.signal;
   try {
     if (!(window.PublicKeyCredential && PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())) return 'unsupported';
     const challenge = crypto.getRandomValues(new Uint8Array(32));
@@ -56,9 +59,9 @@ async function platformVerify() {
     const stored = localStorage.getItem(key);
     if (stored) {
       const id = Uint8Array.from(atob(stored), (c) => c.charCodeAt(0));
-      await navigator.credentials.get({ publicKey: { challenge, allowCredentials: [{ id, type: 'public-key', transports: ['internal'] }], userVerification: 'required', timeout: 60000 } });
+      await navigator.credentials.get({ publicKey: { challenge, allowCredentials: [{ id, type: 'public-key', transports: ['internal'] }], userVerification: 'required', timeout: 60000 }, signal });
     } else {
-      const cred = await navigator.credentials.create({ publicKey: { challenge, rp: { name: 'Prototype' }, user: { id: crypto.getRandomValues(new Uint8Array(16)), name: 'prototype', displayName: 'Prototype user' }, pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' }, timeout: 60000 } });
+      const cred = await navigator.credentials.create({ publicKey: { challenge, rp: { name: 'Prototype' }, user: { id: crypto.getRandomValues(new Uint8Array(16)), name: 'prototype', displayName: 'Prototype user' }, pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' }, timeout: 60000 }, signal });
       localStorage.setItem(key, btoa(String.fromCharCode(...new Uint8Array(cred.rawId))));
     }
     return 'ok';
@@ -98,9 +101,9 @@ async function faceId(C, returnTo) {
       B.dataset.faceid = 'success'; title.textContent = C.faceid.success_title; body.textContent = C.faceid.success_body; actions.textContent = '';
       await sleep(800); closeFd(returnTo, false); return true;
     }
-    if (outcome === 'canceled') { closeFd(returnTo, true); return false; }
+    if (outcome === 'canceled') { if (vctl) vctl.abort(); closeFd(returnTo, true); return false; }
     // failed: offer retry or cancel, keep the proposal
-    B.dataset.faceid = 'failed'; title.textContent = C.faceid.failed_title; body.textContent = C.faceid.failed;
+    B.dataset.faceid = 'failed'; title.textContent = C.faceid.failed_title; body.textContent = C.faceid.failed; actions.textContent = '';
     const choice = await new Promise((res) => {
       const retry = mk('button', { type: 'button', 'data-vo': 'sheet-primary', text: C.faceid.retry });
       const cancel = mk('button', { type: 'button', 'data-vo': 'confirm-cancel', text: C.confirm.cancel });

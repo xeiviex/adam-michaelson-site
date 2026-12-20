@@ -13,7 +13,7 @@ let COPY = null, key = null, items = null, unlockTimer = 0, idle = 0;
 async function copy() {
   if (COPY) return COPY;
   const lang = document.body.dataset.lang || ((navigator.language || 'en').slice(0, 2) === 'es' ? 'es' : 'en');
-  try { const r = await fetch(BASE + 'copy.' + lang + '.json?v=voice13'); if (r.ok) COPY = await r.json(); } catch (_) {}
+  try { const r = await fetch(BASE + 'copy.' + lang + '.json?v=voice14'); if (r.ok) COPY = await r.json(); } catch (_) {}
   return COPY || {};
 }
 /* ---- storage ---- */
@@ -56,7 +56,8 @@ async function draw(page, C) {
   const label = mk('input', { type: 'text', 'aria-label': V.label, placeholder: V.label, required: '', maxlength: '60', autocomplete: 'off' });
   const val = mk('input', { type: 'password', 'aria-label': V.value, placeholder: V.value, required: '', maxlength: '120', autocomplete: 'off' });
   const save = mk('button', { type: 'submit', text: V.save_item });
-  f.append(cat, label, val, save);
+  const lab = (txt, el) => { const l = mk('label', { class: 'vo-vault-f' }, mk('span', { text: txt }), el); return l; };
+  f.append(lab(V.category, cat), lab(V.label_visible || V.label, label), lab(V.value_visible || V.value, val), save);
   f.onsubmit = async (e) => { e.preventDefault(); touch(page, C); const { iv, ct } = await enc(val.value); items.push({ id: crypto.randomUUID(), category: cat.value, label: label.value.trim(), mask: mask(val.value), iv, ct, createdAt: Date.now(), source: 'added here' }); await saveItems(items); log('item_added', label.value.trim()); val.value = ''; draw(page, C); };
   page.append(f);
   for (const c of CATS) {
@@ -94,10 +95,20 @@ export async function forgetMe() {
   both.onchange = () => { go.textContent = both.checked ? F.confirm_both : F.confirm; };
   L.openLayer({ title: F.title, content: 'info', extra: card, backLabel: C.layer.back });
   cancel.onclick = () => L.closeLayer();
-  go.onclick = async () => {
+  const delDb = () => new Promise((res) => { let q; try { q = indexedDB.deleteDatabase('liv.vault'); } catch (_) { return res(false); } q.onsuccess = () => res(true); q.onerror = () => res(false); q.onblocked = () => setTimeout(() => res(false), 4000); /* blocked is not a result: success may still follow once other tabs close */ });
+  const run = async () => {
     if (both.checked && !(await K.verify(C, go))) return; // cancel preserves both
+    status.textContent = F.pending; go.disabled = true;
     Object.keys(localStorage).filter((k) => k.startsWith('liv.notes')).forEach((k) => localStorage.removeItem(k));
-    if (both.checked) { await new Promise((r) => { const q = indexedDB.deleteDatabase('liv.vault'); q.onsuccess = q.onerror = q.onblocked = () => r(); }); key = null; items = null; localStorage.removeItem(LOGKEY); setState('empty'); }
-    status.textContent = F.done; go.remove(); cancel.textContent = C.dismiss;
+    let ok = true;
+    if (both.checked) {
+      key = null; items = null; // release anything this tab holds so the delete is not blocked by us
+      ok = await delDb();
+      if (ok) { localStorage.removeItem(LOGKEY); setState('empty'); document.querySelectorAll('.vo-vault-page').forEach((p) => p.replaceChildren()); }
+    }
+    go.disabled = false;
+    if (!ok) { status.textContent = F.failed; go.textContent = F.retry; go.dataset.retry = 'true'; return; } // nothing is reported as deleted
+    status.textContent = both.checked ? F.done_both : F.done; go.remove(); cancel.textContent = C.dismiss;
   };
+  go.onclick = run;
 }

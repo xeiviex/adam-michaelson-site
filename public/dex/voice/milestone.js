@@ -4,7 +4,9 @@
 import * as L from './layer.js';
 const TIER = { deposit: 'small', enrolled: 'medium', settlement: 'medium', peak: 'big', debt_free: 'big' };
 const mk = (tag, attrs = {}, text) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); if (text) n.textContent = text; return n; };
-let busy = null;
+let busy = null, finish = null;
+/* Distress interrupts any celebration: close it without a continued result so no follow-on transition runs. */
+export function interrupt() { if (busy) { const d = busy; busy = null; try { d.close(); } catch (_) {} d.remove(); if (finish) finish({ ok: false, interrupted: true }); finish = null; } document.querySelectorAll('[data-vo="celebrate"]').forEach((n) => { if (!n.closest('dialog')) n.remove(); }); }
 export function tierFor(event) { return TIER[event] || null; }
 /* Returns a promise that resolves when the person continues (big) or immediately (small, medium). */
 export function celebrate({ event, headline, message, copy }) {
@@ -29,7 +31,8 @@ export function celebrate({ event, headline, message, copy }) {
   card.append(go); dlg.append(card); document.body.append(dlg);
   busy = dlg;
   return new Promise((resolve) => {
-    const fin = () => { dlg.close(); dlg.remove(); busy = null; resolve({ ok: true, tier, continued: true }); };
+    finish = resolve;
+    const fin = () => { if (!busy) return; dlg.close(); dlg.remove(); busy = null; finish = null; resolve({ ok: true, tier, continued: true }); };
     go.onclick = fin; dlg.addEventListener('cancel', (e) => { e.preventDefault(); fin(); });
     dlg.showModal(); card.querySelector('h2').focus({ preventScroll: true });
   });
