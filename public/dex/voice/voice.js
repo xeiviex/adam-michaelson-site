@@ -7,7 +7,7 @@ import * as L from './layer.js';
 const B = document.body;
 const BASE = new URL('./', import.meta.url).href;
 const FLAG = 'liv.voice.seen';
-let reconnecting = false, hadLive = false, lastKey = '', watch = null, watchTimer = 0, capUser = null, capLiv = null, pc = null, dc = null, stream = null, audioEl = null, analyser = null, raf = 0, capTimer = 0, capLive = '', cap = null;
+let pendingEnd = false, endTimer = 0, reconnecting = false, hadLive = false, lastKey = '', watch = null, watchTimer = 0, capUser = null, capLiv = null, pc = null, dc = null, stream = null, audioEl = null, analyser = null, raf = 0, capTimer = 0, capLive = '', cap = null;
 let state = 'off', cutoff = 0, ac = null, speakerOn = true, pendingSensitiveItem = false;
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -22,7 +22,7 @@ const lang = () => B.dataset.lang || ((navigator.language || 'en').slice(0, 2) =
 let COPY = { indicator: { listening: 'Listening', thinking: 'Thinking', speaking: 'Liv is speaking', muted: 'Mic muted', connecting: 'Connecting' }, speaker: { on: 'Spoken replies on', off: 'Spoken replies off' }, mic: { start: 'Talk to Liv', stop: 'Stop voice' }, preprompt: { title: 'Talk to Liv', body: 'Your browser will ask for microphone access so that Liv can work with you vocally. She\'ll have you type any sensitive data. You can mute or stop through the on-screen controls. Hit Continue if you\'re ready.', allow: 'Continue', notnow: 'Not now' }, denied: { title: 'Your microphone is off', body: 'You can still type to Liv. To talk, allow microphone access for this site in your browser settings, then tap the mic again.' }, error: { title: 'Voice is unavailable', reconnecting: 'Reconnecting\u2026', fallback: 'You can keep typing to Liv right where you left off. To try voice again, tap the mic.' }, dismiss: 'Got it', layer: { back: 'Back' } };
 async function loadCopy() {
   const l = lang(); B.dataset.lang = l; B.dataset.brand = brand();
-  try { const r = await fetch(BASE + 'copy.' + l + '.json?v=voice7'); if (r.ok) COPY = await r.json(); } catch (_) {}
+  try { const r = await fetch(BASE + 'copy.' + l + '.json?v=voice8'); if (r.ok) COPY = await r.json(); } catch (_) {}
   labels();
 }
 function labels() {
@@ -176,7 +176,7 @@ function teardown() {
   try { dc && dc.close(); } catch (_) {} try { pc && pc.close(); } catch (_) {}
   stream && stream.getTracks().forEach((t) => t.stop());
   audioEl && audioEl.remove(); try { ac && ac.close(); } catch (_) {}
-  pc = dc = stream = audioEl = ac = analyser = null; cutoff = 0; reconnecting = false; hadLive = false;
+  pc = dc = stream = audioEl = ac = analyser = null; pendingEnd = false; clearTimeout(endTimer); cutoff = 0; reconnecting = false; hadLive = false;
   const bar = $('.vo-dock'); if (bar) bar.hidden = true;
   const m = $('[data-vo="mic"]'); if (m) m.setAttribute('aria-pressed', 'false');
   if (capUser) { capUser.textContent = ''; capLiv.textContent = ''; }
@@ -213,6 +213,17 @@ function startWatch() {
 function stopWatch() { clearTimeout(watchTimer); if (watch) watch.disconnect(); watch = null; }
 const send = (o) => { if (dc && dc.readyState === 'open') dc.send(JSON.stringify(o)); };
 
+/* ---------- ending voice ---------- */
+const END_RE = /\b(hang up|stop listening|end (the )?(voice|call|conversation|chat)|turn off (the )?(voice|mic|microphone)|that'?s all,? (liv|thanks|thank you)|goodbye|good bye|bye liv|cuelga|deja de escuchar|termina (la )?(voz|llamada|conversaci[oó]n)|apaga (el )?(micr[oó]fono|voz)|adi[oó]s)\b/i;
+function endVoice(farewell = true) {
+  if (pendingEnd) return; pendingEnd = true;
+  clearTimeout(endTimer);
+  if (!farewell) return stop();
+  // let Liv say one short goodbye, then hang up when her audio ends (or after a short cap)
+  send({ type: 'response.create', response: { instructions: 'Say one very short, warm goodbye in the language the person is using. Do not ask anything and do not call tools.' } });
+  endTimer = setTimeout(() => { pendingEnd = false; stop(); }, 6000);
+}
+
 /* ---------- events ---------- */
 let aiText = '';
 function onEvent(e) {
@@ -224,11 +235,12 @@ function onEvent(e) {
       if (F.redact(t).hit) { // a person spoke sensitive digits: remove the turn from the model's memory
         send({ type: 'conversation.item.delete', item_id: e.item_id });
         caption('Please type that one. I will wait.', true, 'user');
-      } else caption(t, true, 'user');
+      } else { caption(t, true, 'user'); if (END_RE.test(t) && t.length < 80) endVoice(); }
       break;
     }
     case 'response.created': aiText = ''; setState('thinking'); break;
     case 'output_audio_buffer.started': setState('speaking'); break;
+    case 'output_audio_buffer.stopped': case 'output_audio_buffer.cleared': if (pendingEnd) { clearTimeout(endTimer); setTimeout(() => { pendingEnd = false; stop(); }, 400); } break;
     case 'response.output_audio_transcript.delta': aiText += e.delta || ''; setState('speaking'); caption(aiText, false); break;
     case 'response.output_audio_transcript.done': caption(e.transcript || aiText, true); break;
     case 'response.done': if (state === 'speaking' || state === 'thinking') setState('listening'); handleCalls(e.response && e.response.output); break;
@@ -247,6 +259,7 @@ const TOOLS = {
   show_helpline: () => { helpline(); return { ok: true }; },
   show_layer: (a) => L.openLayer({ title: String(a.title || ''), summary: a.summary, rows: (a.rows || []).map((r) => ({ label: String(r.label), value: r.value == null ? null : String(r.value), n: typeof r.number === 'number' ? r.number : null })), kind: a.chart === 'bars' ? 'bars' : 'list', note: a.note, backLabel: (COPY.layer && COPY.layer.back) || 'Back' }),
   close_layer: () => L.closeLayer(),
+  end_voice: () => ({ ok: true, note: 'A short goodbye is handled for you.' }),
   set_language: (a) => { const l = a.lang === 'es' ? 'es' : 'en'; B.dataset.lang = l; send({ type: 'session.update', session: { type: 'realtime', audio: { input: { transcription: { model: 'gpt-4o-mini-transcribe', language: l } } } } }); loadCopy(); return { ok: true }; },
 };
 async function handleCalls(output) {
@@ -258,6 +271,7 @@ async function handleCalls(output) {
     send({ type: 'conversation.item.create', item: { type: 'function_call_output', call_id: c.call_id, output: JSON.stringify(out) } });
   }
   lastKey = F.screenKey();
+  if (calls.some((c) => c.name === 'end_voice')) return endVoice();
   send({ type: 'response.create' });
 }
 function helpline() {
