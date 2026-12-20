@@ -1,6 +1,6 @@
 // Public identifiers (no credentials). Replace placeholders with live IDs once provisioned.
-export const GA4_MEASUREMENT_ID = 'G-XXXXXXXXXX';
-export const CLARITY_PROJECT_ID = 'XXXXXXXXXX';
+export const GA4_MEASUREMENT_ID = 'G-1TRY7CFCFG';
+export const CLARITY_PROJECT_ID = 'zw79mz26w9';
 
 const TESTER_RE = /^[a-z0-9_-]{1,24}$/;
 const IDLE_THRESHOLD_MS = 30_000;
