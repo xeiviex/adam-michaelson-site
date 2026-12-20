@@ -129,10 +129,10 @@
     "consultant": "Hablar con un asesor",
     "paused": "Tu solicitud está en pausa.",
     "consultant_title": "Hablar con un asesor",
-    "consultant_body": "Un especialista puede continuar justo donde lo dejaste. Tu progreso queda guardado.",
+    "consultant_body": "Un asesor puede ayudarte con tu solicitud o cuenta. Si estás en crisis, vuelve a la línea 988.",
     "consultant_call": "Llamar al {phone}",
     "consultant_hours": "Horario de atención",
-    "back": "Volver al apoyo del 988",
+    "back": "Volver a la línea 988",
     "close": "Cerrar"
   },
   "sensitive": {

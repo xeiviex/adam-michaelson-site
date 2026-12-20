@@ -510,7 +510,7 @@ function shell() {
         h('button', { type: 'button', class: 'hb-sn' + (H.tab === 'docs' ? ' on' : ''), 'data-tab': 'docs', onclick: () => go('docs') }, ic('upload', 20), 'Documents'),
         h('button', { type: 'button', class: 'hb-sn', onclick: helpSheet }, ic('headset', 20), 'Help and support'),
         h('button', { type: 'button', class: 'hb-sn' + (H.tab === 'profile' ? ' on' : ''), 'data-tab': 'profile', onclick: () => go('profile') }, ic('user', 20), 'Profile and settings')),
-      h('div', { class: 'hb-side-foot' }, h('button', { type: 'button', class: 'hb-sn', onclick: () => livStart() }, livImg('sm'), h('span', { class: 'hb-sn-t' }, `Chat with ${H.B.assistant}`, h('small', { class: 'hb-ai' }, 'AI assistant')))));
+      h('div', { class: 'hb-side-foot' }, h('button', { type: 'button', class: 'hb-sn', onclick: () => livStart() }, livImg('sm'), h('span', { class: 'hb-sn-t' }, isEs() ? `Chatea con ${H.B.assistant}` : `Chat with ${H.B.assistant}`, h('small', { class: 'hb-ai' }, livT('ai'))))));
   };
   const top = h('header', { class: 'hb-top' },
     h('button', { type: 'button', class: 'hb-av', 'aria-label': 'Profile and settings', onclick: () => go('profile') }, (H.first[0] || 'J').toUpperCase()),
@@ -1294,7 +1294,7 @@ function vDocs(c) {
 }
 function helpSheet() {
   const dc = H.B.dc;
-  sheet('Help and support', h('div', null, h('div', { class: 'hb-card hb-list' }, h('button', { type: 'button', class: 'hb-li', onclick: () => chatSheet() }, h('span', { class: 'hb-li-i liv' }, livImg()), h('span', { class: 'hb-li-b' }, h('b', null, `Chat with ${H.B.assistant}`), h('small', null, 'AI assistant. Answers any time, and a person is one tap away.')), ic('chevR', 18, 2.2)), h('a', { class: 'hb-li', href: 'tel:' + dc.href }, h('span', { class: 'hb-li-i' }, ic('phone', 19)), h('span', { class: 'hb-li-b' }, h('b', null, 'Call ' + dc.phone), h('small', null, dc.hours ? dc.hours[0][0] + ', ' + dc.hours[0][1] : 'Your success team')), ic('chevR', 18, 2.2)), h('button', { type: 'button', class: 'hb-li', onclick: callSheet }, h('span', { class: 'hb-li-i' }, ic('headset', 19)), h('span', { class: 'hb-li-b' }, h('b', null, 'Book an orientation call'), h('small', null, 'Walk through your plan together')), ic('chevR', 18, 2.2))),
+  sheet('Help and support', h('div', null, h('div', { class: 'hb-card hb-list' }, h('button', { type: 'button', class: 'hb-li', onclick: () => chatSheet() }, h('span', { class: 'hb-li-i liv' }, livImg()), h('span', { class: 'hb-li-b' }, h('b', null, `Chat with ${H.B.assistant}`), h('small', null, 'AI assistant. Answers any time, and a person is one tap away.')), ic('chevR', 18, 2.2)), h('a', { class: 'hb-li', href: 'tel:' + dc.href }, h('span', { class: 'hb-li-i' }, ic('phone', 19)), h('span', { class: 'hb-li-b' }, h('b', null, 'Call ' + dc.phone), h('small', null, dc.hours ? (isEs() ? esHours(dc.hours[0][0]) + ', ' + esHours(dc.hours[0][1]) : dc.hours[0][0] + ', ' + dc.hours[0][1]) : 'Your success team')), ic('chevR', 18, 2.2)), h('button', { type: 'button', class: 'hb-li', onclick: callSheet }, h('span', { class: 'hb-li-i' }, ic('headset', 19)), h('span', { class: 'hb-li-b' }, h('b', null, 'Book an orientation call'), h('small', null, 'Walk through your plan together')), ic('chevR', 18, 2.2))),
     h('section', { class: 'hb-sec' }, h('div', { class: 'hb-sec-h' }, h('h3', null, 'Learn')), h('div', { class: 'hb-card hb-list' }, [['book', 'How it works', 'Your program, step by step'], ['play', 'Helpful videos', 'Short and friendly'], ['info', 'FAQ', 'Quick answers'], ['heart', 'Community', 'Stories from people like you'], ['chart', 'Money basics', 'Budgeting and building credit']].map(([i, t, d]) => h('div', { class: 'hb-li' }, h('span', { class: 'hb-li-i' }, ic(i, 19)), h('span', { class: 'hb-li-b' }, h('b', null, t), h('small', null, d))))))), { tall: true });
 }
 /* ---------- Profile and settings area ---------- */
@@ -1304,7 +1304,7 @@ function formSheet(title, fields, save) {
 }
 function vVault() {
   const wrap = h('div', { class: 'hb-grid' }, h('div', { class: 'hb-c1' }));
-  import('./voice/vault.js?v=voice18').then((m) => wrap.firstChild.append(m.vaultPage()));
+  import('./voice/vault.js?v=voice19').then((m) => wrap.firstChild.append(m.vaultPage()));
   return wrap;
 }
 function vProfile(c) {
@@ -1335,7 +1335,7 @@ function vProfile(c) {
   b.append(h('section', { class: 'hb-card' }, h('small', { class: 'hb-fine' }, 'Notifications'), h('div', { class: 'hb-setcard flat' }, sw(H.notif, 'push', 'Push notifications', 'Deposits, offers and your climb'), sw(H.notif, 'sms', 'Text messages', 'Time-sensitive alerts'), sw(H.notif, 'email', 'Email', 'Statements and updates'), sw(H.notif, 'budget', 'Weekly budget check-in', 'A short summary each week')), h('small', { class: 'hb-fine' }, 'Check-in call with your rep'), chips(H, 'checkin', ['Weekly', 'Every two weeks', 'Monthly', 'Only when needed'])));
   b.append(h('section', { class: 'hb-card' }, h('small', { class: 'hb-fine' }, 'Security'), h('div', { class: 'hb-setcard flat' }, sw(P, 'twofa', 'Two-step verification', 'A code by text when you sign in'), sw(P, 'face', 'Face ID or fingerprint', 'Sign in on your phone faster')), h('button', { type: 'button', class: 'btn ghost sm', onclick: () => formSheet('Change password', [['cur', 'Current password', '', 'password'], ['neu', 'New password', '', 'password']], () => {}) }, 'Change password')));
   b.append(h('section', { class: 'hb-card' }, h('small', { class: 'hb-fine' }, 'Preferences'), h('div', { class: 'hb-setcard flat' }, sw(P, 'paperless', 'Paperless statements', 'Get documents here instead of by mail'), sw(P, 'offers', 'Offers and tips', 'Optional product news')), h('div', { class: 'hb-set' }, h('b', null, 'Language'), h('span', { class: 'hb-muted' }, 'English'))));
-  b.append(h('section', { class: 'hb-card hb-list' }, rw('lock', 'Your private vault', 'Saved details, Face ID protected', () => go('vault')), rw('shield', 'Clear Liv’s notes', 'Choose what to forget', () => import('./voice/vault.js?v=voice18').then((m) => m.forgetMe()))));
+  b.append(h('section', { class: 'hb-card hb-list' }, rw('lock', 'Your private vault', 'Saved details, Face ID protected', () => go('vault')), rw('shield', 'Clear Liv’s notes', 'Choose what to forget', () => import('./voice/vault.js?v=voice19').then((m) => m.forgetMe()))));
   b.append(h('section', { class: 'hb-card hb-list' }, rw('file', 'Terms of use', 'How the program works', () => toast('Opening terms')), rw('shield', 'Privacy notice', 'How we use your information', () => toast('Opening privacy notice')), rw('phone', 'Communication consent', 'Review what you agreed to', () => toast('Opening consent')), rw('pause', 'Change or pause my program', 'Talk with a specialist', () => callSheet())));
   b.append(h('button', { type: 'button', class: 'btn ghost', id: 'hbLogout', onclick: () => { closeSheets(); closeHub(); } }, 'Log out'));
   page.append(a, b); return page;
@@ -1356,6 +1356,8 @@ const LIVT = {
   en: { fab: 'Start a conversation with Liv', title: 'Talk with Liv', ask: 'How would you like to start?', text: 'Type a message', textSub: 'Ask or tell Liv in writing', voice: 'Use voice', voiceSub: 'Speak, and Liv speaks back', person: 'Talk to a person', noVoice: 'Voice isn’t available in this browser. You can still type to Liv.', hint: 'Say what you need. Say “goodbye” when you’re done.', close: 'Close', ai: 'AI assistant', ctx: 'The person is in their account (sample data, no real bank connection). They are on the' },
   es: { fab: 'Empezar una conversación con Liv', title: 'Habla con Liv', ask: '¿Cómo quieres empezar?', text: 'Escribirle a Liv', textSub: 'Pregunta o cuéntale por escrito', voice: 'Hablar con Liv', voiceSub: 'Habla y Liv te responde en voz alta', person: 'Hablar con una persona', noVoice: 'La voz no está disponible en este navegador. Aún puedes escribirle a Liv.', hint: 'Di lo que necesitas. Di “adiós” cuando termines.', close: 'Cerrar', ai: 'Asistente de IA', ctx: 'La persona está en su cuenta (datos de muestra, sin conexión bancaria real). Está en la pantalla' },
 };
+const isEs = () => (document.body.dataset.lang || (navigator.language || 'en').slice(0, 2)) === 'es';
+const esHours = (s) => s.replace('Monday','Lunes').replace('Tuesday','Martes').replace('Wednesday','Miércoles').replace('Thursday','jueves').replace('Friday','Viernes').replace('Saturday','Sábado').replace('Sunday','domingo').replace(/(\d+) AM/g,'$1 a. m.').replace(/(\d+) PM/g,'$1 p. m.');
 const livT = (k) => (LIVT[(document.body.dataset.lang || (navigator.language || 'en').slice(0, 2)) === 'es' ? 'es' : 'en'])[k];
 function livStart() {
   document.body.dataset.liv = 'open';
@@ -1380,7 +1382,7 @@ function livStart() {
   setTimeout(() => { const f = s.el.querySelector('.hb-livopt'); (f || foc()[0]) && (f || foc()[0]).focus({ preventScroll: true }); }, reduced() ? 0 : 60);
 }
 /* Voice in the account: the Liv dock (mic, indicator, captions) moves into a contextual layer. Account mode tells Liv there is no form and no live account data. */
-const VQ = '?v=voice18';
+const VQ = '?v=voice19';
 function ensureVoice() {
   if (window.__voLoad !== undefined) return window.__voLoad;
   if (new URLSearchParams(location.search).get('voice') === 'off') return (window.__voLoad = Promise.resolve(null));
