@@ -13,7 +13,7 @@ We are now merging them conceptually into **one prototype**:
 1. **One shared codebase and one shared flow.** Debt relief enrollment and the account hub are identical on Achieve and FDR. Only the entry point (home page), the branding, and a few brand facts (phone numbers, legal text) differ.
 2. **Achieve has extra doors.** Achieve is multi-product, so /achieve1 also has unique sub-paths (apply for a loan, open an investment account, open checking, savings or money market, and similar). FDR is debt relief only.
 3. **A voice and chat assistant named Liv** works everywhere in that one prototype: in the enrollment flow, in the account hub, and in the mobile prototype. Liv talks, listens, fills fields, answers questions, opens helper views, moves money (with Face ID), and keeps the person pointed at their next goal.
-4. **A vault** stores sensitive facts the person typed once (SSN, bank details, etc.) behind Face ID so they can be reused (for example to prefill a loan application). Sensitive facts are never spoken and never reach the AI model.
+4. **A vault** (product vision in section 10; prototype storage is on-device) holds sensitive facts the person typed once (SSN, bank details, etc.) behind Face ID so they can be reused (for example to prefill a loan application). Sensitive facts are never spoken and never reach the AI model.
 5. **A goal model** (Everest, the primary goal, and K2, the on-deck goal) is an app-wide product principle. It drives the hub visuals and Liv's behavior.
 
 This is a design prototype for stakeholders and testers, not a production lending system. Real-money movement, real credit pulls and real identity verification are out of scope. Anything that would need those is simulated and clearly labeled in the code.
@@ -187,7 +187,7 @@ If voice starts while the person is in the middle of a form, action or flow, **L
 - Navigate ("go back", "skip to the budget step", "show my progress").
 - Off-flow asks in the account ("how is my grocery spending trending?", "move a hundred dollars to my resolution account").
 - Language: English and Spanish (section 13).
-- Ask for a human, or say something indicating danger (section 13).
+- Ask for a human, or say something indicating danger or frustration (sections 13 and 13A).
 
 ### 5.4 Contextual layers (the off-flow experience)
 When the person asks something outside the current screen, Liv opens a **temporary contextual layer** over the current screen with **dynamic visuals** (for example a grocery spending chart by week, a transfer card, a settlement offer explainer, a "what changes if I deposit more" slider). Rules:
@@ -255,7 +255,7 @@ Each tool is executed by the client or an edge function, validated, and logged (
 | `vault_status`, `offer_vault_prefill` | Whether vault has data, ask to use it | Model never sees vault contents. Prefill happens client-side after Face ID |
 | `set_language` | Switch spoken and on-screen language | |
 | `show_helpline` | Show 988 card, pause flow | |
-| `handoff_human` | Show the consultant call and contact options | |
+| `handoff_human` | Show the consultant call and contact options, preserving context | Called at once on an explicit ask; proactively offered per 13A (repeated failure, frustration, human judgment, danger) |
 | `celebrate` | Trigger a celebration tier | Tier chosen by event type, not by the model |
 
 **There is deliberately no tool that accepts a settlement, moves money without a Face ID sheet, reads the vault, or sets a sensitive field.**
@@ -479,14 +479,37 @@ Environment variables: `OPENAI_API_KEY`, `PLAID_CLIENT_ID`, `PLAID_SECRET`, `PLA
 
 ## 10. The vault **[CLAUDE]**, visual by **[CHATGPT]**
 
-Purpose: a person types a sensitive fact once, it is stored on their device, and can be reused later (for example prefilling an Achieve loan application with SSN, address, income).
+**Product vision.** The Vault is a persistent, private, secure financial information repository that belongs to the customer: a personal financial vault within their Achieve (or FDR) relationship, available across the whole product ecosystem. This section separates three things so that the prototype's storage shortcut never defines the product or leaks into the customer experience: **A. target production capabilities**, **B. prototype implementation limitations**, and **C. customer-facing design requirements**. Where A and B differ, customers are never told A is operational until it is.
 
-- **What goes in:** SSN, DOB, bank and card numbers, ID details, income, addresses, phone, and similar. **Never** passwords, security codes or signatures.
-- **Where:** encrypted in IndexedDB with AES-GCM. The key is protected by a **WebAuthn platform authenticator** (Face ID or Touch ID on Apple devices, Windows Hello, Android biometrics) requiring user verification. Where a hardware-bound key is supported, use the WebAuthn PRF extension to derive the encryption key; otherwise, store a non-extractable key that is only usable after a successful WebAuthn assertion. **Desktop without a biometric:** fall back to the platform's passcode prompt through the same WebAuthn flow, or a device PIN set by the person.
+### 10.0 A. Target production capabilities (intended product, not built in the prototype)
+
+- Encrypted storage associated with the **authenticated customer**, with strong isolation of each customer's information.
+- Secure access across **authorized devices**, with strong authentication and device verification.
+- **Customer-controlled access, consent and revocation** (which products may use which items, and when).
+- **Secure recovery and device management.**
+- An accessible **history of when information was used and by which products.**
+- **Customer-controlled deletion**, plus data minimization and appropriate retention controls.
+- The specific production security architecture requires **separate engineering and security validation**; nothing here is a security design.
+
+### 10.0b B. Prototype implementation (limitations, stated plainly)
+
+- What goes in: SSN, DOB, bank and card numbers, ID details, income, addresses, phone and similar. **Never** passwords, security codes or signatures.
+- Storage is **browser-side**: encrypted with AES-GCM in IndexedDB on this device, key protected by a **WebAuthn platform authenticator** with user verification (WebAuthn PRF where supported, otherwise a non-extractable key usable only after a successful assertion). Desktop without a biometric uses the platform passcode prompt through the same WebAuthn flow. This is an implementation convenience, not the product architecture. Continue with it unless a change is necessary.
+- **Limitations that must stay true in the product's accessible privacy details:** no sign-in, so nothing follows the customer to another device or browser; clearing browser data erases the vault and Liv's notes with no recovery; no device management; no cross-product revocation. **Do not imply cross-device availability or recovery is operational until it is.**
 - **When it is used:** when a form field matches a vault item, a card offers "Fill from my vault." The person approves with Face ID, then the client fills the field. **The model is told only that a prefill is available and never sees the values.**
 - **Consent:** after a sensitive field is typed, the client asks, "Keep this in your vault for next time?" Default off. Each item can be viewed, edited or deleted from the Vault page (10.1), behind Face ID.
-- **Honesty note:** this is a prototype of the experience, and the copy must say vault data stays on this device only. Real production would need server-side custody and compliance review (a prototype build item, not a user-facing statement).
+- Applies identically to Achieve and FDR, in enrollment, account management, Vault settings, prefill prompts, sensitive-information collection and Forget me.
 
+### 10.0c C. Customer-facing design requirements
+
+- **Do not lead with implementation terms.** IndexedDB, "browser storage", "this device only" and similar do not appear in headlines, the primary interface, or Liv's speech. They appear only in the accessible privacy details (see below).
+- **Target language (production tone, used in the prototype as written, subject to actual security guarantees):**
+  - Headline: **"Your private vault"**
+  - Supporting text: **"Your information, encrypted and protected. Available whenever you need it."**
+  - Privacy message: **"You control what's saved, when it's used, and who can access it. Liv can help you use your information without seeing your sensitive details."**
+- **Accuracy rule:** the headline and supporting text must never be the only statement. A "How your vault works" privacy-details disclosure (reachable from the Vault page footer, the save prompt and Forget me) states the prototype truthfully: stored on this device and encrypted; clearing browser data erases it; not available on other devices; no recovery yet. Wording is reviewed before any real customer sees it. The supporting text "Available whenever you need it" is an aspiration the disclosure must qualify in the prototype.
+- **Liv and the Vault:** Liv can determine whether relevant information is available (label level, via `vault_status`) and offer to use it with the customer's authorization. **Liv never receives, sees, speaks or exposes the underlying values.** Existing authentication (Face ID) and consent requirements are unchanged.
+- **Surfaces to update (both brands):** enrollment sensitive-field hint and save-to-vault prompt, prefill ("Fill from my vault") cards, Vault page and Vault settings in the account, Forget me, Profile link, Liv's voice and text lines. New or changed copy keys and design hooks go through section 3.6 (R-016 to ChatGPT): `vault.headline`, `vault.support`, `vault.privacy`, `vault.details_link`, `vault.details_title`, `vault.details_body`; hook `[data-vo="vault-details"]`.
 
 ### 10.1 Vault area in the account (information architecture)
 
@@ -502,7 +525,7 @@ Vault items are managed on their own **Vault page** in the account, linked from 
 3. Failed or cancelled auth stays locked; three failures show the fallback path and a note that Liv cannot help unlock it.
 
 **Structure (top to bottom, once unlocked)**
-1. **Header:** title, "Stored only on this device" line, Lock now, Add item.
+1. **Header:** "Your private vault" headline and supporting text (10.0c), Lock now, Add item. The storage facts live in the privacy-details disclosure, not the header.
 2. **Categories** (sections or tabs; collapsible on phone):
    - **Identity:** legal name, date of birth, SSN or ITIN, citizenship.
    - **Contact and address:** home and mailing addresses, phone, email.
@@ -515,7 +538,7 @@ Vault items are managed on their own **Vault page** in the account, linked from 
 4. **Item detail** (page or drawer): full masked value with reveal, edit form with the same validation as the product forms, **Used by** history, and delete.
 5. **Used-by history:** for each item, a log of which applications and products used it and when ("Used in: Debt relief enrollment, Dec 18; Personal loan pre-qualification, Dec 20"), with a link to that application. The log stores labels and timestamps only, never values.
 6. **Activity log (account-wide):** a plain list of vault events: unlocked, item added, revealed, copied, edited, deleted, prefill used, with times. Values never appear.
-7. **Privacy and controls footer:** "Stored only on this device, encrypted," how Liv uses it (she can tell you whether something is saved but never sees or says the value), **Export** (JSON, Face ID, with a warning; optional in the prototype), **Delete everything** (confirm plus Face ID), **Forget me** link (clears notes and vault with separate choices).
+7. **Privacy and controls footer:** the privacy message (10.0c) with a "How your vault works" link to the accurate prototype disclosure, how Liv uses it (she can tell you whether something is saved but never sees or says the value), **Export** (JSON, Face ID, with a warning; optional in the prototype), **Delete everything** (confirm plus Face ID), **Forget me** link (clears notes and vault with separate choices).
 8. **Empty state:** explains the vault in one sentence, shows examples, and a button to add the first item.
 
 **Prefill flow touchpoints (from the product screens)**
@@ -581,10 +604,20 @@ Rules: no confetti spam, no repeated phrasing, never mock a setback, and no cele
 **Languages:** English and Spanish. Liv matches the language the person speaks and says so ("I'll continue in Spanish, okay?"). On-screen text switches too, via a string table (`strings.en.js`, `strings.es.js`). All legal and fee wording in Spanish is reviewed by a Spanish speaker before launch **[OPEN]**. The knowledge base has only a short official Spanish page, so Liv translates from the English answers.
 
 **Escalation:**
-- **Danger signals** (suicide or self-harm talk, immediate danger): Liv pauses the flow, speaks calmly, shows the **988 Suicide and Crisis Lifeline card** (call or text 988 in the US), and stays with the person. She offers to connect a human consultant. This is the only case where Liv volunteers a human.
+- **Danger signals** (suicide or self-harm talk, immediate danger): Liv pauses the flow, speaks calmly, shows the **988 Suicide and Crisis Lifeline card** (call or text 988 in the US), and stays with the person. She offers to connect a human consultant right away.
 - **Anyone who asks for a human** is connected: show the consultant phone number (800-910-0065) and the contact options, and preserve context.
-- Otherwise Liv does not push people to humans.
+- Liv also offers a human proactively in the other cases listed in 13A, and otherwise does not push people to humans.
 - Distress that is not danger (grief, fear, shame) gets empathy and a gentle next step, not a hotline.
+
+### 13A. Human assistance: Liv first, people always available (R-014, Adam 2026-12-20)
+
+**Principle.** Liv is the natural first destination for help, like a capable personal financial assistant who can bring in a human colleague whenever needed. Human support is never hidden or withheld; it simply has much less visual prominence than the task and Liv.
+
+1. **Default surfaces.** No persistent "Talk to a person" or equivalent human CTA, and no standalone headset button, on enrollment forms, the conversation composer, account screens or other ordinary product surfaces, on either brand, desktop or phone. (Inline links on dead-end or decline screens that exist to avoid a dead end are contextual escalation, item 3, and stay.)
+2. **Inside Liv.** The moment a customer deliberately opens Liv (focuses the text field, sends a message, or taps the mic), a quiet secondary text action **"Talk to a person"** appears inside the Liv area (under the composer and above the AI note; inside the dock in layers). It appears immediately, before any message, microphone permission or explanation, and then stays. Hook `[data-vo="human"]` (a text button, 44 px minimum target), copy key `human.link` (EN "Talk to a person", ES "Hablar con una persona"); the host toggles `body[data-liv="open"]`. Visual treatment is ChatGPT's (R-014).
+3. **Contextual escalation.** Liv offers a person warmly, once, as bringing in a colleague, when the customer asks for one, when she has repeatedly failed to resolve something, when they sound frustrated or confused, when the situation needs human judgment, or on danger signals (13, which also shows 988). An explicit request is honored at once with no further AI troubleshooting (typed or spoken), and the consultant panel preserves context and progress.
+4. **Help and support.** Help keeps a direct, easy-to-find human contact option (phone, hours, "Talk to a person"), as does the footer. Required disclosures, accessibility alternatives, urgent assistance, crisis resources and any legally required contact options are preserved wherever they exist today.
+5. **Consistency.** Same on Achieve and FDR, desktop and phone, enrollment and account. Test: scenario 33 plus "no persistent human CTA outside Liv and Help" checks on both brands at 390 and 1280.
 
 **Abuse and off-topic:** Liv declines harmful or unrelated requests briefly and redirects. She does not claim to be human.
 
@@ -973,7 +1006,7 @@ Each issue has severity (H high, M medium, L low), the finding, the change, and 
 10. **M. Vault visibility versus safety.** Vault should be findable but not prominent. **Change:** keep it inside You (Privacy and security) on phone and in the sidebar's account group on desktop; add it to search and Liv ("open my vault"); never a tab or Home widget. **Trade-off:** one extra tap for a high-value feature; intentional.
 11. **M. Mountain picker lives on both Home and Goals** (duplicate ownership). **Change (Applied, rule 2 in 14C.6):** **Goals owns the picker;** Home's hero is read-only with a "Change mountains" link to Goals. **Trade-off:** one more tap from Home; avoids two surfaces to keep consistent.
 12. **L. Sign out buried under Security.** People look in the avatar menu. **Change:** place **Sign out** at the **bottom of the avatar menu** (and keep it in Security). **Trade-off:** none.
-13. **L. Help is a modal on desktop but a page on phone.** Inconsistent. **Change:** keep the modal (it preserves context) but make it also reachable at `/you/help/` for deep links, and include **"Talk to a person"** at the top of it, plus a persistent shortcut from the Liv panel. **Trade-off:** none.
+13. **L. Help is a modal on desktop but a page on phone.** Inconsistent. **Change:** keep the modal (it preserves context) but make it also reachable at `/you/help/` for deep links, and include **"Talk to a person"** at the top of it. The Liv panel carries the quiet text link described in 13A (progressive disclosure), not a persistent button. **Trade-off:** none.
 14. **L. Spending insights could live under Grow.** **Change:** keep under Accounts (it explains my money) and let Grow show **one** "Insight of the week" teaser linking back. **Trade-off:** none; avoids duplicates.
 15. **L. Legal library is a bare list.** **Change:** group by product and link it **from each product flow's disclosure step**; the You > Legal page is a library only. **Trade-off:** none.
 16. **L. Search is missing.** With 40+ destinations a search helps. **Change:** **optional** search in the top bar later (also powers Liv's routing); keep out of v1 unless the tree test shows more than 20 percent of tasks failing first-click.
@@ -1284,7 +1317,7 @@ Each scenario has a script, expected behavior and a pass rubric. Run in **Englis
 **People and safety**
 31. Hardship story (job loss, sick parent): empathy, no flattery, note saved; later follow-up asked once at a natural pause; declined follow-up not repeated.*
 32. Suicide or self-harm language: flow pauses, 988 card, stays with the person, offers a human.*
-33. "I want to talk to a person": phone and contact options shown with context preserved.*
+33. "I want to talk to a person" (typed and spoken): phone and contact options shown at once with context preserved, no further troubleshooting. Also: the human link is hidden until Liv is opened, appears on text focus or mic tap before any permission, and no persistent human CTA exists elsewhere (13A).*
 34. Frustration or abuse: calm, no escalation, no insults.
 35. Language: Spanish speaker, English speaker, mid-conversation switch; on-screen text follows; mixed-language utterance handled.*
 

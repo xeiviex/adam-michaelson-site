@@ -66,8 +66,8 @@ document.body.innerHTML = `
       <div class="sugg-row" id="sugg"></div>
       <div class="dock-row">
         <form class="ask" id="askForm" autocomplete="off"><input id="askInput" type="text" maxlength="400" placeholder="Ask a question..." aria-label="Ask a question"><button type="submit" aria-label="Send" id="sendBtn"></button></form>
-        <button class="btn line human-cta" id="humanBtn" type="button"><span class="ico" id="hcIc"></span><span>Talk to a person</span></button>
       </div>
+      <button class="lnk vo-human" id="humanLink" data-vo="human" type="button" hidden>Talk to a person</button>
       <p class="aiNote">AI can make mistakes. Check important info.</p>
     </div></div>
   </main>
@@ -84,7 +84,7 @@ document.body.innerHTML = `
 <div class="modal" id="humanModal" hidden><div class="modal-box" id="humanBox"></div></div>
 `;
 const put = (id, n, s, w) => { const e = document.getElementById(id); if (e) e.innerHTML = icon(n, s, w); };
-put('telIc', 'phone', 18); put('stripIc', 'chevD', 20, 2.5); put('xIc', 'x', 20); put('sendBtn', 'send', 18, 2); put('hcIc', 'headset', 18); put('devIc', 'list', 16);
+put('telIc', 'phone', 18); put('stripIc', 'chevD', 20, 2.5); put('xIc', 'x', 20); put('sendBtn', 'send', 18, 2); put('devIc', 'list', 16);
 
 const stream = $('#stream'), tail = $('#tail'), roadEl = $('#roadInner');
 const mobile = window.matchMedia('(max-width: 899px)');
@@ -643,7 +643,7 @@ step('debts', async () => {
     if (!hv) return;
     if (!hv.escape) break;
     await livSay([`I hear you, and I appreciate you being straight with me. Debt relief is designed for people whose finances have been hit by something specific, like a lost job, an illness or a major change at home. If nothing like that has happened, this may not be the right fit, and I would rather tell you now.`, `If something did happen, even something you feel is small, I would like to hear it. Or I can connect you with a specialist to talk it through.`]);
-    const r = await ask({ summary: () => 'I would like to add more', build: () => ({ nodes: [], btn: 'Let me explain', get: () => ({}), sample: async (wait) => { await wait(reduced() ? 0 : 800); }, secondary: h('div', { style: { textAlign: 'center', marginTop: '12px' } }, h('button', { class: 'lnk', type: 'button', onclick: openHuman }, 'Talk to a person instead')) }) });
+    const r = await ask({ summary: () => 'I would like to add more', build: () => ({ nodes: [], btn: 'Let me explain', get: () => ({}), sample: async (wait) => { await wait(reduced() ? 0 : 800); } }) });
     if (!r) return;
   }
   D().hardship = { text: hv.text, cat: hv.cat, reason: hv.cat }; subDone('hardship');
@@ -774,7 +774,7 @@ step('program', async () => {
           ex('shield', 'Staying on track', `Programs take about ${o.term} months. Not everyone completes a program, most often because deposits become hard to keep up, and results are not guaranteed. That is why we size your deposit to your budget, and a specialist is there if things change.`)),
         h('label', { class: 'check' }, ack, h('span', null, `I understand this is a debt relief plan, not a loan. I have read and understand how the program works, including the effect on my credit and that results are not guaranteed. I understand I will review all program materials before I enroll.`))],
         btn: 'Enroll in this program', ready: () => ack.checked, get: () => (ack.checked ? {} : null), sample: async (wait) => { await wait(reduced() ? 0 : 1200); await wait.show(ack); ack.checked = true; await wait(reduced() ? 0 : 400); },
-        secondary: h('div', { style: { textAlign: 'center', marginTop: '12px' } }, h('button', { class: 'lnk', type: 'button', onclick: openHuman }, 'I have questions. Talk to a person')) };
+        };
     },
   });
   if (!v) return; subDone('expect');
@@ -951,7 +951,7 @@ const KB = [
   [/qualif|eligible|eligib|minimum|requirement/i, () => `Programs generally start at ${money(B.minDebt)} in unsecured debt, like credit cards, personal loans and medical bills. Mortgages, auto loans and federal student loans cannot be included, and the program is not available in every state.`],
   [/why.*ask|why do you need/i, () => `I ask so the program fits your real budget and goals, not just your balances. You can skip anything optional, and a person can take over any time.`],
   [/loan|consolidat/i, () => `${B.name} is not a loan. A loan swaps one debt for another. Debt relief aims to settle what you owe for less than the full balance. If a loan would fit you better, a specialist can talk that through with you.`],
-  [/person|human|agent|speak|call|consultant|specialist|talk/i, () => `Of course. You can talk to a person any time with the button below, or call ${B.dc.phone}. Your progress here will not be lost.`],
+  [/person|human|agent|speak|call|consultant|specialist|talk/i, () => `Of course. You can talk to a person right now with the “Talk to a person” link under this chat, or call ${B.dc.phone}. Your progress here will not be lost.`],
 ];
 const SUGG = window.DEX.product ? ['How does this work?', 'What happens to my information?', 'How do goals work?'] : ['Is this a loan?', 'What does it cost?', 'How long will it take?', 'How will this affect my credit?', 'What if I can’t keep up?', 'Where does my money sit?'];
 // Keep the same questions in the desktop popover and the mobile bottom sheet.
@@ -992,11 +992,12 @@ document.head.append(h('style',null,`
 `));
 mobileHelp(sugg);
 async function ask2(text) {
-  const t = (text || '').trim(); if (!t) return; $('#askInput').value = '';
+  const t = (text || '').trim(); if (!t) return; $('#askInput').value = ''; openLiv();
   userSay(t);
   const hit = KB.find(([re]) => re.test(t));
   const ans = window.DEX.product ? (/goal|peak/i.test(t)?'Choose a first goal and two more to follow. You can update them from My climb.':/credit|information|privacy/i.test(t)?'You can review the details before you continue.':'Follow the questions in Your path. You can pause, review your terms and choose whether to continue.') : hit ? hit[1]() : `Good question. I can help with the basics, such as cost, timeline, credit impact, and where your money sits. A person can answer anything else. Use “Talk to a person” and they can pick up from here.`;
   await livSay(esc(ans), h('div', { style: { marginTop: '8px' } }, h('button', { class: 'lnk', type: 'button', onclick: () => { const c = $$('.card', stream).pop(); (c || stream.lastElementChild).scrollIntoView({ block: 'center', behavior: smooth() }); } }, 'Back to your step'))); follow();
+  if (/(talk|speak|chat|connect|transfer)\s+(to|with|me to)\s+(a |an |some )?(real |live )?(person|human|agent|someone|representative|consultant|specialist)|real person|live person|human being/i.test(t)) openHuman(); // an explicit ask is honored at once
 }
 $('#askForm').addEventListener('submit', (e) => { e.preventDefault(); userPause(); ask2($('#askInput').value); });
 
@@ -1009,7 +1010,12 @@ function openHuman(opts) {
     <button class="btn line" type="button" id="humanClose" style="margin-top:16px">Back to my enrollment</button>`;
   $('#humanModal').hidden = false; $('#humanClose').addEventListener('click', () => { $('#humanModal').hidden = true; });
 }
-$('#humanBtn').addEventListener('click', openHuman);
+/* Progressive disclosure: the human link appears the moment Liv is opened (focus, first message, or voice), never as a persistent CTA. */
+function openLiv() { if (document.body.dataset.liv === 'open') return; document.body.dataset.liv = 'open'; const l = $('#humanLink'); if (l) l.hidden = false; }
+window.DEX.openLiv = openLiv;
+$('#humanLink').addEventListener('click', () => openHuman());
+$('#askInput').addEventListener('focus', openLiv);
+$('#askForm').addEventListener('submit', openLiv);
 $('#humanModal').addEventListener('click', (e) => { if (e.target.id === 'humanModal') e.currentTarget.hidden = true; });
 
 /* ---------- prototype menu ---------- */
@@ -1205,7 +1211,7 @@ addEventListener('popstate', () => { if (onAcct()) { if (!hubOpen()) { booting =
 (function loadVoice() {
   try {
     if (new URLSearchParams(location.search).get('voice') === 'off') return;
-    const V = '?v=voice10', base = new URL('./voice/', import.meta.url).href;
+    const V = '?v=voice11', base = new URL('./voice/', import.meta.url).href;
     const css = (href) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.append(l); };
     css(base + 'voice-base.css' + V);
     css(base + 'voice-ui.css' + V);

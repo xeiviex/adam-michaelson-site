@@ -37,7 +37,6 @@ export function mobileHelp(suggestions){
    list.append(b);
   }
  }));
- document.querySelector('#humanBtn').setAttribute('aria-label','Talk to a person');
  const viewport=window.visualViewport;
  if(viewport){
   const resize=()=>{
