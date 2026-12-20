@@ -266,13 +266,18 @@ body[data-vault="empty"] [data-vo="vault-card"]::before {mask-image:url(assets/v
  [data-vo="celebrate"][data-tier="big"]::before,[data-vo="celebrate"][data-tier="big"]::after{opacity:.8;scale:.74}
 }
 
+
 /* R-014, R-016 · Host controls disclosure and visibility */
 body[data-liv="open"] [data-vo="human"]:not([hidden]){
- display:inline-flex;justify-content:center;align-items:center;min-height:44px;min-width:44px;padding:6px 12px;border:0;background:transparent;color:var(--mut);font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px
+ display:flex;width:fit-content;margin:4px auto 0;justify-content:center;align-items:center;min-height:44px;min-width:44px;padding:6px 12px;border:0;background:transparent;color:var(--mut,#475870);font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px
 }
 body[data-liv="open"] [data-vo="human"]:hover{color:var(--ind)}
 [data-vo="vault-details"]{color:var(--ink);line-height:1.5;font-size:15px;margin-block:8px}
 [data-vo="vault-details"] summary{box-sizing:border-box;cursor:pointer;min-height:46px;padding:12px 0;color:var(--ind);font-weight:600}
 [data-vo="vault-details"][open]{background:var(--tint);border-radius:14px;padding:0 14px 14px}
 [data-vo="vault-details"] p{margin:6px 0 0}
-[data-vo="human"]:focus-visible,[data-vo="vault-details"] summary:focus-visible{outline:3px solid var(--ind);outline-offset:2px;border-radius:6px}
+body[data-liv="open"] [data-vo="human"]:focus-visible,[data-vo="vault-details"] summary:focus-visible{outline:3px solid var(--ind);outline-offset:2px;border-radius:6px}
+
+[data-vo="layer"] [data-vo="human"]:not([hidden]){flex-shrink:0;align-self:center}
+[data-vo="vault-details"] summary{display:list-item}
+[data-vo="vault-details"] strong{display:block}
