@@ -29,3 +29,8 @@
 [data-vo="layer"] .vo-total strong.vo-value { font-size: clamp(29px, 5vw, 38px); letter-spacing: -.04em; line-height: 1.15; }
 .vo-fd-actions { display: grid; gap: 8px; }
 .dock .ask button[type="submit"] { min-width: 44px; min-height: 44px; }
+/* Helpline over the account hub (host-owned layout; ChatGPT styles the card itself) */
+dialog[data-vo="helpline-dialog"] { max-width: min(520px, calc(100vw - 24px)); width: 100%; max-height: calc(100vh - 24px); overflow: auto; border: 0; border-radius: 20px; padding: 20px; box-sizing: border-box; background: #fff; color: #17182b; }
+dialog[data-vo="helpline-dialog"]::backdrop { background: rgba(20, 22, 40, .55); }
+dialog[data-vo="helpline-dialog"] [data-vo="helpline"] a, dialog[data-vo="helpline-dialog"] button { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 10px; }
+dialog[data-vo="helpline-dialog"] button[data-vo="helpline-close"] { width: 100%; border: 1px solid #c9cde0; border-radius: 12px; background: #fff; color: #17182b; font: inherit; font-weight: 700; margin-top: 12px; }

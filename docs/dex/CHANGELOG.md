@@ -169,3 +169,7 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 - Sheet "Talk with Liv": `liv-voice` (Talk to Liv), `liv-text` (Type to Liv, existing scripted hub chat), quiet `human` link.
 - Account-mode voice: `/api/liv/session` accepts `mode: 'account'`; Liv has no form, no live account data yet, and says so. Voice opens in a contextual layer with `body[data-mode="account"]`.
 - Styles for the new controls are in hub.css (host-owned placeholders pending ChatGPT design). journey.js still says "climb" in places.
+
+## 2026-12-20 Helpline over the hub, Spanish QA path
+- helpline.js: when the account hub (.hb, opaque, z-index 40) is open and no layer is open, the 988 card opens in its own modal dialog (top layer) with a Close button, so it is never covered. Focus lands on the heading. Verified at 390 and 1280 px with a stubbed hub: Summit interrupted (`interrupted:true`), no flight after 12.5 s, links 44px+.
+- QA path for Spanish hub chrome: add `?lang=es` to the account URL (e.g. /fdr/account/?lang=es). Also works for the helpline copy.
