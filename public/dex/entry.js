@@ -1,3 +1,6 @@
+import { init as initAnalytics } from './analytics.js';
+initAnalytics();
+
 // A direct visit or reload starts a tour. Internal handoffs continue the current one.
 const q=new URLSearchParams(location.search);
 const account=location.pathname.endsWith('/account/');
