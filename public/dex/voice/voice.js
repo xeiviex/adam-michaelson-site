@@ -3,8 +3,8 @@
    Contract: body[data-voice], [data-vo="..."] hooks (see docs/dex/UNIFIED-PROTOTYPE-SPEC.md section 3.5). */
 import * as F from './flow-adapter.js';
 import * as L from './layer.js';
-import * as H from './helpline.js?v=voice19';
-import * as M from './milestone.js?v=voice19';
+import * as H from './helpline.js?v=voice20';
+import * as M from './milestone.js?v=voice20';
 import * as K from './confirm.js';
 
 const B = document.body;
@@ -25,7 +25,7 @@ const lang = () => B.dataset.lang || ((navigator.language || 'en').slice(0, 2) =
 let COPY = { indicator: { listening: 'Listening', thinking: 'Thinking', speaking: 'Liv is speaking', muted: 'Mic muted', connecting: 'Connecting' }, speaker: { on: 'Spoken replies on', off: 'Spoken replies off' }, mic: { start: 'Talk to Liv', stop: 'Stop voice' }, preprompt: { title: 'Talk to Liv', body: 'Your browser will ask for microphone access so that Liv can work with you vocally. She\'ll have you type any sensitive data. You can mute or stop through the on-screen controls. Hit Continue if you\'re ready.', allow: 'Continue', notnow: 'Not now' }, denied: { title: 'Your microphone is off', body: 'You can still type to Liv. To talk, allow microphone access for this site in your browser settings, then tap the mic again.' }, error: { title: 'Voice is unavailable', reconnecting: 'Reconnecting\u2026', fallback: 'You can keep typing to Liv right where you left off. To try voice again, tap the mic.' }, dismiss: 'Got it', layer: { back: 'Back', nodata: 'No data' }, confirm: { go: 'Confirm with Face ID', cancel: 'Cancel', save: 'Save order', voice_hint: 'Say \u201cyes\u201d or tap below to save.', retry: 'Try again', canceled: 'Canceled. No money moved.', prototype_note: 'Prototype: no real money moves.' }, faceid: { title: 'Face ID', waiting: 'Look at your device to confirm.', failed: 'Face ID couldn\u2019t verify you. Nothing has changed.', retry: 'Try Face ID again', success_title: 'Identity verified', success_body: 'Face ID confirmed your identity.', failed_title: 'Face ID' } };
 async function loadCopy() {
   const l = lang(); B.dataset.lang = l; B.dataset.brand = brand();
-  try { const r = await fetch(BASE + 'copy.' + l + '.json?v=voice19'); if (r.ok) COPY = await r.json(); } catch (_) {}
+  try { const r = await fetch(BASE + 'copy.' + l + '.json?v=voice20'); if (r.ok) COPY = await r.json(); } catch (_) {}
   labels();
 }
 function labels() {
@@ -108,6 +108,35 @@ function caption(text, final, who = 'liv') {
   if (who === 'user') capLiv.textContent = '';
   clearTimeout(capTimer); if (final && who === 'liv') capTimer = setTimeout(() => { capUser.textContent = ''; capLiv.textContent = ''; }, 8000);
   cap.scrollTop = cap.scrollHeight;
+}
+
+/* ---------- conversation history (R-028) ----------
+   Live partials stay in the caption area. A finished, safe turn moves once into the conversation: the page stream when it is visible,
+   otherwise a log above the dock inside the open layer. Kept for the whole page session (silence, Stop voice); never persisted. */
+const HIST = [];
+function histNode(who, s) { const n = el('div', { class: 'vo-turn', 'data-who': who }); n.textContent = s; return n; }
+function histLog() {
+  const dock = $('.dock'); if (!dock || !dock.parentNode) return null;
+  let log = document.querySelector('[data-vo="history"]');
+  if (log && log.nextElementSibling !== dock && log.parentNode !== dock.parentNode) { log.remove(); log = null; }
+  if (!log) {
+    log = el('div', { 'data-vo': 'history', class: 'vo-history', role: 'log', 'aria-live': 'off', 'aria-label': (COPY.host && COPY.host.conversation) || 'Conversation', tabindex: '0' });
+    HIST.forEach((t) => log.append(histNode(t.who, t.s)));
+    dock.parentNode.insertBefore(log, dock);
+    log.scrollTop = log.scrollHeight;
+  }
+  return log;
+}
+function commit(who, text) {
+  const node = who === 'user' ? capUser : capLiv; if (node) node.textContent = '';
+  if (!latin(text)) return;
+  const r = F.redact(text); if (r.hit) return; // sensitive turns never enter history
+  const s = r.text.trim(); if (!s) return;
+  HIST.push({ who, s });
+  if (window.DEX && window.DEX.addTurn && window.DEX.addTurn(who, s)) return;
+  const log = histLog(); if (!log) return;
+  const atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 40;
+  log.append(histNode(who, s)); if (atBottom) log.scrollTop = log.scrollHeight;
 }
 
 /* ---------- controls ---------- */
@@ -247,14 +276,14 @@ function onEvent(e) {
       if (F.redact(t).hit) { // a person spoke sensitive digits: remove the turn from the model's memory
         send({ type: 'conversation.item.delete', item_id: e.item_id });
         caption('Please type that one. I will wait.', true, 'user');
-      } else { caption(t, true, 'user'); if (K.pendingKind() === 'goal' && /^\s*(yes|yeah|yep|sure|save( it)?|confirm|do it|s[ií]|claro|guardar?)[.! ]*$/i.test(t)) K.spokenConfirm(); else if (END_RE.test(t) && t.length < 80) endVoice(); }
+      } else { commit('user', t); if (K.pendingKind() === 'goal' && /^\s*(yes|yeah|yep|sure|save( it)?|confirm|do it|s[ií]|claro|guardar?)[.! ]*$/i.test(t)) K.spokenConfirm(); else if (END_RE.test(t) && t.length < 80) endVoice(); }
       break;
     }
     case 'response.created': aiText = ''; setState('thinking'); break;
     case 'output_audio_buffer.started': setState('speaking'); break;
     case 'output_audio_buffer.stopped': case 'output_audio_buffer.cleared': if (pendingEnd) { clearTimeout(endTimer); setTimeout(() => { pendingEnd = false; stop(); }, 400); } break;
     case 'response.output_audio_transcript.delta': aiText += e.delta || ''; setState('speaking'); caption(aiText, false); break;
-    case 'response.output_audio_transcript.done': caption(e.transcript || aiText, true); break;
+    case 'response.output_audio_transcript.done': commit('liv', e.transcript || aiText); break;
     case 'response.done': if (state === 'speaking' || state === 'thinking') setState('listening'); handleCalls(e.response && e.response.output); break;
     case 'error': if (!/cancel|buffer/i.test((e.error && e.error.message) || '')) { /* surface only hard failures */ if (e.error && e.error.type === 'server_error') fail(); } break;
   }
@@ -298,6 +327,7 @@ async function handleCalls(output) {
 }
 export async function initVoice() { await loadCopy(); mount(); labels(); }
 /* Used by the account hub, which has no enrollment dock: it creates one, then asks for the voice UI to mount there. */
+export { commit as commitTurn };
 export async function mountVoice() { await loadCopy(); mount(); labels(); }
 window.DEX = window.DEX || {}; window.DEX.milestone = (event, headline, message) => M.celebrate({ event, headline, message, copy: COPY });
 initVoice();
