@@ -1,1 +1,33 @@
-{"indicator":{"listening":"Escuchando","thinking":"Pensando","speaking":"Liv está hablando","muted":"Micrófono silenciado"},"speaker":{"on":"Respuestas de voz activadas","off":"Respuestas de voz desactivadas"},"mic":{"start":"Hablar con Liv","stop":"Detener la voz"}}
+{
+ "indicator": {
+  "listening": "Escuchando",
+  "thinking": "Pensando",
+  "speaking": "Liv está hablando",
+  "muted": "Micrófono silenciado",
+  "connecting": "Conectando"
+ },
+ "speaker": {
+  "on": "Respuestas de voz activadas",
+  "off": "Respuestas de voz desactivadas"
+ },
+ "mic": {
+  "start": "Hablar con Liv",
+  "stop": "Detener la voz"
+ },
+ "preprompt": {
+  "title": "Hablar con Liv",
+  "body": "Tu navegador pedirá acceso al micrófono para que puedas hablar con Liv. Ella te pedirá que escribas los datos sensibles. Usa los controles en pantalla para silenciar el micrófono o detener la voz. Cuando quieras empezar, toca Continuar.",
+  "allow": "Continuar",
+  "notnow": "Ahora no"
+ },
+ "denied": {
+  "title": "El micrófono está apagado",
+  "body": "Puedes seguir escribiéndole a Liv. Para hablar, permite que este sitio use el micrófono en la configuración del navegador y vuelve a tocar el micrófono."
+ },
+ "error": {
+  "reconnecting": "Reconectando…",
+  "fallback": "Puedes seguir escribiéndole a Liv donde te quedaste. Para volver a intentar hablar, toca el micrófono.",
+  "title": "La voz no está disponible"
+ },
+ "dismiss": "Entendido"
+}

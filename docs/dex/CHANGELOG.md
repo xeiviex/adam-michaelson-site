@@ -122,3 +122,6 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 - Sliders and unlabeled inputs (for example total debt) are now controllable by voice: set_field accepts numbers like "40k" and snaps to the slider's step; every control gets a stable id.
 - submit_step waits for the next screen and returns it, so Liv asks the next question immediately. A screen watcher also prompts Liv when the person taps Continue themselves.
 - Prompt rewritten: carry the person field by field, no "step completed" or "on your screen" narration, press Continue without asking, ask the exact on-screen question.
+
+## 2026-12-20 Group B integrated
+- Pre-permission, denied and fallback sheets restyled by voice-ui.css; inner sheet hooks added (contract v1.1); connecting ring and "Connecting" label; one quiet reconnect that keeps the conversation; original ribbon waveform.svg used unchanged; approved pre-permission wording.

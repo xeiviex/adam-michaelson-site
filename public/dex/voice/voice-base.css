@@ -4,8 +4,9 @@
 .vo-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .vo-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .dock-row > [data-vo="mic"] { margin-inline-end: 8px; }
-.vo-sheet { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; z-index: 400; padding: 20px; }
-.vo-sheet-in { background: #fff; border-radius: 16px; padding: 24px; max-width: 380px; width: 100%; display: flex; flex-direction: column; gap: 12px; }
+/* The outer sheet (backdrop, art, layout) is styled by voice-ui.css. */
+.vo-sheet { position: fixed; inset: 0; z-index: 400; }
+.vo-sheet-in { position: relative; background: #fff; color: #1f2120; border-radius: 16px; padding: 24px; width: min(100%, 380px); box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; }
 .vo-sheet-in h3 { margin: 0; font-size: 20px; }
 .vo-sheet-in p { margin: 0; color: #444; line-height: 1.45; }
 .vo-sheet-in .lnk { align-self: center; }

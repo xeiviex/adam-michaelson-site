@@ -6,7 +6,7 @@ import * as F from './flow-adapter.js';
 const B = document.body;
 const BASE = new URL('./', import.meta.url).href;
 const FLAG = 'liv.voice.seen';
-let lastKey = '', watch = null, watchTimer = 0, capUser = null, capLiv = null, pc = null, dc = null, stream = null, audioEl = null, analyser = null, raf = 0, capTimer = 0, capLive = '', cap = null;
+let reconnecting = false, hadLive = false, lastKey = '', watch = null, watchTimer = 0, capUser = null, capLiv = null, pc = null, dc = null, stream = null, audioEl = null, analyser = null, raf = 0, capTimer = 0, capLive = '', cap = null;
 let state = 'off', cutoff = 0, ac = null, speakerOn = true, pendingSensitiveItem = false;
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -18,10 +18,10 @@ const el = (tag, attrs = {}, ...kids) => {
 const brand = () => (window.DEX && window.DEX.brand) || 'achieve1';
 const lang = () => B.dataset.lang || ((navigator.language || 'en').slice(0, 2) === 'es' ? 'es' : 'en');
 
-let COPY = { indicator: { listening: 'Listening', thinking: 'Thinking', speaking: 'Liv is speaking', muted: 'Mic muted' }, speaker: { on: 'Spoken replies on', off: 'Spoken replies off' }, mic: { start: 'Talk to Liv', stop: 'Stop voice' } };
+let COPY = { indicator: { listening: 'Listening', thinking: 'Thinking', speaking: 'Liv is speaking', muted: 'Mic muted', connecting: 'Connecting' }, speaker: { on: 'Spoken replies on', off: 'Spoken replies off' }, mic: { start: 'Talk to Liv', stop: 'Stop voice' }, preprompt: { title: 'Talk to Liv', body: 'Your browser will ask for microphone access so that Liv can work with you vocally. She\'ll have you type any sensitive data. You can mute or stop through the on-screen controls. Hit Continue if you\'re ready.', allow: 'Continue', notnow: 'Not now' }, denied: { title: 'Your microphone is off', body: 'You can still type to Liv. To talk, allow microphone access for this site in your browser settings, then tap the mic again.' }, error: { title: 'Voice is unavailable', reconnecting: 'Reconnecting\u2026', fallback: 'You can keep typing to Liv right where you left off. To try voice again, tap the mic.' }, dismiss: 'Got it' };
 async function loadCopy() {
   const l = lang(); B.dataset.lang = l; B.dataset.brand = brand();
-  try { const r = await fetch(BASE + 'copy.' + l + '.json?v=voice4'); if (r.ok) COPY = await r.json(); } catch (_) {}
+  try { const r = await fetch(BASE + 'copy.' + l + '.json?v=voice5'); if (r.ok) COPY = await r.json(); } catch (_) {}
   labels();
 }
 function labels() {
@@ -32,8 +32,8 @@ function labels() {
 function setState(s) { state = s; B.dataset.voice = s; labels(); announce(s); }
 function announce(s) {
   const lab = $('[data-vo="indicator"] .vo-label');
-  const key = { listening: 'listening', hearing: 'listening', thinking: 'thinking', speaking: 'speaking', muted: 'muted', connecting: 'thinking' }[s];
-  if (lab) lab.textContent = key ? COPY.indicator[key] : '';
+  const key = { listening: 'listening', hearing: 'listening', thinking: 'thinking', speaking: 'speaking', muted: 'muted', connecting: 'connecting' }[s];
+  if (lab) lab.textContent = reconnecting && s === 'connecting' ? COPY.error.reconnecting : key ? COPY.indicator[key] : '';
 }
 
 /* ---------- UI ---------- */
@@ -63,20 +63,25 @@ function mount() {
 
 function sheet(kind) {
   closeSheet();
-  const copy = {
-    preprompt: ['Talk with Liv', 'Your browser will ask to use your microphone. Liv listens only while voice is on, and anything private, like your Social Security number, is always typed, never spoken.', 'Continue'],
-    denied: ['Microphone is off', 'No problem. You can keep typing, or allow the microphone in your browser settings and tap the mic again.', 'Got it'],
-    error: ['Voice is not available right now', 'You can keep typing and Liv will answer there.', 'Got it'],
-  }[kind];
-  const s = el('div', { class: 'vo-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': copy[0], 'data-vo': kind });
-  const box = el('div', { class: 'vo-sheet-in' }, el('h3', { text: copy[0] }), el('p', { text: copy[1] }));
-  const go = el('button', { type: 'button', class: 'btn vo-go', text: copy[2] });
-  const cancel = el('button', { type: 'button', class: 'lnk vo-cancel', text: kind === 'preprompt' ? 'Not now' : 'Close' });
-  box.append(go, cancel); s.append(box); document.body.append(s); go.focus();
+  const c = COPY[kind];
+  const title = kind === 'error' ? c.title : c.title;
+  const body = kind === 'error' ? c.fallback : c.body;
+  const s = el('div', { class: 'vo-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': title, 'data-vo': kind });
+  const box = el('div', { class: 'vo-sheet-in', 'data-vo': 'sheet' }, el('h3', { 'data-vo': 'sheet-title', text: title }), el('p', { 'data-vo': 'sheet-body', text: body }));
+  const single = kind !== 'preprompt';
+  const go = el('button', { type: 'button', class: 'btn vo-go', 'data-vo': 'sheet-primary', text: single ? COPY.dismiss : c.allow });
+  box.append(go);
+  let cancel = null;
+  if (!single) { cancel = el('button', { type: 'button', class: 'lnk vo-cancel', 'data-vo': 'sheet-secondary', text: c.notnow }); box.append(cancel); }
+  s.append(box); document.body.append(s); go.focus();
+  const focusables = () => Array.from(s.querySelectorAll('button'));
   return new Promise((res) => {
-    go.onclick = () => { closeSheet(); res(true); };
-    cancel.onclick = () => { closeSheet(); res(false); };
-    s.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeSheet(); res(false); } });
+    go.onclick = () => { closeSheet(); res(!single); };
+    if (cancel) cancel.onclick = () => { closeSheet(); res(false); };
+    s.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { closeSheet(); res(false); }
+      if (e.key === 'Tab') { const f = focusables(); const i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); } }
+    });
   });
 }
 function closeSheet() { const had = document.querySelector('.vo-sheet'); document.querySelectorAll('.vo-sheet').forEach((n) => n.remove()); const m = $('[data-vo="mic"]'); if (had && m) m.focus({ preventScroll: true }); }
@@ -121,27 +126,44 @@ async function start() {
   } catch (e) {
     setState('denied'); teardown(); await sheet('denied'); return setState('off');
   }
+  hadLive = false; reconnecting = false;
+  await connect();
+}
+async function connect() {
   let sess;
   try {
     const r = await fetch('/api/liv/session', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ brand: brand(), lang: lang(), context: F.contextSummary() }) });
     sess = await r.json(); if (!r.ok || !sess.value) throw new Error(sess.error || 'session');
-  } catch (e) { return fail(); }
+  } catch (e) { return drop(); }
   try {
-    pc = new RTCPeerConnection();
-    audioEl = el('audio'); audioEl.autoplay = true; audioEl.muted = !speakerOn; document.body.append(audioEl);
+    const mine = (pc = new RTCPeerConnection());
+    if (!audioEl) { audioEl = el('audio'); audioEl.autoplay = true; audioEl.muted = !speakerOn; document.body.append(audioEl); }
     pc.ontrack = (ev) => { audioEl.srcObject = ev.streams[0]; };
     stream.getTracks().forEach((t) => pc.addTrack(t, stream));
-    meter(stream);
+    if (!analyser) meter(stream);
     dc = pc.createDataChannel('oai-events');
     dc.onmessage = (m) => { try { onEvent(JSON.parse(m.data)); } catch (_) {} };
-    dc.onopen = () => { setState('listening'); lastKey = F.screenKey(); startWatch(); send({ type: 'response.create' }); }; // Liv speaks first
-    pc.onconnectionstatechange = () => { if (pc && ['failed', 'disconnected', 'closed'].includes(pc.connectionState) && state !== 'off') fail(); };
+    dc.onopen = () => {
+      const again = reconnecting; hadLive = true; reconnecting = false;
+      setState('listening'); lastKey = F.screenKey(); startWatch();
+      // first connection: Liv speaks first. After a reconnect she picks up quietly with the current screen.
+      send({ type: 'response.create' }); void again;
+    };
+    pc.onconnectionstatechange = () => { if (pc === mine && ['failed', 'disconnected', 'closed'].includes(pc.connectionState) && state !== 'off') drop(); };
     const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
     const r = await fetch('https://api.openai.com/v1/realtime/calls', { method: 'POST', body: offer.sdp, headers: { Authorization: 'Bearer ' + sess.value, 'Content-Type': 'application/sdp' } });
     if (!r.ok) throw new Error('sdp');
     await pc.setRemoteDescription({ type: 'answer', sdp: await r.text() });
-    cutoff = setTimeout(() => { caption('Voice time is up for now. You can start again anytime.', true); stop(); }, (sess.maxSeconds || 900) * 1000);
-  } catch (e) { fail(); }
+    if (!cutoff) cutoff = setTimeout(() => { caption('Voice time is up for now. You can start again anytime.', true); stop(); }, (sess.maxSeconds || 900) * 1000);
+  } catch (e) { drop(); }
+}
+/* One quiet reconnect attempt that keeps the conversation on screen; then the text fallback. */
+async function drop() {
+  if (state === 'off') return;
+  try { dc && dc.close(); } catch (_) {} try { pc && pc.close(); } catch (_) {}
+  pc = dc = null;
+  if (hadLive && !reconnecting) { reconnecting = true; setState('connecting'); return connect(); }
+  return fail();
 }
 async function fail() { teardown(); setState('error'); await sheet('error'); setState('off'); }
 function stop() { teardown(); setState('off'); }
@@ -150,7 +172,7 @@ function teardown() {
   try { dc && dc.close(); } catch (_) {} try { pc && pc.close(); } catch (_) {}
   stream && stream.getTracks().forEach((t) => t.stop());
   audioEl && audioEl.remove(); try { ac && ac.close(); } catch (_) {}
-  pc = dc = stream = audioEl = ac = analyser = null;
+  pc = dc = stream = audioEl = ac = analyser = null; cutoff = 0; reconnecting = false; hadLive = false;
   const bar = $('.vo-bar'); if (bar) bar.hidden = true;
   const m = $('[data-vo="mic"]'); if (m) m.setAttribute('aria-pressed', 'false');
   if (capUser) { capUser.textContent = ''; capLiv.textContent = ''; }
