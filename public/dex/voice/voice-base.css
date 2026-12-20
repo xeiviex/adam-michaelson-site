@@ -1,0 +1,25 @@
+/* Claude-owned placeholder styles for the voice layer. ChatGPT's voice-ui.css, when present, loads after this and wins. */
+.dex .ask input { padding-right: 96px; }
+.dex .ask .vo-mic { right: 46px; background: transparent; color: var(--ind); width: 36px; height: 36px; }
+.dex .ask .vo-mic[aria-pressed="true"] { background: var(--ind); color: #fff; }
+.dex .ask .vo-mic:focus-visible, .vo-spk:focus-visible, .vo-end:focus-visible { outline: 2px solid var(--ind); outline-offset: 2px; }
+.vo-bar { display: flex; align-items: center; gap: 10px; padding: 6px 4px 8px; }
+.vo-bar[hidden] { display: none; }
+.vo-ind { display: flex; align-items: center; }
+.vo-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--ind); transform: scale(calc(1 + var(--vo-level, 0) * .8)); transition: transform .08s linear, opacity .2s; }
+body[data-voice="listening"] .vo-dot { opacity: .5; }
+body[data-voice="thinking"] .vo-dot { animation: vo-pulse 1s ease-in-out infinite; }
+body[data-voice="speaking"] .vo-dot { background: var(--grn, #38aa3a); animation: vo-pulse .7s ease-in-out infinite; }
+@keyframes vo-pulse { 50% { transform: scale(1.5); } }
+@media (prefers-reduced-motion: reduce) { .vo-dot { animation: none !important; transition: none; } }
+.vo-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.vo-cap { flex: 1; min-width: 0; font-size: 14px; line-height: 1.35; color: #444; max-height: 2.7em; overflow: hidden; }
+.vo-spk, .vo-end { border: 1.5px solid var(--line-d, #ccc); background: #fff; border-radius: 18px; min-width: 36px; height: 36px; padding: 0 12px; cursor: pointer; color: inherit; display: inline-flex; align-items: center; justify-content: center; }
+.vo-spk[aria-pressed="false"] { opacity: .55; }
+.vo-sheet { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; z-index: 400; padding: 20px; }
+.vo-sheet-in { background: #fff; border-radius: 16px; padding: 24px; max-width: 380px; width: 100%; display: flex; flex-direction: column; gap: 12px; }
+.vo-sheet-in h3 { margin: 0; font-size: 20px; }
+.vo-sheet-in p { margin: 0; color: #444; line-height: 1.45; }
+.vo-sheet-in .lnk { align-self: center; }
+.vo-help { background: #fff7e0; border: 1.5px solid #e0b84a; border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+@media (max-width: 640px) { .vo-bar { flex-wrap: wrap; } .vo-cap { flex-basis: 100%; order: 5; } }
