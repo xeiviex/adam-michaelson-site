@@ -217,3 +217,6 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 
 ## 2026-12-20 R-031 to R-036 follow-up
 - liv-side hook; phone nav is three equal tabs with a centered raised Liv; voice goal reorder shows the proposed order with the moved goal emphasized and applies it only on Save order; report Save only after a question is asked, plus Ask Liv about this report. New: `moved` in propose_action, `window.DEX.goalOrder`, copy confirm.save_order. Release strings rel1220f, voice23.
+
+## 2026-12-20 Spec reconciliation
+- UNIFIED-PROTOTYPE-SPEC.md: 14C.4 phone tab bar and sidebar Liv as built, 7B rank rule note (rank 1 and 2 fixed in the prototype), voice reorder confirm card, new 3.5 item 7 (contract v1.2 and v1.3 hooks), status note on the 14C.3 sitemap.

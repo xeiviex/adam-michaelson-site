@@ -127,6 +127,8 @@ All JavaScript and HTML in the app (`public/dex/**/*.js`, page `index.html` file
 
 **5. Events Claude emits (read-only for design, documented so mockups match):** `vo:state` (detail: new state), `vo:layer-open` / `vo:layer-close`, `vo:celebrate` (tier), `vo:confirm-needed`, `vo:faceid-result`. ChatGPT does not listen to events; they exist only so the contract is explicit.
 
+**7. Contract versions and later hooks (as built, 2026-12-20).** v1 is the list above. **v1.2** (Liv start, helpline, consultant): `[data-vo="liv-start"]` (phone center action; also the header chat icon), `[data-vo="liv-voice"]` and `[data-vo="liv-text"]` (chooser options, `.primary` when voice is unavailable), `[data-vo="human"]` (quiet link), the chooser sheet `.hb-sh` with `.hb-livstart`, `dialog[data-vo="helpline-dialog"]` (top-layer wrapper when the hub is open; the card is the single surface), `[data-vo="helpline"][data-view="consultant"]` with `[data-vo="helpline-hours"]`, `[data-vo="helpline-back"]` and `[data-vo="helpline-close"]`, copy keys `helpline.consultant_title|consultant_body|consultant_call|consultant_hours|back|close`. **v1.3** (R-028 to R-036): `[data-vo="history"]` with `.vo-turn[data-who="liv|user"]` (conversation log above the dock when the stream is covered; the page stream otherwise), copy key `host.conversation`, `[data-vo="liv-side"]` (desktop sidebar), `confirm.save_order`, `[data-emph="true"]` on the moved goal in the goal confirm card, `[data-vo="report-save"]` and `[data-vo="report-ask"]`. Host-owned and not styled by ChatGPT unless a request says so: Send (`#sendBtn`), Questions (`#questionsToggle`, `#sugg`). Full request log: `docs/dex/HANDOFF-REQUESTS.md`.
+
 **6. Sizing and tokens.** ChatGPT designs against two breakpoints: phone (390 px wide) and desktop (1280 px). Safe areas, touch targets at least 44 px, and `prefers-reduced-motion` support are required. Colors come only from `var(--ind)`, `var(--acc)`, neutral tokens in `dex.css`; no hardcoded brand colors.
 
 ### 3.6 Change requests (no collisions)
@@ -318,8 +320,8 @@ A person can have **more than two goals**. The account needs a clear home for th
 **Rules**
 1. **One ordered list.** `goals.list` is a single ranked array, rank 1 first. There are no ties and no unranked goals. Every new goal (7A) is inserted at a rank and the rest shift down.
 2. **Mountains show the top two only.** Rank 1 is **Everest**, rank 2 is **K2**. Everything else is in the list but **not drawn on the mountains** (the hero, flight animation and peak cards follow ranks 1 and 2 only). When ranks change, the mountain updates (labels, peak image, route).
-3. **Debt relief is pinned to rank 1** while enrolled. It cannot be dragged below another goal, and nothing can be inserted above it. Rank 2 and below are freely reorderable. After graduation the pin is released (7 rule 4).
-4. **Reordering:** by drag handle (desktop and touch), by "Move up / Move down" buttons (accessible, keyboard), and by voice ("make my emergency fund my next goal"). Voice reorders show a confirm step with the new order; no Face ID needed (low risk).
+3. **Debt relief is pinned to rank 1** while enrolled. It cannot be dragged below another goal, and nothing can be inserted above it. **As built (PR 452/453):** rank 1 (Everest) and rank 2 (K2, the plan goal) are fixed in the prototype; only the "On deck" goals (rank 3 and below) can be reordered, by drag handle, Move up / Move down, chat, or voice. The full "rank 2 and below freely reorderable" rule is the target and is not built yet. After graduation the pin is released (7 rule 4).
+4. **Reordering:** by drag handle (desktop and touch), by "Move up / Move down" buttons (accessible, keyboard), and by voice ("make my emergency fund my next goal"). Voice reorders show a confirm card with the proposed order (the moved goal emphasized, `data-emph="true"`) and the buttons **Save order** / **Cancel**; the order changes only after Save, and no Face ID is needed (low risk). Typed or chat reorders in the hub apply directly and Liv reports the result.
 5. **Auto-promotion:** when rank 1 is reached (or removed), rank 2 becomes Everest, rank 3 becomes K2, and so on. Liv confirms the new order with the person (7 rule 3) before the animation plays.
 6. **Statuses:** active, paused, reached, archived. Paused goals stay in place but are skipped for promotion and shown dimmed. Reached goals move to a "Reached" history list with the date and, if the person wants, their original words.
 7. **Limit:** show a soft cap of 7 active goals ("That's a lot to keep focus on. Want to pause one?") so ranking stays meaningful.
@@ -869,6 +871,8 @@ Cards were sorted by **user task intent** (what the person is trying to do), not
 
 ### 14C.3 Consolidated sitemap
 
+**Status (2026-12-20): this sitemap and the 14C.8 to 14C.9 comparison are the target information architecture. As built, the account is one overlay with three destinations (Home, My climb, Accounts), Grow content is reached as Explore from the avatar menu, and Move money is not a nav item (see 14C.4 and 14E). Routes below are the target, not the built URLs.**
+
 ```
 /<brand>/                         Enrollment (pre-account) → hands off to /account/
 /<brand>/account/                 Home
@@ -904,10 +908,10 @@ Notes: **Redirects keep old links working** (`/account/` tabs `climb→goals`, `
 **Desktop sidebar**
 1. Primary button (context aware): **Add to my resolution account** while enrolled; **Transfer** after graduation or for non-debt-relief users.
 2. Main: **Home, My climb, Accounts** only (Adam, 2026-12-20; see 14E). Grow and Move money are no longer main destinations.
-3. **Liv** is a large card at the top of the sidebar ("Ask Liv", AI assistant tag).
+3. **Liv** is a large card at the top of the sidebar (`data-vo="liv-side"`, portrait, "Ask Liv" / "Pregúntale a Liv", AI assistant label, one focus target). It opens the same chooser as the phone Liv button.
 4. Top bar, right side: bell (notifications, with badge) and the **avatar menu**: Documents, Vault, Profile and settings, Explore (the old Grow content), Help and support, Log out. The duplicate Liv icon is removed.
 **Phone**
-1. Tab bar: **Home, My climb, Liv (large, center), Accounts**. The avatar menu (top right) holds everything else.
+1. Tab bar: **three equal destination tabs (Home, My climb, Accounts)** with a raised **Liv** button (`data-vo="liv-start"`) centered at 50% of the bar width, floating 8 px above it so it sits over My climb with clear space (built, contract v1.3). Tapping Liv opens the "Talk with Liv" chooser (Use voice / Type a message, quiet Talk to a person). The avatar menu (top right) holds everything else.
 2. Top bar: bell (notifications), avatar opens **You** (a menu page listing Notifications, Documents, Vault, Profile, Security, Privacy, Help, Legal), and the Liv mic always beside the chat field.
 3. Vault and Documents are never tab-bar items (kept off the primary level so sensitive areas are one deliberate step away).
 **Everywhere:** breadcrumbs on deep pages (Goals > Goal detail), a persistent "back to where you were" after any layer, and consistent page titles equal to nav labels.
