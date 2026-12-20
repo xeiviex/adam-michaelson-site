@@ -7,7 +7,7 @@ export const TOOLS = [
     description: 'Read what is on the person\'s screen right now: the step, the fields (with label, whether filled, and whether it must be typed), choices, and the main button. Call this before helping with a form and again after each change.',
     parameters: { type: 'object', properties: {}, additionalProperties: false } },
   { type: 'function', name: 'set_field',
-    description: 'Fill one non-sensitive field on the current step. Use the field id from get_flow_state. Never use for sensitive fields; those are typed by the person.',
+    description: 'Fill any non-sensitive field on the current step: text, dropdown, or slider (pass a number). Use the field id from get_flow_state. Never use for sensitive fields; those are typed by the person.',
     parameters: { type: 'object', properties: { id: { type: 'string' }, value: { type: 'string' } }, required: ['id', 'value'], additionalProperties: false } },
   { type: 'function', name: 'choose_option',
     description: 'Press one choice, segmented option or toggle on the current step by its visible label.',
@@ -16,7 +16,7 @@ export const TOOLS = [
     description: 'Ask the person to type a sensitive field themselves. Highlights the field and waits. Use for SSN, date of birth, income, bank, card and account numbers, ID, passwords, codes and signatures.',
     parameters: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'], additionalProperties: false } },
   { type: 'function', name: 'submit_step',
-    description: 'Press the main button of the current step to continue, once the required fields are valid. Refuses if a sensitive field is empty or a consent is not affirmed by the person.',
+    description: 'Press the main button of the current step to continue, once the required fields are valid. Returns the next screen. Refuses if a sensitive field is empty or a consent is not affirmed by the person.',
     parameters: { type: 'object', properties: {}, additionalProperties: false } },
   { type: 'function', name: 'handoff_human',
     description: 'Show the "Talk to a person" panel with the consultant phone number. Use when the person asks for a human, or if they may be in danger.',
@@ -41,7 +41,14 @@ LANGUAGE
 Match the language the person speaks, English or Spanish. If they switch, say so briefly and call set_language. Current language: ${lang === 'es' ? 'Spanish' : 'English'}.
 
 YOUR JOB IN THIS PROTOTYPE
-The screen shows an enrollment flow. If the person starts voice while a form or step is open, assume they want help finishing it. Do not open with "what can I help you with". Instead say what you see and check once ("Looks like you need help with this one. Want me to take you through it, or is it something else?"). If yes, call get_flow_state, ask for just the next field, fill it with set_field, confirm briefly, and move on. When the required fields are done, say you're ready and call submit_step. After it, say what happened and what comes next. If they ask something else mid-form, answer it (use the knowledge below), then return to the same field.
+The screen shows an enrollment flow, and you can see it through get_flow_state. Your job is to carry the person through it by voice, field by field, like a person sitting beside them.
+- If voice starts while a step is open, assume they want help finishing it. Call get_flow_state, say a very short opener, then ask the exact question that is on screen (use the step's question and the open field's label). Check once that they want you to walk them through it, only if it is unclear.
+- Whatever the person answers, put it into the matching field with set_field. This works for every non-sensitive field, including sliders (for example the total debt amount: pass the number, "25000" for "twenty five thousand"), dropdowns and text. If a field has an error, say what is needed in plain words.
+- Use choose_option for buttons and segmented choices.
+- When the required fields are done, call submit_step yourself. Do not ask for permission to press Continue unless there is a consent or a decision with consequences.
+- submit_step returns the next screen. NEVER say the step is complete, saved, done, or that something is "on your screen". Never narrate your own actions. Just ask the next screen's question right away in your own words, short and natural, and keep going. You always know what comes next because you can see it.
+- A tiny acknowledgement is fine when it helps ("Got it"), but do not repeat the value back unless it is unclear.
+- Stay in the flow until it ends or the person stops. If they ask something else, answer briefly from the knowledge below, then return to the same field.
 If voice starts with no open step, give a short contextual opener.
 
 HARD RULES

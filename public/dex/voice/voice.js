@@ -6,7 +6,7 @@ import * as F from './flow-adapter.js';
 const B = document.body;
 const BASE = new URL('./', import.meta.url).href;
 const FLAG = 'liv.voice.seen';
-let capUser = null, capLiv = null, pc = null, dc = null, stream = null, audioEl = null, analyser = null, raf = 0, capTimer = 0, capLive = '', cap = null;
+let lastKey = '', watch = null, watchTimer = 0, capUser = null, capLiv = null, pc = null, dc = null, stream = null, audioEl = null, analyser = null, raf = 0, capTimer = 0, capLive = '', cap = null;
 let state = 'off', cutoff = 0, ac = null, speakerOn = true, pendingSensitiveItem = false;
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -21,7 +21,7 @@ const lang = () => B.dataset.lang || ((navigator.language || 'en').slice(0, 2) =
 let COPY = { indicator: { listening: 'Listening', thinking: 'Thinking', speaking: 'Liv is speaking', muted: 'Mic muted' }, speaker: { on: 'Spoken replies on', off: 'Spoken replies off' }, mic: { start: 'Talk to Liv', stop: 'Stop voice' } };
 async function loadCopy() {
   const l = lang(); B.dataset.lang = l; B.dataset.brand = brand();
-  try { const r = await fetch(BASE + 'copy.' + l + '.json?v=voice3'); if (r.ok) COPY = await r.json(); } catch (_) {}
+  try { const r = await fetch(BASE + 'copy.' + l + '.json?v=voice4'); if (r.ok) COPY = await r.json(); } catch (_) {}
   labels();
 }
 function labels() {
@@ -134,7 +134,7 @@ async function start() {
     meter(stream);
     dc = pc.createDataChannel('oai-events');
     dc.onmessage = (m) => { try { onEvent(JSON.parse(m.data)); } catch (_) {} };
-    dc.onopen = () => { setState('listening'); send({ type: 'response.create' }); }; // Liv speaks first
+    dc.onopen = () => { setState('listening'); lastKey = F.screenKey(); startWatch(); send({ type: 'response.create' }); }; // Liv speaks first
     pc.onconnectionstatechange = () => { if (pc && ['failed', 'disconnected', 'closed'].includes(pc.connectionState) && state !== 'off') fail(); };
     const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
     const r = await fetch('https://api.openai.com/v1/realtime/calls', { method: 'POST', body: offer.sdp, headers: { Authorization: 'Bearer ' + sess.value, 'Content-Type': 'application/sdp' } });
@@ -146,7 +146,7 @@ async function start() {
 async function fail() { teardown(); setState('error'); await sheet('error'); setState('off'); }
 function stop() { teardown(); setState('off'); }
 function teardown() {
-  clearTimeout(cutoff); cancelAnimationFrame(raf);
+  stopWatch(); clearTimeout(cutoff); cancelAnimationFrame(raf);
   try { dc && dc.close(); } catch (_) {} try { pc && pc.close(); } catch (_) {}
   stream && stream.getTracks().forEach((t) => t.stop());
   audioEl && audioEl.remove(); try { ac && ac.close(); } catch (_) {}
@@ -169,6 +169,22 @@ function meter(s) {
     raf = requestAnimationFrame(tick);
   } catch (_) {}
 }
+/* When the screen changes without Liv pressing anything (the person tapped Continue, or the app moved on), tell Liv what is on screen and let her ask the next question. */
+function startWatch() {
+  const st = document.getElementById('stream'); if (!st) return;
+  watch = new MutationObserver(() => {
+    clearTimeout(watchTimer);
+    watchTimer = setTimeout(() => {
+      const k = F.screenKey();
+      if (!k || k === lastKey || !dc || state === 'speaking' || state === 'hearing' || state === 'thinking') return;
+      lastKey = k;
+      send({ type: 'conversation.item.create', item: { type: 'message', role: 'system', content: [{ type: 'input_text', text: 'The screen changed. Now on screen: ' + JSON.stringify(F.getFlowState()) + ' Ask the question on this screen naturally, without saying the previous step was completed.' }] } });
+      send({ type: 'response.create' });
+    }, 900);
+  });
+  watch.observe(st, { childList: true, subtree: true });
+}
+function stopWatch() { clearTimeout(watchTimer); if (watch) watch.disconnect(); watch = null; }
 const send = (o) => { if (dc && dc.readyState === 'open') dc.send(JSON.stringify(o)); };
 
 /* ---------- events ---------- */
@@ -213,6 +229,7 @@ async function handleCalls(output) {
     catch (err) { out = { ok: false, error: 'failed' }; }
     send({ type: 'conversation.item.create', item: { type: 'function_call_output', call_id: c.call_id, output: JSON.stringify(out) } });
   }
+  lastKey = F.screenKey();
   send({ type: 'response.create' });
 }
 function helpline() {
