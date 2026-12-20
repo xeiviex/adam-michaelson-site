@@ -36,6 +36,25 @@ function primaryButton(card) {
   return btns.length ? btns[btns.length - 1] : null;
 }
 
+
+let autoId = 0;
+function controls(card) {
+  return $$('input:not([type=checkbox]):not([type=hidden]):not([type=radio]), select, textarea', card).filter((el) => !el.disabled && el.type !== 'button');
+}
+function ctlId(el) {
+  const own = fieldId(el);
+  if (own) return own;
+  if (!el.dataset.voId) el.dataset.voId = 'c' + (++autoId);
+  return el.dataset.voId;
+}
+function ctlLabel(el, f) {
+  return (f ? labelOf(f) : '') || el.getAttribute('aria-label') || el.placeholder || (el.closest('.slider') && (el.closest('.slider').querySelector('.flabel') || {}).textContent) || ctlId(el);
+}
+function findCtl(card, id) {
+  const want = String(id);
+  return controls(card).find((el) => ctlId(el) === want) || card.querySelector('#f_' + CSS.escape(want));
+}
+
 export function getFlowState() {
   const card = activeCard();
   const stage = ($('#stripStep') || {}).textContent || '';
@@ -44,32 +63,21 @@ export function getFlowState() {
   const base = { stage: (cur ? cur.textContent : '').trim(), stageOf: stage.trim(), progress: pct.trim() };
   if (!card) return { ...base, step: null, note: 'No step is open right now (the app may be showing a message, the account, or finishing).' };
 
-  const fields = $$('.field', card).map((f) => {
-    const el = f.querySelector('input, select, textarea');
-    if (!el) return null;
-    const id = fieldId(el);
-    const label = labelOf(f);
+  const fields = controls(card).map((el) => {
+    const f = el.closest('.field');
+    const id = ctlId(el);
+    const label = ctlLabel(el, f);
     const sens = isSensitive(id + ' ' + label, el);
-    const filled = el.type === 'checkbox' ? el.checked : String(el.value || '').trim() !== '';
+    const isRange = el.type === 'range';
+    const filled = isRange ? true : String(el.value || '').trim() !== '';
     const out = { id, label, kind: el.tagName === 'SELECT' ? 'select' : (el.type || 'text'), sensitive: sens, state: filled ? 'filled' : 'empty' };
     if (el.tagName === 'SELECT') out.options = $$('option', el).map((o) => o.value).filter(Boolean).slice(0, 60);
+    if (isRange) Object.assign(out, { min: Number(el.min), max: Number(el.max), step: Number(el.step) || 1 });
     if (!sens && filled) out.value = String(el.value);
-    const err = f.querySelector('.err');
+    const err = f && f.querySelector('.err');
     if (err && err.textContent.trim()) out.error = err.textContent.trim();
     if (!sens && !filled && el.placeholder) out.hint = el.placeholder;
     return out;
-  }).filter(Boolean);
-
-  // Inputs that are not inside a .field (for example a signature line or free text boxes).
-  $$('input:not([type=checkbox]):not([type=range]), textarea', card).forEach((el) => {
-    if (el.closest('.field')) return;
-    const id = fieldId(el) || el.getAttribute('aria-label') || 'input';
-    const label = el.getAttribute('aria-label') || el.placeholder || id;
-    const sens = isSensitive(id + ' ' + label, el);
-    const filled = String(el.value || '').trim() !== '';
-    const out = { id, label, kind: el.type || 'text', sensitive: sens, state: filled ? 'filled' : 'empty' };
-    if (!sens && filled) out.value = String(el.value);
-    fields.push(out);
   });
 
   const choices = $$('.choice button, .seg button', card).map((b) => ({
@@ -100,15 +108,27 @@ function setNative(el, value) {
   el.dispatchEvent(new Event('change', { bubbles: true }));
 }
 
+function parseNum(v) {
+  let t = String(v).toLowerCase().replace(/[$,\s]/g, '');
+  let m = 1;
+  if (/k$/.test(t)) { m = 1e3; t = t.slice(0, -1); } else if (/m$/.test(t)) { m = 1e6; t = t.slice(0, -1); }
+  const n = parseFloat(t); return Number.isFinite(n) ? n * m : NaN;
+}
 export function setField(id, value) {
   const card = activeCard();
   if (!card) return { ok: false, error: 'no_open_step' };
-  const el = card.querySelector('#f_' + CSS.escape(String(id))) || card.querySelector('[id="' + String(id).replace(/"/g, '') + '"]');
-  if (!el) return { ok: false, error: 'unknown_field' };
+  const el = findCtl(card, id);
+  if (!el) return { ok: false, error: 'unknown_field', fields: controls(card).map(ctlId) };
   const f = el.closest('.field');
-  const label = f ? labelOf(f) : '';
-  if (isSensitive(fieldId(el) + ' ' + label, el)) return { ok: false, error: 'sensitive_field_must_be_typed', action: 'Call request_typed_input and ask the person to type it.' };
-  if (el.type === 'checkbox') return { ok: false, error: 'consents_must_be_affirmed_by_the_person' };
+  const label = ctlLabel(el, f);
+  if (isSensitive(ctlId(el) + ' ' + label, el)) return { ok: false, error: 'sensitive_field_must_be_typed', action: 'Call request_typed_input and ask the person to type it.' };
+  if (el.type === 'range') {
+    const n = parseNum(value); if (!Number.isFinite(n)) return { ok: false, error: 'not_a_number' };
+    const min = Number(el.min), max = Number(el.max), step = Number(el.step) || 1;
+    const v = Math.min(max, Math.max(min, Math.round((n - min) / step) * step + min));
+    setNative(el, String(v));
+    return { ok: true, id: ctlId(el), set_to: v, clamped: v !== n || undefined };
+  }
   if (el.tagName === 'SELECT') {
     const want = String(value).trim().toLowerCase();
     const opt = $$('option', el).find((o) => o.value.toLowerCase() === want || o.textContent.trim().toLowerCase() === want);
@@ -118,7 +138,7 @@ export function setField(id, value) {
     setNative(el, String(value).slice(0, 400));
   }
   const err = f && f.querySelector('.err');
-  return { ok: true, id, state: 'filled', error: err && err.textContent.trim() ? err.textContent.trim() : undefined };
+  return { ok: true, id: ctlId(el), state: 'filled', error: err && err.textContent.trim() ? err.textContent.trim() : undefined };
 }
 
 export function chooseOption(label) {
@@ -135,7 +155,7 @@ export function chooseOption(label) {
 export function requestTypedInput(id) {
   const card = activeCard();
   if (!card) return { ok: false, error: 'no_open_step' };
-  const el = card.querySelector('#f_' + CSS.escape(String(id))) || card.querySelector('[id="' + String(id).replace(/"/g, '') + '"]') || card.querySelector('.sigline');
+  const el = findCtl(card, id) || card.querySelector('.sigline');
   $$('[data-sensitive-wait]').forEach((n) => n.removeAttribute('data-sensitive-wait'));
   if (!el) return { ok: false, error: 'unknown_field' };
   el.setAttribute('data-sensitive-wait', '');
@@ -147,7 +167,10 @@ export function requestTypedInput(id) {
   return { ok: true, waiting_for_person_to_type: id };
 }
 
-export function submitStep() {
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+export function screenKey() { const c = activeCard(); return c ? questionText(c) + '|' + (($('#stripStep') || {}).textContent || '') : ''; }
+
+export async function submitStep() {
   const card = activeCard();
   if (!card) return { ok: false, error: 'no_open_step' };
   const st = getFlowState();
@@ -157,8 +180,13 @@ export function submitStep() {
   const btn = primaryButton(card);
   if (!btn) return { ok: false, error: 'no_main_button' };
   if (btn.getAttribute('aria-disabled') === 'true') return { ok: false, error: 'not_ready', fields: (st.fields || []).filter((f) => f.state === 'empty' || f.error).map((f) => f.id) };
+  const before = screenKey();
   btn.click();
-  return { ok: true, pressed: btn.textContent.replace(/\s+/g, ' ').trim(), note: 'Call get_flow_state after a moment to see the next step.' };
+  // wait for the next screen so Liv can ask its question right away
+  for (let i = 0; i < 40; i++) { await sleep(100); const k = screenKey(); if (k && k !== before) break; }
+  await sleep(350);
+  const next = getFlowState();
+  return { ok: true, now_on_screen: next, instruction: 'Do not mention that the step was completed. Ask the question shown in now_on_screen.step, naturally, in your own words, and offer to fill it for them.' };
 }
 
 /* A short, non-sensitive summary of the screen used when a session starts. */
