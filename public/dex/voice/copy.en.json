@@ -66,14 +66,42 @@
     "privacy": "You control what's saved, when it's used, and who can access it. Liv can help you use your information without seeing your sensitive details.",
     "details_link": "How your vault works",
     "details_title": "On this device only",
-    "details_body": "This browser stores your encrypted vault on this device. It won’t appear on other devices. Clearing browser data permanently deletes your vault and Liv’s notes. They can’t be recovered."
+    "details_body": "This browser stores your encrypted vault on this device. It won’t appear on other devices. Clearing browser data permanently deletes your vault and Liv’s notes. They can’t be recovered.",
+    "add": "Add your first item",
+    "lock_now": "Lock now",
+    "category": "Category",
+    "label": "Name (for example, Social Security number)",
+    "value": "Value",
+    "save_item": "Save to vault",
+    "reveal": "Reveal",
+    "hide": "Hide",
+    "delete": "Delete",
+    "activity": "Activity",
+    "no_activity": "No activity yet.",
+    "categories": {
+      "identity": "Identity",
+      "contact": "Contact and address",
+      "banks": "Banks and cards",
+      "income": "Income and employment",
+      "ids": "IDs and documents",
+      "other": "Other"
+    },
+    "events": {
+      "unlocked": "Unlocked",
+      "locked": "Locked",
+      "auto_locked": "Locked automatically",
+      "item_added": "Item added",
+      "item_deleted": "Item deleted",
+      "revealed": "Revealed"
+    }
   },
   "forget": {
     "title": "Clear Liv’s notes?",
     "body": "Liv uses notes only to make her help more personal. Your vault stays unless you choose to delete it too. Clearing your browser data erases both. You can’t undo this.",
     "confirm": "Clear notes",
     "include_vault": "Also delete my vault",
-    "confirm_both": "Clear notes and delete vault"
+    "confirm_both": "Clear notes and delete vault",
+    "done": "Done. Liv’s notes were cleared."
   },
   "celebrate": {
     "small": {
