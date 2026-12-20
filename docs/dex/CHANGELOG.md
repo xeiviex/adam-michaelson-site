@@ -134,3 +134,6 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 
 ## 2026-12-20 End voice by speaking
 - "Hang up", "stop listening", "goodbye", "end the call" (and Spanish equivalents) end the session: a deterministic phrase match plus an end_voice tool for natural phrasing. Liv says one short goodbye, then voice stops when her audio ends (6 s cap).
+
+## 2026-12-20 Group D integrated
+- Confirmation cards and Face ID (public/dex/voice/confirm.js): propose_action tool (transfer, offer, goal), Face ID via WebAuthn user verification with prototype stand-in, retry and cancel, focus restore. data-layer content kinds, "Sin datos", spending total and direct value labels (R-007 to R-010).

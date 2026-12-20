@@ -31,6 +31,29 @@
  },
  "dismiss": "Got it",
  "layer": {
-  "back": "Back"
+  "back": "Back",
+  "nodata": "No data"
+ },
+ "confirm": {
+  "go": "Confirm with Face ID",
+  "cancel": "Cancel",
+  "prototype_note": "Prototype: no real money moves.",
+  "save": "Save order",
+  "voice_hint": "Say “yes” or tap below to save.",
+  "retry": "Try again",
+  "canceled": "Canceled. No money moved."
+ },
+ "faceid": {
+  "title": "Face ID",
+  "waiting": "Look at your device to confirm.",
+  "failed": "Face ID couldn’t verify you. Nothing has changed.",
+  "fallback": "Use your device passcode to unlock your vault.",
+  "retry": "Try Face ID again",
+  "success_title": "Identity verified",
+  "success_body": "Face ID confirmed your identity.",
+  "failed_title": "Face ID"
+ },
+ "vault": {
+  "title": "Unlock your vault"
  }
 }

@@ -28,3 +28,6 @@
 [data-vo="layer"] .ask { min-width: 0; flex: 1 1 140px; }
 [data-vo="layer"] .human-cta { padding-inline: 12px; min-width: 48px; }
 [data-vo="layer"] .human-cta span:last-child { display: none; }
+.vo-total { margin: 0 0 6px; display: grid; gap: 2px; }
+[data-vo="layer"] .vo-total strong.vo-value { font-size: clamp(29px, 5vw, 38px); letter-spacing: -.04em; line-height: 1.15; }
+.vo-fd-actions { display: grid; gap: 8px; }

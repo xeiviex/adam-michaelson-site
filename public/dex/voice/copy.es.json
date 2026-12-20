@@ -31,6 +31,29 @@
  },
  "dismiss": "Entendido",
  "layer": {
-  "back": "Volver"
+  "back": "Volver",
+  "nodata": "Sin datos"
+ },
+ "confirm": {
+  "go": "Confirmar con Face ID",
+  "cancel": "Cancelar",
+  "prototype_note": "Prototipo: no se mueve dinero real.",
+  "save": "Guardar orden",
+  "voice_hint": "Di “sí” o toca el botón para guardar.",
+  "retry": "Reintentar",
+  "canceled": "Cancelado. No se movió dinero."
+ },
+ "faceid": {
+  "title": "Face ID",
+  "waiting": "Mira tu dispositivo para confirmar.",
+  "failed": "Face ID no pudo verificar tu identidad. No se hizo ningún cambio.",
+  "fallback": "Usa el código de tu dispositivo para abrir tu bóveda.",
+  "retry": "Vuelve a usar Face ID",
+  "success_title": "Identidad verificada",
+  "success_body": "Face ID confirmó tu identidad.",
+  "failed_title": "Face ID"
+ },
+ "vault": {
+  "title": "Abre tu bóveda"
  }
 }
