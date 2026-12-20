@@ -62,7 +62,7 @@ function restore() {
   const d = dlg; dlg = null;
   if (saved && saved.dock && dockMarker && dockMarker.parentNode) { dockMarker.parentNode.insertBefore(saved.dock, dockMarker); dockMarker.remove(); }
   if (d) d.remove();
-  delete document.body.dataset.layer;
+  document.body.dataset.layer = 'none';
   document.dispatchEvent(new CustomEvent('vo:layer-closed'));
   const stream = $('#stream'); if (stream && saved) stream.scrollTop = saved.scroll;
   try { if (saved && saved.focus && saved.focus.isConnected) saved.focus.focus({ preventScroll: true }); } catch (_) {}

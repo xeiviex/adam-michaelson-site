@@ -137,3 +137,6 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 
 ## 2026-12-20 Group D integrated
 - Confirmation cards and Face ID (public/dex/voice/confirm.js): propose_action tool (transfer, offer, goal), Face ID via WebAuthn user verification with prototype stand-in, retry and cancel, focus restore. data-layer content kinds, "Sin datos", spending total and direct value labels (R-007 to R-010).
+
+## Voice build, Group E integration (2026-12-20)
+- Group E stylesheet, four vault SVGs and EN/ES copy integrated byte-exact. Face ID: unsupported devices no longer show a timer-based "verified"; they show "Device verification unavailable" with an explicitly simulated walkthrough (status simulated). Visible Cancel while waiting. data-layer returns to none and data-faceid to idle on close. Asset version voice10. Vault page, forget-me logic and human-link placement still to come.

@@ -195,3 +195,38 @@ body[data-faceid="fallback"] [data-vo="faceid"]::before {mask-image:url(assets/v
 }
 @keyframes vo-verify {to{opacity:.56}}
 @keyframes vo-verified {from{opacity:0;transform:scale(.9)}}
+
+/* E · Vault and memory */
+:is([data-vo="vault-card"],[data-vo="forget"],[data-vo="sensitive-hint"]){
+ box-sizing:border-box; color:var(--ink);background:white;border:1px solid color-mix(in srgb,var(--ind) 14%,white);
+ border-radius:20px;padding:clamp(18px,3vw,32px);line-height:1.48;overflow-wrap:anywhere;
+}
+[data-vo="vault-card"]::before,[data-vo="forget"]::before,[data-vo="sensitive-hint"]::before{
+ content:"";display:block;width:42px;height:42px;margin-bottom:16px;background:var(--ind);mask:url(assets/vault-lock.svg) center/contain no-repeat;
+}
+body[data-vault="unlocked"] [data-vo="vault-card"]::before {mask-image:url(assets/vault-open.svg)}
+body[data-vault="empty"] [data-vo="vault-card"]::before {mask-image:url(assets/vault-add.svg)}
+[data-vo="forget"]::before {mask-image:url(assets/vault-erase.svg)}
+[data-vo="sensitive-hint"]::before {width:24px;height:24px;margin-bottom:8px}
+[data-sensitive-wait] {box-shadow:0 0 0 4px color-mix(in srgb,var(--ind) 12%,transparent);border-color:var(--ind)}
+[data-vo="forget"][open]{width:min(448px,calc(100% - 28px));max-height:92dvh;overflow:auto;position:fixed;inset:0;margin:auto;box-shadow:0 22px 70px #0002}
+[data-vo="forget"]::backdrop{background:color-mix(in srgb,var(--ink) 45%,transparent)}
+:is([data-vo="vault-card"],[data-vo="forget"],[data-vo="sensitive-hint"]) button {
+ font:inherit;font-size:15px;font-weight:650;min-height:46px;min-width:46px;padding:10px 18px;cursor:pointer;border-radius:32px;border:0;color:white;background:var(--ind);
+}
+:is([data-vo="vault-card"],[data-vo="forget"],[data-vo="sensitive-hint"]) [data-vo="confirm-cancel"] {color:var(--ind);background:transparent}
+[data-vo="forget"] button {width:100%}
+:is([data-vo="forget"],[data-vo="vault-card"]) label{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer}
+:is([data-vo="forget"],[data-vo="vault-card"]) input[type="checkbox"]{accent-color:var(--ind);width:21px;height:21px;flex:none}
+:is([data-vo="vault-card"],[data-vo="forget"],[data-vo="sensitive-hint"]) :focus-visible,[data-sensitive-wait]:focus-visible {outline:3px solid var(--ind);outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){
+ [data-vo="forget"][open]{animation:vo-privacy-in .18s ease-out}
+ [data-vo="vault-card"]::before{animation:vo-privacy-in .22s ease-out}
+}
+@keyframes vo-privacy-in{from{opacity:0;transform:translateY(4px)}}
+
+/* R-010 · Caller-provided spending total and SVG values */
+[data-vo="layer"] [data-vo="layer-body"] .vo-total {display:grid;gap:3px;margin:0 0 16px}
+[data-vo="layer"] .vo-total .vo-label {font-size:15px;font-weight:550;line-height:1.4}
+[data-vo="layer"] .vo-total strong.vo-value {font-size:clamp(30px,5vw,38px);font-weight:700;line-height:1.15;letter-spacing:-.035em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+[data-vo="layer"] .vo-chart text.vo-value {font-size:14px;font-weight:650;font-variant-numeric:tabular-nums;fill:var(--ink)}
