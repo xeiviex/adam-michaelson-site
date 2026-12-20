@@ -1205,7 +1205,7 @@ addEventListener('popstate', () => { if (onAcct()) { if (!hubOpen()) { booting =
 (function loadVoice() {
   try {
     if (new URLSearchParams(location.search).get('voice') === 'off') return;
-    const V = '?v=voice8', base = new URL('./voice/', import.meta.url).href;
+    const V = '?v=voice9', base = new URL('./voice/', import.meta.url).href;
     const css = (href) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.append(l); };
     css(base + 'voice-base.css' + V);
     css(base + 'voice-ui.css' + V);

@@ -3,6 +3,7 @@
    Contract: body[data-voice], [data-vo="..."] hooks (see docs/dex/UNIFIED-PROTOTYPE-SPEC.md section 3.5). */
 import * as F from './flow-adapter.js';
 import * as L from './layer.js';
+import * as K from './confirm.js';
 
 const B = document.body;
 const BASE = new URL('./', import.meta.url).href;
@@ -19,10 +20,10 @@ const el = (tag, attrs = {}, ...kids) => {
 const brand = () => (window.DEX && window.DEX.brand) || 'achieve1';
 const lang = () => B.dataset.lang || ((navigator.language || 'en').slice(0, 2) === 'es' ? 'es' : 'en');
 
-let COPY = { indicator: { listening: 'Listening', thinking: 'Thinking', speaking: 'Liv is speaking', muted: 'Mic muted', connecting: 'Connecting' }, speaker: { on: 'Spoken replies on', off: 'Spoken replies off' }, mic: { start: 'Talk to Liv', stop: 'Stop voice' }, preprompt: { title: 'Talk to Liv', body: 'Your browser will ask for microphone access so that Liv can work with you vocally. She\'ll have you type any sensitive data. You can mute or stop through the on-screen controls. Hit Continue if you\'re ready.', allow: 'Continue', notnow: 'Not now' }, denied: { title: 'Your microphone is off', body: 'You can still type to Liv. To talk, allow microphone access for this site in your browser settings, then tap the mic again.' }, error: { title: 'Voice is unavailable', reconnecting: 'Reconnecting\u2026', fallback: 'You can keep typing to Liv right where you left off. To try voice again, tap the mic.' }, dismiss: 'Got it', layer: { back: 'Back' } };
+let COPY = { indicator: { listening: 'Listening', thinking: 'Thinking', speaking: 'Liv is speaking', muted: 'Mic muted', connecting: 'Connecting' }, speaker: { on: 'Spoken replies on', off: 'Spoken replies off' }, mic: { start: 'Talk to Liv', stop: 'Stop voice' }, preprompt: { title: 'Talk to Liv', body: 'Your browser will ask for microphone access so that Liv can work with you vocally. She\'ll have you type any sensitive data. You can mute or stop through the on-screen controls. Hit Continue if you\'re ready.', allow: 'Continue', notnow: 'Not now' }, denied: { title: 'Your microphone is off', body: 'You can still type to Liv. To talk, allow microphone access for this site in your browser settings, then tap the mic again.' }, error: { title: 'Voice is unavailable', reconnecting: 'Reconnecting\u2026', fallback: 'You can keep typing to Liv right where you left off. To try voice again, tap the mic.' }, dismiss: 'Got it', layer: { back: 'Back', nodata: 'No data' }, confirm: { go: 'Confirm with Face ID', cancel: 'Cancel', save: 'Save order', voice_hint: 'Say \u201cyes\u201d or tap below to save.', retry: 'Try again', canceled: 'Canceled. No money moved.', prototype_note: 'Prototype: no real money moves.' }, faceid: { title: 'Face ID', waiting: 'Look at your device to confirm.', failed: 'Face ID couldn\u2019t verify you. Nothing has changed.', retry: 'Try Face ID again', success_title: 'Identity verified', success_body: 'Face ID confirmed your identity.', failed_title: 'Face ID' } };
 async function loadCopy() {
   const l = lang(); B.dataset.lang = l; B.dataset.brand = brand();
-  try { const r = await fetch(BASE + 'copy.' + l + '.json?v=voice8'); if (r.ok) COPY = await r.json(); } catch (_) {}
+  try { const r = await fetch(BASE + 'copy.' + l + '.json?v=voice9'); if (r.ok) COPY = await r.json(); } catch (_) {}
   labels();
 }
 function labels() {
@@ -235,7 +236,7 @@ function onEvent(e) {
       if (F.redact(t).hit) { // a person spoke sensitive digits: remove the turn from the model's memory
         send({ type: 'conversation.item.delete', item_id: e.item_id });
         caption('Please type that one. I will wait.', true, 'user');
-      } else { caption(t, true, 'user'); if (END_RE.test(t) && t.length < 80) endVoice(); }
+      } else { caption(t, true, 'user'); if (K.pendingKind() === 'goal' && /^\s*(yes|yeah|yep|sure|save( it)?|confirm|do it|s[ií]|claro|guardar?)[.! ]*$/i.test(t)) K.spokenConfirm(); else if (END_RE.test(t) && t.length < 80) endVoice(); }
       break;
     }
     case 'response.created': aiText = ''; setState('thinking'); break;
@@ -257,7 +258,16 @@ const TOOLS = {
   submit_step: () => F.submitStep(),
   handoff_human: () => { const b = $('#humanBtn'); if (b) b.click(); return { ok: true }; },
   show_helpline: () => { helpline(); return { ok: true }; },
-  show_layer: (a) => L.openLayer({ title: String(a.title || ''), summary: a.summary, rows: (a.rows || []).map((r) => ({ label: String(r.label), value: r.value == null ? null : String(r.value), n: typeof r.number === 'number' ? r.number : null })), kind: a.chart === 'bars' ? 'bars' : 'list', note: a.note, backLabel: (COPY.layer && COPY.layer.back) || 'Back' }),
+  show_layer: (a) => L.openLayer({ title: String(a.title || ''), summary: a.summary, rows: (a.rows || []).map((r) => ({ label: String(r.label), value: r.value == null ? null : String(r.value), n: typeof r.number === 'number' ? r.number : null })), kind: a.chart === 'bars' ? 'bars' : 'list', content: a.content || (a.chart === 'bars' ? 'spending' : 'info'), total: a.total && a.total.value ? { label: String(a.total.label || ''), value: String(a.total.value) } : null, note: a.note, backLabel: (COPY.layer && COPY.layer.back) || 'Back', noData: (COPY.layer && COPY.layer.nodata) || 'No data' }),
+  propose_action: (a) => {
+    if (K.hasPending()) return { ok: false, error: 'a_proposal_is_already_open' };
+    const kind = ['transfer', 'offer', 'goal'].includes(a.kind) ? a.kind : null; if (!kind) return { ok: false, error: 'unknown_kind' };
+    K.propose({ kind, title: String(a.title || ''), amount: a.amount ? String(a.amount) : '', rows: (a.rows || []).map((r) => ({ label: String(r.label), value: r.value == null ? null : String(r.value) })), notice: a.notice, copy: COPY, onDone: (status) => {
+      send({ type: 'conversation.item.create', item: { type: 'message', role: 'system', content: [{ type: 'input_text', text: status === 'confirmed' ? (kind === 'goal' ? 'The person confirmed the new goal order. It is saved.' : 'The person passed Face ID. Verification alone does not mean it posted. Say it is ready to submit, and do not claim any money moved (this is a prototype).') : 'The person canceled. Nothing changed. ' + (COPY.confirm && COPY.confirm.canceled || '') }] } });
+      send({ type: 'response.create' });
+    } });
+    return { ok: true, shown: true, note: 'The person must tap to confirm. Money moves and settlements need Face ID. You cannot approve for them. Wait for their decision.' };
+  },
   close_layer: () => L.closeLayer(),
   end_voice: () => ({ ok: true, note: 'A short goodbye is handled for you.' }),
   set_language: (a) => { const l = a.lang === 'es' ? 'es' : 'en'; B.dataset.lang = l; send({ type: 'session.update', session: { type: 'realtime', audio: { input: { transcription: { model: 'gpt-4o-mini-transcribe', language: l } } } } }); loadCopy(); return { ok: true }; },
