@@ -163,11 +163,23 @@ export function checkinSheet(env) {
 
 /* ====================== Second goal (K2): home playbook and the generic save-for-it playbook ====================== */
 /* Same pattern, same library. Each step is a library component: choose, number, check (checklist) or confirm. */
-export function playbookFor(goal) {
-  const g = String(goal || '');
-  if (/home/i.test(g)) return 'home';
+/* Goal categories, matched on what the person typed or picked. 'save' is the catch-all for goals outside our products. */
+export const KINDS = {
+  debt: { label: 'Get out of debt', re: /debt|credit card|owe|consolidat/i, offer: 'Debt relief program, Achieve personal loan for consolidation' },
+  home: { label: 'Buy a home', re: /buy.*(home|house|condo)|first home|mortgage|down payment|\bhome\b(?!.*(improve|remodel|repair|update))/i, offer: 'Partner home loan specialists (placeholder)' },
+  car: { label: 'Get a car', re: /\b(car|truck|suv|vehicle|auto)\b/i, offer: 'Achieve personal loan or partner auto lenders (placeholder)' },
+  remodel: { label: 'Remodel or update your home', re: /remodel|renovat|kitchen|bathroom|roof|repair|home improvement|addition|update.*home|home.*(update|improve)/i, offer: 'Achieve home equity line (HELOC) or personal loan' },
+  retire: { label: 'Invest for retirement', re: /retire|invest|ira\b|401|brokerage|college fund|529/i, offer: 'Partner investment providers (placeholder)' },
+  bank: { label: 'Open a checking, savings or money market account', re: /checking|savings account|money market|emergency fund|rainy day|high.?yield|bank account/i, offer: 'Partner banking marketplace (placeholder)' },
+  save: { label: 'Something else', re: /./, offer: 'None. Liv helps you plan and save for it.' },
+};
+export function classifyGoal(text) {
+  const g = String(text || '');
+  if (/home equity|heloc/i.test(g)) return 'remodel';
+  for (const k of ['remodel', 'home', 'car', 'retire', 'bank', 'debt']) if (KINDS[k].re.test(g)) return k;
   return 'save';
 }
+export const playbookFor = classifyGoal;
 export const HOME = [
   { id: 'time', name: 'Is now the time', steps: [
     { id: 'where', c: 'choose', t: 'Where do you want to live?', why: 'Location drives price more than anything else.', o: ['Where I live now', 'Nearby', 'A new city', 'Not sure yet'] },
@@ -209,7 +221,78 @@ export const SAVE = (goal) => [
     { id: 'go', c: 'check', t: 'Ready to go?', why: 'A short checklist keeps the last mile easy.', o: ['I have the full amount or a funding plan', 'I compared options', 'I picked a date'] },
   ] },
 ];
-export const playbook = (goal) => playbookFor(goal) === 'home' ? HOME : SAVE(goal);
+export const CAR = [
+  { id: 'need', name: 'What you need', steps: [
+    { id: 'kind', c: 'choose', t: 'New or used?', why: 'Used usually costs less overall. New can come with a longer warranty.', o: ['New', 'Used', 'Not sure yet'] },
+    { id: 'budget', c: 'number', t: 'What total price feels right?', why: 'Aim for a total car cost you can pay without squeezing your debt plan.', def: 20000, min: 2000 },
+  ] },
+  { id: 'money', name: 'Money check', steps: [
+    { id: 'cap', c: 'confirm', t: 'Check the monthly payment', why: 'A common guide is to keep your car payment under about 10 to 15 percent of take-home pay. Your debt plan comes first.', b: 'Got it' },
+  ] },
+  { id: 'finance', name: 'Choose financing', steps: [
+    { id: 'how', c: 'choose', t: 'How would you like to pay?', why: 'Compare rate, fees and term across lenders. A personal loan, a dealer loan and a credit union can all work.', o: ['Cash saved up', 'Achieve personal loan', 'Dealer or auto lender', 'Compare for me'] },
+  ] },
+  { id: 'shop', name: 'Shop smart', steps: [
+    { id: 'list', c: 'check', t: 'Before you buy', why: 'These checks prevent most car-buying regrets.', o: ['Checked the total cost, not just the payment', 'Got a pre-approval to compare', 'Looked up insurance cost', 'Had it inspected (if used)'] },
+  ] },
+];
+export const REMODEL = [
+  { id: 'scope', name: 'Scope the project', steps: [
+    { id: 'what', c: 'choose', t: 'What are you updating?', why: 'The type of project changes cost and timing.', o: ['Kitchen', 'Bathroom', 'Roof or exterior', 'Addition', 'Other'] },
+    { id: 'cost', c: 'number', t: 'About what will it cost?', why: 'Add a buffer of 10 to 20 percent when you plan. Quotes will refine this.', def: 25000, min: 1000 },
+  ] },
+  { id: 'fund', name: 'Choose funding', steps: [
+    { id: 'how', c: 'choose', t: 'How do you want to fund it?', why: 'A home equity line uses your home as collateral and usually has a lower rate. A personal loan is faster and does not. Cash has no interest.', o: ['Home equity line (HELOC)', 'Personal loan', 'Cash saved up', 'Compare for me'] },
+  ] },
+  { id: 'plan', name: 'Plan the work', steps: [
+    { id: 'steps', c: 'check', t: 'Get ready', why: 'A little prep avoids most surprises.', o: ['Got at least three quotes', 'Checked contractor license and reviews', 'Built in a 10 to 20 percent buffer', 'Confirmed permits'] },
+  ] },
+];
+export const RETIRE = [
+  { id: 'target', name: 'Set your target', steps: [
+    { id: 'age', c: 'choose', t: 'When would you like to retire?', why: 'Your date drives how much you need to set aside.', o: ['In 10 years', 'In 20 years', 'In 30 years', 'Not sure yet'] },
+    { id: 'income', c: 'number', t: 'Monthly income you would want in retirement', why: 'A rough number is fine. Many people aim for 70 to 80 percent of what they earn now.', def: 4000, min: 500 },
+  ] },
+  { id: 'acct', name: 'Pick an account', steps: [
+    { id: 'type', c: 'choose', t: 'What kind of account fits?', why: 'An employer 401(k) with a match comes first when you have one. IRAs and Roth IRAs add flexibility. A licensed provider can advise on your situation.', o: ['Employer 401(k) with a match', 'Traditional IRA', 'Roth IRA', 'Not sure, help me choose'] },
+  ] },
+  { id: 'auto', name: 'Automate it', steps: [
+    { id: 'amt', c: 'number', t: 'How much each month?', why: 'Start small and raise it each year. You begin after your debt plan is rolling.', def: 200, min: 25 },
+    { id: 'go', c: 'confirm', t: 'Connect to a provider', why: 'We will show a short list of partner providers. Nothing here is investment advice.', b: 'Show me providers' },
+  ] },
+];
+export const BANK = [
+  { id: 'need', name: 'What you need', steps: [
+    { id: 'use', c: 'choose', t: 'What is the account for?', why: 'The job decides the account type.', o: ['Everyday spending', 'Emergency fund', 'Saving for a goal', 'Earning more on idle cash'] },
+  ] },
+  { id: 'acct', name: 'Choose the account', steps: [
+    { id: 'type', c: 'choose', t: 'Which fits best?', why: 'Checking is for daily use. Savings and money market accounts earn interest and are best for money you do not touch every week.', o: ['Checking', 'Savings', 'Money market', 'Compare for me'] },
+  ] },
+  { id: 'open', name: 'Open it', steps: [
+    { id: 'go', c: 'confirm', t: 'Open the account', why: 'You will choose a partner bank and confirm with Face ID. Your details come from your vault.', b: 'Start opening' },
+  ] },
+  { id: 'auto', name: 'Fund it on autopilot', steps: [
+    { id: 'move', c: 'confirm', t: 'Set an automatic transfer', why: 'Money moved on payday gets saved.', b: 'Set it up' },
+  ] },
+];
+export const TEMPLATES = { home: HOME, car: CAR, remodel: REMODEL, retire: RETIRE, bank: BANK };
+export const playbook = (goal) => { const k = classifyGoal(goal); return k === 'debt' ? SAVE(goal) : TEMPLATES[k] || SAVE(goal); };
+
+/* New goal outside every template: Liv "researches" and drafts a plan from the same step library. The prototype
+   uses a canned research run. A live agent would fill in the same shape (see approach doc, section "Any other goal"). */
+export const RESEARCH_STEPS = ['Looking at how people usually approach this', 'Listing what it takes: money, time and decisions', 'Checking common mistakes and costs', 'Turning it into steps you can follow'];
+export function draftPlaybook(goal) {
+  const g = String(goal || 'this goal').trim().toLowerCase();
+  return [
+    { id: 'learn', name: 'Understand it', steps: [
+      { id: 'why', c: 'choose', t: 'What matters most about ' + g + '?', why: 'Knowing your priority shapes every choice after it.', o: ['Cost', 'Timing', 'Quality', 'Peace of mind'] },
+      { id: 'know', c: 'check', t: 'Learn the basics', why: 'Most people skip this and pay for it later.', o: ['Know the main steps', 'Know the typical cost range', 'Know the biggest risks'] },
+    ] },
+    { id: 'cost', name: 'Cost it', steps: [{ id: 'cost', c: 'number', t: 'What do you expect it to cost?', why: 'A rough range is enough for now. Quotes or research will sharpen it.', def: 5000, min: 100 }, { id: 'by', c: 'choose', t: 'By when?', why: 'Your date sets the monthly amount.', o: ['In 6 months', 'In 1 year', 'In 2 years', 'In 5 years'] }] },
+    { id: 'plan', name: 'Fund it', steps: [{ id: 'plan', c: 'confirm', t: 'Your monthly amount', why: 'Small and steady beats big and rare.', b: 'Use this amount' }] },
+    { id: 'do', name: 'Do it', steps: [{ id: 'go', c: 'check', t: 'Ready to go?', why: 'A short checklist keeps the last mile easy.', o: ['I have the money or a funding plan', 'I compared options', 'I picked a date'] }] },
+  ];
+}
 const answered = (st, a) => st.c === 'check' ? (a[st.id] || []).length === st.o.length : a[st.id] != null;
 export function goalStatus(peaks, a) {
   const done = peaks.map((p) => p.steps.every((s) => answered(s, a)));
@@ -235,9 +318,10 @@ export function goalCard(env) {
     h('button', { type: 'button', class: 'hj-next', onclick: () => goalSheet(env) }, h('span', { class: 'hj-next-b' }, h('small', null, 'Start light. Your debt plan stays first.'), h('b', null, st.finished ? 'Review your plan' : st.step.t), h('span', null, st.finished ? 'Everything is set.' : st.step.why)), ic('chevR', 18, 2.4)));
 }
 
-export function goalSheet(env) {
-  const { H, ic, sheet, usd0, row } = env, a = (H.goal2 ||= {}), g = H.goal, peaks = playbook(g), home = playbookFor(g) === 'home';
-  const s = sheet('Your next peak: ' + g, h('div'), { tall: true });
+export function goalSheet(env, spec) {
+  const { H, ic, sheet, usd0, row } = env, g = spec ? spec.name : H.goal, a = spec ? spec.a : (H.goal2 ||= {}), peaks = spec ? spec.peaks : playbook(g), home = classifyGoal(g) === 'home';
+  const title = spec ? 'Your plan: ' + g : 'Your next peak: ' + g;
+  const s = sheet(title, h('div'), { tall: true });
   let closed = false;
   const save = (fn) => { const before = goalStatus(peaks, a); fn(); env.render(); const after = goalStatus(peaks, a); const hit = after.done.findIndex((d, i) => d && !before.done[i]);
     if (hit >= 0) { closed = true; s.close(); env.go('home'); env.toast('Peak reached: ' + peaks[hit].name); env.celebrate(peaks[hit].name, after.finished ? 'Your plan for ' + g.toLowerCase() + ' is complete' : 'Next: ' + peaks[after.cur].name); } if (!closed) draw(); };
@@ -249,7 +333,7 @@ export function goalSheet(env) {
     if (st.c === 'check') { const have = a[st.id] || []; st.o.forEach((o) => { const on = have.includes(o); out.push(h('button', { type: 'button', class: 'hj-opt' + (on ? ' on' : ''), 'aria-pressed': String(on), onclick: () => save(() => { a[st.id] = on ? have.filter((x) => x !== o) : [...have, o]; }) }, h('span', null, h('b', null, o)), on ? ic('check', 18, 3) : null)); }); }
     if (st.c === 'confirm') {
       if (st.id === 'afford') { const r = afford(income(), downPct(a.down)); out.push(row('Housing cost that fits (28% of income)', usd0(r.payment) + '/mo'), row('Home price that fits, illustrative', usd0(r.price)), row('Your price range', usd0(a.price || 0)), h('p', { class: 'hb-fine' }, (a.price || 0) > r.price ? 'Your range is above what fits today. Saving a bigger down payment or finishing your debt plan can close the gap.' : 'Your range fits. Rates and taxes change this, so treat it as a starting point.')); }
-      if (st.id === 'auto' && home) { const down = a.price * downPct(a.down), close = a.price * 0.03, mo = monthlyFor(down + close, { 'In 1 to 2 years': 'In 2 years', 'In 2 to 3 years': 'In 2 years', '3 to 5 years': 'In 5 years' }[a.when] || 'In 5 years'); out.push(row('Down payment', usd0(down)), row('Closing costs (about 3%)', usd0(close)), row('Monthly set-aside to get there', usd0(mo))); }
+      if (st.id === 'auto' && home && a.price) { const down = a.price * downPct(a.down), close = a.price * 0.03, mo = monthlyFor(down + close, { 'In 1 to 2 years': 'In 2 years', 'In 2 to 3 years': 'In 2 years', '3 to 5 years': 'In 5 years' }[a.when] || 'In 5 years'); out.push(row('Down payment', usd0(down)), row('Closing costs (about 3%)', usd0(close)), row('Monthly set-aside to get there', usd0(mo))); }
       if (st.id === 'plan') out.push(row('Monthly set-aside', usd0(monthlyFor(a.cost || 0, a.by))));
       out.push(h('button', { type: 'button', class: 'btn', onclick: () => save(() => { a[st.id] = 1; }) }, st.b));
     }
@@ -257,10 +341,56 @@ export function goalSheet(env) {
   }
   function draw() {
     const st = goalStatus(peaks, a);
-    s.set('Your next peak: ' + g, h('div', { class: 'hj-body' },
-      h('div', { class: 'hj-liv' }, env.livImg('md'), h('p', null, st.finished ? `Your plan for ${g.toLowerCase()} is set. I will check in monthly and help when your debt plan wraps up.` : `This is your next peak. We plan it lightly now so it is ready when your debt plan is done. Nothing here moves money.`)),
+    s.set(title, h('div', { class: 'hj-body' },
+      spec && spec.draft ? h('p', { class: 'hj-draft' }, 'Draft plan. I researched this myself and it has not been reviewed by a person. Check the details, and ask for a specialist any time.') : null,
+      h('div', { class: 'hj-liv' }, env.livImg('md'), h('p', null, st.finished ? `Your plan for ${g.toLowerCase()} is set. I will check in monthly and help when your debt plan wraps up.` : (spec ? `Here is your plan for ${g.toLowerCase()}. ` : 'This is your next peak. ') + `We plan it lightly now so it is ready when your debt plan is done. Nothing here moves money.`)),
       h('div', { class: 'hj-list' }, peaks.map((p, i) => h('div', { class: 'hj-pk ' + (st.done[i] ? 'done' : i === st.cur ? 'cur' : 'later') }, h('span', { class: 'hj-dot' }, st.done[i] ? ic('check', 14, 3) : i + 1), h('span', { class: 'hj-pk-b' }, h('b', null, p.name))))),
       st.finished ? null : h('div', { class: 'hj-now' }, h('h4', null, st.step.t), ...control(st.step))));
   }
   draw();
+}
+
+/* "My goals": every other goal, from a ready-made template or from Liv's research. */
+const mine = (H) => (H.myGoals ||= []);
+export function myGoalsCard(env) {
+  const { H, ic } = env, list = mine(H);
+  return h('section', { class: 'hb-card hj-card' },
+    h('div', { class: 'hj-top' }, h('small', null, 'Other goals'), h('span', { class: 'hb-cnt' }, list.length ? list.length + ' added' : 'Optional')),
+    ...list.map((x) => { const st = goalStatus(x.peaks, x.a); return h('button', { type: 'button', class: 'hj-next', onclick: () => goalSheet(env, x) }, h('span', { class: 'hj-next-b' }, h('small', null, KINDS[x.kind].label + (x.draft ? ' · Draft' : '')), h('b', null, x.name), h('span', null, st.finished ? 'Plan complete' : peaksLabel(x, st))), ic('chevR', 18, 2.4)); }),
+    h('button', { type: 'button', class: 'btn ghost', onclick: () => addGoalSheet(env) }, ic('plus', 16, 2.6), 'Add a goal'));
+}
+const peaksLabel = (x, st) => 'Peak ' + (st.cur + 1) + ' of ' + x.peaks.length + ': ' + x.peaks[st.cur].name;
+
+export function addGoalSheet(env) {
+  const { H, ic, sheet } = env, out = h('div'), s = sheet('Add a goal', out);
+  const add = (name, kind, draft) => { mine(H).push({ id: Date.now(), name, kind, draft: !!draft, a: {}, peaks: draft ? draftPlaybook(name) : playbook(kind === 'save' ? name : name) }); s.close(); env.render(); env.toast('Goal added'); };
+    function start() {
+    const inp = h('input', { class: 'inp', placeholder: 'For example: remodel my kitchen, buy a car, start a garden business', 'aria-label': 'Your goal', maxlength: 80 });
+    const go = () => { const v = inp.value.trim(); if (v.length < 3) { inp.focus(); return; } review(v); };
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+    out.replaceChildren(h('p', { class: 'hb-fine' }, 'Say it in your own words. A goal you name yourself is one you are likelier to keep.'), inp, h('button', { type: 'button', class: 'btn', onclick: go }, 'Continue'),
+      h('h4', { class: 'hj-h' }, 'Or start from a ready-made plan'),
+      h('div', { class: 'hj-tiles' }, ['home', 'car', 'remodel', 'retire', 'bank'].map((k) => h('button', { type: 'button', class: 'hj-opt', onclick: () => review(KINDS[k].label, k) }, h('span', null, h('b', null, KINDS[k].label), h('small', null, KINDS[k].offer))))));
+    inp.focus();
+  }
+  function review(text, forced) {
+    const kind = forced || classifyGoal(text);
+    if (kind === 'save' || kind === 'debt') {
+      out.replaceChildren(h('p', { class: 'hb-fine' }, kind === 'debt' ? 'Debt is already your main climb. Anything else about "' + text + '" we can plan as its own goal.' : 'We do not have a ready-made plan for "' + text + '", and that is fine. I can research it and draft one for you.'),
+        h('button', { type: 'button', class: 'btn', onclick: () => research(text) }, 'Research it for me'), h('button', { type: 'button', class: 'btn ghost', onclick: start }, 'Back'));
+    } else {
+      out.replaceChildren(h('div', { class: 'hb-card' }, h('small', null, 'Ready-made plan'), h('h4', null, KINDS[kind].label), h('p', { class: 'hb-fine' }, 'What we can offer: ' + KINDS[kind].offer)),
+        h('button', { type: 'button', class: 'btn', onclick: () => add(forced ? KINDS[kind].label : text, kind) }, 'Use this plan'), h('button', { type: 'button', class: 'btn ghost', onclick: start }, 'Back'));
+    }
+  }
+  async function research(text) {
+    const list = h('ul', { class: 'hj-res' }, RESEARCH_STEPS.map((x) => h('li', null, x)));
+    out.replaceChildren(h('p', { class: 'hb-fine' }, 'Researching "' + text + '"...'), list);
+    const wait = (ms) => new Promise((r) => setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms));
+    for (const li of list.children) { await wait(900); li.classList.add('done'); }
+    await wait(500);
+    out.replaceChildren(h('p', { class: 'hb-fine' }, 'Here is a draft plan with ' + draftPlaybook(text).length + ' peaks. It is a draft until a person reviews it, and you can change it any time.'),
+      h('button', { type: 'button', class: 'btn', onclick: () => add(text, 'save', true) }, 'Add this draft plan'), h('button', { type: 'button', class: 'btn ghost', onclick: start }, 'Cancel'));
+  }
+  start();
 }

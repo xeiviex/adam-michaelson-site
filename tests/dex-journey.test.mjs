@@ -28,7 +28,7 @@ test('check-in scores into levels', () => {
 });
 
 test('home goals get the home playbook and others get the generic save playbook', () => {
-  assert.equal(J.playbookFor('Buy a home'), 'home'); assert.equal(J.playbookFor('A new car'), 'save');
+  assert.equal(J.playbookFor('Buy a home'), 'home'); assert.equal(J.playbookFor('A new car'), 'car');
   assert.equal(J.playbook('Buy a home').length, 6); assert.equal(J.playbook('Travel').length, 4);
 });
 test('a peak completes only when all of its steps are answered, checklists need every item', () => {
@@ -43,4 +43,19 @@ test('affordability uses the 28 percent rule and a bigger down payment raises th
   const a = J.afford(60000, 0.05), b = J.afford(60000, 0.2);
   assert.equal(a.payment, 1400); assert.ok(b.price > a.price);
   assert.equal(J.downPct('3.5%'), 0.035); assert.equal(J.monthlyFor(12000, 'In 1 year'), 1000);
+});
+
+test('goals classify into Achieve product categories and unknowns fall to research', () => {
+  const c = J.classifyGoal;
+  assert.equal(c('Remodel my kitchen'), 'remodel'); assert.equal(c('Get a home equity line'), 'remodel');
+  assert.equal(c('Buy my first house'), 'home'); assert.equal(c('Buy a truck'), 'car');
+  assert.equal(c('Invest for retirement'), 'retire'); assert.equal(c('Open a money market account'), 'bank');
+  assert.equal(c('Pay off my credit cards'), 'debt'); assert.equal(c('Start a garden business'), 'save');
+});
+test('every template and the research draft are well formed', () => {
+  for (const k of ['home', 'car', 'remodel', 'retire', 'bank']) for (const p of J.TEMPLATES[k]) for (const s of p.steps) {
+    assert.ok(['choose', 'number', 'check', 'confirm'].includes(s.c), k + ':' + s.id);
+    if (s.c === 'choose' || s.c === 'check') assert.ok(s.o.length >= 2); if (s.c === 'confirm') assert.ok(s.b);
+  }
+  const d = J.draftPlaybook('Learn to sail'); assert.equal(d.length, 4); assert.ok(d[0].steps[0].t.includes('learn to sail'));
 });

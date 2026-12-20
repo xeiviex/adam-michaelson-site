@@ -10,7 +10,7 @@ const V = '20261219n';
 const LIV = new URL('./liv.webp', import.meta.url).href + '?v=' + V;
 const livImg = (cls) => h('img', { class: 'liv-img' + (cls ? ' ' + cls : ''), src: LIV, alt: '' });
 import * as M from './model.js';
-import { journeyCard, journeySheet, checkinSheet, goalCard } from './journey.js?v=j2';
+import { journeyCard, journeySheet, checkinSheet, goalCard, myGoalsCard } from './journey.js?v=j3';
 
 /* ---------- icons (new ones local, the rest from dom.js) ---------- */
 const summitGreen = '#087753';
@@ -687,7 +687,7 @@ function vHome(c) {
     h('div', { class: 'hb-streak' }, h('div', { class: 'hb-streak-h' }, h('b', null, c.streak === 0 ? 'Make your first deposit to start your streak' : `${c.streak} deposit${c.streak === 1 ? '' : 's'} in a row`)),
       h('div', { class: 'hb-pips' }, Array.from({ length: 12 }, (_, i) => { const start = Math.max(0, c.streak - 4), k = start + i; return h('i', { class: k < c.streak ? 'on' : k === c.streak && !c.free ? 'next' : '', title: 'Deposit ' + (k + 1) }); }))),
     h('div', { class: 'hb-res-f' }, h('button', { type: 'button', class: 'hb-link', onclick: () => { go('climb'); } }, 'Deposits and activity', ic('chevR', 16, 2.4)), h('button', { type: 'button', class: 'hb-link', onclick: () => accelSheet(c) }, ic('rocket', 16, 2), 'Finish sooner')));
-  if (!ctx.product) { main.append(journeyCard(journeyEnv())); if (!c.free) main.append(goalCard(journeyEnv())); }
+  if (!ctx.product) { main.append(journeyCard(journeyEnv())); if (!c.free) main.append(goalCard(journeyEnv())); main.append(myGoalsCard(journeyEnv())); }
   main.append(res);
   if (!c.free && c.next) main.append(nextDebtCard(c, c.next));
   /* quick actions */

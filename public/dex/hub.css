@@ -750,3 +750,11 @@ input[type=range] { width: 100%; accent-color: var(--ind); height: 40px; margin:
 .hj-ch button{flex:1;min-width:90px;min-height:48px;border:1.5px solid #dfe3f0;background:#fff;border-radius:12px;font:inherit;cursor:pointer}
 .hj-ch button.on{border-color:var(--ind);background:var(--ind-t);font-weight:700}
 @media (prefers-reduced-motion:reduce){.hj-bar i{transition:none}}
+
+.hj-draft{margin:0;background:#fff7e0;border:1px solid #f0dca0;border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.45}
+.hj-h{margin:14px 0 8px;font-size:15px}
+.hj-tiles{display:flex;flex-direction:column;gap:8px}
+.hj-res{list-style:none;padding:0;margin:12px 0;display:flex;flex-direction:column;gap:10px}
+.hj-res li{padding-left:28px;position:relative;color:var(--mut);transition:color .3s}
+.hj-res li::before{content:"";position:absolute;left:0;top:2px;width:16px;height:16px;border-radius:50%;border:2px solid #cfd4e6}
+.hj-res li.done{color:inherit}.hj-res li.done::before{background:var(--ind);border-color:var(--ind)}
