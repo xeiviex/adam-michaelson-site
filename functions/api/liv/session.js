@@ -42,7 +42,7 @@ export async function onRequestPost({ request, env }) {
   const session = {
     type: 'realtime',
     model: MODEL,
-    instructions: buildInstructions({ brand, lang, context: typeof body.context === 'string' ? body.context : '', notes: typeof body.notes === 'string' ? body.notes : '' }),
+    instructions: buildInstructions({ mode: body.mode === 'account' ? 'account' : 'enroll', brand, lang, context: typeof body.context === 'string' ? body.context : '', notes: typeof body.notes === 'string' ? body.notes : '' }),
     output_modalities: ['audio'],
     audio: {
       input: {
