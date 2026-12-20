@@ -3,6 +3,8 @@
    Contract: body[data-voice], [data-vo="..."] hooks (see docs/dex/UNIFIED-PROTOTYPE-SPEC.md section 3.5). */
 import * as F from './flow-adapter.js';
 import * as L from './layer.js';
+import * as H from './helpline.js?v=voice12';
+import * as M from './milestone.js?v=voice12';
 import * as K from './confirm.js';
 
 const B = document.body;
@@ -23,7 +25,7 @@ const lang = () => B.dataset.lang || ((navigator.language || 'en').slice(0, 2) =
 let COPY = { indicator: { listening: 'Listening', thinking: 'Thinking', speaking: 'Liv is speaking', muted: 'Mic muted', connecting: 'Connecting' }, speaker: { on: 'Spoken replies on', off: 'Spoken replies off' }, mic: { start: 'Talk to Liv', stop: 'Stop voice' }, preprompt: { title: 'Talk to Liv', body: 'Your browser will ask for microphone access so that Liv can work with you vocally. She\'ll have you type any sensitive data. You can mute or stop through the on-screen controls. Hit Continue if you\'re ready.', allow: 'Continue', notnow: 'Not now' }, denied: { title: 'Your microphone is off', body: 'You can still type to Liv. To talk, allow microphone access for this site in your browser settings, then tap the mic again.' }, error: { title: 'Voice is unavailable', reconnecting: 'Reconnecting\u2026', fallback: 'You can keep typing to Liv right where you left off. To try voice again, tap the mic.' }, dismiss: 'Got it', layer: { back: 'Back', nodata: 'No data' }, confirm: { go: 'Confirm with Face ID', cancel: 'Cancel', save: 'Save order', voice_hint: 'Say \u201cyes\u201d or tap below to save.', retry: 'Try again', canceled: 'Canceled. No money moved.', prototype_note: 'Prototype: no real money moves.' }, faceid: { title: 'Face ID', waiting: 'Look at your device to confirm.', failed: 'Face ID couldn\u2019t verify you. Nothing has changed.', retry: 'Try Face ID again', success_title: 'Identity verified', success_body: 'Face ID confirmed your identity.', failed_title: 'Face ID' } };
 async function loadCopy() {
   const l = lang(); B.dataset.lang = l; B.dataset.brand = brand();
-  try { const r = await fetch(BASE + 'copy.' + l + '.json?v=voice11'); if (r.ok) COPY = await r.json(); } catch (_) {}
+  try { const r = await fetch(BASE + 'copy.' + l + '.json?v=voice12'); if (r.ok) COPY = await r.json(); } catch (_) {}
   labels();
 }
 function labels() {
@@ -259,7 +261,8 @@ const TOOLS = {
   request_typed_input: (a) => F.requestTypedInput(a.id),
   submit_step: () => F.submitStep(),
   handoff_human: () => { const b = $('#humanLink'); if (b) b.click(); return { ok: true }; },
-  show_helpline: () => { helpline(); return { ok: true }; },
+  show_helpline: () => { H.showHelpline(COPY); return { ok: true, note: 'The 988 card is showing. Stay with the person, warmly and briefly. Do not continue the application or celebrate.' }; },
+  celebrate: async (a) => { const r = await M.celebrate({ event: String(a.event || ''), headline: a.headline, message: a.message, copy: COPY }); return r; },
   show_layer: (a) => L.openLayer({ title: String(a.title || ''), summary: a.summary, rows: (a.rows || []).map((r) => ({ label: String(r.label), value: r.value == null ? null : String(r.value), n: typeof r.number === 'number' ? r.number : null })), kind: a.chart === 'bars' ? 'bars' : 'list', content: a.content || (a.chart === 'bars' ? 'spending' : 'info'), total: a.total && a.total.value ? { label: String(a.total.label || ''), value: String(a.total.value) } : null, note: a.note, backLabel: (COPY.layer && COPY.layer.back) || 'Back', noData: (COPY.layer && COPY.layer.nodata) || 'No data' }),
   propose_action: (a) => {
     if (K.hasPending()) return { ok: false, error: 'a_proposal_is_already_open' };
@@ -286,12 +289,6 @@ async function handleCalls(output) {
   if (calls.some((c) => c.name === 'end_voice')) return endVoice();
   send({ type: 'response.create' });
 }
-function helpline() {
-  if ($('.vo-help')) return;
-  const n = el('div', { class: 'vo-help', 'data-vo': 'helpline', role: 'alert' }, el('b', { text: 'You are not alone.' }), el('span', { text: ' In the US you can call or text 988 any time to reach the Suicide and Crisis Lifeline.' }));
-  const a = el('a', { href: 'tel:988', class: 'btn', text: 'Call 988' }); n.append(a);
-  const d = $('.dock-in'); d && d.prepend(n);
-}
-
 export async function initVoice() { await loadCopy(); mount(); }
+window.DEX = window.DEX || {}; window.DEX.milestone = (event, headline, message) => M.celebrate({ event, headline, message, copy: COPY });
 initVoice();

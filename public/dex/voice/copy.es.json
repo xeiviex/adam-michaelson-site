@@ -60,7 +60,13 @@
     "title": "Abre tu bóveda",
     "save_prompt": "¿Quieres guardar este dato en tu bóveda para la próxima vez?",
     "fill_prompt": "Completar desde mi bóveda",
-    "empty": "Guarda datos en este dispositivo para completar formularios más rápido."
+    "empty": "Guarda datos en este dispositivo para completar formularios más rápido.",
+    "headline": "Tu bóveda privada",
+    "support": "Tu información, cifrada y protegida. Disponible cuando la necesites.",
+    "privacy": "Tú decides qué se guarda, cuándo se usa y quién tiene acceso. Liv puede ayudarte a usar tu información sin ver tus datos confidenciales.",
+    "details_link": "Cómo funciona tu bóveda",
+    "details_title": "Solo en este dispositivo",
+    "details_body": "Este navegador guarda tu bóveda cifrada en este dispositivo. No aparecerá en otros dispositivos. Si borras los datos del navegador, tu bóveda y las notas de Liv se eliminarán para siempre. No podrás recuperarlas."
   },
   "forget": {
     "title": "¿Borrar las notas de Liv?",
@@ -68,6 +74,29 @@
     "confirm": "Borrar notas",
     "include_vault": "Borrar también mi bóveda",
     "confirm_both": "Borrar notas y bóveda"
+  },
+  "celebrate": {
+    "small": {
+      "label": "Avance"
+    },
+    "medium": {
+      "label": "Etapa completada"
+    },
+    "big": {
+      "label": "Meta alcanzada"
+    },
+    "continue": "Continuar"
+  },
+  "helpline": {
+    "title": "Línea 988 de Prevención del Suicidio y Crisis",
+    "body": "En EE. UU., llama al 988 y presiona 2 o envía AYUDA al 988. El apoyo es gratuito y confidencial las 24 horas. Si estás en peligro inmediato, llama al 911.",
+    "call": "Llamar al 988",
+    "text": "Enviar SMS al 988",
+    "consultant": "Hablar con un asesor",
+    "paused": "Tu solicitud está en pausa."
+  },
+  "sensitive": {
+    "hint": "Escribe este dato sin decirlo en voz alta."
   },
   "human": {
     "link": "Hablar con una persona"

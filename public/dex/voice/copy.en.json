@@ -60,7 +60,13 @@
     "title": "Unlock your vault",
     "save_prompt": "Keep this in your vault for next time?",
     "fill_prompt": "Fill from my vault",
-    "empty": "Save details on this device so you can fill out forms faster."
+    "empty": "Save details on this device so you can fill out forms faster.",
+    "headline": "Your private vault",
+    "support": "Your information, encrypted and protected. Available whenever you need it.",
+    "privacy": "You control what’s saved, when it’s used, and who can access it. Liv can help you use your information without seeing your sensitive details.",
+    "details_link": "How your vault works",
+    "details_title": "On this device only",
+    "details_body": "This browser stores your encrypted vault on this device. It won’t appear on other devices. Clearing browser data permanently deletes your vault and Liv’s notes. They can’t be recovered."
   },
   "forget": {
     "title": "Clear Liv’s notes?",
@@ -68,6 +74,29 @@
     "confirm": "Clear notes",
     "include_vault": "Also delete my vault",
     "confirm_both": "Clear notes and delete vault"
+  },
+  "celebrate": {
+    "small": {
+      "label": "Progress"
+    },
+    "medium": {
+      "label": "Milestone reached"
+    },
+    "big": {
+      "label": "Goal reached"
+    },
+    "continue": "Continue"
+  },
+  "helpline": {
+    "title": "988 Suicide & Crisis Lifeline",
+    "body": "In the U.S., call or text 988 for free, confidential support at any time. If you’re in immediate danger, call 911.",
+    "call": "Call 988",
+    "text": "Text 988",
+    "consultant": "Talk to a consultant",
+    "paused": "Your application is paused."
+  },
+  "sensitive": {
+    "hint": "Type this instead of saying it aloud."
   },
   "human": {
     "link": "Talk to a person"
