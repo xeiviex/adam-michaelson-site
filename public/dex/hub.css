@@ -275,7 +275,7 @@ input[type=range] { width: 100%; accent-color: var(--ind); height: 40px; margin:
 .hb-sh-h { position: relative; flex: none; display: flex; align-items: center; justify-content: center; padding: 22px 56px 12px; }
 .hb-grab { position: absolute; top: 8px; left: 50%; margin-left: -20px; width: 40px; height: 4px; border-radius: 3px; background: var(--line-d); }
 .hb-sh-h h3 { font-size: 17px; font-weight: 800; text-align: center; }
-.hb-sh-x, .hb-sh-b { position: absolute; top: 14px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--tint); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; }
+.hb-sh-x, .hb-sh-b { position: absolute; top: 12px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--tint); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; }
 .hb-sh-x { right: 12px; }
 .hb-sh-b { left: 12px; }
 .hb-sh-body { flex: 1; overflow-y: auto; padding: 4px 18px calc(24px + env(safe-area-inset-bottom)); display: block; overscroll-behavior: contain; }
@@ -765,10 +765,10 @@ input[type=range] { width: 100%; accent-color: var(--ind); height: 40px; margin:
 .hb-liv-fab .hb-fab-t { font-size: 11px; font-weight: 800; line-height: 1; margin-top: 1px; color: var(--ind); }
 .hb-livstart { display: grid; gap: 12px; }
 .hb-livopt { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 76px; padding: 14px 16px; border: 2px solid var(--line); border-radius: 18px; background: #fff; color: var(--ink); text-align: left; font: inherit; cursor: pointer; }
-.hb-livopt.voice { background: var(--ind); border-color: var(--ind); color: #fff; }
+.hb-livopt.voice, .hb-livopt.primary { background: var(--ind); border-color: var(--ind); color: #fff; }
 .hb-livopt b { display: block; font-size: 17px; font-weight: 800; }
 .hb-livopt small { display: block; font-size: 13px; opacity: .85; margin-top: 2px; }
 .hb-livopt-i { flex: none; width: 48px; height: 48px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--tint); color: var(--ind); }
-.hb-livopt.voice .hb-livopt-i { background: rgba(255, 255, 255, .2); color: #fff; }
+.hb-livopt.voice .hb-livopt-i, .hb-livopt.primary .hb-livopt-i { background: rgba(255, 255, 255, .2); color: #fff; }
 .hb-livopt:focus-visible { outline: 3px solid var(--ind); outline-offset: 2px; }
-.hb-livopt.voice small { opacity: 1; color: #fff; }
+.hb-livopt.voice small, .hb-livopt.primary small { opacity: 1; color: #fff; }

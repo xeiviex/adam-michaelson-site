@@ -127,7 +127,13 @@
     "call": "Llamar al 988",
     "text": "Enviar SMS al 988",
     "consultant": "Hablar con un asesor",
-    "paused": "Tu solicitud está en pausa."
+    "paused": "Tu solicitud está en pausa.",
+    "consultant_title": "Hablar con un asesor",
+    "consultant_body": "Un especialista puede continuar justo donde lo dejaste. Tu progreso queda guardado.",
+    "consultant_call": "Llamar al {phone}",
+    "consultant_hours": "Horario de atención",
+    "back": "Volver al apoyo del 988",
+    "close": "Cerrar"
   },
   "sensitive": {
     "hint": "Escribe este dato sin decirlo en voz alta."
