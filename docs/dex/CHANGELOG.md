@@ -188,3 +188,4 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 ## 2026-12-20 Release string rel1220a (R-027)
 - Bumped the cache-busting strings that did not change with PRs 441-445: entry.js in the three prototype HTML files, dex.js (entry.js, paths.js) and hub.js (dex.js import) now use `?v=rel1220a`, so a browser holding the older `hub.js?v=shared7` module fetches the new one. Voice files stay on voice19.
 - /achieve/account/ is the original prototype (untouched on purpose); the new Liv chooser only applies to /achieve1 and /fdr.
+- paths.js import in entry.js also moved to rel1220a.
