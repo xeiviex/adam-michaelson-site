@@ -104,3 +104,10 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 - Documents is now a page: program documents (agreement, authorization to settle with Review and sign if unsigned, welcome letter), statements, the client's uploads, and an Upload a document list on the right. Each file has a Download button (prototype toast).
 - Profile and settings is now a page with: name and contact (editable phone, email, mailing address, best time to reach), funding bank and change bank, monthly deposit and deposit day, linked banks, trusted contact, success team, notifications (push, text, email, weekly budget check-in, check-in call cadence), security (two-step verification, Face ID or fingerprint, change password), preferences (paperless, offers and tips, language), legal rows (terms, privacy notice, communication consent), change or pause my program, log out. Edits open a single small sheet.
 - Help and support stays a modal. Release string 20261219i.
+
+## 2026-12-20 Voice skeleton (Phase 1-2)
+- Mic control beside the chat field on /fdr and /achieve1 (add ?voice=off to hide). Pre-permission sheet, denied and error sheets, live indicator, captions, speaker toggle, End control, 15-minute cap.
+- `functions/api/liv/session.js` mints a short-lived OpenAI Realtime secret server-side; `functions/_lib/liv-prompt.js` holds Liv's persona, rules and tools; `functions/_lib/liv-kb.js` embeds the knowledge base.
+- `public/dex/voice/` : voice.js (client), flow-adapter.js (DOM bridge, sensitive fields never read or written by voice), voice-base.css (placeholder styles; voice-ui.css from design loads over it if present).
+- Spoken digits that look like SSN, card or DOB are removed from the model's context and never captioned.
+- Not yet: account hub and /achieve/mobile mic, Plaid, vault, goals, Face ID.

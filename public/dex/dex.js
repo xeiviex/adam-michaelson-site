@@ -1200,3 +1200,15 @@ else if (startStage && stageIdx(startStage) > 0) reset(startStage); else { rende
 addEventListener('popstate', () => { if (onAcct()) { if (!hubOpen()) { booting = true; if (!S.data.debts) reset('enroll', true); booting = false; dashHandoff(); } } else if (hubOpen()) closeHub(); });
 
 }
+
+/* ---------- Liv voice layer (optional; never blocks the typed flow) ---------- */
+(function loadVoice() {
+  try {
+    if (new URLSearchParams(location.search).get('voice') === 'off') return;
+    const V = '?v=voice1', base = new URL('./voice/', import.meta.url).href;
+    const css = (href) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.append(l); };
+    css(base + 'voice-base.css' + V);
+    fetch(base + 'voice-ui.css', { method: 'HEAD' }).then((r) => { if (r.ok) css(base + 'voice-ui.css' + V); }).catch(() => {});
+    import(base + 'voice.js' + V).catch(() => {});
+  } catch (_) {}
+})();
