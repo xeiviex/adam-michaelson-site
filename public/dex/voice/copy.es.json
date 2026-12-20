@@ -41,7 +41,8 @@
     "save": "Guardar orden",
     "voice_hint": "Di “sí” o toca el botón para guardar.",
     "retry": "Reintentar",
-    "canceled": "Cancelado. No se movió dinero."
+    "canceled": "Cancelado. No se movió dinero.",
+    "save_order": "Guardar orden"
   },
   "faceid": {
     "title": "Face ID",

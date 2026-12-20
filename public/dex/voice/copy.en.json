@@ -41,7 +41,8 @@
     "save": "Save order",
     "voice_hint": "Say “yes” or tap below to save.",
     "retry": "Try again",
-    "canceled": "Canceled. No money moved."
+    "canceled": "Canceled. No money moved.",
+    "save_order": "Save order"
   },
   "faceid": {
     "title": "Face ID",

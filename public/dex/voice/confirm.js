@@ -14,14 +14,14 @@ export function hasPending() { return !!pending; }
 export function pendingKind() { return pending ? pending.kind : null; }
 
 /* kind: 'transfer' | 'offer' | 'goal'. amount, rows and notice are caller values only. Returns a promise: {status:'confirmed'|'canceled'}. */
-export function propose({ kind, title, amount, rows = [], notice, copy, onDone }) {
+export function propose({ kind, title, amount, rows = [], moved, notice, copy, onDone }) {
   const C = copy;
   const sum = mk('div', { 'data-vo': 'confirm-summary' });
   if (amount) sum.append(mk('strong', { text: amount }));
-  if (rows.length) { const dl = mk('dl'); rows.forEach((r) => { dl.append(mk('dt', { text: r.label }), mk('dd', { text: r.value == null ? C.layer.nodata : String(r.value) })); }); sum.append(dl); }
+  if (rows.length) { const dl = mk('dl'); const mv = moved ? String(moved).toLowerCase() : ''; rows.forEach((r) => { const em = mv && String(r.label).toLowerCase() === mv ? { 'data-emph': 'true' } : {}; dl.append(mk('dt', { text: r.label, ...em }), mk('dd', { text: r.value == null ? C.layer.nodata : String(r.value), ...em })); }); sum.append(dl); }
   if (notice) sum.append(mk('small', { text: notice }));
   const money = kind !== 'goal';
-  const go = mk('button', { type: 'button', 'data-vo': 'confirm-go', text: money ? C.confirm.go : C.confirm.save });
+  const go = mk('button', { type: 'button', 'data-vo': 'confirm-go', text: money ? C.confirm.go : (C.confirm.save_order || C.confirm.save) });
   const cancel = mk('button', { type: 'button', 'data-vo': 'confirm-cancel', text: C.confirm.cancel });
   const card = mk('section', { 'data-vo': 'confirm', 'aria-label': title }, sum);
   if (!money) card.append(mk('small', { text: C.confirm.voice_hint }));

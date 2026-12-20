@@ -6,11 +6,11 @@ import { apply } from './applications.js?v=20261219n';
    It is a home for all their money, with the climb out of debt at the center. Everything here is sample data.
    Entry point: openHub(ctx). ctx = { B, data, plaidLink, firstName, onExit }.  Not called "dashboard" anywhere on purpose. */
 import { h, $, $$, sleep, isPaused, reduced, icon, esc } from './dom.js';
-const V = 'rel1220e';
+const V = 'rel1220f';
 const LIV = new URL('./liv.webp', import.meta.url).href + '?v=' + V;
 const livImg = (cls) => h('img', { class: 'liv-img' + (cls ? ' ' + cls : ''), src: LIV, alt: '' });
 import * as M from './model.js';
-import { goalsSection, activitySection, reorderByText } from './climb.js?v=rel1220e';
+import { goalsSection, activitySection, reorderByText, goalOrderList, applyGoalOrder } from './climb.js?v=rel1220f';
 import { journeyCard, journeySheet, checkinSheet, goalCard, myGoalsCard } from './journey.js?v=j5';
 
 /* ---------- icons (new ones local, the rest from dom.js) ---------- */
@@ -504,7 +504,7 @@ function shell() {
   const sideNav = () => {
     side.replaceChildren(
       h('div', { class: 'hb-slogo' }, h('img', { src: H.B.logo, alt: H.B.name })),
-      h('button', { type: 'button', class: 'hb-liv-side', onclick: () => livStart() }, livImg('sm'), h('span', { class: 'hb-sn-t' }, isEs() ? `Pregúntale a ${H.B.assistant}` : `Ask ${H.B.assistant}`, h('small', { class: 'hb-ai' }, livT('ai')))),
+      h('button', { type: 'button', class: 'hb-liv-side', 'data-vo': 'liv-side', onclick: () => livStart() }, livImg('sm'), h('span', { class: 'hb-sn-t' }, isEs() ? `Pregúntale a ${H.B.assistant}` : `Ask ${H.B.assistant}`, h('small', { class: 'hb-ai' }, livT('ai')))),
       h('nav', null, h('button', { type: 'button', class: 'btn hb-sidemove', onclick: () => ctx.product?moveSheet('transfer'):moveSheet('resolution') }, ic('plus', 18, 2.4), ctx.product?'Transfer':'Add money'),
         ...NAV.map(([id, label, ico]) => h('button', { type: 'button', class: 'hb-sn' + (H.tab === id ? ' on' : ''), 'data-tab': id, onclick: () => go(id) }, ic(ico, 20), label))));
   };
@@ -527,7 +527,7 @@ function shell() {
       h('button', { type: 'button', class: 'hb-av', id: 'hbAv', 'aria-label': 'Your account menu', 'aria-haspopup': 'menu', 'aria-expanded': 'false', onclick: toggleMenu }, (H.first[0] || 'J').toUpperCase())));
   scroller = h('main', { class: 'hb-scroll', id: 'hbScroll' }); view = h('div', { class: 'hb-wrap' }); scroller.append(view);
   tabbar = h('nav', { class: 'hb-tabs', 'aria-label': 'Main' });
-  const tabs = () => tabbar.replaceChildren(...[NAV[0], NAV[1], null, NAV[2]].map((t) => t ? h('button', { type: 'button', class: 'hb-tab' + (H.tab === t[0] ? ' on' : ''), 'data-tab': t[0], onclick: () => go(t[0]) }, ic(t[2], 23), h('span', null, t[1])) : h('button', { type: 'button', class: 'hb-fab hb-liv-fab', 'aria-label': livT('fab'), id: 'hbLiv', 'data-vo': 'liv-start', onclick: () => livStart() }, livImg('fab'), h('span', { class: 'hb-fab-t' }, H.B.assistant))));
+  const tabs = () => tabbar.replaceChildren(...[NAV[0], NAV[1], NAV[2], null].map((t) => t ? h('button', { type: 'button', class: 'hb-tab' + (H.tab === t[0] ? ' on' : ''), 'data-tab': t[0], onclick: () => go(t[0]) }, ic(t[2], 23), h('span', null, t[1])) : h('button', { type: 'button', class: 'hb-fab hb-liv-fab', 'aria-label': livT('fab'), id: 'hbLiv', 'data-vo': 'liv-start', onclick: () => livStart() }, livImg('fab'), h('span', { class: 'hb-fab-t' }, H.B.assistant))));
   shell.paint = () => { sideNav(); tabs(); };
   root.append(side, h('div', { class: 'hb-col' }, top, scroller, tabbar));
   shell.paint(); render(true);
@@ -897,11 +897,12 @@ function findAcct(id) { if (id === 'res') return { id: 'res', type: 'resolution'
 function askLivCard() {
   const saved = (H.reports ||= []);
   const inp = h('input', { class: 'inp', placeholder: 'For example: how much did I spend on dining out?', 'aria-label': 'Ask ' + H.B.assistant + ' about your spending', maxlength: 140 });
-  const ask = (q) => { q = (q || '').trim(); if (q.length < 3) { inp.focus(); return; } chatSheet(q); };
+  const ask = (q) => { q = (q || '').trim(); if (q.length < 3) { inp.focus(); return; } H.reportReady = q; render(); chatSheet(q); };
   inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') ask(inp.value); });
   const chips = ['Where can I cut back?', 'Compare this month to last month', 'What are my recurring charges?'];
   return h('section', { class: 'hb-card hb-ask', 'data-vo': 'spend-ask' }, h('div', { class: 'hb-ask-h' }, livImg('md'), h('span', null, h('b', null, `Ask ${H.B.assistant} about your spending`, h('em', { class: 'hb-aitag' }, 'AI assistant')), h('small', null, 'Ask a question, or have a new report built for you.'))), inp,
-    h('div', { class: 'cl-acts' }, h('button', { type: 'button', class: 'btn sm', onclick: () => ask(inp.value) }, 'Ask'), h('button', { type: 'button', class: 'btn sm ghost', onclick: () => { const q = inp.value.trim(); if (q.length < 3) { inp.focus(); return; } if (!saved.includes(q)) saved.push(q); toast('Saved as a report'); render(); } }, 'Save as a report')),
+    h('div', { class: 'cl-acts' }, h('button', { type: 'button', class: 'btn sm', onclick: () => ask(inp.value) }, 'Ask'), H.reportReady ? h('button', { type: 'button', class: 'btn sm ghost', 'data-vo': 'report-save', onclick: () => { const q = H.reportReady; if (!saved.includes(q)) saved.push(q); toast(isEs() ? 'Guardado como informe' : 'Saved as a report'); render(); } }, isEs() ? 'Guardar como informe' : 'Save as a report') : null,
+      H.reportReady ? h('button', { type: 'button', class: 'btn sm ghost', 'data-vo': 'report-ask', onclick: () => chatSheet((isEs() ? 'Sobre este informe: ' : 'About this report: ') + H.reportReady) }, isEs() ? `Pregúntale a ${H.B.assistant} sobre este informe` : `Ask ${H.B.assistant} about this report`) : null),
     h('div', { class: 'hb-chips' }, chips.map((q) => h('button', { type: 'button', onclick: () => ask(q) }, q))),
     saved.length ? h('div', null, h('small', { class: 'hb-fine' }, 'Your saved reports'), h('div', { class: 'hb-chips' }, saved.map((q) => h('button', { type: 'button', onclick: () => ask(q) }, q)))) : null);
 }
@@ -1360,7 +1361,7 @@ function formSheet(title, fields, save) {
 }
 function vVault() {
   const wrap = h('div', { class: 'hb-grid' }, h('div', { class: 'hb-c1' }));
-  import('./voice/vault.js?v=voice22').then((m) => wrap.firstChild.append(m.vaultPage()));
+  import('./voice/vault.js?v=voice23').then((m) => wrap.firstChild.append(m.vaultPage()));
   return wrap;
 }
 function vProfile(c) {
@@ -1391,7 +1392,7 @@ function vProfile(c) {
   b.append(h('section', { class: 'hb-card' }, h('small', { class: 'hb-fine' }, 'Notifications'), h('div', { class: 'hb-setcard flat' }, sw(H.notif, 'push', 'Push notifications', 'Deposits, offers and your climb'), sw(H.notif, 'sms', 'Text messages', 'Time-sensitive alerts'), sw(H.notif, 'email', 'Email', 'Statements and updates'), sw(H.notif, 'budget', 'Weekly budget check-in', 'A short summary each week')), h('small', { class: 'hb-fine' }, 'Check-in call with your rep'), chips(H, 'checkin', ['Weekly', 'Every two weeks', 'Monthly', 'Only when needed'])));
   b.append(h('section', { class: 'hb-card' }, h('small', { class: 'hb-fine' }, 'Security'), h('div', { class: 'hb-setcard flat' }, sw(P, 'twofa', 'Two-step verification', 'A code by text when you sign in'), sw(P, 'face', 'Face ID or fingerprint', 'Sign in on your phone faster')), h('button', { type: 'button', class: 'btn ghost sm', onclick: () => formSheet('Change password', [['cur', 'Current password', '', 'password'], ['neu', 'New password', '', 'password']], () => {}) }, 'Change password')));
   b.append(h('section', { class: 'hb-card' }, h('small', { class: 'hb-fine' }, 'Preferences'), h('div', { class: 'hb-setcard flat' }, sw(P, 'paperless', 'Paperless statements', 'Get documents here instead of by mail'), sw(P, 'offers', 'Offers and tips', 'Optional product news')), h('div', { class: 'hb-set' }, h('b', null, 'Language'), h('span', { class: 'hb-muted' }, 'English'))));
-  b.append(h('section', { class: 'hb-card hb-list' }, rw('lock', 'Your private vault', 'Saved details, Face ID protected', () => go('vault')), rw('shield', 'Clear Liv’s notes', 'Choose what to forget', () => import('./voice/vault.js?v=voice22').then((m) => m.forgetMe()))));
+  b.append(h('section', { class: 'hb-card hb-list' }, rw('lock', 'Your private vault', 'Saved details, Face ID protected', () => go('vault')), rw('shield', 'Clear Liv’s notes', 'Choose what to forget', () => import('./voice/vault.js?v=voice23').then((m) => m.forgetMe()))));
   b.append(h('section', { class: 'hb-card hb-list' }, rw('file', 'Terms of use', 'How the program works', () => toast('Opening terms')), rw('shield', 'Privacy notice', 'How we use your information', () => toast('Opening privacy notice')), rw('phone', 'Communication consent', 'Review what you agreed to', () => toast('Opening consent')), rw('pause', 'Change or pause my program', 'Talk with a specialist', () => callSheet())));
   b.append(h('button', { type: 'button', class: 'btn ghost', id: 'hbLogout', onclick: () => { closeSheets(); closeHub(); } }, 'Log out'));
   page.append(a, b); return page;
@@ -1439,7 +1440,7 @@ function livStart() {
   setTimeout(() => { const f = s.el.querySelector('.hb-livopt'); (f || foc()[0]) && (f || foc()[0]).focus({ preventScroll: true }); }, reduced() ? 0 : 60);
 }
 /* Voice in the account: the Liv dock (mic, indicator, captions) moves into a contextual layer. Account mode tells Liv there is no form and no live account data. */
-const VQ = '?v=voice22';
+const VQ = '?v=voice23';
 function ensureVoice() {
   if (window.__voLoad !== undefined) return window.__voLoad;
   if (new URLSearchParams(location.search).get('voice') === 'off') return (window.__voLoad = Promise.resolve(null));
@@ -1455,12 +1456,13 @@ async function livVoice() {
   if (!document.querySelector('[data-vo="mic"]')) return chatSheet();
   const L = await import('./voice/layer.js' + VQ);
   window.DEX.voiceMode = 'account';
-  window.DEX.voiceContext = () => `${livT('ctx')} ${H.tab} tab. Primary goal: ${H.goal || 'not set'}.`;
+  window.DEX.voiceContext = () => `${livT('ctx')} ${H.tab} tab. Primary goal: ${H.goal || 'not set'}. Goals in order: ${goalOrderList(climbEnv()).join('; ') || 'none'}. Debt relief and the plan goal stay first; only the person's other goals can be reordered.`;
+  window.DEX.goalOrder = { list: () => goalOrderList(climbEnv()), apply: (n) => applyGoalOrder(climbEnv(), n) };
   document.body.dataset.mode = 'account';
   L.openLayer({ title: livT('title'), content: 'info', extra: h('p', { class: 'hb-fine' }, livT('hint')), backLabel: livT('close') });
   const dk = document.querySelector('[data-hub-dock]'); if (dk) dk.hidden = false;
   document.addEventListener('vo:layer-closed', () => {
-    delete window.DEX.voiceMode; delete window.DEX.voiceContext; delete document.body.dataset.mode;
+    delete window.DEX.voiceMode; delete window.DEX.voiceContext; delete window.DEX.goalOrder; delete document.body.dataset.mode;
     const dk2 = document.querySelector('[data-hub-dock]'); if (dk2) dk2.hidden = true;
     const mic = document.querySelector('[data-vo="mic"]'); if (mic && !['off', 'prompting', 'denied', 'error'].includes(document.body.dataset.voice)) mic.click(); // stop voice with the layer
   }, { once: true });

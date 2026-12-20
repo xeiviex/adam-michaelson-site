@@ -214,3 +214,6 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 - My climb goals: drag to reorder On deck goals (handle hook `goal-reorder-handle`), and reorder by chat or voice ("make my trip my next goal") through Liv; Liv confirms and never moves a goal unasked.
 - Accounts: "See all" on Recent activity opens a combined transactions view (search, account filter, CSV download). Spending now has an "Ask Liv about your spending" card with suggestion chips and Save as a report (reports re-ask Liv). Liv answers come from the existing chat; generating new charts is still a design and build follow-up.
 
+
+## 2026-12-20 R-031 to R-036 follow-up
+- liv-side hook; phone nav is three equal tabs with a centered raised Liv; voice goal reorder shows the proposed order with the moved goal emphasized and applies it only on Save order; report Save only after a question is asked, plus Ask Liv about this report. New: `moved` in propose_action, `window.DEX.goalOrder`, copy confirm.save_order. Release strings rel1220f, voice23.
