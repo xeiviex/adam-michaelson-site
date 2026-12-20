@@ -12,6 +12,8 @@ export const PEAKS = [
   { id: 'pay', name: 'Pay it down', exit: 'Your last debt is resolved.' },
   { id: 'free', name: 'Debt free and staying free', exit: 'You picked your next goal.' },
 ];
+const LOAN_NAMES = { see: ['See your loan clearly', 'Your loan is listed and you have looked at the whole picture.'], stop: ['Protect every payment', 'Your payment is on autopay so nothing slips.'], pay: ['Pay it down', 'Your loan is paid off.'], free: ['Loan paid off and staying free', 'You picked your next goal.'] };
+export const stagesFor = (loan) => loan ? PEAKS.map((p) => LOAN_NAMES[p.id] ? { ...p, name: LOAN_NAMES[p.id][0], exit: LOAN_NAMES[p.id][1] } : p) : PEAKS;
 export const CUSHION = [250, 500, 1000];
 const num = (s) => Number(String(s == null ? '' : s).replace(/[^0-9.]/g, '')) || 0;
 
@@ -49,15 +51,15 @@ export function checkin(answers) {
 }
 
 /* The one next step the hub shows on Home. */
-export function nextStep(j, c) {
+export function nextStep(j, c, loan) {
   const s = status(j, c);
   if (s.finished) return { peak: 5, id: 'done', t: 'You finished this journey', d: 'Pick your next goal any time.', mins: 0 };
   switch (PEAKS[s.cur].id) {
-    case 'see': return { peak: 0, id: 'see', t: 'Look over your debts', d: 'See everything you owe in one place before we plan.', mins: 2 };
-    case 'stop': return { peak: 1, id: 'autopay', t: 'Put your deposit on autopay', d: 'One late deposit can slow the whole climb.', mins: 1 };
+    case 'see': return { peak: 0, id: 'see', t: loan ? 'Look over your loan' : 'Look over your debts', d: loan ? 'See the amount, payment and balance in one place before we plan.' : 'See everything you owe in one place before we plan.', mins: 2 };
+    case 'stop': return { peak: 1, id: 'autopay', t: loan ? 'Put your payment on autopay' : 'Put your deposit on autopay', d: loan ? 'One late payment can cost you.' : 'One late deposit can slow the whole climb.', mins: 1 };
     case 'find': return { peak: 2, id: 'trim', t: 'Find money to put toward your plan', d: 'Three small trims, picked by you.', mins: 3 };
     case 'cushion': return { peak: 3, id: 'cushion', t: j.target ? 'Add to your cushion' : 'Choose a starter cushion', d: 'A small buffer keeps a surprise from undoing your progress.', mins: 2 };
-    case 'pay': return { peak: 4, id: 'pay', t: 'Keep your deposits coming', d: 'Each deposit is a step up. Adding a little extra finishes sooner.', mins: 1 };
+    case 'pay': return { peak: 4, id: 'pay', t: loan ? 'Keep your payments coming' : 'Keep your deposits coming', d: loan ? 'Each payment is a step up. Adding a little extra finishes sooner.' : 'Each deposit is a step up. Adding a little extra finishes sooner.', mins: 1 };
     default: return { peak: 5, id: 'next', t: 'Choose your next goal', d: 'You did it. Pick what you want to build next.', mins: 2 };
   }
 }
@@ -65,11 +67,11 @@ export function nextStep(j, c) {
 /* ---------- screens ---------- */
 /* env: { H, M, ic, sheet, toast, row, usd0, usd, calc, spendCats, accelSheet, nextPeaks, go, chatSheet, celebrateHero, render } */
 export function journeyCard(env) {
-  const { H, ic, calc } = env, j = (H.journey ||= fresh()), c = calc(), st = status(j, c), n = nextStep(j, c);
+  const { H, ic, calc } = env, j = (H.journey ||= fresh()), c = calc(), st = status(j, c), n = nextStep(j, c, env.loan), S = stagesFor(env.loan);
   const pct = Math.round((st.done.filter(Boolean).length / PEAKS.length) * 100);
   return h('section', { class: 'hb-card hj-card' },
     h('div', { class: 'hj-top' }, h('small', null, 'Your plan'), h('span', { class: 'hb-cnt' }, `Stage ${Math.min(st.cur + 1, 6)} of 6`)),
-    h('h3', null, PEAKS[st.cur].name),
+    h('h3', null, S[st.cur].name),
     h('div', { class: 'hb-bar hj-bar', role: 'img', 'aria-label': pct + ' percent of your plan done' }, h('i', { style: { width: Math.max(4, pct) + '%' } })),
     h('button', { type: 'button', class: 'hj-next', onclick: () => journeySheet(env) },
       h('span', { class: 'hj-next-b' }, h('small', null, `Next step · about ${n.mins || 1} min`), h('b', null, n.t), h('span', null, n.d)), ic('chevR', 18, 2.4)),
@@ -77,17 +79,17 @@ export function journeyCard(env) {
 }
 
 export function journeySheet(env, map) {
-  const { H, M, ic, sheet, row, usd0, calc } = env, j = (H.journey ||= fresh());
+  const { H, M, ic, sheet, row, usd0, calc } = env, j = (H.journey ||= fresh()), S = stagesFor(env.loan);
   const s = sheet('Your plan', h('div'), { tall: true });
   let closed = false;
   const celebrateIf = (before) => {
     const after = status(j, calc());
     const hit = after.done.findIndex((d, i) => d && !before.done[i]);
-    if (hit >= 0) { closed = true; s.close(); env.go('home'); env.toast('Stage reached: ' + PEAKS[hit].name); env.celebrate(PEAKS[hit].name, hit === 0 ? 'Now we can plan with real numbers' : hit === 2 ? usd0(saved(j)) + ' a month freed up' : hit === 3 ? usd0(j.buffer) + ' cushion saved' : 'Another camp up the mountain'); }
+    if (hit >= 0) { closed = true; s.close(); env.go('home'); env.toast('Stage reached: ' + S[hit].name); env.celebrate(S[hit].name, hit === 0 ? 'Now we can plan with real numbers' : hit === 2 ? usd0(saved(j)) + ' a month freed up' : hit === 3 ? usd0(j.buffer) + ' cushion saved' : 'Another camp up the mountain'); }
   };
   const act = (fn) => () => { const before = status(j, calc()); fn(); env.render(); celebrateIf(before); if (!closed) draw(); };
   const peakTitle = (i, c, st) => h('div', { class: 'hj-pk ' + (st.done[i] ? 'done' : i === st.cur ? 'cur' : 'later') },
-    h('span', { class: 'hj-dot' }, st.done[i] ? ic('check', 14, 3) : i + 1), h('span', { class: 'hj-pk-b' }, h('b', null, PEAKS[i].name), h('small', null, PEAKS[i].exit)));
+    h('span', { class: 'hj-dot' }, st.done[i] ? ic('check', 14, 3) : i + 1), h('span', { class: 'hj-pk-b' }, h('b', null, S[i].name), h('small', null, S[i].exit)));
 
   function actions(c, st) {
     const id = PEAKS[st.cur].id, A = [], loan = !!env.loan, total = env.total ?? H.total, mo = env.monthly ?? (H.monthly + H.extra), pay = loan ? 'payment' : 'deposit';
@@ -98,7 +100,7 @@ export function journeySheet(env, map) {
       A.push(why('Why this first: a plan only works if it starts from the full picture. Nothing here leaves your account.'));
       c.debts.forEach((d) => A.push(row(d.name, usd0(d.amt))));
       A.push(row(loan ? 'Loan amount' : 'Total enrolled', usd0(total), 'strong'), row(loan ? 'Monthly payment' : 'Monthly deposit', usd0(mo)));
-      A.push(btn('This looks right', act(() => { j.seen = true; })), btn('Something is missing', () => env.chatSheet('I have a debt that is not listed'), 'ghost'));
+      A.push(btn('This looks right', act(() => { j.seen = true; })), btn('Something is missing', () => env.chatSheet(env.loan ? 'My loan details look wrong' : 'I have a debt that is not listed'), 'ghost'));
     } else if (id === 'stop') {
       A.push(why('Why this now: autopay protects you from a missed ' + pay + ', and it is one tap.'), row(loan ? 'Payment' : 'Deposit', usd0(mo) + ' monthly'), row('From', env.bank || (H.bank + ' ••' + H.last)));
       A.push(btn('Turn on autopay', act(() => { j.autopay = true; })), btn('Not now', () => s.close(), 'ghost'));
@@ -128,20 +130,20 @@ export function journeySheet(env, map) {
   function draw() {
     const c = calc(), st = status(j, c);
     const body = h('div', { class: 'hj-body' },
-      h('div', { class: 'hj-liv' }, env.livImg('md'), h('p', null, livSays(st, c, H, j))),
-      h('div', { class: 'hj-list' }, PEAKS.map((p, i) => peakTitle(i, c, st))),
-      st.finished ? null : h('div', { class: 'hj-now' }, h('h4', null, 'Now: ' + PEAKS[st.cur].name), ...actions(c, st)),
+      h('div', { class: 'hj-liv' }, env.livImg('md'), h('p', null, livSays(st, c, H, j, env.loan))),
+      h('div', { class: 'hj-list' }, S.map((p, i) => peakTitle(i, c, st))),
+      st.finished ? null : h('div', { class: 'hj-now' }, h('h4', null, 'Now: ' + S[st.cur].name), ...actions(c, st)),
       h('button', { type: 'button', class: 'hb-link', onclick: () => checkinSheet(env) }, 'Do my monthly check-in', ic('chevR', 16, 2.4)));
     s.set('Your plan', body);
   }
   draw();
 }
 
-function livSays(st, c, H, j) {
+function livSays(st, c, H, j, loan) {
   const n = H.first;
   if (st.finished) return `${n}, you climbed all six stages. I am proud of you.`;
-  if (st.cur === 0) return `Hi ${n}. I broke your goal into six stages. We will take them one small step at a time, starting with a clear look at your debts.`;
-  if (st.cur === 4 && c.settledN) return `${c.settledN} of ${c.n} debts are resolved. Your plan is working. Keep your deposits on time.`;
+  if (st.cur === 0) return `Hi ${n}. I broke your goal into six stages. We will take them one small step at a time, starting with a clear look at ${loan ? 'your loan' : 'your debts'}.`;
+  if (st.cur === 4 && (c.settledN || loan)) return loan ? 'Your plan is working. Keep your payments on time.' : `${c.settledN} of ${c.n} debts are resolved. Your plan is working. Keep your deposits on time.`;
   return `Nice work, ${n}. Stage ${st.cur + 1} of 6 is next. You have ${st.done.filter(Boolean).length} done already.`;
 }
 
