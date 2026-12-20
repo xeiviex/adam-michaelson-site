@@ -53,6 +53,15 @@ export function goalsSection(env, c) {
       body.append(acts);
       row.append(body);
     }
+    if (mineIdx >= 0) {
+      row.draggable = true; row.dataset.drag = String(mineIdx);
+      head.prepend(h('span', { class: 'cl-handle', 'data-vo': 'goal-reorder-handle', 'aria-hidden': 'true', title: 'Drag to reorder' }, '\u22EE\u22EE'));
+      row.addEventListener('dragstart', (e) => { e.dataTransfer.setData('text/plain', String(mineIdx)); e.dataTransfer.effectAllowed = 'move'; row.classList.add('drag'); });
+      row.addEventListener('dragend', () => row.classList.remove('drag'));
+      row.addEventListener('dragover', (e) => { e.preventDefault(); row.classList.add('over'); });
+      row.addEventListener('dragleave', () => row.classList.remove('over'));
+      row.addEventListener('drop', (e) => { e.preventDefault(); row.classList.remove('over'); const from = Number(e.dataTransfer.getData('text/plain')); if (Number.isNaN(from) || from === mineIdx) return; const a = mine(H), [x] = a.splice(from, 1); a.splice(mineIdx, 0, x); note(H, 'g' + x.id, 'Moved ' + x.name); env.render(); env.toast('Order updated'); });
+    }
     list.append(row);
   });
   wrap.append(list, h('button', { type: 'button', class: 'btn ghost', 'data-vo': 'goal-add', onclick: () => addGoalSheet(env) }, ic('plus', 16, 2.6), 'Add a goal'));
@@ -93,4 +102,15 @@ export function activitySection(env, c) {
   const chips = h('div', { class: 'hb-chips', role: 'group', 'aria-label': 'Filter activity by goal' }, [['all', 'All goals'], ...ranks.map((g) => [g.id, g.name])].map(([id, t]) => h('button', { type: 'button', class: f === id ? 'on' : '', 'aria-pressed': String(f === id), onclick: () => { H.actFilter = id; env.render(); } }, t)));
   return h('section', { class: 'hb-sec', 'data-vo': 'goal-activity' }, h('div', { class: 'hb-sec-h' }, h('h3', null, 'Recent activity'), shown.length > 5 ? h('button', { type: 'button', class: 'hb-link', onclick: () => { H.actAll = !all; env.render(); } }, all ? 'Show less' : 'See all', ic('chevR', 16, 2.4)) : null), chips,
     h('div', { class: 'hb-card hb-list tight' }, rows.length ? rows.map((x) => h('div', { class: 'hb-act' }, h('span', null, x.t, h('small', { style: 'display:block' }, fmt(new Date(x.at)))), x.v ? h('b', null, x.v) : null)) : h('div', { class: 'hb-act soft' }, h('span', null, f === 'all' ? 'Your deposits and milestones will show up here' : 'Nothing yet for this goal'))));
+}
+
+/* Typed or spoken reorder through Liv: "make my emergency fund my next goal". Returns Liv's reply. */
+export function reorderByText(env, text) {
+  const { H } = env, a = mine(H), t = text.toLowerCase();
+  const x = a.find((g) => g.name && t.includes(g.name.toLowerCase())) || a.find((g) => g.name && g.name.toLowerCase().split(/\s+/).filter((w) => w.length > 3).some((w) => t.includes(w)));
+  if (!x) return 'Which goal do you want to move? Open My climb to see your list, or tell me its name. Your debt plan and your plan goal stay in their places for now.';
+  const i = a.indexOf(x);
+  if (i === 0) return x.name + ' is already first among your other goals.';
+  a.splice(i, 1); a.unshift(x); note(H, 'g' + x.id, 'Moved ' + x.name + ' to the top of your other goals'); env.render();
+  return 'Done. ' + x.name + ' is now the first of your other goals, right after your plan goal. I never move a goal without you asking, and you can change this on My climb.';
 }

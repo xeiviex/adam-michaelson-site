@@ -210,3 +210,7 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 - My climb: ordered "Your goals" list (rank labels, CTA, expand, Edit, Move up and down for On deck goals, Delete, lock only after the agreement is signed) and "Recent activity" with a per-goal filter and See all. New file public/dex/climb.js.
 - Not done yet: drag and voice reorder, reordering Everest and K2, Ask Liv prompt in spending reports, combined transactions view. Design asks sent to ChatGPT through the design studio thread.
 
+## 2026-12-20 Account flows round 2 (release rel1220e)
+- My climb goals: drag to reorder On deck goals (handle hook `goal-reorder-handle`), and reorder by chat or voice ("make my trip my next goal") through Liv; Liv confirms and never moves a goal unasked.
+- Accounts: "See all" on Recent activity opens a combined transactions view (search, account filter, CSV download). Spending now has an "Ask Liv about your spending" card with suggestion chips and Save as a report (reports re-ask Liv). Liv answers come from the existing chat; generating new charts is still a design and build follow-up.
+

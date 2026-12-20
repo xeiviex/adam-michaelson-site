@@ -803,3 +803,7 @@ input[type=range] { width: 100%; accent-color: var(--ind); height: 40px; margin:
 .hb-side .hb-liv-side .liv-img { flex: none; }
 .hb-menu-pop .hb-sn { display: flex; align-items: center; gap: 12px; padding: 0 12px; border: 0; border-radius: 12px; background: none; font: inherit; font-size: 15.5px; font-weight: 700; color: #43465a; text-align: left; cursor: pointer; }
 .hb-menu-pop .hb-sn:hover, .hb-menu-pop .hb-sn.on { background: var(--ind-t, #f0f3ff); color: var(--ind); }
+.cl-handle { color: var(--mut); letter-spacing: -3px; cursor: grab; margin-right: 4px; font-weight: 800; }
+.cl-row.drag { opacity: .5; } .cl-row.over { box-shadow: inset 0 3px 0 var(--ind); }
+.hb-ask { padding: 16px; display: grid; gap: 10px; }
+.hb-ask-h { display: flex; gap: 12px; align-items: center; } .hb-ask-h small { display: block; color: var(--mut); }
