@@ -111,3 +111,6 @@ R-010 total and value styles supplied with Group E. Keep the accessible rows.
 - `[data-vo="milestone-callout"]` (hero), `[data-vo="next-peaks"]` (Home strip), `[data-vo="milestone-card"]` with `.hb-mscard` (+ `.pinned`), markers `.waypoint.ms[data-ms]`.
 - `[data-vo="add-resolution"]` on the Accounts view.
 - All styles live in `hub.css` (host-owned). Nothing was added to `voice-ui.css`. ChatGPT may restyle any of these by hook request.
+
+## Account design 01 review follow-up
+- New hooks: `.ms-hit` (44px marker hit circle), `.ms-list` / `.ms-alt[data-ms-alt]` (ordered milestone buttons), `.waypoint.ms.hl` (highlighted marker), `.hb-mscard.above|.below`. Host styles only.
