@@ -1194,9 +1194,9 @@ Source: the flows document agreed with Adam on 2026-12-20. Vocabulary: **My clim
 - C2 **Your goals** ordered list (Everest, K2 up next, On deck N). Each row: rank label, the person's words, next-action CTA, expand for Edit, Move up and Move down (On deck goals), Delete, and a lock tip.
 - C3 **Recent activity** with a goal filter (All goals or one goal) and See all.
 - C4 Add a goal opens the goal gate. Delete is blocked for debt relief **only after the enrollment agreement is signed** (lock icon, explanatory tip, `data-pinned`); before signing, Delete routes to the success team. The K2 goal cannot be deleted until another goal exists, then the next goal is promoted.
-- Reordering in the prototype covers On deck goals; Everest and K2 stay fixed. Drag handles and voice reorder follow in the design pass (7B).
+- Reordering covers On deck goals: drag handle, Move up and Move down, and by chat or voice through Liv. Everest and K2 stay fixed in the prototype.
 
-**Accounts** (existing: list with balances, account detail with transactions, filter and CSV export, spending reports, link a bank, transfer, make a payment on liability accounts). Open items: the Ask Liv prompt under spending reports with save-a-report, and a combined transactions view.
+**Accounts** (existing: list with balances, account detail with transactions, filter and CSV export, spending reports, link a bank, transfer, make a payment on liability accounts). Added 2026-12-20: Ask Liv card under spending (questions, saved reports) and a combined All activity view with search, account filter and CSV. Open: Liv drawing new charts from a question.
 
 **Flows outside the three pages** (Keep, as agreed): notifications, documents and statements, vault, profile and security, privacy and Liv memory, help and talk to a person, Liv conversations, settlement offers, deposits, celebrations, monthly check-in, welcome checklist, start something new (goal gate), graduation, language, legal library.
 
