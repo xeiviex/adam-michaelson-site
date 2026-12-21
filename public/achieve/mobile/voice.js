@@ -1,6 +1,6 @@
 /* Voice for /achieve/mobile: the shared Liv voice layer on top of the iMessage-style prototype.
    The page keeps its own flow; mobile-adapter.js lets Liv read and drive it. Brand-neutral: Achieve or FDR from the page. */
-const V = '?v=rel1221e';
+const V = '?v=rel1221f';
 const off = new URLSearchParams(location.search).get('voice') === 'off';
 if (!off) (async () => {
   const L = window.__liv; if (!L) return;

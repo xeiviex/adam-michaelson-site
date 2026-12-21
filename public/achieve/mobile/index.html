@@ -268,7 +268,7 @@ async function introduce(){
 let opening=q.get("auto")!=="0";let fdr=q.get('brand')==='fdr',auto=q.get('auto')!=='0',speed=1,timer,replyTimer,toastTimer,busy=false,history=[],current,state={}
 const names=Object.keys(products),accounts=names.slice(5),loans=names.slice(0,5)
 const menu=['Manage my account','Get out of debt','Open an account','Get a loan']
-const tasks=['Balances','Activity','Move money','Deposit a check','Notifications','Documents','My goals','Profile','Talk to someone']
+const tasks=['Balances','Activity','Move money','Deposit a check','Notifications','Documents','My goals','Vault','Profile','Talk to someone']
 const productMatch=[/home loan|mortgage|heloc|refinanc|home equity/i,/auto loan|car loan|vehicle financ/i,/credit card/i,/personal loan|consolidat/i,/business|equipment loan|sba/i,/checking/i,/savings/i,/money market/i,/\bira\b|retirement/i,/brokerage|investing/i]
 const details=['What’s the property value?','$','What credit limit would you like?','What’s the loan for?','What’s your annual business revenue?','Would you like a debit card?','What are you saving for?','What’s your savings target?','When do you want to retire?','How comfortable are you with investment risk?']
 const defaults=['$350,000','New','$5,000','Consolidate debt','$240,000','Yes','Emergency fund','$10,000','At 65','Moderate']
@@ -353,13 +353,15 @@ function scene(k,s){
    if(v==='Continue'){s.moved='';return}
    if(v==='Add a goal'){s.editing=true;return}
    const n=v.replace(/^Make | next$/g,''),i=s.goals.indexOf(n);if(i>0){s.goals.splice(i,1);s.goals.unshift(n);s.moved=n}})}
+ case 'vault':return pick('Your Vault\nSensitive details you type once, like your Social Security number, ID and bank info, are stored on a secure page and never in this thread. I can only see labels, never the values.\n\nTo view, reuse or delete them, open the Vault page. You’ll verify with your passkey or Face ID there.',['Open Vault securely ↗','Back'],v=>v==='Back'?'manage':'vaultdone',v=>{if(v==='Back')s.vaultOpened=false;else s.vaultOpened=true})
+ case 'vaultdone':return ok('You’re back from the secure Vault page. Here’s what’s saved, labels only:\n• Date of birth\n• Photo ID\n• Bank account (••4821)\n\nFrom the Vault page you can reuse any of these in an application or delete them.','manage')
  case 'settings':return pick(full+' · '+s.location+'\nWhich setting should I update?',['Text alerts','Email alerts','Paperless statements'],'setting',v=>s.setting=v)
  case 'setting':return pick(s.setting+' are '+(s[s.setting]||'off')+'.',['On','Off'],'manage',v=>s[s.setting]=v)
  case 'human':return pick('Would you like a callback or would you prefer to chat here?',['Callback','Chat','Cancel'],'handoff',v=>s.channel=v)
  case 'handoff':return ok(s.channel==='Callback'?'I’ve scheduled your callback for tomorrow morning.':'A specialist has joined the chat and can see our conversation.')
  default:throw Error(k)
  }}
-const routes={'Get out of debt':'debt','Open an account':'invest','Get a loan':'borrow','Manage my account':'manage',Balances:'balances',Activity:'activity','Move money':'move','Deposit a check':'check',Notifications:'notifs',Documents:'docs','My goals':'mygoals',Profile:'settings','Talk to someone':'human','Walk me through it':'tour','Link a bank':'bank','Review settlement':'settle',Milestones:'progress',Spending:'spend',Contributions:'cash','Debt free':'finished','Open savings':'setup','Add money':'cash','Make a payment':'cash','Draw funds':'cash','Finish tour':'manage',Cancel:'manage'}
+const routes={'Get out of debt':'debt','Open an account':'invest','Get a loan':'borrow','Manage my account':'manage',Balances:'balances',Activity:'activity','Move money':'move','Deposit a check':'check',Notifications:'notifs',Documents:'docs','My goals':'mygoals',Vault:'vault',Profile:'settings','Talk to someone':'human','Walk me through it':'tour','Link a bank':'bank','Review settlement':'settle',Milestones:'progress',Spending:'spend',Contributions:'cash','Debt free':'finished','Open savings':'setup','Add money':'cash','Make a payment':'cash','Draw funds':'cash','Finish tour':'manage',Cancel:'manage'}
 let linking=false,plStep='',plBank='',plAccount='',plNext,plAuto,plPrev,plDone=false
 const page=$('#plaidPage'),body=$('#plaidBody')
 let bankNames=['Chase','Bank of America','Wells Fargo','US Bank','Capital One','Citi'],mark
@@ -695,7 +697,7 @@ function signWithFace(action,callback){
  signing=true;busy=true;field.blur();sync();lock(true)
  gate.className='';gate.hidden=false;cancel.disabled=false
  status.textContent='Secure page · passkey or Face ID'
- $('#facePurpose').textContent=callback?plBank:action==='Approve settlement'?'Settlement approval':action==='Sign agreement'?'Enrollment agreement':action==='Sign and apply'?'Loan application':'Account agreement'
+ $('#facePurpose').textContent=callback?plBank:action==='Open Vault securely ↗'?'Vault access':action==='Approve settlement'?'Settlement approval':action==='Sign agreement'?'Enrollment agreement':action==='Sign and apply'?'Loan application':'Account agreement'
  cancel.focus({preventScroll:true})
  function finish(approved){
   if(!signing)return
@@ -781,7 +783,7 @@ function respond(input,selected,signed=false){
  if(!next&&k==='category'&&v!=='Skip'&&!/\d/.test(v))retry('Enter a monthly amount or skip this category.')
  if(!next&&k==='remove'&&s.cards.length===1){next='debts';prefix='Keep at least one debt or add a replacement.\n\n'}
  if(!next&&k==='cash'&&((s.from&&num(v)>s.balances[s.from])||(s.operation==='Make a payment'&&num(v)>s.balances[s.active])||(s.operation==='Draw funds'&&num(v)>s.limit-s.balances[s.active])))retry('That exceeds your available balance. Try a smaller amount.')
- if(!next&&!signed&&['sign','review','settle'].includes(k)&&v===a.options[0]){
+ if(!next&&!signed&&['sign','review','settle','vault'].includes(k)&&v===a.options[0]){
    history.pop();renderOptions(k,a);signWithFace(v);return
  }
  if(signed&&k==='review')s.savedDoc=paperwork(k,s)
@@ -790,7 +792,7 @@ function respond(input,selected,signed=false){
  if(k==='program'&&program(s.total,s.term).monthly>s.income-s.expenses){next='budget';prefix='That deposit would exceed your budget. Let’s revisit it.\n\n'}
  }
  if(prefix&&next===k)pause()
- busy=true;bubble(signed?(k==='settle'?'Settlement approved':k==='sign'?'Agreement signed':v==='Sign and apply'?'Application signed':'Account agreement signed'):selected?'Include '+selected.map(c=>c[0]).join(', ')+' · '+money(s.total):raw,true);sync()
+ busy=true;bubble(signed?(k==='vault'?'Opened the secure Vault page':k==='settle'?'Settlement approved':k==='sign'?'Agreement signed':v==='Sign and apply'?'Application signed':'Account agreement signed'):selected?'Include '+selected.map(c=>c[0]).join(', ')+' · '+money(s.total):raw,true);sync()
  const dots=bubble('');dots.id='typing';dots.style.display='flex';dots.innerHTML='<i></i><i></i><i></i>'
  if(ask&&next===k){const fallback=prefix,key=++askSeq;replyTimer=setTimeout(async()=>{const r=await askLiv(ask);if(key!==askSeq||!dots.isConnected)return;dots.remove();if(r){bubble(r);show(next,'')}else show(next,fallback)},500/speed);return}
  replyTimer=setTimeout(()=>{dots.remove();show(next,prefix)},800/speed)
@@ -888,7 +890,7 @@ init(!fdr&&names.includes(product)?'setup':Object.hasOwn(stages,stage)?stage:['d
 if(opening)introduce().finally(()=>{opening=false;sync()})
 window.__liv={get state(){return state},get k(){return current},get busy(){return busy},get typedNow(){return typed(current)},field,choices,log,stages,fdr,pause,respond,bubble}
 </script>
-<script type=module src="/achieve/mobile/voice.js?v=rel1221e"></script></html>
+<script type=module src="/achieve/mobile/voice.js?v=rel1221f"></script></html>
 
 
 
