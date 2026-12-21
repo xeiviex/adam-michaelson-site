@@ -250,3 +250,6 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 - User input is never translated: goal names, the "why" quote, first name are protected even if they equal a label such as "Home".
 - LEGAL (for the Spanish-speaking reviewer, spec section 13): touched "Authorization to settle on your behalf" (now "llegar a acuerdos con tus acreedores en tu nombre"), "Set aside for your settlements", resolution account agreement title, "podremos presentar una oferta a tu acreedor". Not changed: fee, insurance, negotiation wording elsewhere.
 - R-035: hit circle is sized from the rendered map scale (46px at 320, 390 and 1280). A visible "Show milestone list" toggle opens the ordered list as 44px rows for touch. Release rel1220k, voice28.
+
+## 2026-12-21 R-035 focus fix
+- Collapsed milestone list is `hidden` (out of tab order and the accessibility tree); the labeled toggle stays. Closing a map card returns focus to the invoking row when the list is open and visible, otherwise to the toggle. The map keeps its own summary label. Release rel1220l, voice29.
