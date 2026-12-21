@@ -6,11 +6,12 @@ import { apply } from './applications.js?v=20261219n';
    It is a home for all their money, with the climb out of debt at the center. Everything here is sample data.
    Entry point: openHub(ctx). ctx = { B, data, plaidLink, firstName, onExit }.  Not called "dashboard" anywhere on purpose. */
 import { h, $, $$, sleep, isPaused, reduced, icon, esc } from './dom.js';
-const V = 'rel1220p';
+const V = 'rel1221j';
 const LIV = new URL('./liv.webp', import.meta.url).href + '?v=' + V;
 const livImg = (cls) => h('img', { class: 'liv-img' + (cls ? ' ' + cls : ''), src: LIV, alt: '' });
 import * as M from './model.js';
-import { goalsSection, activitySection, reorderByText, goalOrderList, applyGoalOrder, goalRanks } from './climb.js?v=rel1220p';
+import * as MT from './mountains/mountains.js?v=mt1';
+import { goalsSection, activitySection, reorderByText, goalOrderList, applyGoalOrder, goalRanks } from './climb.js?v=rel1221j';
 import { journeyCard, journeySheet, checkinSheet, goalCard, myGoalsCard } from './journey.js?v=j5';
 
 /* ---------- icons (new ones local, the rest from dom.js) ---------- */
@@ -108,8 +109,8 @@ const spendCats = () => {
 };
 
 /* ---------- mountain visual ---------- */
-const TRAIL = [[420, 676], [455, 664], [440, 646], [472, 630], [458, 612], [492, 604], [610, 598], [700, 582], [860, 552], [1000, 542], [1110, 520], [1210, 486], [1300, 448], [1240, 430], [1318, 408], [1255, 386], [1340, 368], [1378, 346], [1300, 290], [1235, 225], [1150, 165], [1058, 113]];
-function trailAt(t) {
+const DEFAULT_TRAIL = [[420, 676], [455, 664], [440, 646], [472, 630], [458, 612], [492, 604], [610, 598], [700, 582], [860, 552], [1000, 542], [1110, 520], [1210, 486], [1300, 448], [1240, 430], [1318, 408], [1255, 386], [1340, 368], [1378, 346], [1300, 290], [1235, 225], [1150, 165], [1058, 113]];
+function trailAt(t, TRAIL = DEFAULT_TRAIL) {
   const segs = []; let L = 0;
   for (let i = 1; i < TRAIL.length; i++) { const d = Math.hypot(TRAIL[i][0] - TRAIL[i - 1][0], TRAIL[i][1] - TRAIL[i - 1][1]); segs.push(d); L += d; }
   let want = Math.max(0, Math.min(1, t)) * L;
@@ -119,10 +120,17 @@ function trailAt(t) {
 function mountain(c, o) {
   o = o || {};
   const n = c.n, prog = c.fraction ?? c.settledN / n;
+  /* Mountain picker (7C): only the two climb heroes follow the person's chosen mountains; everything else keeps Everest. */
+  const mts = (o.id === 'h' || o.id === 'c') && !ctx.product ? mtSlots() : null;
+  const gFg = mts && MT.geoNow(mts[0]), TRAIL = gFg && gFg.route && gFg.route.length > 3 ? gFg.route : DEFAULT_TRAIL;
+  const ownArt = !!mts && mts[0] !== 'everest', farOwn = ownArt;
+  const fgM = mts && MT.byId(mts[0]), bgM = mts && MT.byId(mts[1]);
+  const heroArt = ownArt ? (MT.hasArt(mts[0]) && gFg ? `<image href="${MT.art(mts[0], 'hero')}" x="0" y="0" width="2172" height="724" preserveAspectRatio="none"/>` : MT.ridgeWorld(TRAIL, fgM.name, fgM.summitM)) : `<image href="${new URL('./mountain.jpg', import.meta.url).href}?v=${V}" x="0" y="0" width="2172" height="724" preserveAspectRatio="none"/>`;
+  const nextLabel = mts && mts[1] !== 'k2' && bgM ? esc(String(bgM.name).replace(/^Mount /, '')) : 'K2';
   const pl = TRAIL.map((p) => p.join(',')).join(' ');
-  const L = trailAt(1)[2], [cx, cy] = trailAt(prog);
+  const L = trailAt(1, TRAIL)[2], [cx, cy] = trailAt(prog, TRAIL);
   const camps = Array.from({length:n+1}, (_,i)=>{
-    const [x,y]=trailAt(i/n), done=i<=c.settledN;
+    const [x,y]=trailAt(i/n, TRAIL), done=i<=c.settledN;
     const r=innerWidth<700?29:21;
     const hot = (o.id === 'h' || o.id === 'c') && !ctx.product;
     const nm = i === 0 ? '' : (c.debts && c.debts[i - 1] ? String(c.debts[i - 1].name).split('"').join('') : '');
@@ -133,7 +141,7 @@ function mountain(c, o) {
       `<text y="1" dominant-baseline="middle" text-anchor="middle" fill="#14263e" font-size="${r*1.25}" font-weight="700">${i}</text>`}
     </g>`;
   }).join('');
-  const [sx, sy] = trailAt(1);
+  const [sx, sy] = trailAt(1, TRAIL);
   const narrow = innerWidth < 700 && !o.wide;
   const vb = narrow ? '330 0 1660 724' : '0 0 2172 724';
   /* after debt free the camera flies on to the next peak (K2) */
@@ -147,7 +155,8 @@ function mountain(c, o) {
   const svg = `<svg class="mt mt2${post ? ' post still' : ''}" viewBox="${vb}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${isEs() ? `Tu ascenso. Has resuelto ${c.settledN} de ${n} ${ctx.product ? 'hitos' : 'deudas'}.` : `Your climb: ${c.settledN} of ${n} ${ctx.product ? 'milestones reached' : 'debts resolved'}`}">
     <defs><radialGradient id="fog${o.id}" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#eef4fc" stop-opacity=".9"/></radialGradient></defs>
     <g class="mt-world" style="transform-origin:0 0;transform:${post ? fin : ini}">
-      <image href="${new URL('./mountain.jpg', import.meta.url).href}?v=${V}" x="0" y="0" width="2172" height="724" preserveAspectRatio="none"/>
+      ${heroArt}
+      ${ownArt ? `<g class="mt-far" aria-hidden="true">${MT.farMarkup(mts[1])}</g>` : ''}
       <g class="mt-ev">
         <polyline points="${pl}" fill="none" stroke="#172a45" stroke-opacity=".6" stroke-width="18" stroke-linecap="round" stroke-dasharray=".1 25"/>
         <polyline points="${pl}" fill="none" stroke="white" stroke-width="12" stroke-linecap="round" stroke-dasharray=".1 25"/>
@@ -162,8 +171,8 @@ function mountain(c, o) {
           <circle class="pen" r="16" fill="#db1f32" stroke="white" stroke-width="6" visibility="hidden"/>
         </g>
       </g>
-      <g class="mt-k2r"><polyline class="mt-trail" points="${K2R}"/><circle class="mt-k2s" cx="1700" cy="395" r="9"/><g transform="translate(1832,256)"><path d="M0 0V-40" stroke="#2b2f3a" stroke-width="3" stroke-linecap="round"/><path class="mt-flag" style="fill:${summitGreen}" stroke="white" stroke-width="1.4" d="M1 -40C11 -48 23 -34 34 -42v20C23 -14 11 -28 1 -20Z"/></g></g>
-      ${o.next ? `<g class="mt-next" style="transform:${post ? 'translate(1841px,128px) scale(.7)' : 'translate(1841px,214px) scale(1)'}"><text x="0" y="0" text-anchor="middle" class="k">K2</text><text x="0" y="32" text-anchor="middle">${post ? 'Your next peak: ' : ''}${esc(H.goal)}</text></g>` : ''}
+      ${farOwn ? '' : `<g class="mt-k2r"><polyline class="mt-trail" points="${K2R}"/><circle class="mt-k2s" cx="1700" cy="395" r="9"/><g transform="translate(1832,256)"><path d="M0 0V-40" stroke="#2b2f3a" stroke-width="3" stroke-linecap="round"/><path class="mt-flag" style="fill:${summitGreen}" stroke="white" stroke-width="1.4" d="M1 -40C11 -48 23 -34 34 -42v20C23 -14 11 -28 1 -20Z"/></g></g></g>`}
+      ${o.next ? `<g class="mt-next" style="transform:${post ? 'translate(1841px,128px) scale(.7)' : 'translate(1841px,214px) scale(1)'}"><text x="0" y="0" text-anchor="middle" class="k">${nextLabel}</text><text x="0" y="32" text-anchor="middle">${post ? 'Your next peak: ' : ''}${esc(H.goal)}</text></g>` : ''}
     </g>
     <rect class="mt-fog" x="-400" y="-300" width="3200" height="1400" fill="url(#fog${o.id})"/>
   </svg>`;
@@ -188,6 +197,63 @@ function mountain(c, o) {
   }
   return wrap;
 }
+
+/* ---------- mountain picker (spec 7C) ---------- */
+const mtRanks = () => goalRanks(climbEnv());
+function mtSlots() {
+  const s = MT.slots(mtRanks());
+  s.forEach((id) => { if (!(H.mtAsked || (H.mtAsked = {}))[id]) { H.mtAsked[id] = 1; MT.geometry(id).then((g) => { if (g && root && root.isConnected) render(); }); } });
+  return s;
+}
+const mtName = (id) => (MT.byId(id) || { name: id }).name;
+const mtL = (en, es) => (isEs() ? es : en);
+function mtPickBtn() {
+  return h('button', { type: 'button', class: 'hb-mtpick', 'data-vo': 'mountain-picker', onclick: () => mtPicker(0) }, ic('mountain', 16, 2), mtL('Choose your mountain', 'Elige tu montaña'));
+}
+function mtPicker(slot0) {
+  let slot = slot0 || 0, sel = null, q = '', reg = '', dif = '';
+  const ranks = mtRanks(), body = h('div', { class: 'hb-mt' });
+  const sh = sheet(mtL('Choose your mountain', 'Elige tu montaña'), body, { tall: true });
+  const tabs = [[0, mtL('Main climb', 'Ascenso principal')], [1, mtL('Next climb', 'Próximo ascenso')]];
+  const regions = [...new Set(MT.all().map((m) => m.region))];
+  const dLabel = { easy: mtL('Easy', 'Fácil'), moderate: mtL('Moderate', 'Moderada'), hard: mtL('Hard', 'Difícil'), technical: mtL('Technical', 'Técnica') };
+  const cur = () => MT.slots(ranks);
+  function paint() {
+    const now = cur(), used = now[slot], other = now[1 - slot];
+    const tabRow = h('div', { class: 'hb-mt-tabs', role: 'tablist' }, tabs.map(([i, t]) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(slot === i), class: slot === i ? 'on' : '', 'data-vo': 'mountain-slot-tab', onclick: () => { slot = i; sel = null; paint(); } }, t, h('small', null, mtName(now[i])))));
+    const search = h('input', { type: 'search', class: 'inp', 'data-vo': 'mountain-search', 'aria-label': mtL('Search mountains', 'Buscar montañas'), placeholder: mtL('Search mountains', 'Buscar montañas'), value: q, oninput: (e) => { q = e.target.value; grid(); } });
+    const fr = sel_(regions.map((r) => [r, r.replace('-', ' ')]), mtL('All regions', 'Todas las regiones'), reg, (v) => { reg = v; grid(); });
+    const fd = sel_(Object.entries(dLabel), mtL('Any difficulty', 'Cualquier dificultad'), dif, (v) => { dif = v; grid(); });
+    const gridEl = h('div', { class: 'hb-mt-grid', role: 'list' });
+    const prev = h('div', { class: 'hb-mt-prev', 'data-vo': 'mountain-preview', 'aria-live': 'polite' });
+    function grid() {
+      gridEl.replaceChildren(...MT.all().filter((m) => (!q || (m.name + ' ' + m.country).toLowerCase().includes(q.toLowerCase())) && (!reg || m.region === reg) && (!dif || m.difficulty === dif)).map((m) =>
+        h('button', { type: 'button', role: 'listitem', class: 'hb-mt-card' + (sel === m.id ? ' on' : '') + (used === m.id ? ' cur' : ''), 'data-vo': 'mountain-card', 'data-id': m.id, 'aria-pressed': String(sel === m.id), onclick: () => { sel = m.id; grid(); preview(); } },
+          m.assets.thumb ? h('img', { src: MT.art(m.id, 'thumb'), alt: '', loading: 'lazy' }) : h('span', { class: 'hb-mt-ph', 'aria-hidden': 'true' }, ic('mountain', 26, 1.6)),
+          h('b', null, m.name), h('small', null, m.country + ' · ' + m.summitM.toLocaleString('en-US') + ' m'), h('em', null, dLabel[m.difficulty] + ' · ' + m.hikeTime),
+          m.assets.hero ? null : h('i', { class: 'hb-mt-soon' }, mtL('Illustration coming soon', 'Ilustración próximamente')))));
+      if (!gridEl.children.length) gridEl.append(h('p', { class: 'hb-fine' }, mtL('No mountains match.', 'Ninguna montaña coincide.')));
+    }
+    function preview() {
+      const m = sel && MT.byId(sel); if (!m) { prev.replaceChildren(h('p', { class: 'hb-fine' }, mtL('Select a mountain to preview its route and milestones.', 'Elige una montaña para ver su ruta e hitos.'))); return; }
+      const swap = other === m.id && used !== m.id;
+      prev.replaceChildren(h('h4', null, m.name), h('p', null, h('b', null, m.route), ' · ' + m.summitM.toLocaleString('en-US') + ' m · ' + m.hikeTime), h('p', { class: 'hb-fine' }, m.summary),
+        h('ol', { class: 'hb-mt-ms', 'aria-label': mtL('Milestones along the route', 'Hitos en la ruta') }, m.milestones.map((x) => h('li', { 'data-vo': 'mountain-waypoint' }, x.name, x.elevM ? h('small', null, ' ' + x.elevM.toLocaleString('en-US') + ' m') : null))),
+        m.verify ? h('p', { class: 'hb-fine' }, mtL('Route details are being verified against official sources.', 'Los detalles de la ruta se están verificando con fuentes oficiales.')) : null,
+        swap ? h('p', { class: 'hb-fine' }, mtL('This is your ' + (slot === 0 ? 'next' : 'main') + ' climb. Choosing it swaps the two.', 'Esta es tu ' + (slot === 0 ? 'próxima' : 'principal') + ' montaña. Al elegirla se intercambian.')) : null,
+        h('div', { class: 'hb-mt-act' }, h('button', { type: 'button', class: 'btn', disabled: used === m.id, onclick: () => { const r = MT.setSlot(ranks, slot, m.id); sh.close(); if (r.ok) { render(); toast(mtL(m.name + ' is now your ' + (slot === 0 ? 'main' : 'next') + ' climb.', m.name + ' es ahora tu ascenso ' + (slot === 0 ? 'principal' : 'siguiente') + '.')); } } }, used === m.id ? mtL('Current', 'Actual') : mtL('Use this mountain', 'Usar esta montaña')), h('button', { type: 'button', class: 'lnk', onclick: () => { sel = null; grid(); preview(); } }, mtL('Cancel', 'Cancelar'))));
+    }
+    body.replaceChildren(tabRow, h('div', { class: 'hb-mt-bar' }, search, fr, fd), gridEl, prev);
+    grid(); preview();
+  }
+  const sel_ = (opts, all, val, fn) => { const e = h('select', { class: 'inp', 'data-vo': 'mountain-filter', 'aria-label': all, onchange: (ev) => fn(ev.target.value) }, h('option', { value: '' }, all), opts.map(([v, t]) => h('option', { value: v }, t))); e.value = val; return e; };
+  MT.ready.then(paint);
+}
+/* Voice tools: list_mountains and set_mountain (non-sensitive and reversible, so no confirmation card). */
+const mtApi = () => ({
+  list: () => ({ ok: true, main: mtName(MT.slots(mtRanks())[0]), next: mtName(MT.slots(mtRanks())[1]), mountains: MT.list() }),
+  set: (name, slotName) => { const m = MT.find(name); if (!m) return { ok: false, error: 'no_such_mountain', hint: 'Call list_mountains for the choices.' }; const slot = /next|back|second|far/i.test(String(slotName || '')) ? 1 : 0; const r = MT.setSlot(mtRanks(), slot, m.id); if (r.ok) render(); return r.ok ? { ok: true, mountain: m.name, slot: slot ? 'next' : 'main', swapped: !!r.swapped } : r; },
+});
 
 /* R-035: milestone preview on hover or focus, pinned detail on click, tap or Enter */
 function msInfo(i) {
@@ -253,11 +319,11 @@ export async function openHub(c) {
   { const ql = new URLSearchParams(location.search).get('lang'); if (ql === 'es' || ql === 'en') document.body.dataset.lang = ql; } // QA path: ?lang=es shows the Spanish hub chrome
   ensureVoice(); // so the Summit and Liv voice are ready
   init(c); H.auto = c.product?c.auto:true; c.setAuto(H.auto);
-  if (!document.getElementById('hb-css')) document.head.append(h('link', { id: 'hb-css', rel: 'stylesheet', href: new URL('./hub.css', import.meta.url).href + '?v=rel1220p' }));
+  if (!document.getElementById('hb-css')) document.head.append(h('link', { id: 'hb-css', rel: 'stylesheet', href: new URL('./hub.css', import.meta.url).href + '?v=rel1221j' }));
   await new Promise((r) => { const l = document.getElementById('hb-css'); if (l.sheet) r(); else { l.addEventListener('load', r); l.addEventListener('error', r); setTimeout(r, 1500); } });
   document.body.classList.add('modal-open');
   root = h('div', { class: 'hb hb-intro', id: 'hb' }); document.body.append(root);
-  if (isEs()) { document.documentElement.lang = 'es'; import('./hub-es.js?v=rel1220p').then((m) => m.startEs(document.body, () => [H.goal, H.goal2 && H.goal2.name, ...(H.myGoals || []).map((x) => x.name), H.why && H.why.text, H.after && H.after.goal, H.first].filter(Boolean).map((x) => String(x).trim().toLowerCase()))); }
+  if (isEs()) { document.documentElement.lang = 'es'; import('./hub-es.js?v=rel1221j').then((m) => m.startEs(document.body, () => [H.goal, H.goal2 && H.goal2.name, ...(H.myGoals || []).map((x) => x.name), H.why && H.why.text, H.after && H.after.goal, H.first].filter(Boolean).map((x) => String(x).trim().toLowerCase()))); }
   root.addEventListener('pointerdown', (e) => { if (H.auto && e.isTrusted) setAuto(false); }, true);
   root.addEventListener('keydown', (e) => { if (H.auto && e.isTrusted && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) setAuto(false); }, true);
   if(c.product){
@@ -771,6 +837,7 @@ function vHome(c) {
       c.free ? null : h('p', { class: 'hb-hero-goal', 'data-vo': 'everest-goal' }, h('b', null, 'Everest: Debt freedom'), ' · about ' + c.monthsLeft + ' months to go', H.why ? h('span', { class: 'hb-hero-why' }, '“' + H.why.text + '”') : null),
       c.free ? null : msCallout(c),
       h('div', { class: 'hb-hero-s' }, stat(`${c.settledN} of ${c.n}`, 'debts resolved'), stat(usd0(c.resolved), 'resolved so far'), stat(c.free ? usd0(c.saved) : c.monthsLeft + ' mo', c.free ? 'saved' : 'estimated to go'))));
+  hero.append(mtPickBtn());
   if (c.free) {
     const fund=H.accts.find(a=>a.id===H.demoFund);
     if(fund)main.append(h('button',{type:'button',class:'hb-card hb-li','data-funded':'yes',style:{width:'100%',marginTop:'16px',padding:'18px'},onclick:()=>{H.accountId=fund.id;H.tab='accounts';H.acctMode='accounts';render()}},
@@ -878,6 +945,7 @@ function vClimb(c) {
   const hero = h('section', { class: 'hb-hero' + (c.free ? ' free' : '') }, mountain(c, { id: 'c', next: true }),
     h('div', { class: 'hb-hero-in' }, h('div', { class: 'hb-hero-t' }, h('div', null, h('small', null, 'My climb'), h('h2', null, c.free ? 'Summit reached' : `${c.settledN} of ${c.n} milestones reached`))),
       h('div', { class: 'hb-prog' }, h('div', { class: 'hb-prog-t' }, h('span', null, usd0(c.resolved) + ' resolved'), h('span', null, usd0(H.total) + ' enrolled')), h('div', { class: 'hb-bar' }, h('i', { 'data-bar': Math.round((c.resolved / H.total) * 100) + '%' })))));
+  hero.append(mtPickBtn());
   /* debts as camps */
   const L = h('div', { class: 'hb-camps' });
   c.debts.forEach((d, i) => { const st = d.status; L.append(h('button', { type: 'button', class: 'hb-camp ' + st, onclick: () => debtSheet(d, i, c) }, h('span', { class: 'hb-camp-n' }, st === 'settled' ? ic('check', 16, 3) : i + 1), h('span', { class: 'hb-camp-b' }, h('b', null, d.name + ' ••' + d.last), h('small', null, st === 'settled' ? `Resolved, saved ${usd0(d.amt - d.paid - d.fee)}` : st === 'negotiating' ? 'In negotiation' : c.e === 0 ? 'Upcoming' : 'Building funds')), h('span', { class: 'hb-camp-a' }, usd0(d.amt)), ic('chevR', 16, 2.2))); });
@@ -1456,7 +1524,7 @@ function formSheet(title, fields, save) {
 }
 function vVault() {
   const wrap = h('div', { class: 'hb-grid' }, h('div', { class: 'hb-c1' }));
-  import('./voice/vault.js?v=voice38').then((m) => wrap.firstChild.append(m.vaultPage()));
+  import('./voice/vault.js?v=voice40').then((m) => wrap.firstChild.append(m.vaultPage()));
   return wrap;
 }
 function vProfile(c) {
@@ -1487,7 +1555,7 @@ function vProfile(c) {
   b.append(h('section', { class: 'hb-card' }, h('small', { class: 'hb-fine' }, 'Notifications'), h('div', { class: 'hb-setcard flat' }, sw(H.notif, 'push', 'Push notifications', 'Deposits, offers and your climb'), sw(H.notif, 'sms', 'Text messages', 'Time-sensitive alerts'), sw(H.notif, 'email', 'Email', 'Statements and updates'), sw(H.notif, 'budget', 'Weekly budget check-in', 'A short summary each week')), h('small', { class: 'hb-fine' }, 'Check-in call with your rep'), chips(H, 'checkin', ['Weekly', 'Every two weeks', 'Monthly', 'Only when needed'])));
   b.append(h('section', { class: 'hb-card' }, h('small', { class: 'hb-fine' }, 'Security'), h('div', { class: 'hb-setcard flat' }, sw(P, 'twofa', 'Two-step verification', 'A code by text when you sign in'), sw(P, 'face', 'Face ID or fingerprint', 'Sign in on your phone faster')), h('button', { type: 'button', class: 'btn ghost sm', onclick: () => formSheet('Change password', [['cur', 'Current password', '', 'password'], ['neu', 'New password', '', 'password']], () => {}) }, 'Change password')));
   b.append(h('section', { class: 'hb-card' }, h('small', { class: 'hb-fine' }, 'Preferences'), h('div', { class: 'hb-setcard flat' }, sw(P, 'paperless', 'Paperless statements', 'Get documents here instead of by mail'), sw(P, 'offers', 'Offers and tips', 'Optional product news')), h('div', { class: 'hb-set' }, h('b', null, 'Language'), h('span', { class: 'hb-muted' }, 'English'))));
-  b.append(h('section', { class: 'hb-card hb-list' }, rw('lock', 'Your private vault', 'Saved details, Face ID protected', () => go('vault')), rw('shield', 'Clear Liv’s notes', 'Choose what to forget', () => import('./voice/vault.js?v=voice38').then((m) => m.forgetMe()))));
+  b.append(h('section', { class: 'hb-card hb-list' }, rw('lock', 'Your private vault', 'Saved details, Face ID protected', () => go('vault')), rw('shield', 'Clear Liv’s notes', 'Choose what to forget', () => import('./voice/vault.js?v=voice40').then((m) => m.forgetMe()))));
   b.append(h('section', { class: 'hb-card hb-list' }, rw('file', 'Terms of use', 'How the program works', () => toast('Opening terms')), rw('shield', 'Privacy notice', 'How we use your information', () => toast('Opening privacy notice')), rw('phone', 'Communication consent', 'Review what you agreed to', () => toast('Opening consent')), rw('pause', 'Change or pause my program', 'Talk with a specialist', () => callSheet())));
   b.append(h('button', { type: 'button', class: 'btn ghost', id: 'hbLogout', onclick: () => { closeSheets(); closeHub(); } }, 'Log out'));
   page.append(a, b); return page;
@@ -1535,7 +1603,7 @@ function livStart() {
   setTimeout(() => { const f = s.el.querySelector('.hb-livopt'); (f || foc()[0]) && (f || foc()[0]).focus({ preventScroll: true }); }, reduced() ? 0 : 60);
 }
 /* Voice in the account: the Liv dock (mic, indicator, captions) moves into a contextual layer. Account mode tells Liv there is no form and no live account data. */
-const VQ = '?v=voice38';
+const VQ = '?v=voice40';
 function ensureVoice() {
   if (window.__voLoad !== undefined) return window.__voLoad;
   if (new URLSearchParams(location.search).get('voice') === 'off') return (window.__voLoad = Promise.resolve(null));
@@ -1553,11 +1621,12 @@ async function livVoice() {
   window.DEX.voiceMode = 'account';
   window.DEX.voiceContext = () => `${livT('ctx')} ${H.tab} tab. Primary goal: ${H.goal || 'not set'}. Goals in order: ${goalOrderList(climbEnv()).join('; ') || 'none'}. Debt relief and the plan goal stay first; only the person's other goals can be reordered.`;
   window.DEX.goalOrder = { list: () => goalOrderList(climbEnv()), apply: (n) => applyGoalOrder(climbEnv(), n) };
+  window.DEX.mountains = mtApi();
   document.body.dataset.mode = 'account';
   L.openLayer({ title: livT('title'), content: 'info', extra: h('p', { class: 'hb-fine' }, livT('hint')), backLabel: livT('close') });
   const dk = document.querySelector('[data-hub-dock]'); if (dk) dk.hidden = false;
   document.addEventListener('vo:layer-closed', () => {
-    delete window.DEX.voiceMode; delete window.DEX.voiceContext; delete window.DEX.goalOrder; delete document.body.dataset.mode;
+    delete window.DEX.voiceMode; delete window.DEX.voiceContext; delete window.DEX.goalOrder; delete window.DEX.mountains; delete document.body.dataset.mode;
     const dk2 = document.querySelector('[data-hub-dock]'); if (dk2) dk2.hidden = true;
     const mic = document.querySelector('[data-vo="mic"]'); if (mic && !['off', 'prompting', 'denied', 'error'].includes(document.body.dataset.voice)) mic.click(); // stop voice with the layer
   }, { once: true });

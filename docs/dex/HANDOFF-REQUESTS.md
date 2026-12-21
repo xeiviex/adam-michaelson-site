@@ -118,3 +118,10 @@ R-010 total and value styles supplied with Group E. Keep the accessible rows.
 ## R-037 and R-038 (ChatGPT, Issue 2, 2026-12-21; host CSS)
 - R-037 phone Liv clearance: below 900px `.hb-tabs` is in normal flow after `.hb-scroll`, 92px reserve above it for the raised Liv, `.hb-wrap` 16px end padding, scroll padding 16px; at <=500px height Liv is the fourth trailing 76px slot (60px, 36px portrait). Desktop unchanged. Hook: existing `[data-vo="liv-start"]`.
 - R-038 44x44 targets: expanded the interactive boxes of `#hbAv`, phone links, `.hbw-skip`, `.hb-link`, Details, `.hb .btn.sm`, `.hb-seg button`, and enrollment footer actions; glyphs and type sizes unchanged.
+
+## R-040 Mountain picker art and styling (spec 7C) [ChatGPT]
+Claude side is built and merged. Until your files arrive every mountain except Everest and K2 shows a generic ridge and "Illustration coming soon".
+- **Files**: `public/dex/mountains/img/<id>-hero.webp` (2172x724), `-far.webp` (1400x600 transparent), `-thumb.webp` (640x240), `geometry/<id>.json` (schema in spec 7C). Ids and milestone ids come from `public/dex/mountains/mountains.json`. Batch A first: everest, k2, fuji, kilimanjaro, denali. Everest and K2 are currently baked into `public/dex/mountain.jpg`; the Everest hero needs a re-cut WITHOUT K2 so a different background mountain can sit behind it.
+- **When an id's art is ready**: set `assets.hero/far/thumb/geometry` to true for that id in `mountains.json` (builtin stays for everest and k2 until re-cut). The code loads geometry lazily and falls back to the ridge if any file is missing.
+- **Hooks (host markup exists, unstyled beyond structure)**: `mountain-picker` (hero button, class `hb-mtpick`), `mountain-slot-tab`, `mountain-search`, `mountain-filter`, `mountain-card`, `mountain-preview`, `mountain-waypoint`. Restyle in your own `mountains.css`; tell me where to link it.
+- **Wanted**: picker panel visual design (desktop panel, phone full-screen sheet), card states (selected, current, coming soon), the hero button.

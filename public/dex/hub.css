@@ -884,3 +884,27 @@ input[type=range] { width: 100%; accent-color: var(--ind); height: 40px; margin:
 .hb .hb-link { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; gap: 4px; }
 .hb .btn.sm { min-height: 44px; height: auto; }
 .hb .hb-seg button { min-height: 44px; }
+
+/* ---------- mountain picker (7C). Host-owned structure; ChatGPT's mountains.css restyles via the data-vo hooks. ---------- */
+.hb-hero { position: relative; }
+.hb-mtpick { position: absolute; right: 14px; bottom: 14px; z-index: 3; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid #fff9; background: #ffffffd9; backdrop-filter: blur(6px); color: #1f2120; font: 600 14px/1 var(--font, system-ui); cursor: pointer; }
+.hb-mtpick:focus-visible { outline: 3px solid var(--ind, #243b57); outline-offset: 2px; }
+.hb-mt { display: flex; flex-direction: column; gap: 14px; }
+.hb-mt-tabs { display: flex; gap: 8px; }
+.hb-mt-tabs button { flex: 1; min-height: 52px; padding: 6px 10px; border-radius: 12px; border: 1px solid #d3d5e2; background: #fff; text-align: left; font: 650 14px/1.2 inherit; cursor: pointer; }
+.hb-mt-tabs button small { display: block; font-weight: 400; color: #666877; }
+.hb-mt-tabs button.on { border-color: var(--ind, #243b57); box-shadow: inset 0 0 0 1px var(--ind, #243b57); }
+.hb-mt-bar { display: grid; grid-template-columns: 1fr; gap: 8px; }
+@media (min-width: 640px) { .hb-mt-bar { grid-template-columns: 2fr 1fr 1fr; } }
+.hb-mt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.hb-mt-card { display: flex; flex-direction: column; gap: 3px; min-height: 44px; padding: 8px; text-align: left; border: 1px solid #d3d5e2; border-radius: 12px; background: #fff; cursor: pointer; font: inherit; }
+.hb-mt-card img, .hb-mt-ph { width: 100%; aspect-ratio: 8 / 3; object-fit: cover; border-radius: 8px; background: linear-gradient(#cfe0f1, #eef3f9); display: grid; place-items: center; color: #7a8ba1; }
+.hb-mt-card b { font-size: 14px; } .hb-mt-card small, .hb-mt-card em { font-size: 12px; color: #666877; font-style: normal; }
+.hb-mt-card.on { border-color: var(--ind, #243b57); box-shadow: inset 0 0 0 2px var(--ind, #243b57); }
+.hb-mt-card.cur::after { content: "✓"; position: absolute; }
+.hb-mt-card:focus-visible { outline: 3px solid var(--ind, #243b57); outline-offset: 2px; }
+.hb-mt-soon { font-size: 11px; color: #8a6d1d; font-style: normal; }
+.hb-mt-prev { padding: 12px; border-radius: 12px; background: #f6f7fb; }
+.hb-mt-prev h4 { margin: 0 0 4px; }
+.hb-mt-ms { margin: 8px 0; padding-left: 20px; columns: 2; font-size: 14px; } .hb-mt-ms small { color: #666877; }
+.hb-mt-act { display: flex; gap: 12px; align-items: center; margin-top: 8px; }
