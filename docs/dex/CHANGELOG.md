@@ -258,3 +258,7 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 - Mic: solid brand color with a white icon (host override in `voice-base.css`; `voice-ui.css` untouched); Stop during voice keeps the same fill.
 - Suggested questions: one 46px light brand-tinted circle with a centered "?" between mic and field on desktop and phones (phones reuse the existing dialog trigger), chevron removed, expanded state kept (solid), label and title "Suggested questions" / "Preguntas sugeridas".
 - Send: light tinted circle with brand icon, 44px, centered in the field with equal 2px top, bottom and right insets, visible 3px keyboard focus. Release rel1220m, voice30.
+
+## 2026-12-21 Spanish chrome pass 2 and compact ask placeholder (Issue 3, Issue 4)
+- Ask field: placeholder becomes "Ask Liv…" / "Pregunta a Liv…" when the field is under 230px wide (320 and 390 phones); full accessible label and the wider placeholder stay at wider widths.
+- Spanish pass now starts when the hub opens (welcome tour, auto-play pill and tip, store badges, notification setup) and watches the whole page on the account routes; `<html lang>` becomes `es`. Added greeting, "Upcoming", "Optional", "Checking/Savings", accessible names (progress, enrollment, auto-play, brand home, Ask Liv), tour slide copy and patterns for names and deposit labels. Enrollment pages stay English by design. Release rel1220n, voice31.
