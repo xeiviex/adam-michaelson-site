@@ -3,8 +3,8 @@
    Contract: body[data-voice], [data-vo="..."] hooks (see docs/dex/UNIFIED-PROTOTYPE-SPEC.md section 3.5). */
 import * as F0 from './flow-adapter.js';
 import * as L from './layer.js';
-import * as H from './helpline.js?v=voice36';
-import * as M from './milestone.js?v=voice36';
+import * as H from './helpline.js?v=voice37';
+import * as M from './milestone.js?v=voice37';
 import * as K from './confirm.js';
 
 let F = F0; // the flow adapter can be swapped (the iMessage prototype brings its own)
@@ -27,7 +27,7 @@ const lang = () => B.dataset.lang || ((navigator.language || 'en').slice(0, 2) =
 let COPY = { indicator: { listening: 'Listening', thinking: 'Thinking', speaking: 'Liv is speaking', muted: 'Mic muted', connecting: 'Connecting' }, speaker: { on: 'Spoken replies on', off: 'Spoken replies off' }, mic: { start: 'Talk to Liv', stop: 'Stop voice' }, preprompt: { title: 'Talk to Liv', body: 'Your browser will ask for microphone access so that Liv can work with you vocally. She\'ll have you type any sensitive data. You can mute or stop through the on-screen controls. Hit Continue if you\'re ready.', allow: 'Continue', notnow: 'Not now' }, denied: { title: 'Your microphone is off', body: 'You can still type to Liv. To talk, allow microphone access for this site in your browser settings, then tap the mic again.' }, error: { title: 'Voice is unavailable', reconnecting: 'Reconnecting\u2026', fallback: 'You can keep typing to Liv right where you left off. To try voice again, tap the mic.' }, dismiss: 'Got it', layer: { back: 'Back', nodata: 'No data' }, confirm: { go: 'Confirm with Face ID', cancel: 'Cancel', save: 'Save order', voice_hint: 'Say \u201cyes\u201d or tap below to save.', retry: 'Try again', canceled: 'Canceled. No money moved.', prototype_note: 'Prototype: no real money moves.' }, faceid: { title: 'Face ID', waiting: 'Look at your device to confirm.', failed: 'Face ID couldn\u2019t verify you. Nothing has changed.', retry: 'Try Face ID again', success_title: 'Identity verified', success_body: 'Face ID confirmed your identity.', failed_title: 'Face ID' } };
 async function loadCopy() {
   const l = lang(); B.dataset.lang = l; B.dataset.brand = brand();
-  try { const r = await fetch(BASE + 'copy.' + l + '.json?v=voice36'); if (r.ok) COPY = await r.json(); } catch (_) {}
+  try { const r = await fetch(BASE + 'copy.' + l + '.json?v=voice37'); if (r.ok) COPY = await r.json(); } catch (_) {}
   labels();
 }
 function labels() {
@@ -97,6 +97,16 @@ function sheet(kind) {
   s.append(box); document.body.append(s);
   if (typeof s.showModal === 'function') { try { s.showModal(); } catch (e) { s.setAttribute('open', ''); } } else s.setAttribute('open', '');
   go.focus();
+  /* Whatever opens a modal after this sheet (the Liv drawer, a layer), the sheet is raised back above it. */
+  sheetWatch = new MutationObserver((muts) => {
+    for (const m of muts) for (const n of m.addedNodes) {
+      if (n !== s && n.nodeType === 1 && (n.matches('dialog') || n.querySelector('dialog')) && s.isConnected) {
+        queueMicrotask(() => { if (!s.isConnected) return; const f = document.activeElement; try { s.close(); s.showModal(); } catch (e) { /* keep as is */ } if (f && s.contains(f)) f.focus({ preventScroll: true }); else go.focus({ preventScroll: true }); });
+        return;
+      }
+    }
+  });
+  sheetWatch.observe(document.body, { childList: true });
   const focusables = () => Array.from(s.querySelectorAll('button'));
   return new Promise((res) => {
     go.onclick = () => { closeSheet(); res(!single); };
@@ -107,7 +117,8 @@ function sheet(kind) {
     });
   });
 }
-function closeSheet() { const had = document.querySelector('.vo-sheet'); document.querySelectorAll('.vo-sheet').forEach((n) => n.remove()); const m = $('[data-vo="mic"]'); if (had && m && !document.querySelector('dialog[open]:modal')) m.focus({ preventScroll: true }); }
+let sheetWatch = null;
+function closeSheet() { if (sheetWatch) { sheetWatch.disconnect(); sheetWatch = null; } const had = document.querySelector('.vo-sheet'); document.querySelectorAll('.vo-sheet').forEach((n) => n.remove()); const m = $('[data-vo="mic"]'); if (had && m && !document.querySelector('dialog[open]:modal')) m.focus({ preventScroll: true }); }
 
 /* Captions only ever show English or Spanish (Latin script). Anything else is a mis-heard transcript and is not displayed. */
 const latin = (t) => !/[^\u0000-\u024F\u2000-\u206F\u20AC]/.test(String(t || ''));

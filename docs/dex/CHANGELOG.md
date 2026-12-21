@@ -305,3 +305,8 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 
 ## 2026-12-21 Fix: Liv voice selections on /achieve/mobile
 - Bug (Adam): in live voice Liv said she chose an option but nothing happened. The page ignores taps while it is still typing its previous reply, and the old adapter returned ok anyway. chooseOption/submitStep now wait for the page to be idle, tap, verify the screen or selection changed, and return the new screen (or selection_did_not_apply) so Liv never claims a selection that did not happen.
+
+## 2026-12-21 Fix: voice sheet vs Liv drawer in the account hub (follow-up to #470)
+- Adam still saw the drawer in front of "Voice is unavailable" from the account area. I could not reproduce the original order headless (the sheet was already on top after #470), so the sheet is now guaranteed on top: if any dialog is added after it (a late layer or drawer), the sheet re-raises itself above it.
+- Found and fixed a latent bug in layer.js: replacing an open layer closed the old one, whose async close event then removed the NEW layer. The close handler is now bound to its own dialog.
+- Verified headless in /fdr/account: denied sheet on top, a layer opened afterwards stays behind it, "Got it" leaves the drawer open in front.
