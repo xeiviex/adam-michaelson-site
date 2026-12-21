@@ -52,7 +52,7 @@ export function chooseOption(label) {
   const want = norm(label).toLowerCase(), opts = options().filter((o) => !o.disabled);
   const hit = opts.find((o) => o.label.toLowerCase() === want) || opts.find((o) => o.label.toLowerCase().includes(want));
   if (!hit) return { ok: false, error: 'no_such_choice' };
-  if (/face id/i.test(hit.label)) return { ok: false, error: 'face_id_must_be_confirmed_by_the_person', action: 'Tell the person to tap this button themselves; Face ID confirms it.' };
+  if (/face id|securely|secure plaid/i.test(hit.label)) return { ok: false, error: 'face_id_must_be_confirmed_by_the_person', action: 'Tell the person to tap this button themselves; Face ID confirms it.' };
   hit.el.click();
   return { ok: true, chose: hit.label };
 }
@@ -81,7 +81,7 @@ export async function submitStep() {
   } else {
     const prim = options().find((o) => o.primary && !o.disabled);
     if (!prim) return { ok: false, error: 'no_main_button', note: 'Use choose_option with one of the choices.' };
-    if (/face id/i.test(prim.label)) return { ok: false, error: 'face_id_must_be_confirmed_by_the_person', action: 'Tell the person to tap the button; Face ID confirms it.' };
+    if (/face id|securely|secure plaid/i.test(prim.label)) return { ok: false, error: 'face_id_must_be_confirmed_by_the_person', action: 'Tell the person to tap the button; Face ID confirms it.' };
     prim.el.click();
   }
   for (let i = 0; i < 50; i++) { await sleep(100); const k = screenKey(); if (k && k !== before && !p.busy) break; }

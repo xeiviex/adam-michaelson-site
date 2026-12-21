@@ -271,3 +271,7 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 ## 2026-12-21 Voice on /achieve/mobile (Adam: yes)
 - The iMessage-style prototype now has the shared Liv voice layer: mic beside the message field, same pre-permission sheet, indicator, captions, layers, helpline and vault rules. It keeps its own flow; `voice/mobile-adapter.js` (same contract as `flow-adapter.js`) lets Liv read the open message step (question, reply options, text field), choose options, fill the text field, and send. Sensitive text steps (birth date, income and similar) must be typed; Face ID buttons must be tapped by the person.
 - `voice.js` gained `useAdapter()`; `/achieve/mobile/voice.js` is the bootstrap (brand from the page, Achieve or FDR; `?voice=off` disables). Spoken turns show as message bubbles. Verified headless on both brands: adapter reads and drives start, debt, state, name, phone, email and address steps; no live audio tested. Release rel1221a, voice33.
+
+## 2026-12-21 Mobile realism pass (iMessage / RCS)
+- /achieve/mobile: Face ID is not available inside a Messages or RCS thread. Approve, sign, apply and Plaid actions are now labelled as a secure web handoff ("Review and approve securely ↗"); the overlay is the secure page (passkey or Face ID happens there). Voice adapter refuses these buttons.
+- Feasibility notes: /mnt/project-files/dex-prototypes/MOBILE-MESSAGING-FEASIBILITY.md.
