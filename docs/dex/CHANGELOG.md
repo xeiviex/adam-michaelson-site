@@ -262,3 +262,8 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 ## 2026-12-21 Spanish chrome pass 2 and compact ask placeholder (Issue 3, Issue 4)
 - Ask field: placeholder becomes "Ask Liv…" / "Pregunta a Liv…" when the field is under 230px wide (320 and 390 phones); full accessible label and the wider placeholder stay at wider widths.
 - Spanish pass now starts when the hub opens (welcome tour, auto-play pill and tip, store badges, notification setup) and watches the whole page on the account routes; `<html lang>` becomes `es`. Added greeting, "Upcoming", "Optional", "Checking/Savings", accessible names (progress, enrollment, auto-play, brand home, Ask Liv), tour slide copy and patterns for names and deposit labels. Enrollment pages stay English by design. Release rel1220n, voice31.
+
+## 2026-12-21 R-037 phone Liv clearance and R-038 44px targets (ChatGPT, Issue 2)
+- R-037: below 900px the tab bar is in normal flow after the scroller with a 92px reserve above it for the raised 76px Liv; wrap end padding 16px, scroll padding 16px (replaces 150 and 96); safe-area inset applied once on the nav. Heights of 500px or less (phone landscape): no reserve, Liv is the fourth trailing 76px slot at 60px with a 36px portrait, no translation at rest or on press (the host rule wins over the `voice-ui.css` nav rule through selector specificity; `voice-ui.css` untouched). Desktop unchanged.
+- R-038: header brand and phone links, avatar, tour Skip, Details and every `.hb-link`, small buttons, segmented tabs, prototype play and menu buttons are at least 44x44. The unsecured-debt range slider keeps its native thumb (track is thin); not changed.
+- Measured on both brands at 320, 390, 1280 and 640x320. Release rel1220p, voice32.
