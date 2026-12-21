@@ -290,3 +290,6 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 ## 2026-12-21 Fix: voice sheets stack above the Liv drawer
 - Bug (Adam, Achieve-managed machine): the "Voice is unavailable" sheet rendered behind the open Talk with Liv drawer (a modal dialog in the top layer; the old sheet was a fixed div, so it could never sit above it). Sheets (pre-permission, denied, error) are now modal <dialog>s opened with showModal(), so they stack on top; "Got it" returns to the drawer in front. Focus is only sent back to the mic when no modal remains. voice-base.css resets dialog defaults only; voice-ui.css untouched.
 - Verified headless in /fdr/account with a failing session: layer + error dialogs open, sheet hit-tests on top, closes back to the drawer alone.
+
+## 2026-12-21 Mobile stage 3: Vault as secure web handoff
+- /achieve/mobile "Vault" (under account tasks): explains that sensitive values live on a secure page, never in the thread; Liv sees labels only. "Open Vault securely ↗" opens the secure page overlay (passkey or Face ID there), returns to the thread with a labels-only list. Sensitive fields stay typed on the secure page; the thread never holds values. Labels shown are illustrative.
