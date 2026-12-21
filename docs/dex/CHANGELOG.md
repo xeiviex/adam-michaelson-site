@@ -275,3 +275,9 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 ## 2026-12-21 Mobile realism pass (iMessage / RCS)
 - /achieve/mobile: Face ID is not available inside a Messages or RCS thread. Approve, sign, apply and Plaid actions are now labelled as a secure web handoff ("Review and approve securely ↗"); the overlay is the secure page (passkey or Face ID happens there). Voice adapter refuses these buttons.
 - Feasibility notes: /mnt/project-files/dex-prototypes/MOBILE-MESSAGING-FEASIBILITY.md.
+
+## 2026-12-21 Mobile stage 1: real Liv for typed questions, messaging-realistic controls
+- New POST /api/liv/chat (functions/api/liv/chat.js): text replies from Liv using the shared persona and knowledge base, thread-mode rules (plain text, 1-3 sentences, no tools), matches English or Spanish, origin-checked and rate-limited. Model: env LIV_TEXT_MODEL, default gpt-4.1-mini.
+- /achieve/mobile: unmatched or question text goes to Liv (scripted reply is the fallback); answer is its own bubble, then the step question repeats. ?lang=es sets the reply language hint.
+- In-composer mic hidden. Replaced by quick-reply chips "Ask a question" (suggested questions as chips) and "Talk to Liv live ↗" (production: call or web link; prototype opens the voice sheet). Adapter ignores .aux chips.
+- Not verified: live OpenAI reply (headless test mocks the endpoint), real devices.
