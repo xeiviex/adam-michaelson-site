@@ -46,15 +46,27 @@ export function setField(id, value) {
   return { ok: true, id: 'message', state: 'filled' };
 }
 
-export function chooseOption(label) {
+/* The page ignores taps while it is still typing its last reply, so wait for it, tap, then confirm the screen really changed. */
+export async function chooseOption(label) {
   const p = P(); if (!p) return { ok: false, error: 'no_open_step' };
+  for (let i = 0; i < 40 && p.busy; i++) await sleep(100);
+  if (p.busy) return { ok: false, error: 'still_replying', action: 'Wait a moment and try again.' };
   p.pause();
   const want = norm(label).toLowerCase(), opts = options().filter((o) => !o.disabled);
   const hit = opts.find((o) => o.label.toLowerCase() === want) || opts.find((o) => o.label.toLowerCase().includes(want));
-  if (!hit) return { ok: false, error: 'no_such_choice' };
-  if (/face id|securely|secure plaid/i.test(hit.label)) return { ok: false, error: 'face_id_must_be_confirmed_by_the_person', action: 'Tell the person to tap this button themselves; Face ID confirms it.' };
+  if (!hit) return { ok: false, error: 'no_such_choice', available: opts.map((o) => o.label) };
+  if (/face id|securely|secure plaid/i.test(hit.label)) return { ok: false, error: 'face_id_must_be_confirmed_by_the_person', action: 'Tell the person to tap this button themselves; a secure page confirms it.' };
+  const before = screenKey(), wasSel = hit.selected, bubbles = document.querySelectorAll('[role=log] .b').length;
   hit.el.click();
-  return { ok: true, chose: hit.label };
+  for (let i = 0; i < 50; i++) {
+    await sleep(100);
+    if (hit.el.isConnected && hit.el.getAttribute('aria-pressed') === 'true' !== wasSel) return { ok: true, chose: hit.label, toggled: true, now_on_screen: getFlowState() };
+    if (document.querySelectorAll('[role=log] .b').length > bubbles && !p.busy) break;
+    if (!p.busy && screenKey() !== before) break;
+  }
+  await sleep(300);
+  if (screenKey() === before && document.querySelectorAll('[role=log] .b').length === bubbles) return { ok: false, error: 'selection_did_not_apply', action: 'Nothing changed on screen. Check get_flow_state and try again, or ask the person to tap it.' };
+  return { ok: true, chose: hit.label, now_on_screen: getFlowState(), instruction: 'Do not say the selection was made. Ask the question in now_on_screen.step, naturally.' };
 }
 
 export function requestTypedInput() {
@@ -71,6 +83,7 @@ export function screenKey() { const p = P(); return p ? (p.k || '') + '|' + ques
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export async function submitStep() {
   const p = P(); if (!p) return { ok: false, error: 'no_open_step' };
+  for (let i = 0; i < 40 && p.busy; i++) await sleep(100);
   const st = getFlowState();
   if (st.hasSensitiveEmpty) return { ok: false, error: 'a_sensitive_field_is_empty', action: 'Ask the person to type it first.' };
   const before = screenKey();

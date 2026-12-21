@@ -302,3 +302,6 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 
 ## 2026-12-21 Mobile stage 5: touch targets
 - Reply chips 44px minimum on short screens, header buttons and plus 44px, Send gets a 44px hit area. Images carry alt text; the thread is a live log. Prototype dev controls (play, Prototype menu) are not part of the product and were left. Analytics hooks wait for the PR 438 merge notice.
+
+## 2026-12-21 Fix: Liv voice selections on /achieve/mobile
+- Bug (Adam): in live voice Liv said she chose an option but nothing happened. The page ignores taps while it is still typing its previous reply, and the old adapter returned ok anyway. chooseOption/submitStep now wait for the page to be idle, tap, verify the screen or selection changed, and return the new screen (or selection_did_not_apply) so Liv never claims a selection that did not happen.
