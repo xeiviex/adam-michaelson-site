@@ -310,3 +310,7 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 - Adam still saw the drawer in front of "Voice is unavailable" from the account area. I could not reproduce the original order headless (the sheet was already on top after #470), so the sheet is now guaranteed on top: if any dialog is added after it (a late layer or drawer), the sheet re-raises itself above it.
 - Found and fixed a latent bug in layer.js: replacing an open layer closed the old one, whose async close event then removed the NEW layer. The close handler is now bound to its own dialog.
 - Verified headless in /fdr/account: denied sheet on top, a layer opened afterwards stays behind it, "Got it" leaves the drawer open in front.
+
+## 2026-12-21 Voice-unavailable copy says when the block is on the person's side
+- "Voice is unavailable" (EN/ES) now says something on their network, browser or device (security setting, work or school restriction) is blocking voice and that our service is up, but only when the failure looks client-side: network error reaching our session endpoint or OpenAI, WebRTC unavailable, peer connection failing before it ever connected, or a 4xx from the call setup. A 5xx/401/429 or an error response from our own session endpoint keeps the honest generic "keep typing" copy. The microphone-off sheet also mentions work or school device policy.
+- This is a heuristic: a corporate proxy that returns an error page instead of dropping the connection can still land in the generic copy.
