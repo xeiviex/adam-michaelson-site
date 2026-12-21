@@ -6,6 +6,8 @@
 .dock-row > [data-vo="mic"] { margin-inline-end: 8px; }
 /* The outer sheet (backdrop, art, layout) is styled by voice-ui.css. */
 .vo-sheet { position: fixed; inset: 0; z-index: 400; }
+dialog.vo-sheet { width: auto; height: auto; max-width: none; max-height: none; margin: 0; border: 0; }
+dialog.vo-sheet::backdrop { background: transparent; }
 .vo-sheet-in { position: relative; background: #fff; color: #1f2120; border-radius: 16px; padding: 24px; width: min(100%, 380px); box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; }
 .vo-sheet-in h3 { margin: 0; font-size: 20px; }
 .vo-sheet-in p { margin: 0; color: #444; line-height: 1.45; }
