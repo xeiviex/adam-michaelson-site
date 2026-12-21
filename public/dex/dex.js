@@ -1,5 +1,5 @@
 import {preview} from './preview.js?v=20261219v';
-import {mobileHelp} from './mobile.js?v=20261219t';
+import {mobileHelp} from './mobile.js?v=rel1220m';
 import {playback} from './playback.js?v=20261219s';
 import { plaidLink, plaidAuto } from './connect.js?v=20261219v';
 import { bankMark } from './banks.js?v=20261219n';
@@ -9,7 +9,7 @@ import { bankMark } from './banks.js?v=20261219n';
 import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc } from './dom.js';
 import * as M from './model.js';
 import { BRANDS } from './brands.js';
-import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1220l';
+import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1220m';
 
 const B = BRANDS[window.DEX && window.DEX.brand] || BRANDS.achieve1;
 const L = B.legal;
@@ -956,7 +956,9 @@ const KB = [
 const SUGG = window.DEX.product ? ['How does this work?', 'What happens to my information?', 'How do goals work?'] : ['Is this a loan?', 'What does it cost?', 'How long will it take?', 'How will this affect my credit?', 'What if I can’t keep up?', 'Where does my money sit?'];
 // Keep the same questions in the desktop popover and the mobile bottom sheet.
 const sugg = $('#sugg');
-const trigger=h('button',{type:'button',id:'questionsToggle','aria-controls':'sugg','aria-expanded':'false'},'Questions',h('span',{class:'ico',html:icon('chevD',15)}));
+const qLabel=()=>document.body.dataset.lang==='es'?'Preguntas sugeridas':'Suggested questions';
+const trigger=h('button',{type:'button',id:'questionsToggle','aria-controls':'sugg','aria-expanded':'false','aria-label':qLabel(),title:qLabel()},h('span',{class:'qm','aria-hidden':'true'},'?'));
+new MutationObserver(()=>{const l=qLabel();trigger.setAttribute('aria-label',l);trigger.title=l}).observe(document.body,{attributes:true,attributeFilter:['data-lang']});
 const picker=h('div',{class:'question-picker'},trigger,sugg);
 $('.dock-row').prepend(picker);
 function toggleQuestions(open){
@@ -981,8 +983,10 @@ document.head.append(h('style',null,`
 @media(min-width:900px) and (max-width:1320px){.dex .dock{padding-bottom:62px}}
 .dex .sample-writing{border-color:var(--ind);box-shadow:0 0 0 3px var(--ind-a)}
 .dex .question-picker{position:relative;flex:none}
-.dex #questionsToggle{display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:0 12px;border:0;border-radius:24px;font:650 14px var(--font);background:var(--ind-t);color:var(--ind);cursor:pointer}
-.dex #questionsToggle[aria-expanded=true] .ico{transform:rotate(180deg)}
+.dex #questionsToggle{display:grid;place-items:center;width:46px;height:46px;min-width:46px;min-height:46px;padding:0;border:0;border-radius:50%;font:800 20px/1 var(--font);background:var(--ind-t);color:var(--ind);cursor:pointer}
+.dex #questionsToggle:hover{background:var(--ind-m)}
+.dex #questionsToggle:focus-visible{outline:3px solid var(--ind);outline-offset:3px}
+.dex #questionsToggle[aria-expanded=true]{background:var(--ind);color:#fff}
 .dex #sugg[hidden]{display:none}
 .dex #sugg:not([hidden]){position:absolute;z-index:20;bottom:calc(100% + 12px);left:0;display:grid;gap:0;margin:0;padding:7px;width:300px;max-height:55dvh;overflow:auto;background:white;border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 36px #17274422}
 .dex #sugg button{border:0;border-radius:10px;color:var(--ink);padding:12px 13px;text-align:left;font:550 14px var(--font)}
@@ -996,7 +1000,7 @@ async function ask2(text) {
   userSay(t);
   const covered = () => !!(document.querySelector('.hb') || document.querySelector('dialog[data-vo="layer"][open]')); // stream is hidden: mirror typed turns into the layer history
   const kept = covered() && window.DEX.voiceTurn ? window.DEX.voiceTurn('user', t) : null; // false: sensitive, so its reply is not mirrored either
-  import('./voice/helpline.js?v=voice29').then((m) => { if (m.DISTRESS_RE.test(t)) m.showHelpline(); });
+  import('./voice/helpline.js?v=voice30').then((m) => { if (m.DISTRESS_RE.test(t)) m.showHelpline(); });
   const hit = KB.find(([re]) => re.test(t));
   const ans = window.DEX.product ? (/goal|peak/i.test(t)?'Choose a first goal and two more to follow. You can update them from My climb.':/credit|information|privacy/i.test(t)?'You can review the details before you continue.':'Follow the questions in Your path. You can pause, review your terms and choose whether to continue.') : hit ? hit[1]() : `Good question. I can help with the basics, such as cost, timeline, credit impact, and where your money sits. A person can answer anything else. Use “Talk to a person” and they can pick up from here.`;
   if (kept !== false && covered() && window.DEX.voiceTurn) window.DEX.voiceTurn('liv', String(ans).split('<').join(' <').replace(/ <[^>]*>/g, ' ').trim());
@@ -1226,7 +1230,7 @@ addEventListener('popstate', () => { if (onAcct()) { if (!hubOpen()) { booting =
 (function loadVoice() {
   try {
     if (new URLSearchParams(location.search).get('voice') === 'off') return;
-    const V = '?v=voice29', base = new URL('./voice/', import.meta.url).href;
+    const V = '?v=voice30', base = new URL('./voice/', import.meta.url).href;
     const css = (href) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.append(l); };
     css(base + 'voice-base.css' + V);
     css(base + 'voice-ui.css' + V);

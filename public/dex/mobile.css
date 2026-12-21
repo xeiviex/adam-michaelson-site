@@ -140,3 +140,9 @@ body.public-site a.textlink{display:inline-flex;align-items:center;gap:6px}
  .public-site .proof img:first-child{width:113px}
  .public-site .proof img:nth-child(2){width:92px}
 }
+
+/* Suggested questions: one 46px tinted circle with a centered "?" between the mic and the field (approved preview) */
+.dex .dock-row .mTrigger{width:46px;height:46px;min-width:46px;min-height:46px;flex:none;border-radius:50%;background:var(--ind-t);color:var(--ind);font:800 20px/1 var(--font)}
+.dex .dock-row .mTrigger .qm{display:block;line-height:1}
+.dex .dock-row .mTrigger[aria-expanded=true]{background:var(--ind);color:#fff}
+.dex .dock-row .mTrigger:focus-visible{outline:3px solid var(--ind);outline-offset:3px}
