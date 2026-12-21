@@ -293,3 +293,9 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 
 ## 2026-12-21 Mobile stage 3: Vault as secure web handoff
 - /achieve/mobile "Vault" (under account tasks): explains that sensitive values live on a secure page, never in the thread; Liv sees labels only. "Open Vault securely ↗" opens the secure page overlay (passkey or Face ID there), returns to the thread with a labels-only list. Sensitive fields stay typed on the secure page; the thread never holds values. Labels shown are illustrative.
+
+## 2026-12-21 Mobile stage 4: celebrations, life check-in, goal-first
+- Celebration rich cards with an animated image (no screen effects exist in Messages or RCS) on enrollment, an approved settlement and debt free; wording varies per time, image hidden under reduced motion.
+- Life check-in after enrollment: Liv quotes what the person said debt-free would mean and asks how it feels (Hopeful, Still stressed, Not now), once.
+- Goal-first step: before setting up a product (Achieve path) Liv asks, typed, what it is for; after enrollment it is added to the goals list below the existing goals.
+- Suggested-questions control shipped in stage 1 (quick-reply chips).
