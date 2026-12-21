@@ -253,3 +253,8 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 
 ## 2026-12-21 R-035 focus fix
 - Collapsed milestone list is `hidden` (out of tab order and the accessibility tree); the labeled toggle stays. Closing a map card returns focus to the invoking row when the list is open and visible, otherwise to the toggle. The map keeps its own summary label. Release rel1220l, voice29.
+
+## 2026-12-21 R-030 dock controls (Adam approved, ChatGPT previews)
+- Mic: solid brand color with a white icon (host override in `voice-base.css`; `voice-ui.css` untouched); Stop during voice keeps the same fill.
+- Suggested questions: one 46px light brand-tinted circle with a centered "?" between mic and field on desktop and phones (phones reuse the existing dialog trigger), chevron removed, expanded state kept (solid), label and title "Suggested questions" / "Preguntas sugeridas".
+- Send: light tinted circle with brand icon, 44px, centered in the field with equal 2px top, bottom and right insets, visible 3px keyboard focus. Release rel1220m, voice30.

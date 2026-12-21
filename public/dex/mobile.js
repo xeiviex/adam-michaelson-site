@@ -28,15 +28,20 @@ export function homeMenu(){
 }
 export function mobileHelp(suggestions){
  const row=document.querySelector('.dock-row');
- row.prepend(trigger('Suggested questions','list',()=>{
+ const qLabel=()=>document.body.dataset.lang==='es'?'Preguntas sugeridas':'Suggested questions';
+ const qBtn=trigger(qLabel(),'list',()=>{
   const list=document.createElement('div');
-  const dialog=sheet('Suggested questions',list);
+  const dialog=sheet(qLabel(),list);
+  qBtn.setAttribute('aria-expanded','true');dialog.addEventListener('close',()=>{qBtn.setAttribute('aria-expanded','false');qBtn.focus({preventScroll:true})});
   for(const original of suggestions.children){
    const b=document.createElement('button');b.textContent=original.textContent;
    b.onclick=()=>{dialog.close();original.click()};
    list.append(b);
   }
- }));
+ });
+ qBtn.innerHTML='<span class="qm" aria-hidden="true">?</span>';qBtn.setAttribute('aria-expanded','false');qBtn.title=qLabel();
+ new MutationObserver(()=>{qBtn.setAttribute('aria-label',qLabel());qBtn.title=qLabel()}).observe(document.body,{attributes:true,attributeFilter:['data-lang']});
+ row.prepend(qBtn);
  const viewport=window.visualViewport;
  if(viewport){
   const resize=()=>{

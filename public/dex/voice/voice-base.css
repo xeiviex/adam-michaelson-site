@@ -44,3 +44,7 @@ dialog[data-vo="helpline-dialog"] [data-vo="helpline"] > button[data-vo="helplin
 .vo-turn { max-width: 86%; padding: 9px 14px; border-radius: 18px; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
 .vo-turn[data-who="liv"] { align-self: flex-start; background: var(--ind-t, #eef1ff); border-bottom-left-radius: 5px; }
 .vo-turn[data-who="user"] { align-self: flex-end; background: #fff; color: var(--ind); border: 1.5px solid var(--ind); border-bottom-right-radius: 5px; }
+
+/* Mic: solid brand color with a white icon (approved preview). Host override of the tinted default; Stop state keeps the same fill. */
+.dock-row > [data-vo="mic"] { background: var(--ind); border-color: var(--ind); color: #fff; }
+[data-voice="off"] .dock-row > [data-vo="mic"]:hover, .dock-row > [data-vo="mic"]:hover { background: var(--ind); filter: brightness(1.1); }
