@@ -286,3 +286,7 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 - /achieve/mobile "My goals": ordered list with Everest (Get out of debt) fixed once a first deposit date exists, next goal marked "up next". Reorder by quick-reply chips ("Make X next"), which is the list-picker/quick-reply analog for RCS and Apple Messages. Add a goal reuses the existing goal picker.
 - Mountain image bubble (rank 1 foreground, rank 2 faded) on My goals and milestone track image on progress, both SVG images in the thread (production: image attachments or rich-card media).
 - window.__liv now exposes state for tests.
+
+## 2026-12-21 Fix: voice sheets stack above the Liv drawer
+- Bug (Adam, Achieve-managed machine): the "Voice is unavailable" sheet rendered behind the open Talk with Liv drawer (a modal dialog in the top layer; the old sheet was a fixed div, so it could never sit above it). Sheets (pre-permission, denied, error) are now modal <dialog>s opened with showModal(), so they stack on top; "Got it" returns to the drawer in front. Focus is only sent back to the mic when no modal remains. voice-base.css resets dialog defaults only; voice-ui.css untouched.
+- Verified headless in /fdr/account with a failing session: layer + error dialogs open, sheet hit-tests on top, closes back to the drawer alone.
