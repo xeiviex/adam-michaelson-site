@@ -33,13 +33,14 @@ nav button[aria-pressed]{justify-content:flex-start;color:#141417;font-size:15px
 nav button[aria-pressed]:before{content:"";width:19px;height:19px;border:1.5px solid #b6b6bb;border-radius:50%;flex:none}
 nav button[aria-pressed=true]:before{content:"✓";color:white;background:#007aff;border-color:#007aff;text-align:center;font-weight:600}
 nav button.primary{background:#007aff;color:white;font-weight:600}nav button.primary.preview{background:#0058ba}
-@media(max-height:760px){nav button{min-height:36px;padding:8px 10px;font-size:15px}nav h3{padding:9px 12px}nav{margin-bottom:1px}}nav button:disabled{opacity:.48}nav:empty{display:none}
+@media(max-height:760px){nav button{min-height:44px;padding:8px 10px;font-size:15px}nav h3{padding:9px 12px}nav{margin-bottom:1px}}nav button:disabled{opacity:.48}nav:empty{display:none}
 #choices .aux,nav .aux{font-style:normal;opacity:.85}
 #log .imgb,[role=log] .imgb{display:block;width:78%;max-width:300px;height:auto;padding:0;background:none;border-radius:14px;align-self:flex-start}
 [role=log] .celc{display:flex;flex-direction:column;gap:4px;padding:6px 6px 12px;background:#f2f3fa;color:#1f2120;align-self:flex-start;width:78%;max-width:300px}
 [role=log] .celc img{width:100%;border-radius:12px;margin-bottom:6px}
 [role=log] .celc b{padding:0 8px;font-size:17px}[role=log] .celc span{padding:0 8px;font-size:15px;color:#595960}
 @media (prefers-reduced-motion:reduce){[role=log] .celc img{display:none}}
+.side,#plus{min-width:44px;min-height:44px}#send{position:relative}#send::after{content:"";position:absolute;inset:-7px}
 #faceGate{position:absolute;inset:0;z-index:15;display:grid;place-items:center;background:#12142145;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);animation:veil .18s ease-out}
 #faceGate[hidden]{display:none}
 #faceBox{width:205px;text-align:center;background:#f9f9fbea;border-radius:32px;box-shadow:0 14px 54px #0002,inset 0 1px 1px white;padding:24px 12px 0;animation:faceIn .32s cubic-bezier(.2,.9,.35,1.2);overflow:hidden}
@@ -918,7 +919,7 @@ init(!fdr&&names.includes(product)?'setup':Object.hasOwn(stages,stage)?stage:['d
 if(opening)introduce().finally(()=>{opening=false;sync()})
 window.__liv={show,get state(){return state},get k(){return current},get busy(){return busy},get typedNow(){return typed(current)},field,choices,log,stages,fdr,pause,respond,bubble}
 </script>
-<script type=module src="/achieve/mobile/voice.js?v=rel1221g"></script></html>
+<script type=module src="/achieve/mobile/voice.js?v=rel1221h"></script></html>
 
 
 
