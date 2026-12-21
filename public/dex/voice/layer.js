@@ -33,7 +33,8 @@ export function openLayer({ title, summary, rows = [], kind = 'list', note, back
   if (dock) { dockHome = dock.parentNode; dockMarker = document.createComment('vo-dock-home'); dockHome.insertBefore(dockMarker, dock); dlg.append(dock); }
   document.body.append(dlg);
   x.addEventListener('click', () => closeLayer());
-  dlg.addEventListener('close', restore);
+  const mine = dlg;
+  dlg.addEventListener('close', () => { if (dlg === mine) restore(); else mine.remove(); }); // an old layer's async close must never remove its replacement
   dlg.showModal();
   x.focus({ preventScroll: true });
   document.body.dataset.layer = content;
