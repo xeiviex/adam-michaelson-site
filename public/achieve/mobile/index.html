@@ -35,6 +35,7 @@ nav button[aria-pressed=true]:before{content:"✓";color:white;background:#007af
 nav button.primary{background:#007aff;color:white;font-weight:600}nav button.primary.preview{background:#0058ba}
 @media(max-height:760px){nav button{min-height:36px;padding:8px 10px;font-size:15px}nav h3{padding:9px 12px}nav{margin-bottom:1px}}nav button:disabled{opacity:.48}nav:empty{display:none}
 #choices .aux,nav .aux{font-style:normal;opacity:.85}
+#log .imgb,[role=log] .imgb{display:block;width:78%;max-width:300px;height:auto;padding:0;background:none;border-radius:14px;align-self:flex-start}
 #faceGate{position:absolute;inset:0;z-index:15;display:grid;place-items:center;background:#12142145;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);animation:veil .18s ease-out}
 #faceGate[hidden]{display:none}
 #faceBox{width:205px;text-align:center;background:#f9f9fbea;border-radius:32px;box-shadow:0 14px 54px #0002,inset 0 1px 1px white;padding:24px 12px 0;animation:faceIn .32s cubic-bezier(.2,.9,.35,1.2);overflow:hidden}
@@ -345,7 +346,13 @@ function scene(k,s){
  case 'progress':return ok('You’re '+s.progress+'% of the way through your program. Your goal: '+s.goal+'.',nextTour())
  case 'spend':return ok('This month: '+m(s.income)+' in and '+m(s.expenses)+' in living expenses. That leaves '+m(left)+' before deposits.',nextTour())
  case 'finished':s.progress=100;return ok('🎉 You did it, '+first+'! In this final milestone, your enrolled debts are resolved. Want to put that monthly deposit toward your next goal?',nextTour())
- case 'mygoals':return pick('Your goals: '+(s.goals.join(', ')||s.goal)+'.',['Update goals','Continue'],v=>v==='Continue'?'manage':'goals',v=>{if(v!=='Continue'){s.goals=[];s.editing=true}})
+ case 'mygoals':{
+  const r=goalList(s),mv=r.slice(r[0].lock?2:1).map(g=>g.name)
+  const list=r.map((g,i)=>(i+1)+'. '+g.name+(g.lock?' · Everest, fixed':i===(r[0].lock?1:0)?' · up next':'')).join('\n')
+  return pick((s.moved?'Done. '+s.moved+' is now your next goal.\n\n':'')+'Your goals in order\n'+list+(r[0].lock?'\n\nDebt relief stays first until your program is complete.':''),[...mv.map(n=>'Make '+n+' next'),'Add a goal','Continue'],v=>v==='Continue'?'manage':v==='Add a goal'?'goals':'mygoals',v=>{
+   if(v==='Continue'){s.moved='';return}
+   if(v==='Add a goal'){s.editing=true;return}
+   const n=v.replace(/^Make | next$/g,''),i=s.goals.indexOf(n);if(i>0){s.goals.splice(i,1);s.goals.unshift(n);s.moved=n}})}
  case 'settings':return pick(full+' · '+s.location+'\nWhich setting should I update?',['Text alerts','Email alerts','Paperless statements'],'setting',v=>s.setting=v)
  case 'setting':return pick(s.setting+' are '+(s[s.setting]||'off')+'.',['On','Off'],'manage',v=>s[s.setting]=v)
  case 'human':return pick('Would you like a callback or would you prefer to chat here?',['Callback','Chat','Cancel'],'handoff',v=>s.channel=v)
@@ -563,7 +570,39 @@ function reviewScroll(){
  }
  timer=setTimeout(()=>{frameId=requestAnimationFrame(tick)},1450/speed)
 }
+/* Rank order: debt relief is Everest and fixed once enrolled (a first deposit date exists); the rest follow the person's order. */
+function goalList(s){
+ const g=s.goals.length?s.goals:[s.goal],out=[]
+ if(s.date)out.push({name:'Get out of debt',lock:true})
+ return out.concat(g.map(name=>({name})))
+}
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))
+/* Images for the thread: in RCS or Messages these are image attachments or rich cards, not live UI. */
+function imageBubble(svg,alt){
+ const im=document.createElement('img');im.className='b imgb';im.alt=alt
+ im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);log.append(im);scrollEnd()
+}
+function mountainImage(s){
+ const r=goalList(s),a=r[0],b=r[1]||null,ink=fdr?'#25408f':'#3300ff'
+ const t=(x,y,txt,sz,o)=>'<text x="'+x+'" y="'+y+'" font-size="'+sz+'" text-anchor="middle" fill="#1f2120" opacity="'+(o||1)+'" font-family="-apple-system,Helvetica,Arial" font-weight="600">'+esc(txt)+'</text>'
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 150"><rect width="320" height="150" rx="14" fill="#f2f3fa"/>'
+ +(b?'<path d="M150 108 L215 50 L280 108Z" fill="'+ink+'" opacity=".22"/>'+t(215,40,b.name,11,.6):'')
+ +'<path d="M20 112 L98 28 L176 112Z" fill="'+ink+'"/><path d="M82 48 L98 28 L114 48 L106 44 L98 50 L90 44Z" fill="#fff" opacity=".85"/>'
+ +t(98,20,(a.lock?'🔒 ':'')+a.name,12)+'<rect x="0" y="112" width="320" height="38" fill="#e6e8f2"/>'
+ +t(160,134,a.lock?'Everest · fixed until your program is complete':'Everest · your top goal',10,.7)+'</svg>'
+}
+function milestoneImage(s){
+ const pct=Math.max(0,Math.min(100,s.progress||0)),ink=fdr?'#25408f':'#3300ff'
+ let dots=''
+ for(const p of [0,25,50,75,100])dots+='<circle cx="'+(30+p*2.6)+'" cy="62" r="9" fill="'+(pct>=p?ink:'#fff')+'" stroke="'+ink+'" stroke-width="2.5"/>'
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 110"><rect width="320" height="110" rx="14" fill="#f2f3fa"/>'
+ +'<rect x="30" y="59" width="260" height="6" rx="3" fill="#d3d5e2"/><rect x="30" y="59" width="'+pct*2.6+'" height="6" rx="3" fill="'+ink+'"/>'+dots
+ +'<text x="160" y="28" font-size="13" text-anchor="middle" fill="#1f2120" font-family="-apple-system,Helvetica,Arial" font-weight="600">Your climb · '+pct+'%</text>'
+ +'<text x="160" y="98" font-size="11" text-anchor="middle" fill="#666877" font-family="-apple-system,Helvetica,Arial">Milestones at 25%, 50%, 75% and debt free</text></svg>'
+}
 function attach(k,s){
+ if(k==='mygoals'){imageBubble(mountainImage(s),'Your goals as mountains: '+goalList(s).map(g=>g.name).join(', '));return}
+ if(k==='progress'){imageBubble(milestoneImage(s),'Your climb is '+(s.progress||0)+' percent complete');return}
  const info=paperwork(k,s);if(!info)return
  const brand=fdr?'Freedom Debt Relief':'Achieve',name=s.full||'Jordan Rivera'
  const drawings=[],blob=pdfData(info,name,brand,drawings),url=URL.createObjectURL(blob)
@@ -847,9 +886,9 @@ window.visualViewport?.addEventListener('resize',()=>{if(matchMedia('(max-width:
 let product=q.get('product'),stage=q.get('stage'),path=q.get('path')
 init(!fdr&&names.includes(product)?'setup':Object.hasOwn(stages,stage)?stage:['debt',...fdr?[]:['invest','borrow']].includes(path)?path:'start',names.includes(product)?product:null)
 if(opening)introduce().finally(()=>{opening=false;sync()})
-window.__liv={get k(){return current},get busy(){return busy},get typedNow(){return typed(current)},field,choices,log,stages,fdr,pause,respond,bubble}
+window.__liv={get state(){return state},get k(){return current},get busy(){return busy},get typedNow(){return typed(current)},field,choices,log,stages,fdr,pause,respond,bubble}
 </script>
-<script type=module src="/achieve/mobile/voice.js?v=rel1221d"></script></html>
+<script type=module src="/achieve/mobile/voice.js?v=rel1221e"></script></html>
 
 
 
