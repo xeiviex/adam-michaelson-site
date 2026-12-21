@@ -281,3 +281,8 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 - /achieve/mobile: unmatched or question text goes to Liv (scripted reply is the fallback); answer is its own bubble, then the step question repeats. ?lang=es sets the reply language hint.
 - In-composer mic hidden. Replaced by quick-reply chips "Ask a question" (suggested questions as chips) and "Talk to Liv live ↗" (production: call or web link; prototype opens the voice sheet). Adapter ignores .aux chips.
 - Not verified: live OpenAI reply (headless test mocks the endpoint), real devices.
+
+## 2026-12-21 Mobile stage 2: ranked goals and image bubbles
+- /achieve/mobile "My goals": ordered list with Everest (Get out of debt) fixed once a first deposit date exists, next goal marked "up next". Reorder by quick-reply chips ("Make X next"), which is the list-picker/quick-reply analog for RCS and Apple Messages. Add a goal reuses the existing goal picker.
+- Mountain image bubble (rank 1 foreground, rank 2 faded) on My goals and milestone track image on progress, both SVG images in the thread (production: image attachments or rich-card media).
+- window.__liv now exposes state for tests.
