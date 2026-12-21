@@ -860,3 +860,5 @@ input[type=range] { width: 100%; accent-color: var(--ind); height: 40px; margin:
 .ms-list.open { list-style: none; margin: 8px 0 0; padding: 4px; background: #fff; border: 1px solid var(--line); border-radius: 14px; display: grid; }
 .ms-list.open .ms-alt { width: 100%; min-height: 44px; border: 0; background: none; font: inherit; text-align: left; padding: 0 12px; border-radius: 10px; cursor: pointer; }
 .ms-list.open .ms-alt:hover { background: var(--ind-t, #f0f3ff); }
+
+.ms-list[hidden] { display: none !important; }
