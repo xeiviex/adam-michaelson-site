@@ -12,7 +12,7 @@ function question() {
   return last ? norm(last.textContent) : '';
 }
 function options() {
-  return Array.from(P().choices.querySelectorAll('button')).filter((b) => norm(b.textContent)).map((b) => ({ label: norm(b.textContent), selected: b.getAttribute('aria-pressed') === 'true', disabled: b.disabled, primary: b.classList.contains('primary'), el: b }));
+  return Array.from(P().choices.querySelectorAll('button:not(.aux)')).filter((b) => norm(b.textContent)).map((b) => ({ label: norm(b.textContent), selected: b.getAttribute('aria-pressed') === 'true', disabled: b.disabled, primary: b.classList.contains('primary'), el: b }));
 }
 function setNative(el, value) {
   Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(el, value);

@@ -34,6 +34,7 @@ nav button[aria-pressed]:before{content:"";width:19px;height:19px;border:1.5px s
 nav button[aria-pressed=true]:before{content:"✓";color:white;background:#007aff;border-color:#007aff;text-align:center;font-weight:600}
 nav button.primary{background:#007aff;color:white;font-weight:600}nav button.primary.preview{background:#0058ba}
 @media(max-height:760px){nav button{min-height:36px;padding:8px 10px;font-size:15px}nav h3{padding:9px 12px}nav{margin-bottom:1px}}nav button:disabled{opacity:.48}nav:empty{display:none}
+#choices .aux,nav .aux{font-style:normal;opacity:.85}
 #faceGate{position:absolute;inset:0;z-index:15;display:grid;place-items:center;background:#12142145;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);animation:veil .18s ease-out}
 #faceGate[hidden]{display:none}
 #faceBox{width:205px;text-align:center;background:#f9f9fbea;border-radius:32px;box-shadow:0 14px 54px #0002,inset 0 1px 1px white;padding:24px 12px 0;animation:faceIn .32s cubic-bezier(.2,.9,.35,1.2);overflow:hidden}
@@ -593,8 +594,23 @@ function show(k,prefix='',repeat=false){
  if(!repeat)bubble(prefix+(k==='debts'?'Verified. I found '+money(state.total)+' across '+state.cards.length+' debts. Which should we include?':k==='start'?'Hi! This is Liv from '+(fdr?'Freedom Debt Relief':'Achieve')+'. What would you like to do today?':k==='program'?node.text.split('\n\n')[0]:k==='borrow'||k==='invest'?node.text.split('\n\n')[0]:node.text))
  if(!repeat)attach(k,state)
  choices.replaceChildren()
- renderOptions(k,node)
+ renderOptions(k,node);addAux(k)
  choices.scrollLeft=0;scrollEnd();sync()
+}
+/* Messaging-realistic helpers. A thread has no custom composer buttons, so suggested questions are quick-reply chips
+   and live voice is a "Talk to Liv live" link (in production: a call or web link opened from the thread). */
+const questions=()=>fdr?['How does it work?','What does it cost?','Will it hurt my credit?','Is this safe?']:['How does it work?','What does it cost?','Will it hurt my credit?','Is my data safe?']
+function addAux(k){
+ if(k==='bank'||k==='debts')return
+ const q=document.createElement('button');q.className='aux';q.textContent='Ask a question';q.onclick=()=>{pause();questionChips(k)}
+ const l=document.createElement('button');l.className='aux';l.textContent='Talk to Liv live ↗';l.onclick=()=>{pause();document.querySelector('[data-vo="mic"]')?.click()}
+ choices.append(q,l)
+}
+function questionChips(k){
+ choices.replaceChildren()
+ for(const t of questions())button(choices,t,()=>{pause();respond(t)})
+ const b=document.createElement('button');b.className='aux';b.textContent='‹ Back';b.onclick=()=>{choices.replaceChildren();renderOptions(k,scene(k,state));addAux(k);choices.scrollLeft=0}
+ choices.append(b);choices.scrollLeft=0
 }
 function renderOptions(k,node){
  if(k==='bank'){payLink();return}
@@ -656,6 +672,19 @@ function signWithFace(action,callback){
    faceTimer=setTimeout(()=>finish(!document.hidden),850)
  },1450)
 }
+let askSeq=0
+const livLang=new URLSearchParams(location.search).get('lang')==='es'?'es':'en'
+/* Typed questions go to the real Liv (same persona and knowledge base as the voice session). Falls back to the scripted reply. */
+async function askLiv(text){
+ try{
+  const msgs=[...log.querySelectorAll('.b')].filter(b=>b.id!=='typing'&&b.textContent.trim()).slice(-7).map(b=>({role:b.classList.contains('me')?'user':'assistant',content:b.textContent}))
+  if(!msgs.length||msgs[msgs.length-1].role!=='user')msgs.push({role:'user',content:text})
+  const ctx='Current step: '+current+'. Debt selected: '+money(state.total||0)+'.'
+  const r=await fetch('/api/liv/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({brand:fdr?'fdr':'achieve1',lang:livLang,context:ctx,messages:msgs})})
+  if(!r.ok)return ''
+  return String((await r.json()).reply||'').trim()
+ }catch(e){return ''}
+}
 function respond(input,selected,signed=false){
  if(busy||linking||!input.trim())return
  if(current==='notifs'&&!log.lastChild?.reviewed&&/^(review statement|mark as read|read|continue|yes|ok|next)$/i.test(input.trim())){field.value='';pause();readPdf(log.lastChild);return}
@@ -667,15 +696,16 @@ function respond(input,selected,signed=false){
  let v=a.options.find(x=>x.toLowerCase()===low),next,prefix=''
  if(typed(k)&&!v&&!/^(cancel|stop|start over|restart|talk to someone|main menu)$/i.test(raw)&&!raw.includes('?')&&!/\b(?:get|apply for|open|switch to) (?:an? )?(?:personal |auto |checking |savings )?(?:loan|account)\b/i.test(raw))v=raw
  const match=productMatch.findIndex(r=>r.test(raw))
- const retry=t=>{prefix=t+'\n\n';next=k}
+ let ask=''
+ const retry=t=>{prefix=t+'\n\n';next=k},retryQ=t=>{retry(t);ask=raw}
  if(!v&&k==='settle'&&/^approve( with face id)?$/i.test(raw))v=a.options[0]
  if(!v&&['sign','review'].includes(k)&&/^(sign|apply|open) with face id$/i.test(raw))v=a.options[0]
  if(!v&&/^(yes|ok|sure|continue|next|yep|agree|go ahead|sounds good)[.!]?$/i.test(raw))v=a.options[0]
  if(!v&&/^(no|stop|cancel|no thanks)$/i.test(raw))v='Cancel'
  if(!v&&/link (a |my )?bank|connect (a |my )?bank/i.test(raw))v='Link a bank'
  if(!v&&/human|agent|specialist|call me|talk to someone/i.test(raw))v='Talk to someone'
- if(!v&&/how.*work|what is.*settlement|how.*negotiate/i.test(raw))retry('We negotiate with creditors as your dedicated balance grows. You decide whether to accept each offer. Results aren’t guaranteed.')
- else if(!v&&/how much.*cost|fees?|credit score|how long|safe\?|what is debt relief|compare options/i.test(raw)||v==='Compare options')retry(/credit score/i.test(raw)?'A soft credit check won’t affect your score. Missing payments could lower your score.':'For '+money(s.total)+', estimated relief costs '+money(program(s.total).total)+' including fees. A 60-month consolidation loan at 15% totals '+money(loanTotal(s.total).total)+'.')
+ if(!v&&/how.*work|what is.*settlement|how.*negotiate/i.test(raw))retryQ('We negotiate with creditors as your dedicated balance grows. You decide whether to accept each offer. Results aren’t guaranteed.')
+ else if(!v&&/how much.*cost|fees?|credit score|how long|safe\?|what is debt relief|compare options/i.test(raw)||v==='Compare options')retryQ(/credit score/i.test(raw)?'A soft credit check won’t affect your score. Missing payments could lower your score.':'For '+money(s.total)+', estimated relief costs '+money(program(s.total).total)+' including fees. A 60-month consolidation loan at 15% totals '+money(loanTotal(s.total).total)+'.')
  else if(!v&&/manage|dashboard|^my account$|main menu/i.test(raw))v=menu[0]
  else if(!v&&/get out of debt|debt relief|settle my debt/i.test(raw))v=menu[1]
  else if(!v&&match>=0&&!fdr&&!['why','after','goals','detail'].includes(k)){s.editing=false;s.product=names[match];s.type=null;next='setup';s.touring=false}
@@ -694,7 +724,7 @@ function respond(input,selected,signed=false){
  if(!next&&!v&&!['confirm','sign','review','commit','contact','verify'].includes(k))v=a.options.find(x=>low.includes(x.toLowerCase())||low.length>2&&x.toLowerCase().includes(low))
  if(!next&&!v&&k==='code'&&/\d/.test(raw))retry('For your security, don’t share codes here. Use the link in your text.')
  if(!next&&!v&&['state','hardship','why','after','budget','category','detail','income','expenses','add','amount','cash','fund','debt'].includes(k)&&!raw.includes('?'))v=raw
- if(!next&&!v)retry('I didn’t catch that. Choose a reply below, or type “talk to someone”.')
+ if(!next&&!v)retryQ('I didn’t catch that. Choose a reply below, or type “talk to someone”.')
  if(!next&&v==='Remove a debt'&&s.cards.length===1)retry('Keep one debt or add a replacement first.')
  if(k==='phone'&&!next&&v===raw&&raw.replace(/\D/g,'').length<10)retry('Please include your area code.')
  if(k==='email'&&!next&&v===raw&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(raw))retry('Please enter your full email address.')
@@ -723,6 +753,7 @@ function respond(input,selected,signed=false){
  if(prefix&&next===k)pause()
  busy=true;bubble(signed?(k==='settle'?'Settlement approved':k==='sign'?'Agreement signed':v==='Sign and apply'?'Application signed':'Account agreement signed'):selected?'Include '+selected.map(c=>c[0]).join(', ')+' · '+money(s.total):raw,true);sync()
  const dots=bubble('');dots.id='typing';dots.style.display='flex';dots.innerHTML='<i></i><i></i><i></i>'
+ if(ask&&next===k){const fallback=prefix,key=++askSeq;replyTimer=setTimeout(async()=>{const r=await askLiv(ask);if(key!==askSeq||!dots.isConnected)return;dots.remove();if(r){bubble(r);show(next,'')}else show(next,fallback)},500/speed);return}
  replyTimer=setTimeout(()=>{dots.remove();show(next,prefix)},800/speed)
 }
 
@@ -818,7 +849,7 @@ init(!fdr&&names.includes(product)?'setup':Object.hasOwn(stages,stage)?stage:['d
 if(opening)introduce().finally(()=>{opening=false;sync()})
 window.__liv={get k(){return current},get busy(){return busy},get typedNow(){return typed(current)},field,choices,log,stages,fdr,pause,respond,bubble}
 </script>
-<script type=module src="/achieve/mobile/voice.js?v=rel1221b"></script></html>
+<script type=module src="/achieve/mobile/voice.js?v=rel1221d"></script></html>
 
 
 
