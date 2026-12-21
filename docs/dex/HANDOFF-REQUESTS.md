@@ -125,3 +125,13 @@ Claude side is built and merged. Until your files arrive every mountain except E
 - **When an id's art is ready**: set `assets.hero/far/thumb/geometry` to true for that id in `mountains.json` (builtin stays for everest and k2 until re-cut). The code loads geometry lazily and falls back to the ridge if any file is missing.
 - **Hooks (host markup exists, unstyled beyond structure)**: `mountain-picker` (hero button, class `hb-mtpick`), `mountain-slot-tab`, `mountain-search`, `mountain-filter`, `mountain-card`, `mountain-preview`, `mountain-waypoint`. Restyle in your own `mountains.css`; tell me where to link it.
 - **Wanted**: picker panel visual design (desktop panel, phone full-screen sheet), card states (selected, current, coming soon), the hero button.
+
+## Contract v1.4 · R-039/R-040 mountain picker hooks (host markup, aligned with ChatGPT's proposal)
+- `button[data-vo="mountain-picker"]` (hero entry, class `hb-mtpick`) and the dialog `[role=dialog][data-vo="mountain-picker"]` share the hook; distinguish by element type.
+- `[data-vo="mountain-slot-tab"]` buttons live in `div[role=radiogroup]`; each is `role="radio"` with `aria-checked`, label = slot name, `<small>` = goal name · current mountain.
+- `[data-vo="mountain-search"]`, `[data-vo="mountain-filter"]` (two selects: region, difficulty), `[data-vo="mountain-card"]` (one button per mountain, `aria-pressed` = previewed, `data-id` = mountain id, class `cur` = current in this slot, `off` + `aria-disabled="true"` = unavailable), `[data-vo="mountain-preview"]`, `[data-vo="mountain-waypoint"]` (milestone li).
+- NEW in v1.4: `[data-vo="mountain-status"]` (polite status line, "Previewing Fuji for your main climb.") and `[data-vo="mountain-swap"]` (lists both proposed assignments when a pick swaps the two slots). Nothing is applied until "Use this mountain"; cancel clears the preview.
+- Unavailable cards: shown with "Coming soon / Próximamente". Prototype switch `ALLOW_FALLBACK = true` in mountains.js keeps them selectable (generic ridge); flip to false for production and they become `aria-disabled="true"` and inert.
+- Copy keys (EN and ES) live in `public/dex/mountains/mountains.js` `COPY`: title, open, slots, slot_main, slot_next, search, region_all, difficulty_all, d_easy, d_moderate, d_hard, d_technical, soon, no_match, select_prompt, milestones, verifying, use, current, cancel, status_preview, swap_title, swap_line, toast, toast_swap.
+- Mountain ids (also the art and geometry filenames): everest, k2, fuji, kilimanjaro, denali, whitney, mont-blanc, matterhorn, rainier, aconcagua, elbrus, mount-kenya, olympus, kinabalu, table-mountain, katahdin, sinai, toubkal, half-dome, teide.
+- Targets are 44px, focus ring is 3px, transitions are off under reduced motion.

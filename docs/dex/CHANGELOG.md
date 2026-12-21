@@ -320,3 +320,6 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 - Hub: "Choose your mountain" button on the Home and My climb heroes opens a picker (slot tabs, search, region and difficulty filters, cards, preview with milestones, confirm or cancel). Mountains follow goals, so reordering goals moves them. Foreground uses the chosen mountain's hero and route when ChatGPT's files exist, otherwise the generic ridge with the same route; background uses the far cutout or a generic faint peak. Default stays Everest and K2 exactly as before.
 - Voice (account mode): `list_mountains` and `set_mountain` (main or next), no confirmation card since it is reversible.
 - Known limit: Everest in front with a different mountain behind still shows K2 baked into mountain.jpg until the Everest re-cut (R-040).
+
+## 2026-12-21 Mountain picker aligned to contract v1.4
+- Radiogroup slots with goal names, native-style dialog hook, status line, swap summary, EN/ES copy table with keys, Coming soon cards (aria-disabled when ALLOW_FALLBACK is off), 44px targets. See HANDOFF-REQUESTS "Contract v1.4".

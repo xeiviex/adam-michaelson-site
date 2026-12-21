@@ -88,3 +88,18 @@ export function farMarkup(id) {
   return `<polygon points="${pts([[1450, 430], [1640, 250], [1700, 160], [1760, 150], [1830, 230], [2172, 440]])}" fill="#b9c8da" opacity=".55"/><polygon points="${pts([[1700, 160], [1740, 150], [1760, 150], [1790, 190], [1740, 182], [1722, 196]])}" fill="#fff" opacity=".8"/>`;
 }
 function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+/* ---------- copy (contract v1.4): one table, EN and ES. Use t(key, vars). ---------- */
+export const COPY = {
+  en: { title: 'Choose your mountain', open: 'Choose your mountain', slots: 'Which climb is this for?', slot_main: 'Main climb', slot_next: 'Next climb', search: 'Search mountains', region_all: 'All regions', difficulty_all: 'Any difficulty',
+    d_easy: 'Easy', d_moderate: 'Moderate', d_hard: 'Hard', d_technical: 'Technical', soon: 'Coming soon', no_match: 'No mountains match.', select_prompt: 'Select a mountain to preview its route and milestones.',
+    milestones: 'Milestones along the route', verifying: 'Route details are being verified against official sources.', use: 'Use this mountain', current: 'Current', cancel: 'Cancel',
+    status_preview: 'Previewing {name} for your {slot}.', swap_title: 'This swaps your two climbs:', swap_line: '{slot}: {name}', toast: '{name} is now your {slot}.', toast_swap: '{name} is now your {slot}, and {other} moved to your {otherSlot}.' },
+  es: { title: 'Elige tu montaña', open: 'Elige tu montaña', slots: '¿Para qué ascenso es?', slot_main: 'Ascenso principal', slot_next: 'Próximo ascenso', search: 'Buscar montañas', region_all: 'Todas las regiones', difficulty_all: 'Cualquier dificultad',
+    d_easy: 'Fácil', d_moderate: 'Moderada', d_hard: 'Difícil', d_technical: 'Técnica', soon: 'Próximamente', no_match: 'Ninguna montaña coincide.', select_prompt: 'Elige una montaña para ver su ruta e hitos.',
+    milestones: 'Hitos en la ruta', verifying: 'Los detalles de la ruta se están verificando con fuentes oficiales.', use: 'Usar esta montaña', current: 'Actual', cancel: 'Cancelar',
+    status_preview: 'Vista previa de {name} para tu {slot}.', swap_title: 'Esto intercambia tus dos ascensos:', swap_line: '{slot}: {name}', toast: '{name} es ahora tu {slot}.', toast_swap: '{name} es ahora tu {slot}, y {other} pasó a tu {otherSlot}.' },
+};
+/* Prototype switch: while art is missing, cards for mountains without delivered art stay selectable (generic ridge). Set false for production: they become aria-disabled. */
+export const ALLOW_FALLBACK = true;
+export const t = (lang, key, vars) => String((COPY[lang] || COPY.en)[key] ?? COPY.en[key] ?? key).replace(/\{(\w+)\}/g, (_, k) => (vars && vars[k] != null ? vars[k] : ''));
