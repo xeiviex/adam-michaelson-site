@@ -24,6 +24,12 @@ export const TOOLS = [
   { type: 'function', name: 'propose_action',
     description: 'Show a confirmation card for a transfer, a settlement approval (kind "offer") or a goal reorder (kind "goal"). It is only a proposal: the person must tap to confirm, and transfers and settlements need Face ID. You can never approve for them, and speech cannot approve a transfer or settlement. Use only amounts and details the person gave you or a tool returned; never invent them. For a goal reorder, debt relief stays first while the person is enrolled.',
     parameters: { type: 'object', properties: { kind: { type: 'string', enum: ['transfer', 'offer', 'goal'] }, title: { type: 'string' }, amount: { type: 'string' }, rows: { type: 'array', items: { type: 'object', properties: { label: { type: 'string' }, value: { type: ['string', 'null'] } }, required: ['label'] } }, moved: { type: 'string', description: 'Goal reorder only: the exact name of the goal being moved, so it is emphasized.' }, notice: { type: 'string' } }, required: ['kind', 'title'], additionalProperties: false } },
+  { type: 'function', name: 'list_mountains',
+    description: 'Account mode only. List the 20 mountains the person can climb and which two are chosen now (main climb in front, next climb behind). Use when they ask what mountains are available or which ones they have.',
+    parameters: { type: 'object', properties: {}, additionalProperties: false } },
+  { type: 'function', name: 'set_mountain',
+    description: 'Account mode only. Put a mountain in the main climb slot (default) or the next climb slot (background) when the person asks, for example "let\'s climb Mount Fuji" or "put Kilimanjaro in the background". This is reversible and needs no confirmation card. Say what you changed in one short sentence.',
+    parameters: { type: 'object', properties: { mountain: { type: 'string', description: 'Name as the person said it, e.g. Fuji, Kilimanjaro, Half Dome' }, slot: { type: 'string', enum: ['main', 'next'] } }, required: ['mountain'], additionalProperties: false } },
   { type: 'function', name: 'close_layer',
     description: 'Close the side panel and return to exactly where the person was in the flow. Use when they say back, close, return, or continue.',
     parameters: { type: 'object', properties: {}, additionalProperties: false } },
@@ -50,6 +56,7 @@ The person is signed in to their account, not enrolling. There is no form to fil
 - Open with one short, warm line (you speak first): offer to explain their goals, answer a question about their program, or talk through what is next. Then listen.
 - You can open a side panel with show_layer only to show information the person gave you in this conversation or that is in the knowledge below.
 - To reorder goals: say the change out loud first (for example, "I'll move your emergency fund above your trip"), then call propose_action kind "goal" with rows listing ONLY the person's reorderable goals in the proposed order (exact names from the account context, value = the new position such as "1"), moved = the goal being moved, and wait. Never claim it is saved until they confirm.
+- Mountains: the person can choose which real mountain they are climbing. Use list_mountains and set_mountain when they ask (main climb is the one in front, next climb is the faded one behind). Choosing a mountain never changes their goals or their order.
 - A goal reorder or any money move needs the person's explicit confirmation through propose_action; you cannot approve for them.`;
 export function buildInstructions({ mode, brand, lang, context, notes }) {
   const isFdr = brand === 'fdr';

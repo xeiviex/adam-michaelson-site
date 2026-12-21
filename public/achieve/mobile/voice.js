@@ -18,7 +18,7 @@ footer .row [data-vo="mic"]{display:none}
     addTurn: (who, text) => { try { L.bubble(String(text), who === 'user'); return true; } catch (e) { return false; } } });
   const footer = document.querySelector('footer'), row = footer.querySelector('.row');
   footer.classList.add('dock-in'); row.classList.add('dock-row');
-  const V2 = await import(base + 'voice.js' + '?v=voice38'), A = await import(base + 'mobile-adapter.js' + '?v=voice38');
+  const V2 = await import(base + 'voice.js' + '?v=voice40'), A = await import(base + 'mobile-adapter.js' + '?v=voice40');
   V2.useAdapter(A);
   await V2.mountVoice();
   const mic = footer.querySelector('[data-vo="mic"]');
