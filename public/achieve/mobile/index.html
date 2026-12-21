@@ -419,8 +419,8 @@ function bankScreen(step){
  }else if(step==='auth'){
   if(mark)body.append(mark(plBank))
   text('h2','Sign in to '+plBank)
-  text('p','Use Face ID to verify your identity, then choose which account to share with '+brand+'.')
-  plAuto=btn('Continue with Face ID',()=>signWithFace('bank',ok=>{if(!ok)auto=false;bankScreen(ok?'accounts':'auth')}),true)
+  text('p','Open the secure Plaid page, verify with your passkey or Face ID there, then choose which account to share with '+brand+'.')
+  plAuto=btn('Open secure Plaid link ↗',()=>signWithFace('bank',ok=>{if(!ok)auto=false;bankScreen(ok?'accounts':'auth')}),true)
  }else if(step==='accounts'){
   text('h2','Choose an account')
   text('p',plBank+' will share the selected account’s details and balance with '+brand+' through Plaid.')
@@ -629,7 +629,7 @@ function renderOptions(k,node){
    let label=v
    if(k==='program'&&num(v))label=money(program(state.total,num(v)).monthly)+'/mo · '+v
    if(k==='state')label=v+({Utah:' (UT)',Arizona:' (AZ)',California:' (CA)'}[v]||'')
-   const el=add(v,v==='Approve settlement'?'Approve with Face ID':v.startsWith('Sign ')?(v==='Sign agreement'?'Sign with Face ID':v==='Sign and apply'?'Apply with Face ID':'Open with Face ID'):label)
+   const el=add(v,v==='Approve settlement'?'Review and approve securely ↗':v.startsWith('Sign ')?(v==='Sign agreement'?'Review and sign securely ↗':v==='Sign and apply'?'Review and apply securely ↗':'Review and open securely ↗'):label)
    if(/^(Sign |Confirm|Approve settlement|Yes, you can contact me|Yes, that’s right|Yes, verify me|See my plan)/.test(v))el.className='primary'
  }
 }
@@ -639,7 +639,7 @@ function signWithFace(action,callback){
  const lock=value=>{for(const el of document.querySelectorAll('main > :not(#faceGate),#tools'))el.inert=value}
  signing=true;busy=true;field.blur();sync();lock(true)
  gate.className='';gate.hidden=false;cancel.disabled=false
- status.textContent='Face ID'
+ status.textContent='Secure page · passkey or Face ID'
  $('#facePurpose').textContent=callback?plBank:action==='Approve settlement'?'Settlement approval':action==='Sign agreement'?'Enrollment agreement':action==='Sign and apply'?'Loan application':'Account agreement'
  cancel.focus({preventScroll:true})
  function finish(approved){
@@ -818,7 +818,7 @@ init(!fdr&&names.includes(product)?'setup':Object.hasOwn(stages,stage)?stage:['d
 if(opening)introduce().finally(()=>{opening=false;sync()})
 window.__liv={get k(){return current},get busy(){return busy},get typedNow(){return typed(current)},field,choices,log,stages,fdr,pause,respond,bubble}
 </script>
-<script type=module src="/achieve/mobile/voice.js?v=rel1221a"></script></html>
+<script type=module src="/achieve/mobile/voice.js?v=rel1221b"></script></html>
 
 
 
