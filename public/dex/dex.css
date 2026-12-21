@@ -545,3 +545,8 @@ button.btn.is-off:focus-visible { outline:2px dashed #8c96a8; outline-offset:3px
 .ask button:focus-visible { outline: 3px solid var(--ind); outline-offset: 2px; }
 
 .ask button:hover { background: var(--ind-m); }
+
+/* R-038: 44x44 minimum for header, phone and prototype controls (glyphs and type sizes unchanged) */
+.brand { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+.tel { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; }
+#devPlay.dev-main, #devBtn.dev-main { min-width: 44px; min-height: 44px; }

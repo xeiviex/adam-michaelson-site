@@ -862,3 +862,25 @@ input[type=range] { width: 100%; accent-color: var(--ind); height: 40px; margin:
 .ms-list.open .ms-alt:hover { background: var(--ind-t, #f0f3ff); }
 
 .ms-list[hidden] { display: none !important; }
+
+/* R-037 phone Liv clearance: the tab bar is in normal flow after the scroller; 92px above it is reserved for the raised 76px Liv (76 + 8 gap + 8 clearance). */
+@media (max-width: 899px) {
+  .hb-tabs { position: relative; left: auto; right: auto; bottom: auto; flex: none; margin-top: 92px; padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
+  .hb-col .hb-scroll { flex: 1 1 auto; min-height: 0; scroll-padding-bottom: 16px; }
+  .hb-wrap { padding-bottom: 16px; }
+}
+/* Short phone screens (landscape): no raised reserve. Liv is the fourth, trailing 76px slot, 60px with a 36px portrait. */
+@media (max-width: 899px) and (max-height: 500px) {
+  .hb-tabs { margin-top: 0; grid-template-columns: repeat(3, 1fr) 76px; }
+  .hb-tabs .hb-liv-fab[data-vo="liv-start"], .hb-tabs .hb-liv-fab[data-vo="liv-start"]:active { position: static; left: auto; bottom: auto; transform: none; margin: 0; justify-self: center; width: 60px; height: 60px; }
+  .hb-tabs .hb-liv-fab[data-vo="liv-start"]:active { transform: scale(.94); }
+  .hb-tabs .hb-liv-fab[data-vo="liv-start"] > img:first-child, .hb-tabs .hb-liv-fab .liv-img.fab { width: 36px; height: 36px; }
+}
+}
+
+/* R-038: 44x44 interactive boxes */
+.hb .hb-av, .hb #hbAv { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+.hbw-skip { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding-inline: 12px; }
+.hb .hb-link { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; gap: 4px; }
+.hb .btn.sm { min-height: 44px; height: auto; }
+.hb .hb-seg button { min-height: 44px; }

@@ -114,3 +114,7 @@ R-010 total and value styles supplied with Group E. Keep the accessible rows.
 
 ## Account design 01 review follow-up
 - New hooks: `.ms-hit` (44px marker hit circle), `.ms-list` / `.ms-alt[data-ms-alt]` (ordered milestone buttons), `.waypoint.ms.hl` (highlighted marker), `.hb-mscard.above|.below`. Host styles only.
+
+## R-037 and R-038 (ChatGPT, Issue 2, 2026-12-21; host CSS)
+- R-037 phone Liv clearance: below 900px `.hb-tabs` is in normal flow after `.hb-scroll`, 92px reserve above it for the raised Liv, `.hb-wrap` 16px end padding, scroll padding 16px; at <=500px height Liv is the fourth trailing 76px slot (60px, 36px portrait). Desktop unchanged. Hook: existing `[data-vo="liv-start"]`.
+- R-038 44x44 targets: expanded the interactive boxes of `#hbAv`, phone links, `.hbw-skip`, `.hb-link`, Details, `.hb .btn.sm`, `.hb-seg button`, and enrollment footer actions; glyphs and type sizes unchanged.
