@@ -3,8 +3,8 @@
    Contract: body[data-voice], [data-vo="..."] hooks (see docs/dex/UNIFIED-PROTOTYPE-SPEC.md section 3.5). */
 import * as F0 from './flow-adapter.js';
 import * as L from './layer.js';
-import * as H from './helpline.js?v=voice37';
-import * as M from './milestone.js?v=voice37';
+import * as H from './helpline.js?v=voice38';
+import * as M from './milestone.js?v=voice38';
 import * as K from './confirm.js';
 
 let F = F0; // the flow adapter can be swapped (the iMessage prototype brings its own)
@@ -24,10 +24,10 @@ const el = (tag, attrs = {}, ...kids) => {
 const brand = () => (window.DEX && window.DEX.brand) || 'achieve1';
 const lang = () => B.dataset.lang || ((navigator.language || 'en').slice(0, 2) === 'es' ? 'es' : 'en');
 
-let COPY = { indicator: { listening: 'Listening', thinking: 'Thinking', speaking: 'Liv is speaking', muted: 'Mic muted', connecting: 'Connecting' }, speaker: { on: 'Spoken replies on', off: 'Spoken replies off' }, mic: { start: 'Talk to Liv', stop: 'Stop voice' }, preprompt: { title: 'Talk to Liv', body: 'Your browser will ask for microphone access so that Liv can work with you vocally. She\'ll have you type any sensitive data. You can mute or stop through the on-screen controls. Hit Continue if you\'re ready.', allow: 'Continue', notnow: 'Not now' }, denied: { title: 'Your microphone is off', body: 'You can still type to Liv. To talk, allow microphone access for this site in your browser settings, then tap the mic again.' }, error: { title: 'Voice is unavailable', reconnecting: 'Reconnecting\u2026', fallback: 'You can keep typing to Liv right where you left off. To try voice again, tap the mic.' }, dismiss: 'Got it', layer: { back: 'Back', nodata: 'No data' }, confirm: { go: 'Confirm with Face ID', cancel: 'Cancel', save: 'Save order', voice_hint: 'Say \u201cyes\u201d or tap below to save.', retry: 'Try again', canceled: 'Canceled. No money moved.', prototype_note: 'Prototype: no real money moves.' }, faceid: { title: 'Face ID', waiting: 'Look at your device to confirm.', failed: 'Face ID couldn\u2019t verify you. Nothing has changed.', retry: 'Try Face ID again', success_title: 'Identity verified', success_body: 'Face ID confirmed your identity.', failed_title: 'Face ID' } };
+let COPY = { indicator: { listening: 'Listening', thinking: 'Thinking', speaking: 'Liv is speaking', muted: 'Mic muted', connecting: 'Connecting' }, speaker: { on: 'Spoken replies on', off: 'Spoken replies off' }, mic: { start: 'Talk to Liv', stop: 'Stop voice' }, preprompt: { title: 'Talk to Liv', body: 'Your browser will ask for microphone access so that Liv can work with you vocally. She\'ll have you type any sensitive data. You can mute or stop through the on-screen controls. Hit Continue if you\'re ready.', allow: 'Continue', notnow: 'Not now' }, denied: { title: 'Your microphone is off', body: 'You can still type to Liv. To talk, allow microphone access for this site in your browser settings, then tap the mic again.' }, error: { title: 'Voice is unavailable', reconnecting: 'Reconnecting\u2026', fallback: 'You can keep typing to Liv right where you left off. To try voice again, tap the mic.', blocked: 'Something on your network, browser or device is blocking voice, such as a security setting or a work or school restriction. Our service is up and running. You can keep typing to Liv right where you left off, or try voice again from another network or device.' }, dismiss: 'Got it', layer: { back: 'Back', nodata: 'No data' }, confirm: { go: 'Confirm with Face ID', cancel: 'Cancel', save: 'Save order', voice_hint: 'Say \u201cyes\u201d or tap below to save.', retry: 'Try again', canceled: 'Canceled. No money moved.', prototype_note: 'Prototype: no real money moves.' }, faceid: { title: 'Face ID', waiting: 'Look at your device to confirm.', failed: 'Face ID couldn\u2019t verify you. Nothing has changed.', retry: 'Try Face ID again', success_title: 'Identity verified', success_body: 'Face ID confirmed your identity.', failed_title: 'Face ID' } };
 async function loadCopy() {
   const l = lang(); B.dataset.lang = l; B.dataset.brand = brand();
-  try { const r = await fetch(BASE + 'copy.' + l + '.json?v=voice37'); if (r.ok) COPY = await r.json(); } catch (_) {}
+  try { const r = await fetch(BASE + 'copy.' + l + '.json?v=voice38'); if (r.ok) COPY = await r.json(); } catch (_) {}
   labels();
 }
 function labels() {
@@ -85,7 +85,7 @@ function sheet(kind) {
   closeSheet();
   const c = COPY[kind];
   const title = kind === 'error' ? c.title : c.title;
-  const body = kind === 'error' ? c.fallback : c.body;
+  const body = kind === 'error' ? (failWhy === 'blocked' && c.blocked ? c.blocked : c.fallback) : c.body;
   /* A modal <dialog> so it stacks above any Liv drawer already open in the top layer (a plain fixed div would sit behind it). */
   const s = el('dialog', { class: 'vo-sheet', 'aria-label': title, 'data-vo': kind });
   const box = el('div', { class: 'vo-sheet-in', 'data-vo': 'sheet' }, el('h3', { 'data-vo': 'sheet-title', text: title }), el('p', { 'data-vo': 'sheet-body', text: body }));
@@ -187,7 +187,10 @@ function toggleSpeaker() {
 function pauseAuto() { const b = $('#devPlay'); if (b && /pause/i.test(b.getAttribute('aria-label') || '')) b.click(); }
 
 /* ---------- connection ---------- */
+/* Why voice failed: 'blocked' = something on the person's side (network, browser or device policy), 'service' = our side. */
+let failWhy = 'service';
 async function start() {
+  failWhy = 'service';
   pauseAuto();
   setState('connecting');
   $('.vo-dock').hidden = false; $('[data-vo="mic"]').setAttribute('aria-pressed', 'true');
@@ -204,7 +207,7 @@ async function connect() {
   try {
     const r = await fetch('/api/liv/session', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ brand: brand(), lang: lang(), mode: (window.DEX && window.DEX.voiceMode) || 'enroll', context: (window.DEX && window.DEX.voiceContext) ? window.DEX.voiceContext() : F.contextSummary() }) });
     sess = await r.json(); if (!r.ok || !sess.value) throw new Error(sess.error || 'session');
-  } catch (e) { return drop(); }
+  } catch (e) { if (e instanceof TypeError) failWhy = 'blocked'; return drop(); }
   try {
     const mine = (pc = new RTCPeerConnection());
     if (!audioEl) { audioEl = el('audio'); audioEl.autoplay = true; audioEl.muted = !speakerOn; document.body.append(audioEl); }
@@ -219,13 +222,13 @@ async function connect() {
       // first connection: Liv speaks first. After a reconnect she picks up quietly with the current screen.
       send({ type: 'response.create' }); void again;
     };
-    pc.onconnectionstatechange = () => { if (pc === mine && ['failed', 'disconnected', 'closed'].includes(pc.connectionState) && state !== 'off') drop(); };
+    pc.onconnectionstatechange = () => { if (pc === mine && ['failed', 'disconnected', 'closed'].includes(pc.connectionState) && state !== 'off') { if (!hadLive) failWhy = 'blocked'; drop(); } };
     const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
     const r = await fetch('https://api.openai.com/v1/realtime/calls', { method: 'POST', body: offer.sdp, headers: { Authorization: 'Bearer ' + sess.value, 'Content-Type': 'application/sdp' } });
-    if (!r.ok) throw new Error('sdp');
+    if (!r.ok) { failWhy = r.status >= 500 || r.status === 401 || r.status === 429 ? 'service' : 'blocked'; throw new Error('sdp'); }
     await pc.setRemoteDescription({ type: 'answer', sdp: await r.text() });
     if (!cutoff) cutoff = setTimeout(() => { caption('Voice time is up for now. You can start again anytime.', true); stop(); }, (sess.maxSeconds || 900) * 1000);
-  } catch (e) { drop(); }
+  } catch (e) { if (e instanceof TypeError || (e && /RTCPeerConnection|not defined|NotSupported|Security/i.test(String(e.name) + String(e.message)))) failWhy = 'blocked'; drop(); }
 }
 /* One quiet reconnect attempt that keeps the conversation on screen; then the text fallback. */
 async function drop() {

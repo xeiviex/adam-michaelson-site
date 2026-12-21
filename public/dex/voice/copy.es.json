@@ -22,12 +22,13 @@
   },
   "denied": {
     "title": "El micrófono está apagado",
-    "body": "Puedes seguir escribiéndole a Liv. Para hablar, permite que este sitio use el micrófono en la configuración del navegador y vuelve a tocar el micrófono."
+    "body": "Puedes seguir escribiéndole a Liv. Para hablar, permite que este sitio use el micrófono en la configuración del navegador y vuelve a tocar el micrófono. En un dispositivo de trabajo o escuela, una configuración de seguridad podría estar bloqueándolo."
   },
   "error": {
     "reconnecting": "Reconectando…",
     "fallback": "Puedes seguir escribiéndole a Liv donde te quedaste. Para volver a intentar hablar, toca el micrófono.",
-    "title": "La voz no está disponible"
+    "title": "La voz no está disponible",
+    "blocked": "Algo en tu red, navegador o dispositivo está bloqueando la voz, como una configuración de seguridad o una restricción de trabajo o escuela. Nuestro servicio está funcionando. Puedes seguir escribiéndole a Liv donde te quedaste, o volver a intentar hablar desde otra red u otro dispositivo."
   },
   "dismiss": "Entendido",
   "layer": {

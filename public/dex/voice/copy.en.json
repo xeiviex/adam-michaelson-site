@@ -22,12 +22,13 @@
   },
   "denied": {
     "title": "Your microphone is off",
-    "body": "You can still type to Liv. To talk, allow microphone access for this site in your browser settings, then tap the mic again."
+    "body": "You can still type to Liv. To talk, allow microphone access for this site in your browser settings, then tap the mic again. On a work or school device, a security setting may be blocking it."
   },
   "error": {
     "reconnecting": "Reconnecting…",
     "fallback": "You can keep typing to Liv right where you left off. To try voice again, tap the mic.",
-    "title": "Voice is unavailable"
+    "title": "Voice is unavailable",
+    "blocked": "Something on your network, browser or device is blocking voice, such as a security setting or a work or school restriction. Our service is up and running. You can keep typing to Liv right where you left off, or try voice again from another network or device."
   },
   "dismiss": "Got it",
   "layer": {
