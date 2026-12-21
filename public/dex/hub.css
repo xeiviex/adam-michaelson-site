@@ -908,3 +908,8 @@ input[type=range] { width: 100%; accent-color: var(--ind); height: 40px; margin:
 .hb-mt-prev h4 { margin: 0 0 4px; }
 .hb-mt-ms { margin: 8px 0; padding-left: 20px; columns: 2; font-size: 14px; } .hb-mt-ms small { color: #666877; }
 .hb-mt-act { display: flex; gap: 12px; align-items: center; margin-top: 8px; }
+.hb-mt-card.off { opacity: .55; cursor: not-allowed; }
+.hb-mt .inp, .hb-mt-act .btn, .hb-mt-act .lnk { min-height: 44px; }
+.hb-mt-tabs button { min-height: 52px; }
+.hb-mt button:focus-visible, .hb-mt .inp:focus-visible { outline: 3px solid var(--ind, #243b57); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .hb-mtpick, .hb-mt-card { transition: none; } }
