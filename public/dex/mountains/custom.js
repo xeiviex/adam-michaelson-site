@@ -1,6 +1,15 @@
 /* Custom peaks (spec 7C extension). Owner: Claude. A person names a real mountain that is not in the 20; the server verifies it, finds a licensed
    reference photo, paints it in the house style and places the most common route; or the person uploads their own photo. Everything is stored
    on the device only: metadata in localStorage, images in IndexedDB (memory only if the browser refuses storage). "Forget me" clears it. */
+/* Feature flag, OFF by default: open any page with ?custompeak=1 to turn the custom peak flow on for this browser, ?custompeak=0 to turn it off. */
+const FLAG = 'dex.flag.custompeak';
+export function enabled() {
+  try {
+    const q = new URLSearchParams(location.search).get('custompeak');
+    if (q === '1') localStorage.setItem(FLAG, '1'); else if (q === '0') localStorage.removeItem(FLAG);
+    return localStorage.getItem(FLAG) === '1';
+  } catch (e) { return false; }
+}
 const META_KEY = 'dex.mountains.custom.v1', DB = 'dex-mountains-custom', API = '/api/mountains/custom';
 const mem = new Map();          // id -> { hero:url, thumb:url, heroBlob, thumbBlob }
 let list = [];                  // committed and staged custom mountains (catalog entries)
@@ -59,7 +68,8 @@ const slug = (s) => String(s).toLowerCase().normalize('NFKD').replace(/[^\w\s-]/
 const post = async (body) => {
   let r; try { r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); } catch (e) { return { error: 'network' }; }
   let j = {}; try { j = await r.json(); } catch (e) { /* not json */ }
-  return r.ok ? j : { error: j.error || (r.status === 429 ? 'rate_limited' : 'upstream'), hint: j.hint, status: r.status };
+  if (!r.ok || j.error) console.warn('[custom peak]', body.step, r.status, j);
+  return r.ok ? j : { error: j.error || (r.status === 429 ? 'rate_limited' : 'upstream'), hint: j.hint, status: r.status, detail: j.detail };
 };
 const loadImg = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
 const toBlob = (c, type, q) => new Promise((res) => c.toBlob(res, type, q));
@@ -157,15 +167,16 @@ export async function create(input, onStage = () => {}) {
   if (!input.upload && !refs.length) return { status: 'no_images', facts };
   onStage(input.upload ? 'paint' : 'photos');
   const order = input.upload ? [null] : refs.slice(input.refIndex || 0, (input.refIndex || 0) + 2);
-  let painted = null, used = null;
+  let painted = null, used = null, lastErr = null;
   for (const ref of order) {
     onStage('paint');
     const r = await post(input.upload ? { step: 'paint', upload: input.upload, facts } : { step: 'paint', ref: { url: ref.url }, facts });
     if (r.ok) { painted = r.png; used = ref; break; }
     if (r.error === 'rate_limited' || r.error === 'disabled' || r.error === 'network' || r.hint === 'org_verification') return { status: r.hint === 'org_verification' ? 'org_verification' : r.error };
+    lastErr = r;
     if (r.error === 'bad_upload') return { status: 'bad_upload' };
   }
-  if (!painted) return { status: 'upstream', facts, refs };
+  if (!painted) return { status: 'upstream', facts, refs, code: lastErr ? [lastErr.error, lastErr.status, lastErr.detail].filter(Boolean).join(' ') : '' };
   const art = await finish(painted);
   onStage('route');
   let route = null, routeSource = 'fallback';

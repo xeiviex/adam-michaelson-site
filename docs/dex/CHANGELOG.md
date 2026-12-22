@@ -366,3 +366,6 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 - Route follows the recipe: 24 to 40 vertices in hero pixels, start inside x380-520 / y560-593, everything inside x330-1990, last point is the summit. When the placement fails the checks, a fallback path is used and labeled "Illustrative path" / "Ruta ilustrativa".
 - Pending progress text color is #566579 (was #6B7A90, 4.36:1).
 - Checked headless with stand-in art and mocked endpoints at 1280 and 390, custom peak in both slots. Real generated art has not been seen yet.
+
+## 2026-12-22 Custom peaks behind a flag (Adam)
+- The "Add a custom peak" button is hidden by default. Turn it on per browser with `?custompeak=1` on any page, off with `?custompeak=0`. Failures show a short code under the message so problems can be traced.
