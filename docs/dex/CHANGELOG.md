@@ -334,3 +334,8 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 - Catalog: the five entries have hero, far, thumb and geometry on and builtin off. The original composite and trail are still used only for the exact Everest + K2 default. Other pairs use the clean heroes and far cutouts at half scale, anchored at (1700,150), with the next-peak label moved above that summit. Phone hero button sits below the route.
 - Remaining 15 mountains stay on the generic ridge with "Coming soon" until Adam reviews the style.
 - Verified headless: default, Everest+Fuji, K2+Everest, Kilimanjaro+Denali at 1280 and 390 (no errors), picker focus kept, 44px targets, no horizontal scroll. Not verified: real devices, screen readers.
+
+## 2026-12-22 Mountain picker: filters removed, debt markers in previews (Adam)
+- Removed the region and difficulty selectors, their state, filtering and the `region_all` and `difficulty_all` copy keys. Search, slot radios and cards remain. Spec 7C and contract v1.4 text updated.
+- Picker preview is now an inline SVG with the person's own debts as markers (origin unnumbered, last debt at the summit) plus separate landmark dots. Zero-debt guards added to the hero and calc. Many debts: markers shrink above 12, numbers drop above 16. `?debts=N` prototype test hook.
+- Checked 0, 1, 3, 8 and 24 debts at 1280 and 390 wide: marker counts match, no console errors, no collisions at 24 after shrinking; touch targets for individual markers overlap at 24 on phones, so the ordered milestone list is the way in.
