@@ -1,0 +1,134 @@
+/* POST /api/mountains/custom
+   Custom peak generator (spec 7C extension). Three steps, each a separate call so the browser can show progress:
+   { step:'identify', name, country, region? }  -> verified facts, common route, milestones, licensed reference photos (Wikimedia Commons)
+   { step:'paint', ref:{ url } | upload: dataURL, facts }           -> AI illustration in the house style, painted from the reference photo (base64 PNG)
+   { step:'route', image: dataURL, facts }        -> route polyline and summit placed on the finished art (normalized 0..1)
+   The OpenAI key never reaches the browser. Generation spends on the owner's key, so every step is origin-checked and rate-limited. */
+import { paintPrompt } from '../../_lib/mountain-style.js';
+
+const JSON_HEADERS = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' };
+const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: JSON_HEADERS });
+const TEXT_MODEL = 'gpt-4.1-mini', VISION_MODEL = 'gpt-4.1', IMAGE_MODEL = 'gpt-image-1';
+
+/* Best-effort limits kept in the isolate's memory (no storage binding in the prototype). The browser also caps itself, and the OpenAI project spend cap is the hard stop.
+   env.MOUNTAIN_GEN_DISABLED=1 switches paint off without a deploy of code; env.MOUNTAIN_GEN_DAILY and MOUNTAIN_GEN_PER_IP override the numbers. */
+const hits = new Map();
+function limited(key, max, windowMs) {
+  const now = Date.now(), arr = (hits.get(key) || []).filter((t) => now - t < windowMs);
+  arr.push(now); hits.set(key, arr);
+  if (hits.size > 4000) hits.clear();
+  return arr.length > max;
+}
+function originAllowed(request, env) {
+  const origin = request.headers.get('Origin'); if (!origin) return false;
+  let host; try { host = new URL(origin).host; } catch (e) { return false; }
+  const extra = String(env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim().replace(/^https?:\/\//, '')).filter(Boolean);
+  return host === new URL(request.url).host || host === 'adam-michaelson.com' || host === 'www.adam-michaelson.com' || /\.adam-michaelson-site\.pages\.dev$/.test(host) || extra.includes(host);
+}
+const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+const US_CA = /^(us|usa|united states( of america)?|canada)$/i;
+
+async function chat(env, model, messages, max = 900) {
+  const r = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST', headers: { Authorization: 'Bearer ' + env.OPENAI_API_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model, temperature: 0.2, max_tokens: max, response_format: { type: 'json_object' }, messages })
+  });
+  if (!r.ok) throw new Error('upstream_' + r.status);
+  const j = await r.json();
+  return JSON.parse(String(j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content || '{}'));
+}
+
+/* ---------- step 1: identify ---------- */
+const LICENSE_OK = /^(cc0|cc[- ]by(?:[- ]sa)?(?:[- ]\d(?:\.\d)?)?|public domain|pd[- ].*|cc[- ]by[- ]sa.*)$/i;
+async function commons(terms, nameTokens) {
+  const out = [];
+  for (const term of terms.slice(0, 2)) {
+    const u = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=15&gsrsearch=' + encodeURIComponent(term + ' filetype:bitmap')
+      + '&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=1400';
+    let j; try { const r = await fetch(u, { headers: { 'User-Agent': 'dex-prototype/1.0 (mountain picker)' } }); if (!r.ok) continue; j = await r.json(); } catch (e) { continue; }
+    for (const p of Object.values((j.query && j.query.pages) || {})) {
+      const ii = p.imageinfo && p.imageinfo[0]; if (!ii || ii.mime !== 'image/jpeg' || !ii.thumburl) continue;
+      const meta = ii.extmetadata || {}, lic = clean(meta.LicenseShortName && meta.LicenseShortName.value, 40);
+      if (!LICENSE_OK.test(lic.replace(/\s+/g, ' ')) && !/^(cc by|cc0|public domain)/i.test(lic)) continue;
+      const ratio = ii.width / ii.height, title = String(p.title || '').replace(/^File:/, '');
+      if (ii.width < 1600 || ratio < 1.2 || ratio > 2.4) continue;
+      if (/map|diagram|logo|panorama stitch|satellite|aerial view of the city|poster|painting|drawing|plan|chart|flag/i.test(title)) continue;
+      let score = Math.min(ii.width, 5000) / 1000 + (ratio >= 1.35 && ratio <= 1.9 ? 2 : 0);
+      const lt = title.toLowerCase(); nameTokens.forEach((t) => { if (lt.includes(t)) score += 3; });
+      if (/summit|peak|mount|mountain|north face|south face|from /i.test(title)) score += 1;
+      out.push({ score, title, url: ii.thumburl, page: ii.descriptionurl, author: clean(String((meta.Artist && meta.Artist.value) || '').replace(/<[^>]*>/g, ''), 80) || 'Unknown', license: lic, width: ii.width, height: ii.height });
+    }
+    if (out.length >= 4) break;
+  }
+  const seen = new Set(); return out.sort((a, b) => b.score - a.score).filter((c) => !seen.has(c.url) && seen.add(c.url)).slice(0, 4).map(({ score, ...c }) => c);
+}
+async function identify(env, b) {
+  const name = clean(b.name, 80), country = clean(b.country, 60), region = clean(b.region, 60);
+  if (name.length < 2 || country.length < 2) return json({ error: 'bad_request' }, 400);
+  if (US_CA.test(country) && region.length < 2) return json({ error: 'region_required' }, 400);
+  const facts = await chat(env, TEXT_MODEL, [
+    { role: 'system', content: 'You identify real, publicly hikeable or climbable mountains for a goal-tracking app. Be accurate; if you are not sure the mountain exists at that place, say found:false. Return JSON only: {"found":bool,"reason":string,"name":string,"country":string,"region":string,"summitM":number,"route":string (the single most commonly used route, short),"difficulty":"easy|moderate|hard|technical","hikeTime":string like "About 2 days","summary":string under 140 chars,"milestones":[{"name":string,"elevM":number}] 5 to 8 real stops in order from trailhead to summit, last is the summit,"commonsTerms":[2 short search phrases for photos of the mountain itself]}' },
+    { role: 'user', content: `Mountain: ${name}\nCountry or region: ${country}${region ? '\nState or province: ' + region : ''}` }
+  ]);
+  if (!facts.found || !facts.name || !Array.isArray(facts.milestones) || facts.milestones.length < 3 || !(facts.summitM > 100)) return json({ ok: false, error: 'not_found', reason: clean(facts.reason, 160) });
+  facts.milestones = facts.milestones.slice(0, 8).map((m) => ({ name: clean(m.name, 60), elevM: Math.round(Number(m.elevM) || 0) })).filter((m) => m.name);
+  const tokens = String(facts.name).toLowerCase().replace(/^(mount|mt\.?)\s+/, '').split(/\s+/).filter((t) => t.length > 2);
+  const refs = await commons(Array.isArray(facts.commonsTerms) && facts.commonsTerms.length ? facts.commonsTerms.map((t) => clean(t, 80)) : [facts.name], tokens);
+  const diff = ['easy', 'moderate', 'hard', 'technical'].includes(facts.difficulty) ? facts.difficulty : 'hard';
+  return json({ ok: true, facts: { name: clean(facts.name, 80), country: clean(facts.country || country, 60), region: clean(facts.region || region, 60), summitM: Math.round(facts.summitM), route: clean(facts.route, 120), difficulty: diff, hikeTime: clean(facts.hikeTime, 40), summary: clean(facts.summary, 160), milestones: facts.milestones }, refs });
+}
+
+/* ---------- step 2: paint ---------- */
+const REF_HOST = /^https:\/\/upload\.wikimedia\.org\//;
+async function paint(env, b) {
+  if (env.MOUNTAIN_GEN_DISABLED) return json({ error: 'disabled' }, 503);
+  const f = b.facts || {}, name = clean(f.name, 80); if (!name) return json({ error: 'bad_request' }, 400);
+  let buf, mime = 'image/jpeg';
+  if (typeof b.upload === 'string') { /* the person's own photo, already downscaled by the browser */
+    const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(b.upload); if (!m || b.upload.length > 3.2e6) return json({ error: 'bad_upload' }, 400);
+    mime = m[1]; const bin = atob(m[2]); buf = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+  } else {
+    const url = b.ref && b.ref.url; if (typeof url !== 'string' || !REF_HOST.test(url)) return json({ error: 'bad_reference' }, 400);
+    const img = await fetch(url, { headers: { 'User-Agent': 'dex-prototype/1.0 (mountain picker)' } });
+    if (!img.ok || !/^image\/(jpeg|png|webp)/.test(img.headers.get('content-type') || '')) return json({ error: 'reference_unavailable' }, 502);
+    buf = await img.arrayBuffer(); if (buf.byteLength > 8e6) return json({ error: 'reference_too_large' }, 413);
+  }
+  const fd = new FormData();
+  fd.append('model', IMAGE_MODEL); fd.append('prompt', paintPrompt({ name, country: clean(f.country, 60), region: clean(f.region, 60) }));
+  fd.append('size', '1536x1024'); fd.append('quality', 'medium'); fd.append('n', '1');
+  fd.append('image[]', new Blob([buf], { type: mime }), 'reference');
+  const r = await fetch('https://api.openai.com/v1/images/edits', { method: 'POST', headers: { Authorization: 'Bearer ' + env.OPENAI_API_KEY }, body: fd });
+  if (!r.ok) { const t = await r.text().catch(() => ''); return json({ error: 'upstream', status: r.status, hint: /verif/i.test(t) ? 'org_verification' : undefined }, 502); }
+  const j = await r.json(); const png = j.data && j.data[0] && j.data[0].b64_json;
+  if (!png) return json({ error: 'upstream_empty' }, 502);
+  return json({ ok: true, png });
+}
+
+/* ---------- step 3: route ---------- */
+async function route(env, b) {
+  const image = String(b.image || ''); if (!/^data:image\/(jpeg|png|webp);base64,/.test(image) || image.length > 1.5e6) return json({ error: 'bad_request' }, 400);
+  const f = b.facts || {};
+  const out = await chat(env, VISION_MODEL, [
+    { role: 'system', content: 'You place a hiking route on an illustration of a mountain. The image is a wide panorama. Coordinates are normalized: x 0..1 left to right, y 0..1 top to bottom. Return JSON only: {"summit":[x,y],"route":[[x,y],...],"confidence":0..1}. The route starts in the foothills near the bottom (y between 0.75 and 0.95), climbs along the most plausible ridge or slope that a real climbing route would follow, and ends exactly at the summit. 14 to 22 points, a gentle zig-zag is fine, y must generally decrease, never leave the image, never cross the sky.' },
+    { role: 'user', content: [{ type: 'text', text: `Mountain: ${clean(f.name, 80)}. Common route: ${clean(f.route, 120)}. Place the route.` }, { type: 'image_url', image_url: { url: image } }] }
+  ], 700);
+  const ok = (p) => Array.isArray(p) && p.length === 2 && p.every((v) => typeof v === 'number' && v >= 0 && v <= 1);
+  if (!Array.isArray(out.route) || out.route.length < 8 || !out.route.every(ok) || !ok(out.summit)) return json({ ok: false, error: 'no_route' });
+  return json({ ok: true, route: out.route.slice(0, 24), summit: out.summit, confidence: Math.max(0, Math.min(1, Number(out.confidence) || 0)) });
+}
+
+export async function onRequestPost({ request, env }) {
+  if (!originAllowed(request, env)) return json({ error: 'forbidden' }, 403);
+  if (!env.OPENAI_API_KEY) return json({ error: 'not_configured' }, 503);
+  let b; try { b = await request.json(); } catch (e) { return json({ error: 'bad_request' }, 400); }
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown', hour = 3600e3, day = 24 * hour, step = b && b.step;
+  try {
+    if (step === 'identify') { if (limited('i:' + ip, 12, hour)) return json({ error: 'rate_limited' }, 429); return await identify(env, b); }
+    if (step === 'paint') {
+      if (limited('p:' + ip, Number(env.MOUNTAIN_GEN_PER_IP) || 3, day) || limited('p:all', Number(env.MOUNTAIN_GEN_DAILY) || 80, day)) return json({ error: 'rate_limited' }, 429);
+      return await paint(env, b);
+    }
+    if (step === 'route') { if (limited('r:' + ip, 12, day)) return json({ error: 'rate_limited' }, 429); return await route(env, b); }
+  } catch (e) { return json({ error: 'upstream' }, 502); }
+  return json({ error: 'bad_request' }, 400);
+}

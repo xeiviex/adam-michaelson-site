@@ -6,12 +6,12 @@ import { apply } from './applications.js?v=20261219n';
    It is a home for all their money, with the climb out of debt at the center. Everything here is sample data.
    Entry point: openHub(ctx). ctx = { B, data, plaidLink, firstName, onExit }.  Not called "dashboard" anywhere on purpose. */
 import { h, $, $$, sleep, isPaused, reduced, icon, esc } from './dom.js';
-const V = 'rel1221s';
+const V = 'rel1221t';
 const LIV = new URL('./liv.webp', import.meta.url).href + '?v=' + V;
 const livImg = (cls) => h('img', { class: 'liv-img' + (cls ? ' ' + cls : ''), src: LIV, alt: '' });
 import * as M from './model.js';
-import * as MT from './mountains/mountains.js?v=mt3';
-import { goalsSection, activitySection, reorderByText, goalOrderList, applyGoalOrder, goalRanks } from './climb.js?v=rel1221s';
+import * as MT from './mountains/mountains.js?v=mt4';
+import { goalsSection, activitySection, reorderByText, goalOrderList, applyGoalOrder, goalRanks } from './climb.js?v=rel1221t';
 import { journeyCard, journeySheet, checkinSheet, goalCard, myGoalsCard } from './journey.js?v=j5';
 
 /* ---------- icons (new ones local, the rest from dom.js) ---------- */
@@ -237,6 +237,66 @@ function mtPicker(slot0) {
   const cur = () => MT.slots(ranks);
   const goalOf = (i) => (ranks[i] ? ranks[i].name : '');
   const soon = (m) => !m.assets.hero;
+  /* Custom peak: name + place (state or province required for the US and Canada) -> progress -> review -> use. Failures offer an upload of the person's own photo. */
+  function customFlow(init) {
+    const CU = MT.custom, f = Object.assign({ name: '', country: '', region: '' }, init || {});
+    let busy = false, lastRefs = 0, draftId = null;
+    const heading = (t) => h('h3', { tabindex: '-1', class: 'hb-mt-ch' }, t);
+    const back = () => { if (draftId) { CU.discard(draftId); draftId = null; } sel = null; paint(); };
+    const fileIn = h('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp', class: 'sr-only', tabindex: '-1', 'aria-hidden': 'true', onchange: async () => { const file = fileIn.files && fileIn.files[0]; fileIn.value = ''; if (!file) return; try { run({ upload: await CU.prepareUpload(file) }); } catch (e) { fail('bad_upload'); } } });
+    const pickFile = () => fileIn.click();
+    function show(...kids) { body.replaceChildren(...kids, fileIn); const hd = body.querySelector('.hb-mt-ch'); if (hd) hd.focus({ preventScroll: true }); }
+    function form(msg) {
+      const kind = CU.regionKind(f.country), nm = h('input', { class: 'inp', id: 'mtcN', value: f.name, autocomplete: 'off', maxlength: '80', 'data-vo': 'custom-name', oninput: (e) => { f.name = e.target.value; } });
+      const ct = h('input', { class: 'inp', id: 'mtcC', value: f.country, autocomplete: 'country-name', maxlength: '60', list: 'mtcCL', 'data-vo': 'custom-country', oninput: (e) => { f.country = e.target.value; const k = CU.regionKind(f.country); if (k !== kind) form(); } });
+      const dl = h('datalist', { id: 'mtcCL' }, ['United States', 'Canada', 'Nepal', 'Switzerland', 'France', 'Italy', 'Peru', 'Chile', 'Argentina', 'New Zealand', 'Japan', 'Tanzania', 'Kenya', 'Morocco', 'Norway', 'Austria', 'Mexico', 'India'].map((c) => h('option', { value: c })));
+      const rg = kind ? h('select', { class: 'inp', id: 'mtcR', 'data-vo': 'custom-region', onchange: (e) => { f.region = e.target.value; } }, h('option', { value: '' }, mtT('custom_pick')), ...CU.REGIONS[kind].map((r) => h('option', { value: r, selected: f.region === r ? '' : null }, r))) : null;
+      const go = () => { const need = !f.name.trim() || !f.country.trim() || (kind && !f.region.trim()); if (need) { form(mtT('custom_need', { kind: mtT(kind === 'ca' ? 'custom_kind_ca' : 'custom_kind_us') })); return; } if (!kind) f.region = ''; run({}); };
+      show(heading(mtT('custom_title')), h('p', { class: 'hb-fine' }, mtT('custom_intro')),
+        msg ? h('p', { class: 'hb-err', role: 'alert' }, msg) : null,
+        h('form', { class: 'hb-mt-form', novalidate: '', onsubmit: (e) => { e.preventDefault(); go(); } },
+          h('label', { for: 'mtcN' }, mtT('custom_name')), nm, h('label', { for: 'mtcC' }, mtT('custom_country')), ct, dl,
+          rg ? h('label', { for: 'mtcR' }, mtT(kind === 'ca' ? 'custom_ca' : 'custom_us')) : null, rg,
+          h('div', { class: 'hb-mt-act' }, h('button', { type: 'submit', class: 'btn' }, mtT('custom_find')), h('button', { type: 'button', class: 'btn ghost', onclick: back }, mtT('custom_back')))));
+      if (msg) (body.querySelector('.hb-err') || nm).scrollIntoView({ block: 'nearest' });
+    }
+    function progress(key) {
+      const keys = ['check', 'photos', 'paint', 'route'], at = keys.indexOf(key);
+      show(heading(f.name), h('p', { class: 'hb-fine' }, mtT('custom_working')),
+        h('ol', { class: 'hb-mt-steps', role: 'status', 'aria-live': 'polite' }, keys.map((k, i) => h('li', { class: i < at ? 'done' : i === at ? 'now' : '', 'aria-current': i === at ? 'step' : null }, mtT('st_' + k)))));
+    }
+    function fail(status) {
+      const map = { not_found: 'err_not_found', no_images: 'err_no_images', rate_limited: 'err_rate', disabled: 'err_disabled', network: 'err_network', upstream: 'err_upstream', org_verification: 'err_verify', bad_upload: 'err_upload' };
+      const canUpload = ['not_found', 'no_images', 'upstream', 'bad_upload'].includes(status), retry = ['network', 'upstream', 'rate_limited'].includes(status);
+      show(heading(f.name || mtT('custom_title')), h('p', { role: 'alert' }, mtT(map[status] || 'err_upstream')),
+        h('div', { class: 'hb-mt-act' }, canUpload ? h('button', { type: 'button', class: 'btn', onclick: pickFile }, mtT('custom_upload')) : null,
+          retry && status !== 'rate_limited' ? h('button', { type: 'button', class: 'btn', onclick: () => run({}) }, mtT('custom_try')) : null,
+          h('button', { type: 'button', class: 'btn ghost', onclick: () => form() }, mtT('custom_edit')), h('button', { type: 'button', class: 'btn ghost', onclick: back }, mtT('custom_back'))));
+    }
+    async function run(extra) {
+      if (busy) return; busy = true; progress('check');
+      let r; try { r = await CU.create(Object.assign({ name: f.name, country: f.country, region: f.region }, extra), progress); } catch (e) { r = { status: 'upstream' }; }
+      busy = false;
+      if (r.status === 'region_required') return form(mtT('custom_need', { kind: mtT(CU.regionKind(f.country) === 'ca' ? 'custom_kind_ca' : 'custom_kind_us') }));
+      if (r.status !== 'ok') return fail(r.status);
+      draftId = r.id; lastRefs = r.refs ? r.refs.length : 0; review(r);
+    }
+    function review(r) {
+      const m = MT.byId(r.id), cr = m.credit, cc = calc();
+      const pic = h('div', { class: 'hb-mt-pic', role: 'img', 'aria-label': m.name + ', ' + m.route + '. ' + (isEs() ? 'Tu ruta con ' + cc.n + ' deudas como hitos.' : 'Your route with ' + cc.n + (cc.n === 1 ? ' debt' : ' debts') + ' as milestones.'), html: mtPreviewSvg(m) });
+      show(heading(m.name), pic, h('p', null, h('b', null, m.route || ''), m.summitM ? ' · ' + m.summitM.toLocaleString('en-US') + ' m' : '', m.hikeTime ? ' · ' + m.hikeTime : ''), m.summary ? h('p', { class: 'hb-fine' }, m.summary) : null,
+        h('ol', { class: 'hb-mt-ms', 'aria-label': mtT('milestones') }, m.milestones.map((x) => h('li', { 'data-vo': 'mountain-waypoint' }, x.name, x.elevM ? h('small', null, ' ' + x.elevM.toLocaleString('en-US') + ' m') : null))),
+        h('p', { class: 'hb-fine' }, mtT('custom_ai') + '. ' + (cr && cr.upload ? mtT('custom_credit_up') : cr ? mtT('custom_credit', { author: cr.author, license: cr.license }) : '')),
+        cr && cr.page ? h('p', { class: 'hb-fine' }, h('a', { href: cr.page, target: '_blank', rel: 'noopener noreferrer' }, cr.title)) : null,
+        h('p', { class: 'hb-fine' }, mtT('custom_estimate')),
+        h('div', { class: 'hb-mt-act' },
+          h('button', { type: 'button', class: 'btn', onclick: async () => { const id = draftId; draftId = null; await CU.commit(id); const res = MT.setSlot(ranks, slot, id); sh.close(); if (res.ok) { render(); toast(mtT('toast', { name: m.name, slot: mtSlotName(slot) })); } } }, mtT('custom_use', { slot: mtSlotName(slot) })),
+          !(cr && cr.upload) && r.refs && r.refIndex + 1 < r.refs.length ? h('button', { type: 'button', class: 'btn ghost', onclick: () => { CU.discard(draftId); draftId = null; run({ refIndex: r.refIndex + 1 }); } }, mtT('custom_other')) : null,
+          h('button', { type: 'button', class: 'btn ghost', onclick: pickFile }, mtT('custom_upload')),
+          h('button', { type: 'button', class: 'btn ghost', onclick: () => { CU.discard(draftId); draftId = null; form(); } }, mtT('custom_discard'))));
+    }
+    form();
+  }
   function paint() {
     const now = cur(), used = now[slot], other = now[1 - slot];
     if (!sel) sel = used; // never an empty preview: start on the mountain already in this slot
@@ -252,7 +312,7 @@ function mtPicker(slot0) {
         return h('div', { role: 'listitem', class: 'hb-mt-item' }, h('button', { type: 'button', class: 'hb-mt-card' + (sel === m.id ? ' on' : '') + (used === m.id ? ' cur' : '') + (off ? ' off' : ''), 'data-vo': 'mountain-card', 'data-id': m.id, 'aria-pressed': String(sel === m.id), 'aria-disabled': off ? 'true' : null, onclick: () => { if (off) return; sel = m.id; grid(); preview(); if (innerWidth < 700) prev.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' }); } },
           m.assets.thumb ? h('img', { src: MT.art(m.id, 'thumb'), alt: '', loading: 'lazy' }) : h('span', { class: 'hb-mt-ph', 'aria-hidden': 'true' }, ic('mountain', 26, 1.6)),
           h('b', null, m.name), h('small', null, m.country + ' · ' + m.summitM.toLocaleString('en-US') + ' m'), h('em', null, dLabel(m.difficulty) + ' · ' + m.hikeTime),
-          soon(m) ? h('i', { class: 'hb-mt-soon' }, mtT('soon')) : null));
+          soon(m) ? h('i', { class: 'hb-mt-soon' }, mtT('soon')) : m.custom ? h('i', { class: 'hb-mt-soon' }, mtT('custom_badge')) : null));
       }));
       if (!gridEl.children.length) gridEl.append(h('p', { class: 'hb-fine' }, mtT('no_match')));
       if (keep) { const k = gridEl.querySelector('[data-id="' + keep + '"]'); if (k) k.focus({ preventScroll: true }); }
@@ -266,10 +326,12 @@ function mtPicker(slot0) {
       prev.replaceChildren(pic, h('h4', null, m.name), h('p', null, h('b', null, m.route), ' · ' + m.summitM.toLocaleString('en-US') + ' m · ' + m.hikeTime), h('p', { class: 'hb-fine' }, m.summary),
         h('ol', { class: 'hb-mt-ms', 'aria-label': mtT('milestones') }, m.milestones.map((x) => h('li', { 'data-vo': 'mountain-waypoint' }, x.name, x.elevM ? h('small', null, ' ' + x.elevM.toLocaleString('en-US') + ' m') : null))),
         m.verify ? h('p', { class: 'hb-fine' }, mtT('verifying')) : null,
+        m.custom ? h('p', { class: 'hb-fine' }, mtT('custom_ai') + '. ' + (m.credit && m.credit.upload ? mtT('custom_credit_up') : m.credit ? mtT('custom_credit', { author: m.credit.author, license: m.credit.license }) : '')) : null,
+        m.custom ? h('button', { type: 'button', class: 'btn ghost sm', onclick: async () => { await MT.custom.remove(m.id); if (Object.values(cur()).includes(m.id)) render(); sel = null; paint(); } }, mtT('custom_remove')) : null,
         swap ? h('div', { class: 'hb-fine', 'data-vo': 'mountain-swap' }, h('p', null, mtT('swap_title')), h('ul', null, h('li', null, mtT('swap_line', { slot: mtT(slot === 0 ? 'slot_main' : 'slot_next'), name: m.name })), h('li', null, mtT('swap_line', { slot: mtT(slot === 0 ? 'slot_next' : 'slot_main'), name: mtName(used) })))) : null,
         h('div', { class: 'hb-mt-act' }, h('button', { type: 'button', class: 'btn', disabled: used === m.id, onclick: () => { const r = MT.setSlot(ranks, slot, m.id); sh.close(); if (r.ok) { render(); toast(r.swapped ? mtT('toast_swap', { name: m.name, slot: mtSlotName(slot), other: mtName(used), otherSlot: mtSlotName(1 - slot) }) : mtT('toast', { name: m.name, slot: mtSlotName(slot) })); } } }, used === m.id ? mtT('current') : mtT('use'))));
     }
-    body.replaceChildren(radios, h('div', { class: 'hb-mt-bar' }, search), status, gridEl, prev);
+    body.replaceChildren(radios, h('div', { class: 'hb-mt-bar' }, search, h('button', { type: 'button', class: 'btn ghost sm hb-mt-add', 'data-vo': 'mountain-custom', onclick: () => customFlow() }, ic('mountain', 16, 2), mtT('custom_open'))), status, gridEl, prev);
     grid(); preview();
     if (slotFocus) { const r = body.querySelector('[role=radio][aria-checked="true"]'); if (r) r.focus({ preventScroll: true }); slotFocus = false; }
   }
@@ -353,12 +415,12 @@ export async function openHub(c) {
   { const ql = new URLSearchParams(location.search).get('lang'); if (ql === 'es' || ql === 'en') document.body.dataset.lang = ql; } // QA path: ?lang=es shows the Spanish hub chrome
   ensureVoice(); // so the Summit and Liv voice are ready
   init(c); H.auto = c.product?c.auto:true; c.setAuto(H.auto);
-  if (!document.getElementById('hb-css')) document.head.append(h('link', { id: 'hb-css', rel: 'stylesheet', href: new URL('./hub.css', import.meta.url).href + '?v=rel1221s' }));
+  if (!document.getElementById('hb-css')) document.head.append(h('link', { id: 'hb-css', rel: 'stylesheet', href: new URL('./hub.css', import.meta.url).href + '?v=rel1221t' }));
   if (!document.getElementById('hb-mt-css')) document.head.append(h('link', { id: 'hb-mt-css', rel: 'stylesheet', href: new URL('./mountains/mountains.css', import.meta.url).href + '?v=mt2' }));
   await new Promise((r) => { const l = document.getElementById('hb-css'); if (l.sheet) r(); else { l.addEventListener('load', r); l.addEventListener('error', r); setTimeout(r, 1500); } });
   document.body.classList.add('modal-open');
   root = h('div', { class: 'hb hb-intro', id: 'hb' }); document.body.append(root);
-  if (isEs()) { document.documentElement.lang = 'es'; import('./hub-es.js?v=rel1221s').then((m) => m.startEs(document.body, () => [H.goal, H.goal2 && H.goal2.name, ...(H.myGoals || []).map((x) => x.name), H.why && H.why.text, H.after && H.after.goal, H.first].filter(Boolean).map((x) => String(x).trim().toLowerCase()))); }
+  if (isEs()) { document.documentElement.lang = 'es'; import('./hub-es.js?v=rel1221t').then((m) => m.startEs(document.body, () => [H.goal, H.goal2 && H.goal2.name, ...(H.myGoals || []).map((x) => x.name), H.why && H.why.text, H.after && H.after.goal, H.first].filter(Boolean).map((x) => String(x).trim().toLowerCase()))); }
   root.addEventListener('pointerdown', (e) => { if (H.auto && e.isTrusted) setAuto(false); }, true);
   root.addEventListener('keydown', (e) => { if (H.auto && e.isTrusted && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) setAuto(false); }, true);
   if(c.product){
@@ -1560,7 +1622,7 @@ function formSheet(title, fields, save) {
 }
 function vVault() {
   const wrap = h('div', { class: 'hb-grid' }, h('div', { class: 'hb-c1' }));
-  import('./voice/vault.js?v=voice47').then((m) => wrap.firstChild.append(m.vaultPage()));
+  import('./voice/vault.js?v=voice48').then((m) => wrap.firstChild.append(m.vaultPage()));
   return wrap;
 }
 function vProfile(c) {
@@ -1591,7 +1653,7 @@ function vProfile(c) {
   b.append(h('section', { class: 'hb-card' }, h('small', { class: 'hb-fine' }, 'Notifications'), h('div', { class: 'hb-setcard flat' }, sw(H.notif, 'push', 'Push notifications', 'Deposits, offers and your climb'), sw(H.notif, 'sms', 'Text messages', 'Time-sensitive alerts'), sw(H.notif, 'email', 'Email', 'Statements and updates'), sw(H.notif, 'budget', 'Weekly budget check-in', 'A short summary each week')), h('small', { class: 'hb-fine' }, 'Check-in call with your rep'), chips(H, 'checkin', ['Weekly', 'Every two weeks', 'Monthly', 'Only when needed'])));
   b.append(h('section', { class: 'hb-card' }, h('small', { class: 'hb-fine' }, 'Security'), h('div', { class: 'hb-setcard flat' }, sw(P, 'twofa', 'Two-step verification', 'A code by text when you sign in'), sw(P, 'face', 'Face ID or fingerprint', 'Sign in on your phone faster')), h('button', { type: 'button', class: 'btn ghost sm', onclick: () => formSheet('Change password', [['cur', 'Current password', '', 'password'], ['neu', 'New password', '', 'password']], () => {}) }, 'Change password')));
   b.append(h('section', { class: 'hb-card' }, h('small', { class: 'hb-fine' }, 'Preferences'), h('div', { class: 'hb-setcard flat' }, sw(P, 'paperless', 'Paperless statements', 'Get documents here instead of by mail'), sw(P, 'offers', 'Offers and tips', 'Optional product news')), h('div', { class: 'hb-set' }, h('b', null, 'Language'), h('span', { class: 'hb-muted' }, 'English'))));
-  b.append(h('section', { class: 'hb-card hb-list' }, rw('lock', 'Your private vault', 'Saved details, Face ID protected', () => go('vault')), rw('shield', 'Clear Liv’s notes', 'Choose what to forget', () => import('./voice/vault.js?v=voice47').then((m) => m.forgetMe()))));
+  b.append(h('section', { class: 'hb-card hb-list' }, rw('lock', 'Your private vault', 'Saved details, Face ID protected', () => go('vault')), rw('shield', 'Clear Liv’s notes', 'Choose what to forget', () => import('./voice/vault.js?v=voice48').then((m) => m.forgetMe()))));
   b.append(h('section', { class: 'hb-card hb-list' }, rw('file', 'Terms of use', 'How the program works', () => toast('Opening terms')), rw('shield', 'Privacy notice', 'How we use your information', () => toast('Opening privacy notice')), rw('phone', 'Communication consent', 'Review what you agreed to', () => toast('Opening consent')), rw('pause', 'Change or pause my program', 'Talk with a specialist', () => callSheet())));
   b.append(h('button', { type: 'button', class: 'btn ghost', id: 'hbLogout', onclick: () => { closeSheets(); closeHub(); } }, 'Log out'));
   page.append(a, b); return page;
@@ -1639,7 +1701,7 @@ function livStart() {
   setTimeout(() => { const f = s.el.querySelector('.hb-livopt'); (f || foc()[0]) && (f || foc()[0]).focus({ preventScroll: true }); }, reduced() ? 0 : 60);
 }
 /* Voice in the account: the Liv dock (mic, indicator, captions) moves into a contextual layer. Account mode tells Liv there is no form and no live account data. */
-const VQ = '?v=voice47';
+const VQ = '?v=voice48';
 function ensureVoice() {
   if (window.__voLoad !== undefined) return window.__voLoad;
   if (new URLSearchParams(location.search).get('voice') === 'off') return (window.__voLoad = Promise.resolve(null));
