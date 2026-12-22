@@ -39,7 +39,8 @@ async function chat(env, model, messages, max = 900) {
 }
 
 /* ---------- step 1: identify ---------- */
-const UA = { 'User-Agent': 'dex-prototype/1.0 (mountain picker; contact via site owner)' };
+/* Wikimedia asks automated clients for a descriptive User-Agent with a way to reach the operator, and throttles anonymous shared IPs (HTTP 429) hard. */
+const UA = { 'User-Agent': 'AdamMichaelsonSitePrototype/1.0 (https://adam-michaelson.com; mountain picker prototype)', 'Api-User-Agent': 'AdamMichaelsonSitePrototype/1.0 (https://adam-michaelson.com)' };
 const LICENSE_OK = /^(cc[ -]?by|cc0|cc[ -]?zero|public domain|pd\b|pdm|attribution|free art|gfdl)/i;
 const BAD_TITLE = /\b(map|maps|diagram|logo|satellite|poster|painting|drawing|chart|flag|coat of arms|icon|stamp|postcard|panorama stitch)\b/i;
 const lic = (meta) => clean(meta.LicenseShortName && meta.LicenseShortName.value, 40);
@@ -58,16 +59,28 @@ function accept(p, nameTokens, why) {
   return { score, title, url: ii.thumburl || ii.url, page: ii.descriptionurl, author: authorOf(meta), license: l, width: ii.width, height: ii.height };
 }
 const IIPROP = 'prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=1400';
-async function getJson(u) { try { const r = await fetch(u, { headers: UA }); return r.ok ? await r.json() : null; } catch (e) { return null; } }
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function getJson(u, dbg) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const r = await fetch(u, { headers: UA });
+      if (r.ok) return await r.json();
+      if (dbg) (dbg.http ||= []).push(r.status);
+      if (r.status === 429 || r.status >= 500) { await sleep(Math.min(5000, (Number(r.headers.get('retry-after')) || 1) * 1000)); continue; }
+      return null;
+    } catch (e) { if (dbg) (dbg.http ||= []).push('net'); await sleep(500); }
+  }
+  return null;
+}
 async function commons(facts, nameTokens, dbg) {
   const why = { noinfo: 0, mime: 0, license: 0, size: 0, title: 0 }; dbg.rejected = why; dbg.sources = {};
   const out = [];
   /* 1) the Wikipedia article's lead image: always freely licensed and the editors' own pick of the best photo */
   for (const t of [...new Set([facts.wikiTitle, facts.name].filter(Boolean).map((x) => clean(x, 80)))]) {
-    const w = await getJson('https://en.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=pageimages&piprop=name&titles=' + encodeURIComponent(t));
+    const w = await getJson('https://en.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=pageimages&piprop=name&titles=' + encodeURIComponent(t), dbg);
     const pg = w && w.query && Object.values(w.query.pages || {})[0], file = pg && pg.pageimage;
     if (file) {
-      const c = await getJson('https://commons.wikimedia.org/w/api.php?action=query&format=json&' + IIPROP + '&titles=' + encodeURIComponent('File:' + file));
+      const c = await getJson('https://commons.wikimedia.org/w/api.php?action=query&format=json&' + IIPROP + '&titles=' + encodeURIComponent('File:' + file), dbg);
       const p = c && c.query && Object.values(c.query.pages || {})[0], a = p && accept(p, nameTokens, why);
       if (a) { a.score += 6; out.push(a); dbg.sources.wikipedia = (dbg.sources.wikipedia || 0) + 1; break; }
     }
@@ -75,7 +88,7 @@ async function commons(facts, nameTokens, dbg) {
   /* 2) Commons search with several phrasings (spelling is already corrected by the lookup step) */
   const terms = [...new Set([facts.name, facts.name + ' ' + (facts.region || facts.country), ...(Array.isArray(facts.commonsTerms) ? facts.commonsTerms : [])].map((x) => clean(x, 90)).filter(Boolean))].slice(0, 4);
   for (const term of terms) {
-    const j = await getJson('https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=20&gsrsearch=' + encodeURIComponent(term + ' filetype:bitmap') + '&' + IIPROP);
+    const j = await getJson('https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=20&gsrsearch=' + encodeURIComponent(term + ' filetype:bitmap') + '&' + IIPROP, dbg);
     const pages = Object.values((j && j.query && j.query.pages) || {}); dbg.sources['search:' + term] = pages.length;
     for (const p of pages) { const a = accept(p, nameTokens, why); if (a) out.push(a); }
     if (out.length >= 5) break;
@@ -96,7 +109,8 @@ async function identify(env, b) {
   const dbg = {}, refs = await commons(facts, tokens, dbg);
   console.log('identify', facts.name, 'refs', refs.length, JSON.stringify(dbg));
   const diff = ['easy', 'moderate', 'hard', 'technical'].includes(facts.difficulty) ? facts.difficulty : 'hard';
-  return json({ ok: true, debug: dbg, facts: { name: clean(facts.name, 80), country: clean(facts.country || country, 60), region: clean(facts.region || region, 60), summitM: Math.round(facts.summitM), route: clean(facts.route, 120), difficulty: diff, hikeTime: clean(facts.hikeTime, 40), summary: clean(facts.summary, 160), milestones: facts.milestones }, refs });
+  const busy = !refs.length && (dbg.http || []).some((c) => c === 429 || c === 'net' || c >= 500);
+  return json({ ok: true, busy, debug: dbg, facts: { name: clean(facts.name, 80), country: clean(facts.country || country, 60), region: clean(facts.region || region, 60), summitM: Math.round(facts.summitM), route: clean(facts.route, 120), difficulty: diff, hikeTime: clean(facts.hikeTime, 40), summary: clean(facts.summary, 160), milestones: facts.milestones }, refs });
 }
 
 /* ---------- step 2: paint ---------- */
