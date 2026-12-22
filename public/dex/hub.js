@@ -6,12 +6,12 @@ import { apply } from './applications.js?v=20261219n';
    It is a home for all their money, with the climb out of debt at the center. Everything here is sample data.
    Entry point: openHub(ctx). ctx = { B, data, plaidLink, firstName, onExit }.  Not called "dashboard" anywhere on purpose. */
 import { h, $, $$, sleep, isPaused, reduced, icon, esc } from './dom.js';
-const V = 'rel1221m';
+const V = 'rel1221p';
 const LIV = new URL('./liv.webp', import.meta.url).href + '?v=' + V;
 const livImg = (cls) => h('img', { class: 'liv-img' + (cls ? ' ' + cls : ''), src: LIV, alt: '' });
 import * as M from './model.js';
 import * as MT from './mountains/mountains.js?v=mt1';
-import { goalsSection, activitySection, reorderByText, goalOrderList, applyGoalOrder, goalRanks } from './climb.js?v=rel1221m';
+import { goalsSection, activitySection, reorderByText, goalOrderList, applyGoalOrder, goalRanks } from './climb.js?v=rel1221p';
 import { journeyCard, journeySheet, checkinSheet, goalCard, myGoalsCard } from './journey.js?v=j5';
 
 /* ---------- icons (new ones local, the rest from dom.js) ---------- */
@@ -64,6 +64,8 @@ function init(c) {
   ctx = c; const B = c.B, d = c.data;
   const debts = (d.debts && d.debts.length ? d.debts : [{ name: 'Chase', kind: 'Credit card', amt: 13300 }, { name: 'Bank of America', kind: 'Credit card', amt: 12500 }, { name: 'Wells Fargo', kind: 'Credit card', amt: 3000 }, { name: 'US Bank', kind: 'Credit card', amt: 10000 }])
     .map((x) => ({ name: x.name, kind: x.kind || 'Credit card', amt: M.num(x.amt), last: String(1000 + ((x.name.length * 977) % 9000)) })).sort((a, b) => a.amt - b.amt);
+  const dq = new URLSearchParams(location.search).get('debts'); // prototype test hook: ?debts=N renders N synthetic debts (0 to 40)
+  if (dq != null && /^\d{1,2}$/.test(dq) && +dq <= 40) { const nm = ['Chase', 'Capital One', 'Discover', 'Citi', 'Wells Fargo', 'Bank of America', 'Barclays', 'Synchrony']; debts.length = 0; for (let i = 0; i < +dq; i++) debts.push({ name: nm[i % 8] + (i >= 8 ? ' ' + (Math.floor(i / 8) + 1) : ''), kind: 'Credit card', amt: 1500 + i * 700, last: String(1000 + ((i * 977) % 9000)) }); }
   const total = debts.reduce((a, x) => a + x.amt, 0);
   const offer = d.offer || M.program(total, M.recTerm(total));
   const bankStr = (d.plan && d.plan.bank) || 'Chase Checking ••4821';
@@ -81,13 +83,13 @@ function init(c) {
 const PEAK_FOR = { 'Buy a home': 'Buy a home', Travel: 'Celebrate', 'A new car': 'New car', Retirement: 'Retirement', 'Start a business': 'Career move' };
 const SCEN = [['Day 1', 0], ['Early', 0.25], ['Midway', 0.5], ['Nearly there', 0.75], ['Debt free', 1]];
 function calc() {
-  const n = H.debts.length, f = H.camp == null ? SCEN[H.scen][1] : H.camp / n, settledN = Math.round(n * f);
+  const n = H.debts.length, f = H.camp == null ? SCEN[H.scen][1] : H.camp / (n || 1), settledN = Math.round(n * f);
   const e = H.scen === 0 ? 0 : Math.max(1, Math.min(H.term - (f < 1 ? 1 : 0), Math.round(H.term * f)));
   const debts = H.debts.map((x, i) => ({ ...x, status: i < settledN ? 'settled' : i === settledN && H.scen > 0 ? 'negotiating' : 'upcoming', paid: Math.round(x.amt * 0.68), fee: Math.round(x.amt * (M.SETTLE_RATE - 0.68)) }));
   const done = debts.filter((x) => x.status === 'settled'), resolved = done.reduce((a, x) => a + x.amt, 0);
   const spent = done.reduce((a, x) => a + x.paid + x.fee, 0), made = e * (H.monthly + H.extra);
   const next = debts.find((x) => x.status !== 'settled');
-  const pct = settledN / n, free = settledN === n;
+  const pct = n ? settledN / n : 0, free = n > 0 && settledN === n;
   const dm = H.depositDate && String(H.depositDate).match(/([A-Za-z]{3})[a-z]* (\d+)/), nextDep = H.scen === 0 && dm ? (esOn() ? dm[2] + ' de ' + MONES[Math.max(0, MON.indexOf(dm[1]))] : dm[1] + ' ' + dm[2]) : shortDate(addMonths(new Date(), 1));
   return { debts, settledN, n, e, resolved, bal: Math.max(0, made - spent + (H.resAdd || 0)), made, next, pct, free, saved: done.reduce((a, x) => a + (x.amt - x.paid - x.fee), 0), streak: e, nextDep, monthsLeft: Math.max(0, H.term - e) };
 }
@@ -119,7 +121,7 @@ function trailAt(t, TRAIL = DEFAULT_TRAIL) {
 }
 function mountain(c, o) {
   o = o || {};
-  const n = c.n, prog = c.fraction ?? c.settledN / n;
+  const n = c.n, prog = c.fraction ?? (n ? c.settledN / n : 0);
   /* Mountain picker (7C): only the two climb heroes follow the person's chosen mountains; everything else keeps Everest. */
   const mts = (o.id === 'h' || o.id === 'c') && !ctx.product ? mtSlots() : null;
   const gFg = mts && MT.geoNow(mts[0]), TRAIL = gFg && gFg.route && gFg.route.length > 3 ? gFg.route : DEFAULT_TRAIL;
@@ -131,15 +133,15 @@ function mountain(c, o) {
   const pl = TRAIL.map((p) => p.join(',')).join(' ');
   const L = trailAt(1, TRAIL)[2], [cx, cy] = trailAt(prog, TRAIL);
   const camps = Array.from({length:n+1}, (_,i)=>{
-    const [x,y]=trailAt(i/n, TRAIL), done=i<=c.settledN;
-    const r=innerWidth<700?29:21;
+    const [x,y]=trailAt(i/(n || 1), TRAIL), done=i<=c.settledN;
+    const r=n>12?(innerWidth<700?20:15):innerWidth<700?29:21; // many debts: smaller markers; numbers drop out above 16 (the milestone list carries the names)
     const hot = (o.id === 'h' || o.id === 'c') && !ctx.product;
     const nm = i === 0 ? '' : (c.debts && c.debts[i - 1] ? String(c.debts[i - 1].name).split('"').join('') : '');
     return `<g transform="translate(${x},${y})" class="waypoint${hot ? ' ms' : ''}"${hot ? ` data-ms="${i}" aria-hidden="true"` : ''}>
       ${hot ? `<circle class="ms-hit" r="${innerWidth < 700 ? 94 : 48}" fill="transparent" style="pointer-events:all"/>` : ''}
       <circle r="${r}" fill="${done?'#ce2031':'white'}" stroke="${done?'white':'#243b57'}" stroke-width="4"/>
       ${done?'<path d="M-10 0l7 7 14-15" stroke="white" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>':
-      `<text y="1" dominant-baseline="middle" text-anchor="middle" fill="#14263e" font-size="${r*1.25}" font-weight="700">${i}</text>`}
+      (n>16?'':`<text y="1" dominant-baseline="middle" text-anchor="middle" fill="#14263e" font-size="${r*1.25}" font-weight="700">${i}</text>`)}
     </g>`;
   }).join('');
   const [sx, sy] = trailAt(1, TRAIL);
@@ -212,12 +214,22 @@ const mtSlotName = (i) => mtT(i === 0 ? 'slot_main' : 'slot_next').toLowerCase()
 function mtPickBtn() {
   return h('button', { type: 'button', class: 'hb-mtpick', 'data-vo': 'mountain-picker', onclick: () => mtPicker(0) }, ic('mountain', 16, 2), mtT('open'));
 }
+/* Preview of a mountain with the person's own debts as markers (origin unnumbered, last debt at the summit) and the named landmarks as small independent dots. */
+function mtPreviewSvg(m) {
+  const c = calc(), n = c.n, g = MT.geoNow(m.id), T = g && g.route && g.route.length > 3 ? g.route : DEFAULT_TRAIL;
+  const art = MT.hasArt(m.id) && g ? `<image href="${MT.art(m.id, 'hero')}" x="0" y="0" width="2172" height="724" preserveAspectRatio="none"/>` : m.id === 'everest' ? `<image href="${new URL('./mountain.jpg', import.meta.url).href}?v=${V}" x="0" y="0" width="2172" height="724" preserveAspectRatio="none"/>` : MT.ridgeWorld(T, m.name, m.summitM);
+  const pl = T.map((p) => p.join(',')).join(' '), r = n > 12 ? 13 : 21;
+  const marks = Array.from({ length: n + 1 }, (_, i) => { const [x, y] = trailAt(i / (n || 1), T), done = i <= c.settledN;
+    return `<g transform="translate(${x},${y})"><circle r="${i === 0 ? 14 : r}" fill="${done ? '#ce2031' : '#fff'}" stroke="${done ? '#fff' : '#243b57'}" stroke-width="4"/>${i > 0 && n <= 12 ? `<text y="1" dominant-baseline="middle" text-anchor="middle" fill="${done ? '#fff' : '#14263e'}" font-size="${r * 1.2}" font-weight="700">${i}</text>` : ''}</g>`; }).join('');
+  const lm = g && g.waypoints ? g.waypoints.map((w) => `<circle cx="${w.point[0]}" cy="${w.point[1]}" r="8" fill="#fff" fill-opacity=".55" stroke="#243b57" stroke-opacity=".6" stroke-width="3"/>`).join('') : '';
+  const [sx, sy] = trailAt(1, T);
+  return `<svg viewBox="0 0 2172 724" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${art}<polyline points="${pl}" fill="none" stroke="#172a45" stroke-opacity=".55" stroke-width="16" stroke-linecap="round" stroke-dasharray=".1 24"/><polyline points="${pl}" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-dasharray=".1 24"/>${lm}<path d="M${sx} ${sy}v-62" stroke="#2b2f3a" stroke-width="5" stroke-linecap="round"/><path d="M${sx + 2} ${sy - 62}c16-12 34 10 51-2v31c-17 12-35-10-51 2z" fill="#38aa3a" stroke="#fff" stroke-width="2"/>${marks}</svg>`;
+}
 function mtPicker(slot0) {
-  let slot = slot0 || 0, sel = null, q = '', reg = '', dif = '', slotFocus = false;
+  let slot = slot0 || 0, sel = null, q = '', slotFocus = false;
   const ranks = mtRanks(), body = h('div', { class: 'hb-mt' });
   const sh = sheet(mtT('title'), body, { tall: true });
   const dlg = sh.el.matches('[role=dialog]') ? sh.el : sh.el.querySelector('[role=dialog]'); if (dlg) dlg.setAttribute('data-vo', 'mountain-picker');
-  const regions = [...new Set(MT.all().map((m) => m.region))];
   const dLabel = (d) => mtT('d_' + d);
   const cur = () => MT.slots(ranks);
   const goalOf = (i) => (ranks[i] ? ranks[i].name : '');
@@ -226,14 +238,12 @@ function mtPicker(slot0) {
     const now = cur(), used = now[slot], other = now[1 - slot];
     const radios = h('div', { class: 'hb-mt-tabs', role: 'radiogroup', 'aria-label': mtT('slots') }, [0, 1].filter((i) => ranks[i]).map((i) => h('button', { type: 'button', role: 'radio', 'aria-checked': String(slot === i), class: slot === i ? 'on' : '', 'data-vo': 'mountain-slot-tab', onclick: () => { slot = i; sel = null; slotFocus = true; paint(); } }, mtT(i === 0 ? 'slot_main' : 'slot_next'), h('small', null, goalOf(i) + ' · ' + mtName(now[i])))));
     const search = h('input', { type: 'search', class: 'inp', 'data-vo': 'mountain-search', 'aria-label': mtT('search'), placeholder: mtT('search'), value: q, oninput: (e) => { q = e.target.value; grid(); } });
-    const fr = sel_(regions.map((r) => [r, r.replace('-', ' ')]), mtT('region_all'), reg, (v) => { reg = v; grid(); });
-    const fd = sel_(['easy', 'moderate', 'hard', 'technical'].map((d) => [d, dLabel(d)]), mtT('difficulty_all'), dif, (v) => { dif = v; grid(); });
     const gridEl = h('div', { class: 'hb-mt-grid', role: 'list' });
     const status = h('p', { class: 'sr-only', 'data-vo': 'mountain-status', role: 'status', 'aria-live': 'polite' });
     const prev = h('div', { class: 'hb-mt-prev', 'data-vo': 'mountain-preview' });
     function grid() {
       const keep = gridEl.contains(document.activeElement) ? document.activeElement.getAttribute('data-id') : null;
-      gridEl.replaceChildren(...MT.all().filter((m) => (!q || (m.name + ' ' + m.country).toLowerCase().includes(q.toLowerCase())) && (!reg || m.region === reg) && (!dif || m.difficulty === dif)).map((m) => {
+      gridEl.replaceChildren(...MT.all().filter((m) => (!q || (m.name + ' ' + m.country).toLowerCase().includes(q.toLowerCase()))).map((m) => {
         const off = soon(m) && !MT.ALLOW_FALLBACK;
         return h('div', { role: 'listitem', class: 'hb-mt-item' }, h('button', { type: 'button', class: 'hb-mt-card' + (sel === m.id ? ' on' : '') + (used === m.id ? ' cur' : '') + (off ? ' off' : ''), 'data-vo': 'mountain-card', 'data-id': m.id, 'aria-pressed': String(sel === m.id), 'aria-disabled': off ? 'true' : null, onclick: () => { if (off) return; sel = m.id; grid(); preview(); if (innerWidth < 700) prev.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' }); } },
           m.assets.thumb ? h('img', { src: MT.art(m.id, 'thumb'), alt: '', loading: 'lazy' }) : h('span', { class: 'hb-mt-ph', 'aria-hidden': 'true' }, ic('mountain', 26, 1.6)),
@@ -247,18 +257,18 @@ function mtPicker(slot0) {
       const m = sel && MT.byId(sel); if (!m) { status.textContent = ''; prev.replaceChildren(h('p', { class: 'hb-fine' }, mtT('select_prompt'))); return; }
       status.textContent = mtT('status_preview', { name: m.name, slot: mtSlotName(slot) });
       const swap = other === m.id && used !== m.id;
-      const pic = m.assets.hero && !m.assets.builtin ? h('img', { class: 'hb-mt-pic', src: MT.art(m.id, 'hero'), alt: m.name + ', ' + m.route + ', ' + m.summitM.toLocaleString('en-US') + ' m' }) : null;
+      if (!MT.geoNow(m.id) && m.assets.geometry) MT.geometry(m.id).then((g2) => { if (g2 && sel === m.id) preview(); });
+      const cc = calc(), pic = h('div', { class: 'hb-mt-pic', role: 'img', 'aria-label': m.name + ', ' + m.route + ', ' + m.summitM.toLocaleString('en-US') + ' m. ' + (isEs() ? 'Tu ruta con ' + cc.n + ' deudas como hitos.' : 'Your route with ' + cc.n + (cc.n === 1 ? ' debt' : ' debts') + ' as milestones.'), html: mtPreviewSvg(m) });
       prev.replaceChildren(pic, h('h4', null, m.name), h('p', null, h('b', null, m.route), ' · ' + m.summitM.toLocaleString('en-US') + ' m · ' + m.hikeTime), h('p', { class: 'hb-fine' }, m.summary),
         h('ol', { class: 'hb-mt-ms', 'aria-label': mtT('milestones') }, m.milestones.map((x) => h('li', { 'data-vo': 'mountain-waypoint' }, x.name, x.elevM ? h('small', null, ' ' + x.elevM.toLocaleString('en-US') + ' m') : null))),
         m.verify ? h('p', { class: 'hb-fine' }, mtT('verifying')) : null,
         swap ? h('div', { class: 'hb-fine', 'data-vo': 'mountain-swap' }, h('p', null, mtT('swap_title')), h('ul', null, h('li', null, mtT('swap_line', { slot: mtT(slot === 0 ? 'slot_main' : 'slot_next'), name: m.name })), h('li', null, mtT('swap_line', { slot: mtT(slot === 0 ? 'slot_next' : 'slot_main'), name: mtName(used) })))) : null,
         h('div', { class: 'hb-mt-act' }, h('button', { type: 'button', class: 'btn', disabled: used === m.id, onclick: () => { const r = MT.setSlot(ranks, slot, m.id); sh.close(); if (r.ok) { render(); toast(r.swapped ? mtT('toast_swap', { name: m.name, slot: mtSlotName(slot), other: mtName(used), otherSlot: mtSlotName(1 - slot) }) : mtT('toast', { name: m.name, slot: mtSlotName(slot) })); } } }, used === m.id ? mtT('current') : mtT('use')), h('button', { type: 'button', class: 'lnk', onclick: () => { sel = null; grid(); preview(); } }, mtT('cancel'))));
     }
-    body.replaceChildren(radios, h('div', { class: 'hb-mt-bar' }, search, fr, fd), status, gridEl, prev);
+    body.replaceChildren(radios, h('div', { class: 'hb-mt-bar' }, search), status, gridEl, prev);
     grid(); preview();
     if (slotFocus) { const r = body.querySelector('[role=radio][aria-checked="true"]'); if (r) r.focus({ preventScroll: true }); slotFocus = false; }
   }
-  const sel_ = (opts, all, val, fn) => { const e = h('select', { class: 'inp', 'data-vo': 'mountain-filter', 'aria-label': all, onchange: (ev) => fn(ev.target.value) }, h('option', { value: '' }, all), opts.map(([v, t]) => h('option', { value: v }, t))); e.value = val; return e; };
   MT.ready.then(paint);
 }
 /* Voice tools: list_mountains and set_mountain (non-sensitive and reversible, so no confirmation card). */
@@ -331,12 +341,12 @@ export async function openHub(c) {
   { const ql = new URLSearchParams(location.search).get('lang'); if (ql === 'es' || ql === 'en') document.body.dataset.lang = ql; } // QA path: ?lang=es shows the Spanish hub chrome
   ensureVoice(); // so the Summit and Liv voice are ready
   init(c); H.auto = c.product?c.auto:true; c.setAuto(H.auto);
-  if (!document.getElementById('hb-css')) document.head.append(h('link', { id: 'hb-css', rel: 'stylesheet', href: new URL('./hub.css', import.meta.url).href + '?v=rel1221m' }));
+  if (!document.getElementById('hb-css')) document.head.append(h('link', { id: 'hb-css', rel: 'stylesheet', href: new URL('./hub.css', import.meta.url).href + '?v=rel1221p' }));
   if (!document.getElementById('hb-mt-css')) document.head.append(h('link', { id: 'hb-mt-css', rel: 'stylesheet', href: new URL('./mountains/mountains.css', import.meta.url).href + '?v=mt2' }));
   await new Promise((r) => { const l = document.getElementById('hb-css'); if (l.sheet) r(); else { l.addEventListener('load', r); l.addEventListener('error', r); setTimeout(r, 1500); } });
   document.body.classList.add('modal-open');
   root = h('div', { class: 'hb hb-intro', id: 'hb' }); document.body.append(root);
-  if (isEs()) { document.documentElement.lang = 'es'; import('./hub-es.js?v=rel1221m').then((m) => m.startEs(document.body, () => [H.goal, H.goal2 && H.goal2.name, ...(H.myGoals || []).map((x) => x.name), H.why && H.why.text, H.after && H.after.goal, H.first].filter(Boolean).map((x) => String(x).trim().toLowerCase()))); }
+  if (isEs()) { document.documentElement.lang = 'es'; import('./hub-es.js?v=rel1221p').then((m) => m.startEs(document.body, () => [H.goal, H.goal2 && H.goal2.name, ...(H.myGoals || []).map((x) => x.name), H.why && H.why.text, H.after && H.after.goal, H.first].filter(Boolean).map((x) => String(x).trim().toLowerCase()))); }
   root.addEventListener('pointerdown', (e) => { if (H.auto && e.isTrusted) setAuto(false); }, true);
   root.addEventListener('keydown', (e) => { if (H.auto && e.isTrusted && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) setAuto(false); }, true);
   if(c.product){
@@ -1537,7 +1547,7 @@ function formSheet(title, fields, save) {
 }
 function vVault() {
   const wrap = h('div', { class: 'hb-grid' }, h('div', { class: 'hb-c1' }));
-  import('./voice/vault.js?v=voice43').then((m) => wrap.firstChild.append(m.vaultPage()));
+  import('./voice/vault.js?v=voice45').then((m) => wrap.firstChild.append(m.vaultPage()));
   return wrap;
 }
 function vProfile(c) {
@@ -1568,7 +1578,7 @@ function vProfile(c) {
   b.append(h('section', { class: 'hb-card' }, h('small', { class: 'hb-fine' }, 'Notifications'), h('div', { class: 'hb-setcard flat' }, sw(H.notif, 'push', 'Push notifications', 'Deposits, offers and your climb'), sw(H.notif, 'sms', 'Text messages', 'Time-sensitive alerts'), sw(H.notif, 'email', 'Email', 'Statements and updates'), sw(H.notif, 'budget', 'Weekly budget check-in', 'A short summary each week')), h('small', { class: 'hb-fine' }, 'Check-in call with your rep'), chips(H, 'checkin', ['Weekly', 'Every two weeks', 'Monthly', 'Only when needed'])));
   b.append(h('section', { class: 'hb-card' }, h('small', { class: 'hb-fine' }, 'Security'), h('div', { class: 'hb-setcard flat' }, sw(P, 'twofa', 'Two-step verification', 'A code by text when you sign in'), sw(P, 'face', 'Face ID or fingerprint', 'Sign in on your phone faster')), h('button', { type: 'button', class: 'btn ghost sm', onclick: () => formSheet('Change password', [['cur', 'Current password', '', 'password'], ['neu', 'New password', '', 'password']], () => {}) }, 'Change password')));
   b.append(h('section', { class: 'hb-card' }, h('small', { class: 'hb-fine' }, 'Preferences'), h('div', { class: 'hb-setcard flat' }, sw(P, 'paperless', 'Paperless statements', 'Get documents here instead of by mail'), sw(P, 'offers', 'Offers and tips', 'Optional product news')), h('div', { class: 'hb-set' }, h('b', null, 'Language'), h('span', { class: 'hb-muted' }, 'English'))));
-  b.append(h('section', { class: 'hb-card hb-list' }, rw('lock', 'Your private vault', 'Saved details, Face ID protected', () => go('vault')), rw('shield', 'Clear Liv’s notes', 'Choose what to forget', () => import('./voice/vault.js?v=voice43').then((m) => m.forgetMe()))));
+  b.append(h('section', { class: 'hb-card hb-list' }, rw('lock', 'Your private vault', 'Saved details, Face ID protected', () => go('vault')), rw('shield', 'Clear Liv’s notes', 'Choose what to forget', () => import('./voice/vault.js?v=voice45').then((m) => m.forgetMe()))));
   b.append(h('section', { class: 'hb-card hb-list' }, rw('file', 'Terms of use', 'How the program works', () => toast('Opening terms')), rw('shield', 'Privacy notice', 'How we use your information', () => toast('Opening privacy notice')), rw('phone', 'Communication consent', 'Review what you agreed to', () => toast('Opening consent')), rw('pause', 'Change or pause my program', 'Talk with a specialist', () => callSheet())));
   b.append(h('button', { type: 'button', class: 'btn ghost', id: 'hbLogout', onclick: () => { closeSheets(); closeHub(); } }, 'Log out'));
   page.append(a, b); return page;
@@ -1616,7 +1626,7 @@ function livStart() {
   setTimeout(() => { const f = s.el.querySelector('.hb-livopt'); (f || foc()[0]) && (f || foc()[0]).focus({ preventScroll: true }); }, reduced() ? 0 : 60);
 }
 /* Voice in the account: the Liv dock (mic, indicator, captions) moves into a contextual layer. Account mode tells Liv there is no form and no live account data. */
-const VQ = '?v=voice43';
+const VQ = '?v=voice45';
 function ensureVoice() {
   if (window.__voLoad !== undefined) return window.__voLoad;
   if (new URLSearchParams(location.search).get('voice') === 'off') return (window.__voLoad = Promise.resolve(null));
