@@ -323,3 +323,8 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 
 ## 2026-12-21 Mountain picker aligned to contract v1.4
 - Radiogroup slots with goal names, native-style dialog hook, status line, swap summary, EN/ES copy table with keys, Coming soon cards (aria-disabled when ALLOW_FALLBACK is off), 44px targets. See HANDOFF-REQUESTS "Contract v1.4".
+
+## 2026-12-22 Mountain picker engineering fixes ahead of batch A art
+- The original composite and trail are now reserved for the exact Everest + K2 default; any other pair draws its own background (far cutout or generic peak) and no longer skips it when Everest is first. Everest in front keeps mountain.jpg only until the clean hero is staged.
+- Preview shows the illustrated hero image once delivered and scrolls into view on phones; focus is kept on the same card when the grid rebuilds and moves to the chosen slot radio on slot change; cards are native buttons inside role=listitem wrappers.
+- Not done (blocked): staging the batch A files, mountains.css and copy proposals; the Drive ZIP is not reachable from this container.
