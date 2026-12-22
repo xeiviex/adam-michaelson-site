@@ -6,12 +6,12 @@ import { apply } from './applications.js?v=20261219n';
    It is a home for all their money, with the climb out of debt at the center. Everything here is sample data.
    Entry point: openHub(ctx). ctx = { B, data, plaidLink, firstName, onExit }.  Not called "dashboard" anywhere on purpose. */
 import { h, $, $$, sleep, isPaused, reduced, icon, esc } from './dom.js';
-const V = 'rel1221k';
+const V = 'rel1221l';
 const LIV = new URL('./liv.webp', import.meta.url).href + '?v=' + V;
 const livImg = (cls) => h('img', { class: 'liv-img' + (cls ? ' ' + cls : ''), src: LIV, alt: '' });
 import * as M from './model.js';
 import * as MT from './mountains/mountains.js?v=mt1';
-import { goalsSection, activitySection, reorderByText, goalOrderList, applyGoalOrder, goalRanks } from './climb.js?v=rel1221k';
+import { goalsSection, activitySection, reorderByText, goalOrderList, applyGoalOrder, goalRanks } from './climb.js?v=rel1221l';
 import { journeyCard, journeySheet, checkinSheet, goalCard, myGoalsCard } from './journey.js?v=j5';
 
 /* ---------- icons (new ones local, the rest from dom.js) ---------- */
@@ -123,9 +123,10 @@ function mountain(c, o) {
   /* Mountain picker (7C): only the two climb heroes follow the person's chosen mountains; everything else keeps Everest. */
   const mts = (o.id === 'h' || o.id === 'c') && !ctx.product ? mtSlots() : null;
   const gFg = mts && MT.geoNow(mts[0]), TRAIL = gFg && gFg.route && gFg.route.length > 3 ? gFg.route : DEFAULT_TRAIL;
-  const ownArt = !!mts && mts[0] !== 'everest', farOwn = ownArt;
+  const ownArt = !!mts && !(mts[0] === 'everest' && mts[1] === 'k2'), farOwn = ownArt; // the original composite and trail are reserved for the exact Everest + K2 default
   const fgM = mts && MT.byId(mts[0]), bgM = mts && MT.byId(mts[1]);
-  const heroArt = ownArt ? (MT.hasArt(mts[0]) && gFg ? `<image href="${MT.art(mts[0], 'hero')}" x="0" y="0" width="2172" height="724" preserveAspectRatio="none"/>` : MT.ridgeWorld(TRAIL, fgM.name, fgM.summitM)) : `<image href="${new URL('./mountain.jpg', import.meta.url).href}?v=${V}" x="0" y="0" width="2172" height="724" preserveAspectRatio="none"/>`;
+  const origArt = `<image href="${new URL('./mountain.jpg', import.meta.url).href}?v=${V}" x="0" y="0" width="2172" height="724" preserveAspectRatio="none"/>`;
+  const heroArt = ownArt ? (MT.hasArt(mts[0]) && gFg ? `<image href="${MT.art(mts[0], 'hero')}" x="0" y="0" width="2172" height="724" preserveAspectRatio="none"/>` : mts[0] === 'everest' ? origArt : MT.ridgeWorld(TRAIL, fgM.name, fgM.summitM)) : origArt;
   const nextLabel = mts && mts[1] !== 'k2' && bgM ? esc(String(bgM.name).replace(/^Mount /, '')) : 'K2';
   const pl = TRAIL.map((p) => p.join(',')).join(' ');
   const L = trailAt(1, TRAIL)[2], [cx, cy] = trailAt(prog, TRAIL);
@@ -212,7 +213,7 @@ function mtPickBtn() {
   return h('button', { type: 'button', class: 'hb-mtpick', 'data-vo': 'mountain-picker', onclick: () => mtPicker(0) }, ic('mountain', 16, 2), mtT('open'));
 }
 function mtPicker(slot0) {
-  let slot = slot0 || 0, sel = null, q = '', reg = '', dif = '';
+  let slot = slot0 || 0, sel = null, q = '', reg = '', dif = '', slotFocus = false;
   const ranks = mtRanks(), body = h('div', { class: 'hb-mt' });
   const sh = sheet(mtT('title'), body, { tall: true });
   const dlg = sh.el.matches('[role=dialog]') ? sh.el : sh.el.querySelector('[role=dialog]'); if (dlg) dlg.setAttribute('data-vo', 'mountain-picker');
@@ -223,7 +224,7 @@ function mtPicker(slot0) {
   const soon = (m) => !m.assets.hero;
   function paint() {
     const now = cur(), used = now[slot], other = now[1 - slot];
-    const radios = h('div', { class: 'hb-mt-tabs', role: 'radiogroup', 'aria-label': mtT('slots') }, [0, 1].filter((i) => ranks[i]).map((i) => h('button', { type: 'button', role: 'radio', 'aria-checked': String(slot === i), class: slot === i ? 'on' : '', 'data-vo': 'mountain-slot-tab', onclick: () => { slot = i; sel = null; paint(); } }, mtT(i === 0 ? 'slot_main' : 'slot_next'), h('small', null, goalOf(i) + ' · ' + mtName(now[i])))));
+    const radios = h('div', { class: 'hb-mt-tabs', role: 'radiogroup', 'aria-label': mtT('slots') }, [0, 1].filter((i) => ranks[i]).map((i) => h('button', { type: 'button', role: 'radio', 'aria-checked': String(slot === i), class: slot === i ? 'on' : '', 'data-vo': 'mountain-slot-tab', onclick: () => { slot = i; sel = null; slotFocus = true; paint(); } }, mtT(i === 0 ? 'slot_main' : 'slot_next'), h('small', null, goalOf(i) + ' · ' + mtName(now[i])))));
     const search = h('input', { type: 'search', class: 'inp', 'data-vo': 'mountain-search', 'aria-label': mtT('search'), placeholder: mtT('search'), value: q, oninput: (e) => { q = e.target.value; grid(); } });
     const fr = sel_(regions.map((r) => [r, r.replace('-', ' ')]), mtT('region_all'), reg, (v) => { reg = v; grid(); });
     const fd = sel_(['easy', 'moderate', 'hard', 'technical'].map((d) => [d, dLabel(d)]), mtT('difficulty_all'), dif, (v) => { dif = v; grid(); });
@@ -231,20 +232,23 @@ function mtPicker(slot0) {
     const status = h('p', { class: 'sr-only', 'data-vo': 'mountain-status', role: 'status', 'aria-live': 'polite' });
     const prev = h('div', { class: 'hb-mt-prev', 'data-vo': 'mountain-preview' });
     function grid() {
+      const keep = gridEl.contains(document.activeElement) ? document.activeElement.getAttribute('data-id') : null;
       gridEl.replaceChildren(...MT.all().filter((m) => (!q || (m.name + ' ' + m.country).toLowerCase().includes(q.toLowerCase())) && (!reg || m.region === reg) && (!dif || m.difficulty === dif)).map((m) => {
         const off = soon(m) && !MT.ALLOW_FALLBACK;
-        return h('button', { type: 'button', role: 'listitem', class: 'hb-mt-card' + (sel === m.id ? ' on' : '') + (used === m.id ? ' cur' : '') + (off ? ' off' : ''), 'data-vo': 'mountain-card', 'data-id': m.id, 'aria-pressed': String(sel === m.id), 'aria-disabled': off ? 'true' : null, onclick: () => { if (off) return; sel = m.id; grid(); preview(); } },
+        return h('div', { role: 'listitem', class: 'hb-mt-item' }, h('button', { type: 'button', class: 'hb-mt-card' + (sel === m.id ? ' on' : '') + (used === m.id ? ' cur' : '') + (off ? ' off' : ''), 'data-vo': 'mountain-card', 'data-id': m.id, 'aria-pressed': String(sel === m.id), 'aria-disabled': off ? 'true' : null, onclick: () => { if (off) return; sel = m.id; grid(); preview(); if (innerWidth < 700) prev.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' }); } },
           m.assets.thumb ? h('img', { src: MT.art(m.id, 'thumb'), alt: '', loading: 'lazy' }) : h('span', { class: 'hb-mt-ph', 'aria-hidden': 'true' }, ic('mountain', 26, 1.6)),
           h('b', null, m.name), h('small', null, m.country + ' · ' + m.summitM.toLocaleString('en-US') + ' m'), h('em', null, dLabel(m.difficulty) + ' · ' + m.hikeTime),
-          soon(m) ? h('i', { class: 'hb-mt-soon' }, mtT('soon')) : null);
+          soon(m) ? h('i', { class: 'hb-mt-soon' }, mtT('soon')) : null));
       }));
       if (!gridEl.children.length) gridEl.append(h('p', { class: 'hb-fine' }, mtT('no_match')));
+      if (keep) { const k = gridEl.querySelector('[data-id="' + keep + '"]'); if (k) k.focus({ preventScroll: true }); }
     }
     function preview() {
       const m = sel && MT.byId(sel); if (!m) { status.textContent = ''; prev.replaceChildren(h('p', { class: 'hb-fine' }, mtT('select_prompt'))); return; }
       status.textContent = mtT('status_preview', { name: m.name, slot: mtSlotName(slot) });
       const swap = other === m.id && used !== m.id;
-      prev.replaceChildren(h('h4', null, m.name), h('p', null, h('b', null, m.route), ' · ' + m.summitM.toLocaleString('en-US') + ' m · ' + m.hikeTime), h('p', { class: 'hb-fine' }, m.summary),
+      const pic = m.assets.hero && !m.assets.builtin ? h('img', { class: 'hb-mt-pic', src: MT.art(m.id, 'hero'), alt: m.name + ', ' + m.route + ', ' + m.summitM.toLocaleString('en-US') + ' m' }) : null;
+      prev.replaceChildren(pic, h('h4', null, m.name), h('p', null, h('b', null, m.route), ' · ' + m.summitM.toLocaleString('en-US') + ' m · ' + m.hikeTime), h('p', { class: 'hb-fine' }, m.summary),
         h('ol', { class: 'hb-mt-ms', 'aria-label': mtT('milestones') }, m.milestones.map((x) => h('li', { 'data-vo': 'mountain-waypoint' }, x.name, x.elevM ? h('small', null, ' ' + x.elevM.toLocaleString('en-US') + ' m') : null))),
         m.verify ? h('p', { class: 'hb-fine' }, mtT('verifying')) : null,
         swap ? h('div', { class: 'hb-fine', 'data-vo': 'mountain-swap' }, h('p', null, mtT('swap_title')), h('ul', null, h('li', null, mtT('swap_line', { slot: mtT(slot === 0 ? 'slot_main' : 'slot_next'), name: m.name })), h('li', null, mtT('swap_line', { slot: mtT(slot === 0 ? 'slot_next' : 'slot_main'), name: mtName(used) })))) : null,
@@ -252,6 +256,7 @@ function mtPicker(slot0) {
     }
     body.replaceChildren(radios, h('div', { class: 'hb-mt-bar' }, search, fr, fd), status, gridEl, prev);
     grid(); preview();
+    if (slotFocus) { const r = body.querySelector('[role=radio][aria-checked="true"]'); if (r) r.focus({ preventScroll: true }); slotFocus = false; }
   }
   const sel_ = (opts, all, val, fn) => { const e = h('select', { class: 'inp', 'data-vo': 'mountain-filter', 'aria-label': all, onchange: (ev) => fn(ev.target.value) }, h('option', { value: '' }, all), opts.map(([v, t]) => h('option', { value: v }, t))); e.value = val; return e; };
   MT.ready.then(paint);
@@ -326,11 +331,11 @@ export async function openHub(c) {
   { const ql = new URLSearchParams(location.search).get('lang'); if (ql === 'es' || ql === 'en') document.body.dataset.lang = ql; } // QA path: ?lang=es shows the Spanish hub chrome
   ensureVoice(); // so the Summit and Liv voice are ready
   init(c); H.auto = c.product?c.auto:true; c.setAuto(H.auto);
-  if (!document.getElementById('hb-css')) document.head.append(h('link', { id: 'hb-css', rel: 'stylesheet', href: new URL('./hub.css', import.meta.url).href + '?v=rel1221k' }));
+  if (!document.getElementById('hb-css')) document.head.append(h('link', { id: 'hb-css', rel: 'stylesheet', href: new URL('./hub.css', import.meta.url).href + '?v=rel1221l' }));
   await new Promise((r) => { const l = document.getElementById('hb-css'); if (l.sheet) r(); else { l.addEventListener('load', r); l.addEventListener('error', r); setTimeout(r, 1500); } });
   document.body.classList.add('modal-open');
   root = h('div', { class: 'hb hb-intro', id: 'hb' }); document.body.append(root);
-  if (isEs()) { document.documentElement.lang = 'es'; import('./hub-es.js?v=rel1221k').then((m) => m.startEs(document.body, () => [H.goal, H.goal2 && H.goal2.name, ...(H.myGoals || []).map((x) => x.name), H.why && H.why.text, H.after && H.after.goal, H.first].filter(Boolean).map((x) => String(x).trim().toLowerCase()))); }
+  if (isEs()) { document.documentElement.lang = 'es'; import('./hub-es.js?v=rel1221l').then((m) => m.startEs(document.body, () => [H.goal, H.goal2 && H.goal2.name, ...(H.myGoals || []).map((x) => x.name), H.why && H.why.text, H.after && H.after.goal, H.first].filter(Boolean).map((x) => String(x).trim().toLowerCase()))); }
   root.addEventListener('pointerdown', (e) => { if (H.auto && e.isTrusted) setAuto(false); }, true);
   root.addEventListener('keydown', (e) => { if (H.auto && e.isTrusted && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) setAuto(false); }, true);
   if(c.product){
@@ -1531,7 +1536,7 @@ function formSheet(title, fields, save) {
 }
 function vVault() {
   const wrap = h('div', { class: 'hb-grid' }, h('div', { class: 'hb-c1' }));
-  import('./voice/vault.js?v=voice41').then((m) => wrap.firstChild.append(m.vaultPage()));
+  import('./voice/vault.js?v=voice42').then((m) => wrap.firstChild.append(m.vaultPage()));
   return wrap;
 }
 function vProfile(c) {
@@ -1562,7 +1567,7 @@ function vProfile(c) {
   b.append(h('section', { class: 'hb-card' }, h('small', { class: 'hb-fine' }, 'Notifications'), h('div', { class: 'hb-setcard flat' }, sw(H.notif, 'push', 'Push notifications', 'Deposits, offers and your climb'), sw(H.notif, 'sms', 'Text messages', 'Time-sensitive alerts'), sw(H.notif, 'email', 'Email', 'Statements and updates'), sw(H.notif, 'budget', 'Weekly budget check-in', 'A short summary each week')), h('small', { class: 'hb-fine' }, 'Check-in call with your rep'), chips(H, 'checkin', ['Weekly', 'Every two weeks', 'Monthly', 'Only when needed'])));
   b.append(h('section', { class: 'hb-card' }, h('small', { class: 'hb-fine' }, 'Security'), h('div', { class: 'hb-setcard flat' }, sw(P, 'twofa', 'Two-step verification', 'A code by text when you sign in'), sw(P, 'face', 'Face ID or fingerprint', 'Sign in on your phone faster')), h('button', { type: 'button', class: 'btn ghost sm', onclick: () => formSheet('Change password', [['cur', 'Current password', '', 'password'], ['neu', 'New password', '', 'password']], () => {}) }, 'Change password')));
   b.append(h('section', { class: 'hb-card' }, h('small', { class: 'hb-fine' }, 'Preferences'), h('div', { class: 'hb-setcard flat' }, sw(P, 'paperless', 'Paperless statements', 'Get documents here instead of by mail'), sw(P, 'offers', 'Offers and tips', 'Optional product news')), h('div', { class: 'hb-set' }, h('b', null, 'Language'), h('span', { class: 'hb-muted' }, 'English'))));
-  b.append(h('section', { class: 'hb-card hb-list' }, rw('lock', 'Your private vault', 'Saved details, Face ID protected', () => go('vault')), rw('shield', 'Clear Liv’s notes', 'Choose what to forget', () => import('./voice/vault.js?v=voice41').then((m) => m.forgetMe()))));
+  b.append(h('section', { class: 'hb-card hb-list' }, rw('lock', 'Your private vault', 'Saved details, Face ID protected', () => go('vault')), rw('shield', 'Clear Liv’s notes', 'Choose what to forget', () => import('./voice/vault.js?v=voice42').then((m) => m.forgetMe()))));
   b.append(h('section', { class: 'hb-card hb-list' }, rw('file', 'Terms of use', 'How the program works', () => toast('Opening terms')), rw('shield', 'Privacy notice', 'How we use your information', () => toast('Opening privacy notice')), rw('phone', 'Communication consent', 'Review what you agreed to', () => toast('Opening consent')), rw('pause', 'Change or pause my program', 'Talk with a specialist', () => callSheet())));
   b.append(h('button', { type: 'button', class: 'btn ghost', id: 'hbLogout', onclick: () => { closeSheets(); closeHub(); } }, 'Log out'));
   page.append(a, b); return page;
@@ -1610,7 +1615,7 @@ function livStart() {
   setTimeout(() => { const f = s.el.querySelector('.hb-livopt'); (f || foc()[0]) && (f || foc()[0]).focus({ preventScroll: true }); }, reduced() ? 0 : 60);
 }
 /* Voice in the account: the Liv dock (mic, indicator, captions) moves into a contextual layer. Account mode tells Liv there is no form and no live account data. */
-const VQ = '?v=voice41';
+const VQ = '?v=voice42';
 function ensureVoice() {
   if (window.__voLoad !== undefined) return window.__voLoad;
   if (new URLSearchParams(location.search).get('voice') === 'off') return (window.__voLoad = Promise.resolve(null));

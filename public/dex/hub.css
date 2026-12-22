@@ -913,3 +913,6 @@ input[type=range] { width: 100%; accent-color: var(--ind); height: 40px; margin:
 .hb-mt-tabs button { min-height: 52px; }
 .hb-mt button:focus-visible, .hb-mt .inp:focus-visible { outline: 3px solid var(--ind, #243b57); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .hb-mtpick, .hb-mt-card { transition: none; } }
+.hb-mt-item { display: contents; }
+.hb-mt-item > .hb-mt-card { width: 100%; position: relative; }
+.hb-mt-pic { display: block; width: 100%; aspect-ratio: 3 / 1; object-fit: cover; border-radius: 10px; margin-bottom: 8px; }
