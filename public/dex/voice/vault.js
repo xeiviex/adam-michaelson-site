@@ -13,7 +13,7 @@ let COPY = null, key = null, items = null, unlockTimer = 0, idle = 0;
 async function copy() {
   if (COPY) return COPY;
   const lang = document.body.dataset.lang || ((navigator.language || 'en').slice(0, 2) === 'es' ? 'es' : 'en');
-  try { const r = await fetch(BASE + 'copy.' + lang + '.json?v=voice46'); if (r.ok) COPY = await r.json(); } catch (_) {}
+  try { const r = await fetch(BASE + 'copy.' + lang + '.json?v=voice47'); if (r.ok) COPY = await r.json(); } catch (_) {}
   return COPY || {};
 }
 /* ---- storage ---- */
