@@ -369,3 +369,8 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 
 ## 2026-12-22 Custom peaks behind a flag (Adam)
 - The "Add a custom peak" button is hidden by default. Turn it on per browser with `?custompeak=1` on any page, off with `?custompeak=0`. Failures show a short code under the message so problems can be traced.
+
+## 2026-12-22 Custom peaks: lookup and painting fixes (behind the flag)
+- Photo lookup now tries the Wikipedia article's lead image first, then four Commons phrasings, with looser size, shape and license checks and word-based title filters. The lookup step is told to correct misspellings (for example Timanogos to Mount Timpanogos). Rejection counts are logged server side.
+- Painting step: the reference file is now sent with a real file extension (the image API can refuse a file without one), and upstream failures return a short detail that the app shows as "Code: ..." under the message.
+- Checked with the OpenAI, Wikipedia and Commons calls mocked in Node. Not checked against the real services.
