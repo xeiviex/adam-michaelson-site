@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en" data-no-scroll-hint>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hiker demo | design review</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preload" as="font" href="/dex/figtree-v1.woff2" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Figtree;font-style:normal;font-weight:300 900;font-display:swap;src:url('/dex/figtree-v1.woff2') format('woff2')}
+:root{--ind:#3300ff;--ind-t:#f0edff;--acc:#38aa3a;--ink:#1f2120;--mut:#666877;--line:#e4e5ee;--tint:#f6f7fb;--warm:#e8a531;--font:Figtree,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font);color:var(--ink);background:#f3f4f9;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:16px}
+.note{background:#fff7e0;border:1px solid #f0d58a;border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:14px}
+h1{font-size:22px;margin:4px 0 2px}
+.sub{color:var(--mut);font-size:14px;margin:0 0 12px}
+/* hero */
+.hero{position:relative;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(20,20,60,.08)}
+.hero svg.map{display:block;width:100%;height:auto}
+.hero .route{fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round;stroke-dasharray:2 14;opacity:.9}
+.hero .done{fill:none;stroke:var(--ind);stroke-width:7;stroke-linecap:round}
+.flag{cursor:pointer}
+.dotbtn{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border:0;background:none;padding:0;z-index:3}
+.dotbtn i{position:absolute;inset:11px;border-radius:50%;background:var(--ind);border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.dotbtn b{position:absolute;inset:0;border-radius:50%;border:2px solid var(--ind);animation:ring 2s ease-out infinite}
+@keyframes ring{from{transform:scale(.55);opacity:1}to{transform:scale(1.5);opacity:0}}
+.tip{position:absolute;z-index:4;transform:translate(-50%,-100%);background:#1f2120;color:#fff;font-size:12.5px;font-weight:600;padding:6px 10px;border-radius:8px;white-space:nowrap;pointer-events:none;margin-top:-26px}
+.tip::after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:#1f2120}
+.hero-title{position:absolute;left:18px;top:14px;color:#1f2a44;font-weight:800;font-size:clamp(14px,2.4vw,24px);text-shadow:0 1px 8px rgba(255,255,255,.7)}
+.hero-title small{display:block;font-weight:600;font-size:.6em;opacity:.8}
+/* drill-in card */
+.scrim{position:fixed;inset:0;background:rgba(15,18,40,.55);opacity:0;pointer-events:none;transition:opacity .35s;z-index:5}
+.scrim{z-index:55}.scrim.on{opacity:1;pointer-events:auto}
+.card{position:fixed;z-index:60;left:50%;top:50%;width:min(560px,94vw);max-height:92vh;overflow:auto;background:#fff;border-radius:18px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.35);transform:translate(-50%,-50%) scale(.04);opacity:0;pointer-events:none;transition:transform .55s cubic-bezier(.2,.85,.25,1.05),opacity .3s}
+.card.on{transform:translate(-50%,-50%) scale(1);opacity:1;pointer-events:auto}
+.card .x{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:50%;border:0;background:var(--tint);font-size:18px}
+.cardrow{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center}
+.stage-art{background:linear-gradient(#dcebfa,#f1f6ee);border-radius:14px;padding:8px 10px 0;height:200px;display:flex;justify-content:center;align-items:flex-end;overflow:hidden}
+.stage-art svg{height:190px;width:auto}
+.mood{font-weight:800;font-size:18px;margin:0 0 4px}
+.moodsub{color:var(--mut);font-size:14px;margin:0 0 10px}
+.meter{margin:8px 0}
+.meter label{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:var(--mut);margin-bottom:3px}
+.meter .bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}
+.meter .bar i{display:block;height:100%;border-radius:6px;transition:width .5s}
+.nrg i{background:linear-gradient(90deg,#f0a63a,#38aa3a)}.pck i{background:var(--ind)}
+.h4{font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin:14px 0 6px}
+.pack{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.tile{border:1px solid var(--line);border-radius:10px;padding:8px;font-size:12.5px;line-height:1.25;background:#fff;position:relative;min-height:70px}
+.tile svg{width:26px;height:26px;display:block;margin-bottom:4px}
+.tile .tier{position:absolute;right:6px;top:6px;font-size:10px;font-weight:800;border-radius:6px;padding:1px 5px}
+.t0 .tier{background:#eceae4;color:#6b5d45}.t1 .tier{background:#dff1e6;color:#1f6b3f}.t2 .tier{background:#1f2a44;color:#fff}
+.tile.sil{background:#eef0f6;border-style:dashed;color:#8a8ea0}.tile.sil svg{filter:brightness(0) opacity(.28)}
+.tile.sil.reveal{color:var(--ind);border-color:var(--ind)}.tile.sil.reveal svg{filter:none;opacity:.8}
+.cons{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.cons span{background:var(--tint);border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{border:1.5px solid var(--ind);background:var(--ind);color:#fff;border-radius:22px;padding:9px 16px;font-weight:700;font-size:14px}
+.btn.alt{background:#fff;color:var(--ind)}
+.btn.sm{padding:6px 12px;font-size:13px}
+.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%) translateY(30px);opacity:0;background:#1f2a44;color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;z-index:9;transition:.4s;max-width:90%;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%)}
+/* demo controls */
+.panel{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.box{background:#fff;border-radius:14px;padding:14px;box-shadow:0 1px 3px rgba(20,20,60,.08)}
+.box h3{margin:0 0 8px;font-size:15px}
+.box label{display:block;font-size:13px;color:var(--mut);margin:8px 0 2px;font-weight:600}
+.box input[type=range]{width:100%}
+.val{font-weight:800;color:var(--ink)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600}
+.chip.on{border-color:var(--ind);background:var(--ind-t);color:var(--ind)}
+.sw{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--line);padding:0}
+.sw.on{box-shadow:0 0 0 2.5px var(--ind)}
+/* modals */
+.modal{position:fixed;inset:0;background:rgba(15,18,40,.6);display:none;align-items:center;justify-content:center;z-index:50;padding:12px}
+.modal.on{display:flex}
+.sheet{background:#fff;border-radius:18px;width:min(640px,100%);max-height:94vh;overflow:auto;padding:18px;position:relative}
+.sheet .x{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:50%;border:0;background:var(--tint);font-size:18px}
+.mgrid{display:grid;grid-template-columns:150px 1fr;gap:14px}
+.song{display:flex;gap:10px;align-items:center;padding:6px;border-radius:10px;border:1px solid var(--line);margin-top:6px;font-size:13px}
+.song img{width:40px;height:40px;border-radius:6px}.song div{flex:1;min-width:0}.song b,.song span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+input[type=search]{width:100%;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;font:inherit}
+.dress-stage{background:linear-gradient(#dcebfa,#f1f6ee);border-radius:16px;height:300px;display:flex;justify-content:center;align-items:flex-end;position:relative;overflow:hidden}
+.dress-stage svg{height:280px;width:auto}
+.dress-cap{text-align:center;font-weight:800;margin:10px 0 2px;min-height:24px}
+/* summit overlay */
+.summit{position:fixed;inset:0;background:#000;z-index:80;display:none}
+.summit.on{display:block}
+.summit-cv{width:100%;height:100%;display:block}
+.summit .skip{position:absolute;right:16px;top:16px;background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:20px;padding:8px 16px;font-weight:700;z-index:2}
+.summit .end{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);background:#fff;border-radius:16px;padding:16px 20px;text-align:center;max-width:90%;opacity:0;pointer-events:none;transition:opacity .8s;z-index:2}
+.summit .end.on{opacity:1;pointer-events:auto}
+.summit .sm{position:absolute;left:16px;bottom:16px;color:#fff;font-size:12px;opacity:.75;z-index:2}
+@media(max-width:560px){.cardrow,.mgrid{grid-template-columns:1fr}.stage-art{height:170px}.stage-art svg{height:160px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="note"><b>Design demo only.</b> Not linked from the prototype. Placeholder art is drawn in code, and nothing here is saved to a server. Use the controls under the mountain to play out different situations.</div>
+  <h1>Your hiker</h1>
+  <p class="sub">Tap the glowing dot on the mountain.</p>
+  <div class="hero" id="hero">
+    <svg class="map" id="map" viewBox="0 0 2172 724" preserveAspectRatio="xMidYMid slice" aria-label="Climb progress"></svg>
+    <div class="hero-title">My climb<small id="mapSub"></small></div>
+    <button class="dotbtn" id="dot" aria-label="Meet your hiker"><b></b><i></i></button>
+    <div class="tip" id="tip" hidden></div>
+    <div class="scrim" id="scrim"></div>
+    <div class="card" id="card" role="dialog" aria-label="Your hiker"></div>
+    <div class="toast" id="toast" role="status"></div>
+  </div>
+
+  <div class="panel" id="controls"></div>
+</div>
+
+<div class="modal" id="mHiker"><div class="sheet" id="sHiker"></div></div>
+<div class="modal" id="mDress"><div class="sheet" id="sDress"></div></div>
+<div class="summit" id="summit"><button class="skip" id="skip">Skip</button><div class="end" id="end"></div><div class="sm">Placeholder scenery, drawn in code</div></div>
+<script type="module" src="./demo.js?v=1"></script>
+</body>
+</html>
