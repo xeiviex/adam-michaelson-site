@@ -111,9 +111,9 @@ const face=document.fonts.load('700 16px Figtree').then(f=>f.length>0,()=>false)
 const ready=Promise.race([face,new Promise(resolve=>setTimeout(()=>resolve(false),750))]);
 if(!await ready)document.documentElement.style.setProperty('--font','system-ui, sans-serif');
 try{
-  if(dashboard) (await import('./paths.js?v=rel1221u')).account(saved);
-  else if(account || q.has('stage') || q.has('amount') || q.get('path')==='debt' || (q.has('auto')&&!q.has('path'))) await import('./dex.js?v=rel1221u');
-  else if(achieve && ['borrow','invest'].includes(q.get('path'))) (await import('./paths.js?v=rel1221u')).start(q.get('path'));
+  if(dashboard) (await import('./paths.js?v=rel1221v')).account(saved);
+  else if(account || q.has('stage') || q.has('amount') || q.get('path')==='debt' || (q.has('auto')&&!q.has('path'))) await import('./dex.js?v=rel1221v');
+  else if(achieve && ['borrow','invest'].includes(q.get('path'))) (await import('./paths.js?v=rel1221v')).start(q.get('path'));
   else await import('./front.js?v=intro1');
   if(showIntro)await introduce();
 }finally{
