@@ -1,8 +1,7 @@
-/* Style recipe for generated custom mountains. PROVISIONAL: written from looking at the 20 delivered heroes.
-   Replace with ChatGPT's recipe (Issue #2, R-041) when it arrives. Owner of the recipe: ChatGPT. Wiring: Claude. */
-export const STYLE_VERSION = 'provisional-1';
-export const paintPrompt = (m) => `Repaint the mountain in the reference photo as a soft, polished digital illustration for a financial-wellness app hero banner.
-Subject: ${m.name}${m.region ? ', ' + m.region : ''}${m.country ? ', ' + m.country : ''}. Keep the real shape, ridges, glaciers and snow lines of this mountain as seen in the photo; do not invent a different peak.
-Style: painterly but clean, gentle gradients, readable rock and snow detail, warm sunlit highlights on one side and cool blue shadows on the other, calm and aspirational. A smooth pale blue sky that lightens toward the horizon, no clouds covering the summit.
-Composition: wide panoramic framing with the summit in the upper middle third and clear sky above it, the full mountain visible, foothills along the bottom. The bottom edge fades softly into a pale mist so the image blends into a light page background. A few tiny, simple conifers or low vegetation only if natural for this mountain.
-Strict rules: no text, no letters, no logos, no watermarks, no people, no buildings, no signs, no trails or lines drawn on the mountain, no frame or border.`;
+/* Style recipe for generated custom mountains. Source: ChatGPT R-041 (docs/dex/mountains-design/R-041-style-recipe.md), reconstructed template for the approved look.
+   The painting is 1536x1024 (3:2); the app keeps rows 15% to 65% as the 3:1 hero banner, so the framing below is in full-canvas percentages. */
+export const STYLE_VERSION = 'r041-1';
+export const paintPrompt = (m) => `Paint a wide panoramic illustration of ${m.name}${m.region ? ', ' + m.region : ''}${m.country ? ', ' + m.country : ''}, seen from a viewpoint that faces the usual climbing route. Preserve the distinctive skyline, geology and snow line of this real mountain from the reference photo; do not invent a different peak.
+Style: soft atmospheric illustration, broad readable planes, even daylight, warm upper-left highlights and cool blue shadows, mist in the foothills. Keep each mountain's own geology and colors (do not make everything uniformly snow covered). Sky is a smooth pale blue.
+Composition: compose for a wide banner spanning the full width from 15% to 65% down the canvas. Put the true summit at 51% across and 23% down the full canvas. Keep a continuous visible slope from the lower left (21% across, 55% down) up to the summit. Leave quiet sky at the upper left within the banner and pale haze at the right for a distant peak. Light from the upper left. Keep the area outside the banner expendable.
+Strict rules: no flags, no competing peak, no people, no lettering, no logos, no watermarks, no buildings, no trails or lines or markers drawn on the mountain, no frame or border.`;

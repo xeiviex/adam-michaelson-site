@@ -16,35 +16,35 @@ function idb() {
 }
 const tx = (db, mode, fn) => new Promise((res) => { try { const t = db.transaction('img', mode), st = t.objectStore('img'), out = fn(st); t.oncomplete = () => res(out && 'result' in out ? out.result : true); t.onerror = t.onabort = () => res(null); } catch (e) { res(null); } });
 
-const urls = (id, heroBlob, thumbBlob) => mem.set(id, { heroBlob, thumbBlob, hero: URL.createObjectURL(heroBlob), thumb: URL.createObjectURL(thumbBlob) });
+const urls = (id, heroBlob, thumbBlob, farBlob) => mem.set(id, { heroBlob, thumbBlob, farBlob, hero: URL.createObjectURL(heroBlob), thumb: URL.createObjectURL(thumbBlob), far: farBlob ? URL.createObjectURL(farBlob) : '' });
 
 export async function load() {
   list = readMeta(); staged.clear();
   const db = list.length ? await idb() : null;
   if (db) for (const m of list) {
     const rec = await tx(db, 'readonly', (st) => st.get(m.id));
-    if (rec && rec.hero && rec.thumb) urls(m.id, rec.hero, rec.thumb);
+    if (rec && rec.hero && rec.thumb) urls(m.id, rec.hero, rec.thumb, rec.far);
   }
   list = list.filter((m) => mem.has(m.id)); // drop entries whose images are gone
   return list;
 }
 export const customs = () => list;
 export const isCustom = (id) => typeof id === 'string' && id.startsWith('my-');
-export const imageUrl = (id, kind) => { const r = mem.get(id); return r ? (kind === 'thumb' ? r.thumb : r.hero) : ''; };
+export const imageUrl = (id, kind) => { const r = mem.get(id); return r ? (kind === 'thumb' ? r.thumb : kind === 'far' ? r.far : r.hero) : ''; };
 export const credit = (id) => { const m = list.find((x) => x.id === id); return m ? m.credit : null; };
 
 /* Staged mountains exist for previewing only; commit() stores them, discard() throws them away. */
-export function stage(entry, heroBlob, thumbBlob) {
-  list = list.filter((m) => m.id !== entry.id).concat(entry); staged.add(entry.id); urls(entry.id, heroBlob, thumbBlob);
+export function stage(entry, heroBlob, thumbBlob, farBlob) {
+  list = list.filter((m) => m.id !== entry.id).concat(entry); staged.add(entry.id); urls(entry.id, heroBlob, thumbBlob, farBlob);
 }
 export async function commit(id) {
   const m = list.find((x) => x.id === id), r = mem.get(id); if (!m || !r) return false;
   staged.delete(id); writeMeta();
-  const db = await idb(); if (db) await tx(db, 'readwrite', (st) => st.put({ hero: r.heroBlob, thumb: r.thumbBlob }, id));
+  const db = await idb(); if (db) await tx(db, 'readwrite', (st) => st.put({ hero: r.heroBlob, thumb: r.thumbBlob, far: r.farBlob }, id));
   return true;
 }
 export function discard(id) {
-  const r = mem.get(id); if (r) { URL.revokeObjectURL(r.hero); URL.revokeObjectURL(r.thumb); mem.delete(id); }
+  const r = mem.get(id); if (r) { URL.revokeObjectURL(r.hero); URL.revokeObjectURL(r.thumb); if (r.far) URL.revokeObjectURL(r.far); mem.delete(id); }
   staged.delete(id); list = list.filter((m) => m.id !== id);
 }
 export async function remove(id) { discard(id); writeMeta(); const db = await idb(); if (db) await tx(db, 'readwrite', (st) => st.delete(id)); }
@@ -76,28 +76,54 @@ export async function prepareUpload(file) {
   } finally { URL.revokeObjectURL(url); }
 }
 
-/* Crop the painted 3:2 image to the 3:1 hero (2172 x 724), fade the bottom into the page tint, and make the thumb. */
+/* Banner = rows 15% to 65% of the 3:2 painting (R-041). Raw hero first; the thumb is a center crop 1920x720 of the raw hero (no stretch); the far
+   cutout is a center crop 1680x720 with the sky keyed out, soft sides, fading to transparent, tinted like the delivered far layers; then the
+   #F3F4F9 fade is baked into the hero ONCE over its last 130px. */
+const HERO_BANNER = { y: 0.15 };
 async function finish(pngB64) {
   const img = await loadImg('data:image/png;base64,' + pngB64);
-  const cropH = img.width / 3, y0 = Math.max(0, Math.min(img.height - cropH, img.height * 0.15));
-  const c = document.createElement('canvas'); c.width = 2172; c.height = 724; const x = c.getContext('2d');
+  const cropH = img.width / 3, y0 = Math.max(0, Math.min(img.height - cropH, img.height * HERO_BANNER.y));
+  const c = document.createElement('canvas'); c.width = 2172; c.height = 724; const x = c.getContext('2d', { willReadFrequently: true });
   x.drawImage(img, 0, y0, img.width, cropH, 0, 0, 2172, 724);
-  const g = x.createLinearGradient(0, 724 * 0.84, 0, 724); g.addColorStop(0, 'rgba(243,244,249,0)'); g.addColorStop(1, 'rgba(243,244,249,0.95)'); x.fillStyle = g; x.fillRect(0, 724 * 0.84, 2172, 724 * 0.16);
-  const t = document.createElement('canvas'); t.width = 640; t.height = 240; t.getContext('2d').drawImage(c, 0, 0, 640, 240);
+  const t = document.createElement('canvas'); t.width = 640; t.height = 240; t.getContext('2d').drawImage(c, 126, 2, 1920, 720, 0, 0, 640, 240);
+  const f = document.createElement('canvas'); f.width = 1400; f.height = 600; const fx = f.getContext('2d', { willReadFrequently: true });
+  fx.drawImage(c, 246, 2, 1680, 720, 0, 0, 1400, 600);
+  const d = fx.getImageData(0, 0, 1400, 600), px = d.data, sky = [px[4 * 8], px[4 * 8 + 1], px[4 * 8 + 2]];
+  for (let j = 0; j < 600; j++) for (let i = 0; i < 1400; i++) {
+    const k = 4 * (j * 1400 + i), dist = Math.hypot(px[k] - sky[0], px[k + 1] - sky[1], px[k + 2] - sky[2]);
+    let a = Math.max(0, Math.min(1, (dist - 18) / 42));                       // key out the sky
+    a *= Math.min(1, i / 120, (1399 - i) / 120);                                // feather the sides
+    a *= j < 240 ? 1 : Math.max(0, 1 - (j - 240) / 360);                         // fade from y240 to transparent at the bottom
+    const g = (px[k] + px[k + 1] + px[k + 2]) / 3;                              // modulate: desaturate to 60%, then 23% #D3E8FA tint
+    px[k] = (g + (px[k] - g) * 0.6) * 0.77 + 211 * 0.23; px[k + 1] = (g + (px[k + 1] - g) * 0.6) * 0.77 + 232 * 0.23; px[k + 2] = (g + (px[k + 2] - g) * 0.6) * 0.77 + 250 * 0.23; px[k + 3] = Math.round(a * 255);
+  }
+  fx.putImageData(d, 0, 0);
   const r = document.createElement('canvas'); r.width = 1024; r.height = 341; r.getContext('2d').drawImage(c, 0, 0, 1024, 341);
-  return { hero: await toBlob(c, 'image/webp', 0.86), thumb: await toBlob(t, 'image/webp', 0.82), routeShot: r.toDataURL('image/jpeg', 0.8) };
+  const routeShot = r.toDataURL('image/jpeg', 0.8);
+  const g = x.createLinearGradient(0, 724 - 130, 0, 724); g.addColorStop(0, 'rgba(243,244,249,0)'); g.addColorStop(1, 'rgba(243,244,249,1)'); x.fillStyle = g; x.fillRect(0, 724 - 130, 2172, 130);
+  return { hero: await toBlob(c, 'image/webp', 0.84), thumb: await toBlob(t, 'image/webp', 0.87), far: await toBlob(f, 'image/webp', 0.82), routeShot };
 }
 
-/* A plausible route when the model's placement is missing or fails the checks: a gentle zig-zag from the foothills to the summit. */
+/* Route rules (R-041): 24 to 40 vertices in hero pixels, start in x380-520 / y560-593, everything inside x330-1990, last point = summit.
+   The summit is expected near 51% across; the banner puts it ~16% down. A fallback zigzag is used when the model's placement fails the checks. */
+const START = [450, 577], SUMMIT_FALLBACK = [1108, 116];
 function fallbackRoute() {
-  const S = [1086, 150], A = [430, 640], pts = [];
-  for (let i = 0; i <= 18; i++) { const t = i / 18; pts.push([A[0] + (S[0] - A[0]) * t + (i % 2 ? 26 : -26) * (1 - t) * (i && i < 18 ? 1 : 0), A[1] + (S[1] - A[1]) * (1 - Math.pow(1 - t, 1.15))]); }
+  const S = SUMMIT_FALLBACK, A = START, pts = [];
+  for (let i = 0; i <= 27; i++) { const t = i / 27, wob = i && i < 27 ? (i % 2 ? 22 : -22) * (1 - t) : 0; pts.push([A[0] + (S[0] - A[0]) * t + wob, A[1] + (S[1] - A[1]) * (1 - Math.pow(1 - t, 1.15))]); }
   pts[pts.length - 1] = S; return pts.map((p) => [Math.round(p[0]), Math.round(p[1])]);
+}
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+function conform(r) {
+  const out = r.map((p) => [clamp(p[0], 330, 1990), clamp(p[1], 40, 700)]);
+  out[0] = [clamp(out[0][0], 380, 520), clamp(out[0][1], 560, 593)];
+  while (out.length < 28) { let bi = 1, bd = -1; for (let i = 1; i < out.length; i++) { const d = Math.hypot(out[i][0] - out[i - 1][0], out[i][1] - out[i - 1][1]); if (d > bd) { bd = d; bi = i; } } out.splice(bi, 0, [(out[bi][0] + out[bi - 1][0]) / 2, (out[bi][1] + out[bi - 1][1]) / 2]); }
+  while (out.length > 40) out.splice(1 + Math.floor((out.length - 2) / 2), 1);
+  return out.map((p) => [Math.round(p[0]), Math.round(p[1])]);
 }
 const routeOk = (r) => {
   if (!Array.isArray(r) || r.length < 8) return false;
   const first = r[0], last = r[r.length - 1], len = r.reduce((a, p, i) => a + (i ? Math.hypot(p[0] - r[i - 1][0], p[1] - r[i - 1][1]) : 0), 0);
-  return first[1] - last[1] > 724 * 0.35 && len > 700 && r.every((p) => p[0] > 20 && p[0] < 2152 && p[1] > 20 && p[1] < 704) && r.filter((p, i) => i && p[1] > r[i - 1][1] + 60).length < 3;
+  return first[1] - last[1] > 724 * 0.35 && len > 700 && r.every((p) => p[0] > 100 && p[0] < 2100 && p[1] > 20 && p[1] < 704) && r.filter((p, i) => i && p[1] > r[i - 1][1] + 60).length < 3;
 };
 function along(route, f) {
   const seg = [], L = route.reduce((a, p, i) => { if (i) { const d = Math.hypot(p[0] - route[i - 1][0], p[1] - route[i - 1][1]); seg.push(d); return a + d; } return a; }, 0);
@@ -112,7 +138,8 @@ function geometryFor(id, route, milestones, summitM) {
     const at = i === 0 ? 0 : i === n - 1 ? 1 : Math.max(0.04, Math.min(0.96, hi > lo && m.elevM ? (m.elevM - lo) / (hi - lo) : i / (n - 1)));
     const p = along(route, at); return { id: m.id, at: Math.round(at * 100) / 100, point: [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10], labelSide: i % 2 ? 'right' : 'left' };
   });
-  return { id, imageSize: [2172, 724], route, summit: route[route.length - 1], waypoints, farSummit: [700, 150] };
+  const sm = route[route.length - 1];
+  return { id, imageSize: [2172, 724], route, summit: sm, waypoints, farSummit: [Math.round((sm[0] - 246) * 1400 / 1680), Math.round(sm[1] * 600 / 720)] };
 }
 
 /* create(): returns { status:'ok', id, refs } with the mountain STAGED (preview it, then commit or discard), or { status, ... } for a handled failure.
@@ -143,7 +170,7 @@ export async function create(input, onStage = () => {}) {
   onStage('route');
   let route = null, routeSource = 'fallback';
   const rr = await post({ step: 'route', image: art.routeShot, facts });
-  if (rr.ok && rr.confidence >= 0.4) { const cand = rr.route.map((p) => [Math.round(p[0] * 2172), Math.round(p[1] * 724)]); const sm = [Math.round(rr.summit[0] * 2172), Math.round(rr.summit[1] * 724)]; cand[cand.length - 1] = sm; if (routeOk(cand)) { route = cand; routeSource = 'ai'; } }
+  if (rr.ok && rr.confidence >= 0.4) { const cand = rr.route.map((p) => [Math.round(p[0] * 2172), Math.round(p[1] * 724)]); const sm = [Math.round(rr.summit[0] * 2172), Math.round(rr.summit[1] * 724)]; cand[cand.length - 1] = sm; if (routeOk(cand)) { route = conform(cand); route[route.length - 1] = [clamp(sm[0], 330, 1990), clamp(sm[1], 40, 700)]; routeSource = 'ai'; } }
   if (!route) route = fallbackRoute();
   const id = 'my-' + slug(facts.name || name) + '-' + Math.random().toString(36).slice(2, 6);
   const ms = (facts.milestones && facts.milestones.length >= 3 ? facts.milestones : [{ name: 'Trailhead', elevM: 0 }, { name: 'Halfway', elevM: 0 }, { name: 'Summit', elevM: 0 }])
@@ -151,13 +178,13 @@ export async function create(input, onStage = () => {}) {
   ms[ms.length - 1].id = 'summit';
   const entry = {
     id, name: facts.name || name, country: [facts.region, facts.country].filter(Boolean).join(', ') || country, region: 'custom', summitM: facts.summitM || 0,
-    route: facts.route || (isEmpty(facts) ? 'Route estimated for you' : ''), difficulty: facts.difficulty || 'hard', hikeTime: facts.hikeTime || '', summary: facts.summary || '',
-    verify: true, custom: true, routeSource, verified: !isEmpty(facts), assets: { hero: true, far: false, thumb: true, geometry: true, builtin: false },
+    route: routeSource === 'fallback' ? (input.lang === 'es' ? 'Ruta ilustrativa' : 'Illustrative path') : facts.route || '', difficulty: facts.difficulty || 'hard', hikeTime: facts.hikeTime || '', summary: facts.summary || '',
+    verify: true, custom: true, routeSource, verified: !isEmpty(facts), assets: { hero: true, far: true, thumb: true, geometry: true, builtin: false },
     milestones: ms.map(({ i, ...m }) => m),
     credit: input.upload ? { upload: true } : used ? { title: used.title, author: used.author, license: used.license, page: used.page } : null, created: Date.now()
   };
   entry.geometry = geometryFor(id, route, entry.milestones, entry.summitM);
-  stage(entry, art.hero, art.thumb);
+  stage(entry, art.hero, art.thumb, art.far);
   return { status: 'ok', id, refs, refIndex: (input.refIndex || 0) + Math.max(0, order.indexOf(used)), routeSource };
 }
 const isEmpty = (f) => !f || !f.summitM;
