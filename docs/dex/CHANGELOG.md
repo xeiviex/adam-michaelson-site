@@ -359,3 +359,10 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 - Stored on the device only (localStorage metadata, IndexedDB images); "Forget me" clears both. Custom peaks work in either slot, voice list and set tools, and the picker lists them first with a "Custom" badge and a Remove button.
 - Server: `functions/api/mountains/custom.js` (identify, paint, route) uses the existing OPENAI_API_KEY. Limits are best effort in memory (identify 12 per hour per IP, paint 3 per day per IP and 80 per day overall, route 12 per day); `MOUNTAIN_GEN_DISABLED=1` turns painting off, `MOUNTAIN_GEN_PER_IP` and `MOUNTAIN_GEN_DAILY` override. The hard stop is the OpenAI project spend cap. The style prompt in `functions/_lib/mountain-style.js` is provisional, pending ChatGPT's recipe (R-041).
 - Tested headless with the three endpoints mocked: validation, state requirement, progress, review, second photo, use, persistence after reload, not found then upload, no errors. NOT tested live: Wikimedia search, OpenAI image edit, vision route placement.
+
+## 2026-12-22 Custom peaks: ChatGPT R-041 recipe applied
+- Painting prompt now uses the R-041 banner framing (summit 51% across and 23% down the full canvas, continuous slope from 21% / 55%, quiet upper-left sky, pale haze at right, upper-left light, no flags or competing peak). Recipe saved at docs/dex/mountains-design/R-041-style-recipe.md.
+- Hero fade is baked once over the last 130px to #F3F4F9. Thumb is a center crop of 1920x720 resized to 640x240. A far cutout (sky keyed out, soft sides, fade, 23% tint) is made from the same painting, so a custom peak in the second slot keeps its own silhouette.
+- Route follows the recipe: 24 to 40 vertices in hero pixels, start inside x380-520 / y560-593, everything inside x330-1990, last point is the summit. When the placement fails the checks, a fallback path is used and labeled "Illustrative path" / "Ruta ilustrativa".
+- Pending progress text color is #566579 (was #6B7A90, 4.36:1).
+- Checked headless with stand-in art and mocked endpoints at 1280 and 390, custom peak in both slots. Real generated art has not been seen yet.

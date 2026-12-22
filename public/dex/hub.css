@@ -934,7 +934,7 @@ input[type=range] { width: 100%; accent-color: var(--ind); height: 40px; margin:
 .hb-mt-form .inp { min-height: 44px; }
 .hb-err { color: #a3162a; font-weight: 600; margin: 8px 0; }
 .hb-mt-steps { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
-.hb-mt-steps li { padding-left: 30px; position: relative; color: #6b7a90; min-height: 24px; }
+.hb-mt-steps li { padding-left: 30px; position: relative; color: #566579; min-height: 24px; }
 .hb-mt-steps li::before { content: ""; position: absolute; left: 4px; top: 4px; width: 14px; height: 14px; border-radius: 50%; border: 2px solid #c3cddb; box-sizing: border-box; }
 .hb-mt-steps li.now { color: var(--ind, #243b57); font-weight: 700; }
 .hb-mt-steps li.now::before { border-color: var(--ind, #243b57); border-top-color: transparent; animation: hbMtSpin 0.9s linear infinite; }

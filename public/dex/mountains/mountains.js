@@ -1,6 +1,6 @@
 /* Mountain picker logic (spec 7C). Owner: Claude. Data in mountains.json, art and geometry come from ChatGPT as files
    (img/<id>-hero|far|thumb.webp, geometry/<id>.json). Nothing here depends on those files existing: missing art falls back to a generic ridge. */
-import * as CU from './custom.js?v=mt4';
+import * as CU from './custom.js?v=mt5';
 const KEY = 'dex.mountains.v1';
 let DATA = null;
 const GEO = {};                       // id -> geometry json (or false when it failed to load)
