@@ -164,7 +164,7 @@ export async function create(input, onStage = () => {}) {
   if (idn.error && idn.error !== 'not_found') { if (!input.upload) return { status: idn.error === 'rate_limited' ? 'rate_limited' : idn.error === 'network' ? 'network' : 'upstream' }; }
   if (idn.ok === false && !input.upload) return { status: 'not_found', reason: idn.reason };
   if (!facts) facts = { name, country, region, summitM: 0, route: '', difficulty: 'hard', hikeTime: '', summary: '', milestones: [] };
-  if (!input.upload && !refs.length) return { status: 'no_images', facts };
+  if (!input.upload && !refs.length) return { status: idn.busy ? 'photos_busy' : 'no_images', facts };
   onStage(input.upload ? 'paint' : 'photos');
   const order = input.upload ? [null] : refs.slice(input.refIndex || 0, (input.refIndex || 0) + 2);
   let painted = null, used = null, lastErr = null;
