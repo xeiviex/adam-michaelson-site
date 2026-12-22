@@ -6,12 +6,12 @@ import { apply } from './applications.js?v=20261219n';
    It is a home for all their money, with the climb out of debt at the center. Everything here is sample data.
    Entry point: openHub(ctx). ctx = { B, data, plaidLink, firstName, onExit }.  Not called "dashboard" anywhere on purpose. */
 import { h, $, $$, sleep, isPaused, reduced, icon, esc } from './dom.js';
-const V = 'rel1221r';
+const V = 'rel1221s';
 const LIV = new URL('./liv.webp', import.meta.url).href + '?v=' + V;
 const livImg = (cls) => h('img', { class: 'liv-img' + (cls ? ' ' + cls : ''), src: LIV, alt: '' });
 import * as M from './model.js';
 import * as MT from './mountains/mountains.js?v=mt3';
-import { goalsSection, activitySection, reorderByText, goalOrderList, applyGoalOrder, goalRanks } from './climb.js?v=rel1221r';
+import { goalsSection, activitySection, reorderByText, goalOrderList, applyGoalOrder, goalRanks } from './climb.js?v=rel1221s';
 import { journeyCard, journeySheet, checkinSheet, goalCard, myGoalsCard } from './journey.js?v=j5';
 
 /* ---------- icons (new ones local, the rest from dom.js) ---------- */
@@ -239,6 +239,7 @@ function mtPicker(slot0) {
   const soon = (m) => !m.assets.hero;
   function paint() {
     const now = cur(), used = now[slot], other = now[1 - slot];
+    if (!sel) sel = used; // never an empty preview: start on the mountain already in this slot
     const radios = h('div', { class: 'hb-mt-tabs', role: 'radiogroup', 'aria-label': mtT('slots') }, [0, 1].filter((i) => ranks[i]).map((i) => h('button', { type: 'button', role: 'radio', 'aria-checked': String(slot === i), class: slot === i ? 'on' : '', 'data-vo': 'mountain-slot-tab', onclick: () => { slot = i; sel = null; slotFocus = true; paint(); } }, mtT(i === 0 ? 'slot_main' : 'slot_next'), h('small', null, goalOf(i) + ' · ' + mtName(now[i])))));
     const search = h('input', { type: 'search', class: 'inp', 'data-vo': 'mountain-search', 'aria-label': mtT('search'), placeholder: mtT('search'), value: q, oninput: (e) => { q = e.target.value; grid(); } });
     const gridEl = h('div', { class: 'hb-mt-grid', role: 'list' });
@@ -266,7 +267,7 @@ function mtPicker(slot0) {
         h('ol', { class: 'hb-mt-ms', 'aria-label': mtT('milestones') }, m.milestones.map((x) => h('li', { 'data-vo': 'mountain-waypoint' }, x.name, x.elevM ? h('small', null, ' ' + x.elevM.toLocaleString('en-US') + ' m') : null))),
         m.verify ? h('p', { class: 'hb-fine' }, mtT('verifying')) : null,
         swap ? h('div', { class: 'hb-fine', 'data-vo': 'mountain-swap' }, h('p', null, mtT('swap_title')), h('ul', null, h('li', null, mtT('swap_line', { slot: mtT(slot === 0 ? 'slot_main' : 'slot_next'), name: m.name })), h('li', null, mtT('swap_line', { slot: mtT(slot === 0 ? 'slot_next' : 'slot_main'), name: mtName(used) })))) : null,
-        h('div', { class: 'hb-mt-act' }, h('button', { type: 'button', class: 'btn', disabled: used === m.id, onclick: () => { const r = MT.setSlot(ranks, slot, m.id); sh.close(); if (r.ok) { render(); toast(r.swapped ? mtT('toast_swap', { name: m.name, slot: mtSlotName(slot), other: mtName(used), otherSlot: mtSlotName(1 - slot) }) : mtT('toast', { name: m.name, slot: mtSlotName(slot) })); } } }, used === m.id ? mtT('current') : mtT('use')), h('button', { type: 'button', class: 'lnk', onclick: () => { sel = null; grid(); preview(); } }, mtT('cancel'))));
+        h('div', { class: 'hb-mt-act' }, h('button', { type: 'button', class: 'btn', disabled: used === m.id, onclick: () => { const r = MT.setSlot(ranks, slot, m.id); sh.close(); if (r.ok) { render(); toast(r.swapped ? mtT('toast_swap', { name: m.name, slot: mtSlotName(slot), other: mtName(used), otherSlot: mtSlotName(1 - slot) }) : mtT('toast', { name: m.name, slot: mtSlotName(slot) })); } } }, used === m.id ? mtT('current') : mtT('use'))));
     }
     body.replaceChildren(radios, h('div', { class: 'hb-mt-bar' }, search), status, gridEl, prev);
     grid(); preview();
@@ -352,12 +353,12 @@ export async function openHub(c) {
   { const ql = new URLSearchParams(location.search).get('lang'); if (ql === 'es' || ql === 'en') document.body.dataset.lang = ql; } // QA path: ?lang=es shows the Spanish hub chrome
   ensureVoice(); // so the Summit and Liv voice are ready
   init(c); H.auto = c.product?c.auto:true; c.setAuto(H.auto);
-  if (!document.getElementById('hb-css')) document.head.append(h('link', { id: 'hb-css', rel: 'stylesheet', href: new URL('./hub.css', import.meta.url).href + '?v=rel1221r' }));
+  if (!document.getElementById('hb-css')) document.head.append(h('link', { id: 'hb-css', rel: 'stylesheet', href: new URL('./hub.css', import.meta.url).href + '?v=rel1221s' }));
   if (!document.getElementById('hb-mt-css')) document.head.append(h('link', { id: 'hb-mt-css', rel: 'stylesheet', href: new URL('./mountains/mountains.css', import.meta.url).href + '?v=mt2' }));
   await new Promise((r) => { const l = document.getElementById('hb-css'); if (l.sheet) r(); else { l.addEventListener('load', r); l.addEventListener('error', r); setTimeout(r, 1500); } });
   document.body.classList.add('modal-open');
   root = h('div', { class: 'hb hb-intro', id: 'hb' }); document.body.append(root);
-  if (isEs()) { document.documentElement.lang = 'es'; import('./hub-es.js?v=rel1221r').then((m) => m.startEs(document.body, () => [H.goal, H.goal2 && H.goal2.name, ...(H.myGoals || []).map((x) => x.name), H.why && H.why.text, H.after && H.after.goal, H.first].filter(Boolean).map((x) => String(x).trim().toLowerCase()))); }
+  if (isEs()) { document.documentElement.lang = 'es'; import('./hub-es.js?v=rel1221s').then((m) => m.startEs(document.body, () => [H.goal, H.goal2 && H.goal2.name, ...(H.myGoals || []).map((x) => x.name), H.why && H.why.text, H.after && H.after.goal, H.first].filter(Boolean).map((x) => String(x).trim().toLowerCase()))); }
   root.addEventListener('pointerdown', (e) => { if (H.auto && e.isTrusted) setAuto(false); }, true);
   root.addEventListener('keydown', (e) => { if (H.auto && e.isTrusted && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) setAuto(false); }, true);
   if(c.product){
@@ -1559,7 +1560,7 @@ function formSheet(title, fields, save) {
 }
 function vVault() {
   const wrap = h('div', { class: 'hb-grid' }, h('div', { class: 'hb-c1' }));
-  import('./voice/vault.js?v=voice46').then((m) => wrap.firstChild.append(m.vaultPage()));
+  import('./voice/vault.js?v=voice47').then((m) => wrap.firstChild.append(m.vaultPage()));
   return wrap;
 }
 function vProfile(c) {
@@ -1590,7 +1591,7 @@ function vProfile(c) {
   b.append(h('section', { class: 'hb-card' }, h('small', { class: 'hb-fine' }, 'Notifications'), h('div', { class: 'hb-setcard flat' }, sw(H.notif, 'push', 'Push notifications', 'Deposits, offers and your climb'), sw(H.notif, 'sms', 'Text messages', 'Time-sensitive alerts'), sw(H.notif, 'email', 'Email', 'Statements and updates'), sw(H.notif, 'budget', 'Weekly budget check-in', 'A short summary each week')), h('small', { class: 'hb-fine' }, 'Check-in call with your rep'), chips(H, 'checkin', ['Weekly', 'Every two weeks', 'Monthly', 'Only when needed'])));
   b.append(h('section', { class: 'hb-card' }, h('small', { class: 'hb-fine' }, 'Security'), h('div', { class: 'hb-setcard flat' }, sw(P, 'twofa', 'Two-step verification', 'A code by text when you sign in'), sw(P, 'face', 'Face ID or fingerprint', 'Sign in on your phone faster')), h('button', { type: 'button', class: 'btn ghost sm', onclick: () => formSheet('Change password', [['cur', 'Current password', '', 'password'], ['neu', 'New password', '', 'password']], () => {}) }, 'Change password')));
   b.append(h('section', { class: 'hb-card' }, h('small', { class: 'hb-fine' }, 'Preferences'), h('div', { class: 'hb-setcard flat' }, sw(P, 'paperless', 'Paperless statements', 'Get documents here instead of by mail'), sw(P, 'offers', 'Offers and tips', 'Optional product news')), h('div', { class: 'hb-set' }, h('b', null, 'Language'), h('span', { class: 'hb-muted' }, 'English'))));
-  b.append(h('section', { class: 'hb-card hb-list' }, rw('lock', 'Your private vault', 'Saved details, Face ID protected', () => go('vault')), rw('shield', 'Clear Liv’s notes', 'Choose what to forget', () => import('./voice/vault.js?v=voice46').then((m) => m.forgetMe()))));
+  b.append(h('section', { class: 'hb-card hb-list' }, rw('lock', 'Your private vault', 'Saved details, Face ID protected', () => go('vault')), rw('shield', 'Clear Liv’s notes', 'Choose what to forget', () => import('./voice/vault.js?v=voice47').then((m) => m.forgetMe()))));
   b.append(h('section', { class: 'hb-card hb-list' }, rw('file', 'Terms of use', 'How the program works', () => toast('Opening terms')), rw('shield', 'Privacy notice', 'How we use your information', () => toast('Opening privacy notice')), rw('phone', 'Communication consent', 'Review what you agreed to', () => toast('Opening consent')), rw('pause', 'Change or pause my program', 'Talk with a specialist', () => callSheet())));
   b.append(h('button', { type: 'button', class: 'btn ghost', id: 'hbLogout', onclick: () => { closeSheets(); closeHub(); } }, 'Log out'));
   page.append(a, b); return page;
@@ -1638,7 +1639,7 @@ function livStart() {
   setTimeout(() => { const f = s.el.querySelector('.hb-livopt'); (f || foc()[0]) && (f || foc()[0]).focus({ preventScroll: true }); }, reduced() ? 0 : 60);
 }
 /* Voice in the account: the Liv dock (mic, indicator, captions) moves into a contextual layer. Account mode tells Liv there is no form and no live account data. */
-const VQ = '?v=voice46';
+const VQ = '?v=voice47';
 function ensureVoice() {
   if (window.__voLoad !== undefined) return window.__voLoad;
   if (new URLSearchParams(location.search).get('voice') === 'off') return (window.__voLoad = Promise.resolve(null));

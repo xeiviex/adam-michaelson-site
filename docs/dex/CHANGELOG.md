@@ -347,3 +347,7 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 - The Choose-your-mountain opener and the Milestones button now share one row attached to the artwork: on desktop 24px from the right and 16px from the bottom of the art, on phones directly under the art before the stats, wrapping at 320px.
 - Dense routes: when neighbouring 44px marker targets would overlap, markers become visual only and the visible Milestones button opens the ordered list, so each debt stays reachable by touch and keyboard.
 - Checked headless: all 20 mountains as the main climb load their hero and far art with no failed requests or page errors; the animated climb on Fuji stayed on the Fuji route for 31 distinct fill states (worst deviation 0.00px).
+
+## 2026-12-22 Mountain picker: preview never empty, Cancel removed (Adam)
+- The preview panel opens on the mountain already in the chosen slot (and follows the slot switch), so the "Select a mountain to preview" state no longer appears. The "Use this mountain" button reads "Current" and is disabled for it.
+- Removed the Cancel link from the preview; the dialog keeps its normal close. Checked at 1280 and 390: first open shows Everest, Next climb shows K2, choosing Fuji shows Fuji with "Use this mountain".
