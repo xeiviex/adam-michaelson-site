@@ -916,3 +916,4 @@ input[type=range] { width: 100%; accent-color: var(--ind); height: 40px; margin:
 .hb-mt-item { display: contents; }
 .hb-mt-item > .hb-mt-card { width: 100%; position: relative; }
 .hb-mt-pic { display: block; width: 100%; aspect-ratio: 3 / 1; object-fit: cover; border-radius: 10px; margin-bottom: 8px; }
+@media (max-width: 700px) { .hb-hero > .hb-mtpick { position: static; margin: 10px 14px 4px; width: fit-content; flex-wrap: wrap; } }

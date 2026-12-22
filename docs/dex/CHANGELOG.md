@@ -328,3 +328,9 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 - The original composite and trail are now reserved for the exact Everest + K2 default; any other pair draws its own background (far cutout or generic peak) and no longer skips it when Everest is first. Everest in front keeps mountain.jpg only until the clean hero is staged.
 - Preview shows the illustrated hero image once delivered and scrolls into view on phones; focus is kept on the same card when the grid rebuilds and moves to the chosen slot radio on slot change; cards are native buttons inside role=listitem wrappers.
 - Not done (blocked): staging the batch A files, mountains.css and copy proposals; the Drive ZIP is not reachable from this container.
+
+## 2026-12-22 Mountain picker batch A staged (Everest, K2, Fuji, Kilimanjaro, Denali)
+- Staged ChatGPT's 15 WebPs, 5 geometry files and mountains.css (linked after hub.css); design notes and proposed EN/ES copy are in docs/dex/mountains-design/. COPY adopted from the proposals (25 keys).
+- Catalog: the five entries have hero, far, thumb and geometry on and builtin off. The original composite and trail are still used only for the exact Everest + K2 default. Other pairs use the clean heroes and far cutouts at half scale, anchored at (1700,150), with the next-peak label moved above that summit. Phone hero button sits below the route.
+- Remaining 15 mountains stay on the generic ridge with "Coming soon" until Adam reviews the style.
+- Verified headless: default, Everest+Fuji, K2+Everest, Kilimanjaro+Denali at 1280 and 390 (no errors), picker focus kept, 44px targets, no horizontal scroll. Not verified: real devices, screen readers.

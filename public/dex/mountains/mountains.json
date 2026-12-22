@@ -40,7 +40,7 @@
     "far": true,
     "thumb": true,
     "geometry": true,
-    "builtin": true
+    "builtin": false
    },
    "milestones": [
     {
@@ -126,7 +126,7 @@
     "far": true,
     "thumb": true,
     "geometry": true,
-    "builtin": true
+    "builtin": false
    },
    "milestones": [
     {
@@ -188,10 +188,10 @@
    "summary": "Japan's iconic cone, climbed overnight to see the sunrise.",
    "verify": true,
    "assets": {
-    "hero": false,
-    "far": false,
-    "thumb": false,
-    "geometry": false,
+    "hero": true,
+    "far": true,
+    "thumb": true,
+    "geometry": true,
     "builtin": false
    },
    "milestones": [
@@ -244,10 +244,10 @@
    "summary": "Africa's roof, crossing five climate zones on the popular Machame Route.",
    "verify": true,
    "assets": {
-    "hero": false,
-    "far": false,
-    "thumb": false,
-    "geometry": false,
+    "hero": true,
+    "far": true,
+    "thumb": true,
+    "geometry": true,
     "builtin": false
    },
    "milestones": [
@@ -310,10 +310,10 @@
    "summary": "North America's highest peak by the standard glacier route.",
    "verify": true,
    "assets": {
-    "hero": false,
-    "far": false,
-    "thumb": false,
-    "geometry": false,
+    "hero": true,
+    "far": true,
+    "thumb": true,
+    "geometry": true,
     "builtin": false
    },
    "milestones": [
