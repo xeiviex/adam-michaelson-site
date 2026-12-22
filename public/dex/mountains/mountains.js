@@ -5,7 +5,7 @@ let DATA = null;
 const GEO = {};                       // id -> geometry json (or false when it failed to load)
 const base = new URL('./', import.meta.url).href;
 
-export const ready = fetch(base + 'mountains.json?v=mt1').then((r) => r.json()).then((d) => (DATA = d)).catch(() => null);
+export const ready = fetch(base + 'mountains.json?v=mt3').then((r) => r.json()).then((d) => (DATA = d)).catch(() => null);
 export const all = () => (DATA ? DATA.mountains : []);
 export const byId = (id) => all().find((m) => m.id === id) || null;
 const order = () => (DATA && DATA.friendlyOrder) || [];
@@ -52,12 +52,12 @@ export function find(q) {
 }
 export function list() { return all().map((m) => ({ id: m.id, name: m.name, country: m.country, summitM: m.summitM, route: m.route, difficulty: m.difficulty })); }
 
-export const art = (id, kind) => base + 'img/' + id + '-' + kind + '.webp?v=mt1';
+export const art = (id, kind) => base + 'img/' + id + '-' + kind + '.webp?v=mt3';
 export function geometry(id) {
   const m = byId(id);
   if (!m || !m.assets.geometry || m.assets.builtin) return Promise.resolve(null);
   if (GEO[id] !== undefined) return Promise.resolve(GEO[id] || null);
-  return fetch(base + 'geometry/' + id + '.json?v=mt1').then((r) => (r.ok ? r.json() : false)).catch(() => false).then((g) => { GEO[id] = g; return g || null; });
+  return fetch(base + 'geometry/' + id + '.json?v=mt3').then((r) => (r.ok ? r.json() : false)).catch(() => false).then((g) => { GEO[id] = g; return g || null; });
 }
 export const geoNow = (id) => GEO[id] || null;
 /* A mountain renders its own art only when both the image and the geometry are available; otherwise the generic ridge. */
@@ -91,8 +91,8 @@ function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 
 /* ---------- copy (contract v1.4): one table, EN and ES. Use t(key, vars). ---------- */
 export const COPY = {
-  en: { title: "Choose your mountain", open: "Choose your mountain", slots: "Which climb is this for?", slot_main: "Main climb", slot_next: "Next climb", search: "Search mountains", d_easy: "Easy", d_moderate: "Moderate", d_hard: "Hard", d_technical: "Technical", soon: "Coming soon", no_match: "No matches. Try another name or change the filters.", select_prompt: "Select a mountain to preview its route and milestones.", milestones: "Route landmarks", verifying: "Route details are being verified.", use: "Use this mountain", current: "Current", cancel: "Cancel", status_preview: "Previewing {name} for your {slot}.", swap_title: "Swap mountains?", swap_line: "{slot} · {name}", toast: "{name} is now your {slot}.", toast_swap: "{name} is now your {slot}, and {other} moved to your {otherSlot}." },
-  es: { title: "Elige tu montaña", open: "Elige tu montaña", slots: "¿Para qué ascenso es?", slot_main: "Ascenso principal", slot_next: "Próximo ascenso", search: "Buscar montañas", d_easy: "Fácil", d_moderate: "Moderada", d_hard: "Difícil", d_technical: "Técnica", soon: "Próximamente", no_match: "No hay coincidencias. Prueba con otro nombre o cambia los filtros.", select_prompt: "Elige una montaña para ver su ruta y sus hitos.", milestones: "Puntos de referencia de la ruta", verifying: "Estamos verificando los datos de la ruta.", use: "Usar esta montaña", current: "Actual", cancel: "Cancelar", status_preview: "Vista previa de {name} para tu {slot}.", swap_title: "¿Intercambiar montañas?", swap_line: "{slot} · {name}", toast: "{name} es ahora tu {slot}.", toast_swap: "Tu {slot} ahora es {name} y tu {otherSlot} es {other}." },
+  en: { title: "Choose your mountain", open: "Choose your mountain", slots: "Which climb is this for?", slot_main: "Main climb", slot_next: "Next climb", search: "Search mountains", d_easy: "Easy", d_moderate: "Moderate", d_hard: "Hard", d_technical: "Technical", soon: "Coming soon", no_match: "No matches. Try another name.", select_prompt: "Select a mountain to preview its route and milestones.", milestones: "Route landmarks", verifying: "Route details are being verified.", use: "Use this mountain", current: "Current", cancel: "Cancel", status_preview: "Previewing {name} for your {slot}.", swap_title: "Swap mountains?", swap_line: "{slot} · {name}", toast: "{name} is now your {slot}.", toast_swap: "{name} is now your {slot}, and {other} moved to your {otherSlot}." },
+  es: { title: "Elige tu montaña", open: "Elige tu montaña", slots: "¿Para qué ascenso es?", slot_main: "Ascenso principal", slot_next: "Próximo ascenso", search: "Buscar montañas", d_easy: "Fácil", d_moderate: "Moderada", d_hard: "Difícil", d_technical: "Técnica", soon: "Próximamente", no_match: "No hay coincidencias. Prueba con otro nombre.", select_prompt: "Elige una montaña para ver su ruta y sus hitos.", milestones: "Puntos de referencia de la ruta", verifying: "Estamos verificando los datos de la ruta.", use: "Usar esta montaña", current: "Actual", cancel: "Cancelar", status_preview: "Vista previa de {name} para tu {slot}.", swap_title: "¿Intercambiar montañas?", swap_line: "{slot} · {name}", toast: "{name} es ahora tu {slot}.", toast_swap: "Tu {slot} ahora es {name} y tu {otherSlot} es {other}." },
 };
 /* Prototype switch: while art is missing, cards for mountains without delivered art stay selectable (generic ridge). Set false for production: they become aria-disabled. */
 export const ALLOW_FALLBACK = true;

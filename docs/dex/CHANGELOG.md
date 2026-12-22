@@ -339,3 +339,11 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 - Removed the region and difficulty selectors, their state, filtering and the `region_all` and `difficulty_all` copy keys. Search, slot radios and cards remain. Spec 7C and contract v1.4 text updated.
 - Picker preview is now an inline SVG with the person's own debts as markers (origin unnumbered, last debt at the summit) plus separate landmark dots. Zero-debt guards added to the hero and calc. Many debts: markers shrink above 12, numbers drop above 16. `?debts=N` prototype test hook.
 - Checked 0, 1, 3, 8 and 24 debts at 1280 and 390 wide: marker counts match, no console errors, no collisions at 24 after shrinking; touch targets for individual markers overlap at 24 on phones, so the ordered milestone list is the way in.
+
+## 2026-12-22 Mountain picker: all 20 mountains live, art actions, dense routes (Adam via ChatGPT)
+- Staged the remaining 15 mountains (45 WebPs, 15 route files). All 20 have hero, far, thumb and geometry; catalog `assets` flags are true for each, so no mountain shows "Coming soon" now. Route landmark ids in every geometry file match the `milestones` ids in mountains.json.
+- Adopted ChatGPT's revised `mountains.css` (search-only styles, `mountain-filter` selector and old image fallback removed). Retired the filter wording in the no-match copy.
+- Animated climb now reads the trail from the drawn route, so a custom mountain no longer snaps back to Everest while the pen climbs.
+- The Choose-your-mountain opener and the Milestones button now share one row attached to the artwork: on desktop 24px from the right and 16px from the bottom of the art, on phones directly under the art before the stats, wrapping at 320px.
+- Dense routes: when neighbouring 44px marker targets would overlap, markers become visual only and the visible Milestones button opens the ordered list, so each debt stays reachable by touch and keyboard.
+- Checked headless: all 20 mountains as the main climb load their hero and far art with no failed requests or page errors; the animated climb on Fuji stayed on the Fuji route for 31 distinct fill states (worst deviation 0.00px).
