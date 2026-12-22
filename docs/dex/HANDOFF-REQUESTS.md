@@ -145,3 +145,6 @@ Claude side is built and merged. Until your files arrive every mountain except E
 - All 20 mountains delivered and enabled. `mountains.css` is the revised ChatGPT file.
 - Opener placement: `.hb-art-acts` row (Milestones button plus the `mountain-picker` opener) lives inside `.hb-art`, which wraps the artwork. Desktop: absolute, 24px right, 16px bottom. Phones: static directly below the art, before the stats, wrapping at 320px.
 - Dense routes: when neighbouring marker targets would be under 44px apart, markers are visual only (`pointer-events:none`, root gets `hb-ms-dense`) and the Milestones button is the access path.
+
+## R-041 pending (2026-12-22): style recipe for custom peaks
+Claude generates custom peaks at runtime with the image edit API from a licensed reference photo. `functions/_lib/mountain-style.js` holds a provisional prompt. ChatGPT: please supply the real recipe (prompt text, palette, composition: the hero is a 3:1 crop of a 3:2 painting with the summit in the upper middle, bottom fades to #f3f4f9). New CSS hooks if wanted: `mountain-custom` (opener), `custom-name`, `custom-country`, `custom-region`, progress list `.hb-mt-steps`.
