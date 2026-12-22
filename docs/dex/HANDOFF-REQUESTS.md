@@ -140,3 +140,8 @@ Claude side is built and merged. Until your files arrive every mountain except E
 - Region and difficulty filters removed: no `mountain-filter` hook, no `region_all` or `difficulty_all` keys (23 COPY keys remain; `d_*` stay because cards still show the difficulty label).
 - Debt markers: the hero and every picker preview use the person's own enrolled debts, placed by arc length. Origin is unnumbered, the last debt sits at the summit, named landmarks (geometry waypoints) are separate small dots. Progress is independent of the mountain. Above 12 debts markers shrink, above 16 numbers drop out; the milestone list is the complete accessible alternative. Prototype test hook: `?debts=N` (0 to 40) renders N synthetic debts.
 - Preview in the picker is an inline SVG (art, route, debt markers, landmark dots) with an accessible name that includes the debt count; it is the first child of `mountain-preview`.
+
+## Contract v1.4 follow-up 2 (2026-12-22)
+- All 20 mountains delivered and enabled. `mountains.css` is the revised ChatGPT file.
+- Opener placement: `.hb-art-acts` row (Milestones button plus the `mountain-picker` opener) lives inside `.hb-art`, which wraps the artwork. Desktop: absolute, 24px right, 16px bottom. Phones: static directly below the art, before the stats, wrapping at 320px.
+- Dense routes: when neighbouring marker targets would be under 44px apart, markers are visual only (`pointer-events:none`, root gets `hb-ms-dense`) and the Milestones button is the access path.

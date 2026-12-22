@@ -371,10 +371,10 @@
    "summary": "The highest summit in the contiguous United States, about 22 miles round trip.",
    "verify": true,
    "assets": {
-    "hero": false,
-    "far": false,
-    "thumb": false,
-    "geometry": false,
+    "hero": true,
+    "far": true,
+    "thumb": true,
+    "geometry": true,
     "builtin": false
    },
    "milestones": [
@@ -422,10 +422,10 @@
    "summary": "The Alps' highest summit by its normal route.",
    "verify": true,
    "assets": {
-    "hero": false,
-    "far": false,
-    "thumb": false,
-    "geometry": false,
+    "hero": true,
+    "far": true,
+    "thumb": true,
+    "geometry": true,
     "builtin": false
    },
    "milestones": [
@@ -473,10 +473,10 @@
    "summary": "The famous pyramid, climbed with a guide by the Hornli Ridge.",
    "verify": true,
    "assets": {
-    "hero": false,
-    "far": false,
-    "thumb": false,
-    "geometry": false,
+    "hero": true,
+    "far": true,
+    "thumb": true,
+    "geometry": true,
     "builtin": false
    },
    "milestones": [
@@ -519,10 +519,10 @@
    "summary": "A glaciated giant climbed from Paradise through Camp Muir.",
    "verify": true,
    "assets": {
-    "hero": false,
-    "far": false,
-    "thumb": false,
-    "geometry": false,
+    "hero": true,
+    "far": true,
+    "thumb": true,
+    "geometry": true,
     "builtin": false
    },
    "milestones": [
@@ -570,10 +570,10 @@
    "summary": "The highest peak in the Americas, a long high-altitude walk-up.",
    "verify": true,
    "assets": {
-    "hero": false,
-    "far": false,
-    "thumb": false,
-    "geometry": false,
+    "hero": true,
+    "far": true,
+    "thumb": true,
+    "geometry": true,
     "builtin": false
    },
    "milestones": [
@@ -631,10 +631,10 @@
    "summary": "Europe's highest peak by the lift-assisted south route.",
    "verify": true,
    "assets": {
-    "hero": false,
-    "far": false,
-    "thumb": false,
-    "geometry": false,
+    "hero": true,
+    "far": true,
+    "thumb": true,
+    "geometry": true,
     "builtin": false
    },
    "milestones": [
@@ -677,10 +677,10 @@
    "summary": "A scenic circuit that ends at Point Lenana, the hiking summit.",
    "verify": true,
    "assets": {
-    "hero": false,
-    "far": false,
-    "thumb": false,
-    "geometry": false,
+    "hero": true,
+    "far": true,
+    "thumb": true,
+    "geometry": true,
     "builtin": false
    },
    "milestones": [
@@ -718,10 +718,10 @@
    "summary": "The mythical home of the gods, with a final scramble to Mytikas.",
    "verify": true,
    "assets": {
-    "hero": false,
-    "far": false,
-    "thumb": false,
-    "geometry": false,
+    "hero": true,
+    "far": true,
+    "thumb": true,
+    "geometry": true,
     "builtin": false
    },
    "milestones": [
@@ -759,10 +759,10 @@
    "summary": "A jungle-to-granite climb with a pre-dawn push to Low's Peak.",
    "verify": true,
    "assets": {
-    "hero": false,
-    "far": false,
-    "thumb": false,
-    "geometry": false,
+    "hero": true,
+    "far": true,
+    "thumb": true,
+    "geometry": true,
     "builtin": false
    },
    "milestones": [
@@ -800,10 +800,10 @@
    "summary": "A steep, direct climb up the flat-topped mountain above Cape Town.",
    "verify": true,
    "assets": {
-    "hero": false,
-    "far": false,
-    "thumb": false,
-    "geometry": false,
+    "hero": true,
+    "far": true,
+    "thumb": true,
+    "geometry": true,
     "builtin": false
    },
    "milestones": [
@@ -841,10 +841,10 @@
    "summary": "The Appalachian Trail's northern end, reached by the Hunt Trail.",
    "verify": true,
    "assets": {
-    "hero": false,
-    "far": false,
-    "thumb": false,
-    "geometry": false,
+    "hero": true,
+    "far": true,
+    "thumb": true,
+    "geometry": true,
     "builtin": false
    },
    "milestones": [
@@ -882,10 +882,10 @@
    "summary": "A pilgrimage up 3,750 stone steps to catch the sunrise.",
    "verify": true,
    "assets": {
-    "hero": false,
-    "far": false,
-    "thumb": false,
-    "geometry": false,
+    "hero": true,
+    "far": true,
+    "thumb": true,
+    "geometry": true,
     "builtin": false
    },
    "milestones": [
@@ -923,10 +923,10 @@
    "summary": "The High Atlas' highest peak, with a night at the refuge.",
    "verify": true,
    "assets": {
-    "hero": false,
-    "far": false,
-    "thumb": false,
-    "geometry": false,
+    "hero": true,
+    "far": true,
+    "thumb": true,
+    "geometry": true,
     "builtin": false
    },
    "milestones": [
@@ -964,10 +964,10 @@
    "summary": "Waterfalls, granite steps and the famous cables (permit required).",
    "verify": true,
    "assets": {
-    "hero": false,
-    "far": false,
-    "thumb": false,
-    "geometry": false,
+    "hero": true,
+    "far": true,
+    "thumb": true,
+    "geometry": true,
     "builtin": false
    },
    "milestones": [
@@ -1020,10 +1020,10 @@
    "summary": "A volcanic giant above the clouds (summit permit needed).",
    "verify": true,
    "assets": {
-    "hero": false,
-    "far": false,
-    "thumb": false,
-    "geometry": false,
+    "hero": true,
+    "far": true,
+    "thumb": true,
+    "geometry": true,
     "builtin": false
    },
    "milestones": [

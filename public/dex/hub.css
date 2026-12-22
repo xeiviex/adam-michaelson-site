@@ -887,7 +887,7 @@ input[type=range] { width: 100%; accent-color: var(--ind); height: 40px; margin:
 
 /* ---------- mountain picker (7C). Host-owned structure; ChatGPT's mountains.css restyles via the data-vo hooks. ---------- */
 .hb-hero { position: relative; }
-.hb-mtpick { position: absolute; right: 14px; bottom: 14px; z-index: 3; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid #fff9; background: #ffffffd9; backdrop-filter: blur(6px); color: #1f2120; font: 600 14px/1 var(--font, system-ui); cursor: pointer; }
+.hb-mtpick { position: static; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid #fff9; background: #ffffffd9; backdrop-filter: blur(6px); color: #1f2120; font: 600 14px/1 var(--font, system-ui); cursor: pointer; }
 .hb-mtpick:focus-visible { outline: 3px solid var(--ind, #243b57); outline-offset: 2px; }
 .hb-mt { display: flex; flex-direction: column; gap: 14px; }
 .hb-mt-tabs { display: flex; gap: 8px; }
@@ -916,4 +916,11 @@ input[type=range] { width: 100%; accent-color: var(--ind); height: 40px; margin:
 .hb-mt-item { display: contents; }
 .hb-mt-item > .hb-mt-card { width: 100%; position: relative; }
 .hb-mt-pic { display: block; width: 100%; aspect-ratio: 3 / 1; object-fit: cover; border-radius: 10px; margin-bottom: 8px; }
-@media (max-width: 700px) { .hb-hero > .hb-mtpick { position: static; margin: 10px 14px 4px; width: fit-content; flex-wrap: wrap; } }
+/* Art actions: the Milestones button and the mountain opener sit together. Phones: right under the art, before the stats. Desktop: on the art, 24px from the right and 16px from the bottom. */
+.hb-art { position: relative; }
+.hb-art-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 16px 0; }
+.hb-art-acts .ms-toggle, .hb-art-acts button.hb-mtpick[data-vo="mountain-picker"] { position: static; margin: 0; max-width: 100%; white-space: normal; text-align: left; }
+@media (max-width: 899px) { .hb-art-acts { align-items: stretch; } .hb-art-acts > * { flex: 1 1 128px; justify-content: center; min-height: 44px; height: auto; padding-block: 6px; line-height: 1.2; } .hb-art-acts .ms-toggle { text-align: center; } }
+@media (min-width: 900px) {
+  .hb-art-acts { position: absolute; right: 24px; bottom: 16px; z-index: 3; padding: 0; justify-content: flex-end; max-width: calc(100% - 48px); }
+}

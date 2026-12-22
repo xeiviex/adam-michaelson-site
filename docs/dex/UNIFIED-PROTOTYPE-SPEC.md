@@ -379,7 +379,7 @@ goal  = { id, type, title, productId, source, targetAmount?, targetDate?, status
 
 **Ownership (keeps the two sides from colliding)**
 - **Claude owns:** `public/dex/mountains/mountains.json` (id, names, facts, route name, milestone ids, names and elevations), picker logic, slot rules, rendering code, persistence, voice tools (`list_mountains`, `set_mountain`), tests.
-- **ChatGPT owns:** all images and route geometry, delivered as files only: `public/dex/mountains/img/<id>-hero.webp`, `<id>-far.webp`, `<id>-thumb.webp`, and `public/dex/mountains/geometry/<id>.json`; plus picker and hero-control design (CSS in `voice-ui.css` or a new `mountains.css` that ChatGPT owns, hooks listed above plus `mountain-card`, `mountain-slot-tab`, `mountain-search`, `mountain-filter`, `mountain-preview`, `mountain-waypoint`).
+- **ChatGPT owns:** all images and route geometry, delivered as files only: `public/dex/mountains/img/<id>-hero.webp`, `<id>-far.webp`, `<id>-thumb.webp`, and `public/dex/mountains/geometry/<id>.json`; plus picker and hero-control design (CSS in `voice-ui.css` or a new `mountains.css` that ChatGPT owns, hooks listed above plus `mountain-card`, `mountain-slot-tab`, `mountain-search`, `mountain-preview`, `mountain-waypoint`).
 - Milestone ids in `geometry/<id>.json` must match the ids in `mountains.json`. If an id needs to change, file a request (3.6).
 
 #### ChatGPT image specification (must match the existing hero)
