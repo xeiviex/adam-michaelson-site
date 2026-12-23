@@ -1,9 +1,6 @@
-/* Fails if the core step order drifts from the order dex.js actually runs. Usage: node scripts/check-core-parity.mjs */
+/* Fails if dex.js stops taking its step order from the shared core (or an old literal drifts back in). Usage: node scripts/check-core-parity.mjs */
 import fs from 'fs';
 import { asDexStages } from '../public/dex/core/steps.js';
 const src = fs.readFileSync(new URL('../public/dex/dex.js', import.meta.url), 'utf8');
-const m = src.match(/const STAGES = (\[[\s\S]*?\n\]);/);
-const live = (0, eval)(m[1]);
-const a = JSON.stringify(live), b = JSON.stringify(asDexStages());
-if (a !== b) { console.error('DRIFT: public/dex/dex.js STAGES differs from public/dex/core/steps.js\n live:', a, '\n core:', b); process.exit(1); }
-console.log('core steps match dex.js (' + live.length + ' stages)');
+if (!/const STAGES = asDexStages\(\);/.test(src)) { console.error('DRIFT: dex.js no longer takes STAGES from public/dex/core/steps.js'); process.exit(1); }
+console.log('dex.js takes its step order from the core (' + asDexStages().length + ' stages)');
