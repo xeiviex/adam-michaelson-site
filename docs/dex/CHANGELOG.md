@@ -39,6 +39,7 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 - Removed blue focus outline from disabled-looking buttons.
 
 ## After SPEC v1.0
+- 2026-12-23 Spacing: a title that directly follows an image ("Your commitment" under the goal image) now has 20px above it.
 - 2026-12-23 Loan-down-the-road block now states it is only open to people who start debt relief first, and that on-time deposits are the track record. Liv prompt, KB, spec updated.
 - 2026-12-23 "A loan down the road" block in the options comparison (LOAN_PATH in compare.js; dex, mobile, original /achieve, Liv prompt, KB). All terms are placeholders; wording is always "may qualify". LEGAL: loan offer language needs review before any real use. Spec 14F.2.
 - 2026-12-23 Fixed plan comparison table misalignment: the new options comparison reused the .cmp class and turned the plan table into a grid; renamed to .opt-cmp.
