@@ -2,7 +2,7 @@
 import { h, sleep, reduced, ico } from './firsttake/shared/dom.js';
 import { chooser, cont } from './qualify-ui.js';
 import * as C from './consult.js';
-import { compare as CMP, recommend as REC, OPTIONS, PARTNER, LOAN_PATH } from '../dex/compare.js?v=rel1222i';
+import { comparisonMeaning, OPTIONS, PARTNER, LOAN_PATH } from '../dex/core/index.js?v=rel1222j';
 
 import { pace } from './speed.js';
 const pause = (ms) => sleep(reduced() ? 0 : pace(ms));
@@ -161,7 +161,7 @@ export function compareCard(total, accounts, saved, onDone) {
   const go = cont('Continue with this plan', () => onDone({ bills }));
   const note = (o) => h('div', { class: 'help', style: { margin: '8px 0', padding: '10px 12px', background: '#f4f6fb', borderRadius: '10px' } }, h('b', null, o.name + '. '), PARTNER.body(o.name), ' ', PARTNER.note, ' ');
   function paintResult() {
-    const Cm = CMP(total), R = REC(total, { bills, accounts });
+    const Cm = comparisonMeaning(total, { bills, accounts }), R = Cm.recommendation;
     const slot = h('div');
     const alts = OPTIONS(total).filter((o) => o.cta).map((o) => h('button', { type: 'button', class: 'chip', onclick: () => { const n = note(o); n.append(h('button', { type: 'button', class: 'chip', onclick: () => slot.replaceChildren() }, PARTNER.back)); slot.replaceChildren(n); } }, o.cta.label));
     body.replaceChildren(
