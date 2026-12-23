@@ -39,6 +39,10 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 - Removed blue focus outline from disabled-looking buttons.
 
 ## After SPEC v1.0
+- 2026-12-23 New light question before the comparison ("How are your bills going right now?", stored as bills); recommendation reasons now tie to the four qualifiers (income, cannot pay all bills, excessive debt, hardship). Thresholds are assumptions. Spec 14F.2.
+- 2026-12-23 Options comparison opens with a personalised recommendation (recommend() in compare.js) only when the numbers support it; tradeoffs follow. Spec 14F.2.
+- 2026-12-23 Credit counseling added as a fifth option in the comparison (assumed 8% APR, 5 years, $40 fee, illustrative) with a partner button; comparison cells now 2 per row with our plan full width. Spec 14F.2.
+- 2026-12-23 Partner path buttons (loan, bankruptcy) under the options comparison with a neutral placeholder partner; mobile gets the comparison scene. Spec 14F.2.
 - 2026-12-23 Deposits follow payday (payday.js; enrollment, hub Profile, mobile, original /achieve). Assumptions: next business day, 3-business-day lead, 45-day max, monthly cadence on /fdr and /achieve1, per-period on original /achieve. Spec 14F.1.
 - 2026-12-23 "The honest part" before signing on every prototype (reality.js). LEGAL: the lawsuit item uses generic "legal assistance" wording because Achieve's legal-support scope is unconfirmed; "a year or two" credit recovery is Adam's wording. Passive credit bullet in What to expect trimmed to a pointer. Spec 14F.3.
 - 2026-12-23 Options comparison rebuilt (compare.js): adds bankruptcy, five criteria, honest winners per row, reserved CTA slot per option (CTA itself open question). Spec 14F.2.
