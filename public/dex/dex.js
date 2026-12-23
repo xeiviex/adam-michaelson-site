@@ -1,5 +1,5 @@
 import {preview} from './preview.js?v=20261219v';
-import {mobileHelp} from './mobile.js?v=rel1222e';
+import {mobileHelp} from './mobile.js?v=rel1222f';
 import {playback} from './playback.js?v=20261219s';
 import { plaidLink, plaidAuto } from './connect.js?v=20261219v';
 import { bankMark } from './banks.js?v=20261219n';
@@ -7,12 +7,12 @@ import { bankMark } from './banks.js?v=20261219n';
    The flow is a consolidation of the current FDR enrollment (LX intake, then the AI assistant, then enrollment), with its
    duplicate steps merged and its dead ends fixed. Everything here is sample data and stays in the browser. */
 import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc } from './dom.js';
-import * as PD from './payday.js?v=rel1222e';
-import { REALITY } from './reality.js?v=rel1222e';
-import { compare, recommend, OPTIONS, PARTNER, LOAN_PATH } from './compare.js?v=rel1222e';
-import * as M from './model.js';
+import * as PD from './payday.js?v=rel1222f';
+import { REALITY } from './reality.js?v=rel1222f';
+import { compare, recommend, OPTIONS, PARTNER, LOAN_PATH } from './compare.js?v=rel1222f';
+import * as M from './model.js?v=rel1222f';
 import { BRANDS } from './brands.js';
-import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1222e';
+import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1222f';
 
 const B = BRANDS[window.DEX && window.DEX.brand] || BRANDS.achieve1;
 const L = B.legal;
@@ -755,7 +755,7 @@ step('program', async () => {
   D().term = D().term || M.recTerm(debt);
   const mk = () => M.program(debt, D().term);
   let p = mk();
-  await livSay([`Here is your personalized program, ${esc(firstName())}.`, `With this program, you would make one deposit of about <b>${money(p.monthly)}</b> a month for about <b>${p.term} months</b>, and the estimated total is about <b>${money(p.total)}</b>, fees included.`, `For comparison, without the program, minimum payments would run about ${money(mp.monthly)} a month for roughly ${mp.years}${mp.capped ? '+' : ''} years, and the total cost climbs to about ${money(mp.total)}. This program is built around your numbers to cut that payment, stop the interest, and ${esc((D().goal || '').toLowerCase().includes('home') ? 'get you in a position to buy a home' : 'get you debt free sooner')}.${M.savedLine(mp, p)}`]);
+  await livSay([`Here is your personalized program, ${esc(firstName())}.`, `With this program, you would make one deposit of about <b>${money(p.monthly)}</b> a month for about <b>${p.term} months</b>, and the estimated total is about <b>${money(p.total)}</b>, fees included.`, `For comparison, without the program, minimum payments would run about ${money(mp.monthly)} a month for roughly ${mp.years}${mp.capped ? '+' : ''} years, and the total cost climbs to about ${money(mp.total)}. This program is built around your numbers to cut that payment, stop the interest, and ${esc((D().goal || '').toLowerCase().includes('home') ? 'get you in a position to buy a home' : 'get you debt free sooner')}.${M.savedLine ? M.savedLine(mp, p) : ''}`]);
   const v = await ask({
     summary: (v) => money(M.program(debt, v.term).monthly) + '/month for ' + v.term + ' months',
     build: () => {
@@ -958,8 +958,21 @@ async function run(from) {
     const f = flow[i]; const si = stageIdx(f.stage);
     if (si !== S.stage && si > S.stage) { S.stage = si; }
     renderRoad();
-    const r = await f.fn();
+    let r;
+    try { r = await f.fn(); }
+    catch (err) {
+      /* One step failing must never strand someone: say so plainly, keep their answers, and let them move on (auto-play moves on by itself). */
+      console.error('dex step failed', f.stage, err);
+      if (g !== S.gen) return;
+      S.fails = (S.fails || 0) + 1;
+      try { window.DEX_LAST_ERROR = String((err && err.stack) || err); } catch (e) { /* ignore */ }
+      await livSay([S.fails > 2 ? 'I am sorry, something is not working on my side. Please reload this page; your answers on this device are kept.' : 'Sorry, something went wrong on my side. Your answers are saved. Let us keep going.']).catch(() => {});
+      if (S.fails <= 2) { await ask({ summary: () => 'Continue', build: () => ({ nodes: [], btn: 'Continue', get: () => ({}), sample: async (wait) => { await wait(reduced() ? 0 : 1200); } }) }).catch(() => {}); }
+      else return;
+      r = undefined;
+    }
     if (g !== S.gen) return;
+    S.fails = 0;
     if (r === 'stop') return;
     const next = flow[i + 1];
     if (next && next.stage !== f.stage && !S.stageDone.includes(f.stage)) { S.stageDone.push(f.stage); S.stage = stageIdx(next.stage); if (f.stage === 'start') banner('Stage 1 complete'); if (f.stage === 'verify') banner('You are verified'); renderRoad(); }
