@@ -131,7 +131,7 @@ export async function onRequestPost({ request, env }) {
 
   try {
     const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
-    const res = await client.messages.create({ model: env.LT_MODEL || "claude-sonnet-5-5", max_tokens: 600, system: BASE + "Shared knowledge base. It may mention Achieve; you speak only for Freedom Debt Relief. Where it says \"Liv\" it means you, the assistant: follow its guidance but never use that name.\n\n" + KB + "\n\nPrototype facts for this surface:\n" + JSON.stringify({ program_rules: RULES, recommended_program_length_months_for_38800: M.recTerm(38800) }, null, 1) + "\n\nContext for this reply:\n" + context, messages });
+    const res = await client.messages.create({ model: env.LT_MODEL || "claude-sonnet-5-5", max_tokens: 600, system: BASE + "Shared knowledge base. It may mention Achieve; you speak only for Freedom Debt Relief.\n\n" + KB + "\n\nPrototype facts for this surface:\n" + JSON.stringify({ program_rules: RULES, recommended_program_length_months_for_38800: M.recTerm(38800) }, null, 1) + "\n\nContext for this reply:\n" + context, messages });
     const out = parseReply(res.content.filter((b) => b.type === "text").map((b) => b.text).join(""));
     if (!out) return json({ error: "empty" }, 502);
     return json(out);
