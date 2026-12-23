@@ -39,6 +39,7 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 - Removed blue focus outline from disabled-looking buttons.
 
 ## After SPEC v1.0
+- 2026-12-23 Phone mock takes stage names, program savings, comparison/recommendation and honest-part items from the shared core. Full runs on both brands passed.
 - 2026-12-23 Web flow (/fdr, /achieve1) now takes its step order, program-message figures, comparison/recommendation and honest-part items from the shared core; Liv's knowledge comes from core/knowledge.js (old liv-kb.js kept unused, revert by switching the import in functions/_lib/liv-prompt.js). Full runs on both brands at four amounts passed.
 - 2026-12-23 Shared core built off to the side (public/dex/core: steps, meaning, knowledge, index; scripts/check-core.mjs, build-core-knowledge.mjs, check-core-parity.mjs). Nothing live imports it yet. Spec 14G.
 - 2026-12-23 Phone mock: numbers now come from dex/model.js (inline copy removed, formulas were identical); the options message is split into a short recommendation and a side-by-side message; auto-play waits at most 14s on long messages (it waited over a minute on the long options text).
