@@ -3,9 +3,9 @@
 import { h, sleep, reduced, ico } from './firsttake/shared/dom.js';
 import { chooser, cont } from './qualify-ui.js';
 import * as E from './enroll.js';
-import * as PD from '../dex/payday.js?v=rel1222c';
+import * as PD from '../dex/payday.js?v=rel1222d';
 import { money } from './firsttake/shared/flow.js';
-import { REALITY } from '../dex/reality.js?v=rel1222c';
+import { REALITY } from '../dex/reality.js?v=rel1222d';
 
 import { pace } from './speed.js';
 const pause = (ms) => sleep(reduced() ? 0 : pace(ms));
