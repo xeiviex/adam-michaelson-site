@@ -1209,6 +1209,17 @@ Source: the flows document agreed with Adam on 2026-12-20. Vocabulary: **My clim
 
 **Plaid** build is assigned to Antigravity (design studio Issue 9); Claude owns the data contract and architecture sign-off.
 
+## 14F. Core-flow rules from settlement operations (Adam, from Dennis Harrison, 2026-12-23)
+
+Applies to /fdr, /achieve1, /achieve/mobile, the original /achieve and the ChatGPT version. Shared code: `public/dex/payday.js`, `compare.js`, `reality.js`.
+
+**14F.1 Deposits follow payday.** The first deposit and every later one run the first business day strictly after a payday (Mon to Fri, not a US bank holiday). A Friday payday gives Monday; a weekend or holiday payday counts as the business day before. Enrollment asks pay frequency (weekly, every two weeks, twice a month, once a month) and next payday (today or later, within 45 days). If the first deposit would be fewer than 3 business days away it rolls to the next payday. /fdr and /achieve1 keep one monthly deposit, drafted after one payday a month (monthly and twice-a-month payers use the same payday each month; weekly and every-two-weeks payers every 28 days). The original /achieve drafts per pay period. Profile has a "Deposit schedule" row to change both inputs. Late pay: a one-time move from savings, or shift that one deposit up to two business days (prototype assumption). Assumptions for Adam to confirm with Dennis: "next business day", the 3-business-day lead time, the monthly cadence.
+
+**14F.2 Options comparison before the honest part.** "Your options, side by side" appears when the debts are confirmed, long before signing. Four options (paying minimums, consolidation loan, bankruptcy, debt relief plan) across five criteria: total paid, time, credit effect, who can use it, what it asks of you. The first row uses the person's own numbers. Each row marks the option that is strongest, and the plan does not win every row: a loan or minimums win on credit and qualification, bankruptcy wins on speed. A "where each one fits" paragraph says so plainly. Figures are illustrative.
+**OPEN (Adam, 2026-12-23): a path to the other options.** Adam wants to validate with people at Achieve whether each non-plan option could carry a CTA to a partner (trust, real help, possible revenue). Not built. The comparison is laid out per option with a reserved empty `cta` slot (`OPTIONS()` in compare.js), so a button can be added without redesign.
+
+**14F.3 The honest part (just before signing).** Own step "The honest part" between identity confirmation and the agreement (original /achieve: before the agreement review; mobile: after the commitment, before enrolling). Liv says there are four counter-intuitive or scary things, then one card at a time, each: The reality, Why it matters, Why it is still better, with one button, "Ok, got it". Items: you stop paying your creditors; collectors will probably call; your credit score will drop (comes back in a year or two once accounts are resolved); a creditor could sue (legal assistance works with the creditor). Friend tone, not a legal disclosure; it does not replace the agreement or consents. Acknowledgements are stored with the enrollment record. Copy: `public/dex/reality.js`, mirrored in `/mnt/project-files/dex-prototypes/REALITY-CHECK-COPY.md`.
+
 ## 15. Setup walkthrough for Adam **[ADAM]** (do when implementation begins)
 
 **A. OpenAI API (voice model)**
@@ -1444,7 +1455,8 @@ Phase numbers match section 16. "Adam approves" means a short demo plus the evid
 6. **[ADAM]** Tester access (open link or passcode).
 7. **[CLAUDE]** Verify current OpenAI Realtime model name, WebRTC endpoints and pricing at build time; verify Plaid sandbox credentials in current docs.
 8. **[CHATGPT]** Deliver voice UI designs per section 5.8.
-9. The hub, free-form questions and this voice layer are not yet reflected in the older `SPEC.md`; a single spec refresh happens after Adam approves the whole prototype.
+9. **[ADAM]** Whether the options comparison should offer a partner path for the non-plan options (14F.2).
+10. The hub, free-form questions and this voice layer are not yet reflected in the older `SPEC.md`; a single spec refresh happens after Adam approves the whole prototype.
 
 ---
 
