@@ -1,6 +1,7 @@
 /* Liv's system prompt and tool definitions for the Realtime voice session.
    Owner: Claude (spec section 3.3). Sensitive values never reach the model: the client replaces them with "filled" or "empty". */
-import { KB } from './liv-kb.js';
+import { asText } from '../../public/dex/core/knowledge.js';
+/* Liv's knowledge now comes from the shared core (one knowledge base for every assistant). The old generated file ./liv-kb.js is kept unused so this can be reverted by switching the import back. */
 
 export const TOOLS = [
   { type: 'function', name: 'get_flow_state',
@@ -100,6 +101,6 @@ ${notes ? '\nWHAT YOU REMEMBER ABOUT THIS PERSON (on their device; never repeat 
 BRAND FACTS
 Brand: ${co}. ${isFdr ? 'Phone for consultants: 800-910-0065.' : 'Phone for consultants: 800-910-0065 for debt relief.'} FDR is a subsidiary of Achieve Company; the debt relief answers are the same for both brands.
 
-KNOWLEDGE (source of truth for factual answers)
-${KB}`;
+KNOWLEDGE (source of truth for factual answers; "the assistant" in it means you, Liv)
+${asText()}`;
 }

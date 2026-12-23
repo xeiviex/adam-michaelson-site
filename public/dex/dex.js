@@ -1,5 +1,5 @@
 import {preview} from './preview.js?v=20261219v';
-import {mobileHelp} from './mobile.js?v=rel1222g';
+import {mobileHelp} from './mobile.js?v=rel1222h';
 import {playback} from './playback.js?v=20261219s';
 import { plaidLink, plaidAuto } from './connect.js?v=20261219v';
 import { bankMark } from './banks.js?v=20261219n';
@@ -7,12 +7,12 @@ import { bankMark } from './banks.js?v=20261219n';
    The flow is a consolidation of the current FDR enrollment (LX intake, then the AI assistant, then enrollment), with its
    duplicate steps merged and its dead ends fixed. Everything here is sample data and stays in the browser. */
 import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc } from './dom.js';
-import * as PD from './payday.js?v=rel1222g';
-import { REALITY } from './reality.js?v=rel1222g';
-import { compare, recommend, OPTIONS, PARTNER, LOAN_PATH } from './compare.js?v=rel1222g';
-import * as M from './model.js?v=rel1222g';
+import * as PD from './payday.js?v=rel1222h';
+import { REALITY } from './reality.js?v=rel1222h';
+import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH } from './core/index.js?v=rel1222h';
+import * as M from './model.js?v=rel1222h';
 import { BRANDS } from './brands.js';
-import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1222g';
+import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1222h';
 
 const B = BRANDS[window.DEX && window.DEX.brand] || BRANDS.achieve1;
 const L = B.legal;
@@ -24,14 +24,8 @@ const { money } = M;
 const STATES = 'AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ');
 
 /* ---------- the journey, defined once ---------- */
-const STAGES = [
-  { id: 'start', label: 'Get started', goal: 'Tell us about your debt', subs: [['debt', 'Debt amount'], ['state', 'Where you live'], ['contact', 'Contact details'], ['first', 'Your first look']] },
-  { id: 'verify', label: 'Verify you', goal: 'Confirm your identity', subs: [['about', 'About you'], ['id', 'Identity check']] },
-  { id: 'debts', label: 'Your debts', goal: 'Review what we found', subs: [['review', 'Review your debts'], ['hardship', 'Your situation'], ['why', 'Why it matters'], ['after', 'Life after debt']] },
-  { id: 'budget', label: 'Your budget', goal: 'See what fits', subs: [['budget', 'Income and expenses'], ['bsum', 'Budget summary']] },
-  { id: 'program', label: 'Your program', goal: 'Review your personalized plan', subs: [['offer', 'Your plan'], ['expect', 'What to expect'], ['commit', 'Your commitment']] },
-  { id: 'enroll', label: 'Enroll', goal: 'Confirm, sign and fund', subs: [['ssn', 'Confirm identity'], ['real', 'The honest part'], ['sign', 'Agreement'], ['bank', 'Bank and first deposit'], ['welcome', 'Welcome']] },
-];
+/* The step order comes from the shared core (public/dex/core/steps.js); the old literal is kept in git history to revert to. */
+const STAGES = asDexStages();
 const SAMPLE = {
   debt: 25000, state: 'UT', first: 'Jordan', last: 'Rivera', phone: '(801) 555-0142', email: 'jordan.rivera@example.com',
   addr: '1420 Willow Creek Dr', city: 'Lehi', zip: '84043', dob: '03/14/1984',
@@ -686,7 +680,7 @@ step('debts', async () => {
               h('button', { type: 'button', class: 'cmp-alt back', onclick: () => { panel.hidden = true; } }, PARTNER.back)); } }, o.cta.label));
           return h('div', { class: 'cmp-paths' }, h('div', { class: 'flabel' }, 'Prefer a different path?'), h('div', { class: 'cmp-btns' }, btns), panel);
         };
-        const C = compare(total), rec = recommend(total, { hardship: (D().hardship || {}).cat, bills: D().bills, accounts: (D().debts || FOUND).length });
+        const CM = comparisonMeaning(total, { hardship: (D().hardship || {}).cat, bills: D().bills, accounts: (D().debts || FOUND).length }), C = { rows: CM.rows, honest: CM.honest, legal: CM.legal }, rec = CM.recommendation;
         const recCard = rec && h('div', { class: 'cmp-rec', role: 'group', 'aria-label': 'Your best option' }, h('small', null, 'My recommendation'), h('h3', null, rec.headline),
           h('ul', null, ...rec.reasons.map((r) => h('li', null, r))), h('p', { class: 'help' }, rec.tail));
         const table = h('div', { class: 'opt-cmp', role: 'group', 'aria-label': 'Your options, side by side' }, ...C.rows.map((r) => h('div', { class: 'cmp-r', 'data-row': r.id },
@@ -755,7 +749,8 @@ step('program', async () => {
   D().term = D().term || M.recTerm(debt);
   const mk = () => M.program(debt, D().term);
   let p = mk();
-  await livSay([`Here is your personalized program, ${esc(firstName())}.`, `With this program, you would make one deposit of about <b>${money(p.monthly)}</b> a month for about <b>${p.term} months</b>, and the estimated total is about <b>${money(p.total)}</b>, fees included.`, `For comparison, without the program, minimum payments would run about ${money(mp.monthly)} a month for roughly ${mp.years}${mp.capped ? '+' : ''} years, and the total cost climbs to about ${money(mp.total)}. This program is built around your numbers to cut that payment, stop the interest, and ${esc((D().goal || '').toLowerCase().includes('home') ? 'get you in a position to buy a home' : 'get you debt free sooner')}.${M.savedLine ? M.savedLine(mp, p) : ''}`]);
+  const PM = programMeaning(debt, D().term), pf = PM.first, ps = PM.second, sv = PM.saving; // figures and rules come from the core; the wording below is Liv's
+  await livSay([`Here is your personalized program, ${esc(firstName())}.`, `With this program, you would make one deposit of about <b>${money(pf.monthly)}</b> a month for about <b>${pf.months} months</b>, and the estimated total is about <b>${money(pf.total)}</b>, fees included.`, `For comparison, without the program, minimum payments would run about ${money(ps.monthly)} a month for roughly ${ps.years}${ps.yearsCapped ? '+' : ''} years, and the total cost climbs to about ${money(ps.total)}. This program is built around your numbers to cut that payment, stop the interest, and ${esc((D().goal || '').toLowerCase().includes('home') ? 'get you in a position to buy a home' : 'get you debt free sooner')}.${sv ? ` That means with debt relief, you would be out of debt about <b>${sv.years} ${sv.years === 1 ? 'year' : 'years'}</b> sooner and pay about <b>${money(sv.dollars)}</b> less, based on estimates.` : ''}`]);
   const v = await ask({
     summary: (v) => money(M.program(debt, v.term).monthly) + '/month for ' + v.term + ' months',
     build: () => {
@@ -833,7 +828,7 @@ step('enroll', async () => {
 });
 /* The honest part: the scary and counter-intuitive things, one at a time, just before signing (Adam, 2026-12-23). */
 step('enroll', async () => {
-  S.liv = true; const R = REALITY, fn = esc(firstName()), n = R.items.length;
+  S.liv = true; const HP = honestPartMeaning(), R = { ...REALITY, items: HP.items, labels: HP.labels, cta: HP.acknowledge, ctaLast: HP.acknowledge }, fn = esc(firstName()), n = R.items.length;
   await livSay([R.intro(fn)]);
   for (let i = 0; i < n; i++) {
     const it = R.items[i];
