@@ -1228,6 +1228,10 @@ Applies to /fdr, /achieve1, /achieve/mobile, the original /achieve and the ChatG
 
 **14F.4 Order of numbers (Adam, 2026-12-23, after Dennis Harrison's feedback).** Wherever the program's figures and minimum-payment figures appear together, in any prototype, in English or Spanish, in chat, voice and Liv's instructions: the program's own numbers come first and carry the emphasis (monthly deposit, months, estimated total with fees), then minimum payments second, unbolded and labeled as what happens without the program ("for comparison, without the program..."). Bold or lead with minimum-payment years or totals never, because it reads as if the program takes that long or costs that much. Liv's live instructions carry this as a hard rule. The message then closes with the person's own savings, computed from their numbers (`savedLine()` in model.js; Adam 2026-12-23): "That means with debt relief, you would be out of debt about X years sooner and pay about Y less, based on estimates." with X and Y in bold, years rounded down and dollars to the nearest $100, and the sentence omitted unless both are a real saving.
 
+## 14G. One core, thin surfaces (Adam, 2026-12-23)
+
+The logic and architecture under every prototype are the same; only the UI differs, and the agent understands each surface's context (a text thread versus a card UI, being a guest inside someone else's assistant, voice versus typing, brand, enrollment versus account). The shared core holds rules, numbers, step order, content meaning and Liv's knowledge, persona-neutral. Liv's persona belongs to our own surfaces; a host assistant voices the same meaning under its own interface and rules. Every module the flow imports carries the cache-bust version string, and the whole flow is run start to finish (`scripts/dex-flow-check.mjs`, both brands, several starting amounts) before a merge. Audit and target: `/mnt/project-files/dex-prototypes/SHARED-CORE-AUDIT.md`.
+
 ## 15. Setup walkthrough for Adam **[ADAM]** (do when implementation begins)
 
 **A. OpenAI API (voice model)**
