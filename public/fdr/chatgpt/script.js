@@ -98,17 +98,24 @@ const APP_CARD = {
   cta: 'Text me the link', done: 'Link sent to your phone', alt: 'Or keep everything here',
 };
 
-/* The first deposit date options: the next four business days, starting about a week out. */
+/* Deposits are scheduled for the first business day AFTER a payday, so the money is already in the account when the draft runs.
+   The person says when they are next paid; the first draft and every later one follow that. */
 const HOLIDAYS = ['01-01', '06-19', '07-04', '11-11', '12-25'];
-function depositDates() {
-  const out = [], d = new Date(); d.setDate(d.getDate() + 5);
+const md = (d) => String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const isBizDay = (d) => d.getDay() > 0 && d.getDay() < 6 && !HOLIDAYS.includes(md(d));
+const fmtDay = (d) => d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+const DRAFT = {};   /* payday label -> the draft label that follows it */
+function paydays() {
+  const out = [], d = new Date(); d.setDate(d.getDate() + 3);
   while (out.length < 4) {
     d.setDate(d.getDate() + 1);
-    const md = String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-    if (d.getDay() > 0 && d.getDay() < 6 && !HOLIDAYS.includes(md)) out.push(d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }));
+    if (!isBizDay(d)) continue;
+    const next = new Date(d); do { next.setDate(next.getDate() + 1); } while (!isBizDay(next));
+    DRAFT[fmtDay(d)] = fmtDay(next); out.push(fmtDay(d));
   }
   return out;
 }
+export const whenOf = (S) => DRAFT[S.v.payday] || 'the business day after your next payday';
 const hoursRows = () => (DC.hours || []).map(([d, h]) => [d, h]);
 export const PERSON_CARD = { context: 'Talk to a person', title: 'Call a Debt Consultant', rows: [['Phone', DC.phone], ...hoursRows()], foot: 'You can come back to this conversation any time.' };
 
@@ -280,19 +287,19 @@ function scenes() {
       ]; },
         consents: ['I have read and understand the program agreement and all program materials.', 'I consent to sign electronically and to receive documents electronically (E-Sign Consent).', 'I authorize ' + BRAND.name + ' to open a dedicated account for me and to set up the monthly deposits I choose next.'],
         cta: 'Sign agreement', signer: PERSON.first + ' ' + PERSON.last },
-      { t: 'bot', text: 'Signed. One last piece: connect the bank account your deposits will come from, and pick a first deposit date.' },
+      { t: 'bot', text: 'Signed. One last piece: connect the bank account your deposits will come from, and tell me when you get paid. I schedule your deposits for the day after your payday, so the money is already there.' },
       { t: 'checklist', context: 'Secure connection', title: 'Connect your bank', cta: 'Connect Chase', items: [
         { icon: 'bank', title: 'Chase Total Checking', sub: acct(bank('chase')), done: 'Linked. Read-only access to balance and account details' },
       ], foot: 'Read-only. You can disconnect it at any time.' },
-      { t: 'form', title: 'First deposit date', context: 'Your deposits', submit: 'Confirm deposit plan', fields: [
-        { k: 'when', type: 'chips', label: 'Choose a first deposit date', options: depositDates, auto: 0, hint: 'Weekends and bank holidays are skipped.' },
-        { type: 'note', kind: 'mint', secure: true, text: (S) => 'Your deposit: ' + money(progOf(S).monthly) + ' a month from ' + acct(bank('chase')) + '.' },
+      { t: 'form', title: 'When do you get paid?', context: 'Your deposits', submit: 'Confirm deposit plan', fields: [
+        { k: 'payday', type: 'chips', label: 'When is your next payday?', options: paydays, auto: 0, hint: 'Pick the closest one. Your deposit runs the next business day after, and the same way each month after that.' },
+        { type: 'note', kind: 'mint', secure: true, text: (S) => 'Your deposit: ' + money(progOf(S).monthly) + ' a month from ' + acct(bank('chase')) + ', the business day after you are paid.' },
       ] },
       { t: 'tool', lines: ['Opening your dedicated account', 'Scheduling your deposits', 'Introducing your team'], done: 'Enrolled' },
-      { t: 'celebrate', title: 'You’re enrolled', sub: (S) => 'Your first deposit of ' + money(progOf(S).monthly) + ' is scheduled for ' + S.v.when + '.', track: ['Signed', 'Account opened', 'First deposit', 'Settlements'], at: 2, note: 'Tell us right away if you receive any legal papers.' },
+      { t: 'celebrate', title: 'You’re enrolled', sub: (S) => 'Your first deposit of ' + money(progOf(S).monthly) + ' is scheduled for ' + whenOf(S) + ', the day after your payday.', track: ['Signed', 'Account opened', 'First deposit', 'Settlements'], at: 2, note: 'Tell us right away if you receive any legal papers.' },
       { t: 'receipt', context: 'What happens next', title: 'What happens next', rows: (S) => [
         ['Today', 'Your agreement is signed and your account is being opened.'], ['Within a day', 'A specialist reaches out to welcome you and answer anything on your mind.'],
-        [S.v.when, 'Your first deposit of ' + money(progOf(S).monthly) + '.'], ['Then', 'Settlements begin, each one sent to you to approve before any money moves.'],
+        [whenOf(S), 'Your first deposit of ' + money(progOf(S).monthly) + '. After that, the business day after each payday.'], ['Then', 'Settlements begin, each one sent to you to approve before any money moves.'],
         ['About ' + progOf(S).term + ' months', 'Your enrolled debts are resolved. Timing depends on your creditors.'],
       ], foot: 'Questions? Call ' + DC.phone + '.' },
       { t: 'bot', text: (S) => 'Congratulations, ' + first + '. That was a real step, and you did it in one conversation. I will keep an eye on your program through ' + BRAND.name + ', and bring you anything that needs a decision.\n\nOne more thing that will make it easier to live with:' },
@@ -303,9 +310,13 @@ function scenes() {
 
     /* ----- after enrolling ----- */
     svcTransfer: [
-      { t: 'divider', text: 'A few days before your first deposit' },
-      { t: 'bot', flag: { text: 'Noticed through ' + BRAND.name }, text: (S) => 'Hi ' + first + '. Your first deposit of ' + money(progOf(S).monthly) + ' comes out of ' + PAY_FROM.name + ' ••' + PAY_FROM.last4 + ' on ' + (S.v.when || 'Monday') + ', but I noticed the balance there is ' + money(PAY_FROM.balance, 2) + '. A missed first deposit can delay your program.\n\nWould you like to make a transfer?' },
-      { t: 'choice', options: [{ label: 'Yes, let’s move some money', say: 'Yes, let’s move some money.', auto: true }, { label: 'No, I’m covered', say: 'No, I’m covered.', neg: true, go: 'svcNo' }] },
+      { t: 'divider', text: 'The week of your first deposit' },
+      { t: 'bot', flag: { text: 'Noticed through ' + BRAND.name }, text: (S) => 'Hi ' + first + '. Your first deposit of ' + money(progOf(S).monthly) + ' is set to run on ' + whenOf(S) + ', the day after your payday. But I noticed your paycheck has not landed in ' + PAY_FROM.name + ' ••' + PAY_FROM.last4 + ' yet, and the balance is ' + money(PAY_FROM.balance, 2) + '. A missed first deposit can delay your program.\n\nI can move money from savings to cover it, or shift this one draft a couple of days to follow your pay. Which would you like?' },
+      { t: 'choice', options: [
+        { label: 'Move money from savings', say: 'Move money from savings.', auto: true, yes: true, names: ['move money', 'transfer', 'savings'] },
+        { label: 'Shift the draft', say: 'Shift the draft a couple of days.', go: 'svcShift', names: ['shift', 'shift the draft', 'move the draft', 'delay it'] },
+        { label: 'No, I’m covered', say: 'No, I’m covered.', neg: true, go: 'svcNo' },
+      ] },
       { t: 'tool', lines: ['Checking your linked accounts through the ' + BRAND.agent], done: '2 accounts linked' },
       { t: 'bot', text: 'I would pull from savings and leave your checking to cover everyday things. **$500** covers the deposit with room to spare.' },
       { t: 'form', title: 'Move money to ' + PAY_FROM.name + ' ••' + PAY_FROM.last4, context: 'Transfer', submit: 'Review transfer', fields: [
@@ -318,7 +329,12 @@ function scenes() {
       { t: 'receipt', context: 'Transfer', title: 'Transfer sent', rows: (S) => { const n = M.num(S.v.xferAmount) || 500; return [['From', acct(SAVINGS)], ['To', acct(PAY_FROM)], ['Amount', money(n, 2)], ['New balance', money(PAY_FROM.balance + n, 2)]]; }, foot: 'Arrives today.' },
       { t: 'bot', text: 'Done. Your first deposit is covered. I will check the balance a few days before each deposit so this never sneaks up on you.' },
     ],
-    svcNo: [{ t: 'bot', text: 'Got it, nothing moved. I will remind you the day before the deposit in case anything changes.' }],
+    svcNo: [{ t: 'bot', text: 'Got it, nothing moved. I will check again the day before the deposit in case anything changes.' }],
+    svcShift: [
+      { t: 'tool', lines: ['Asking the ' + BRAND.agent + ' to move this draft'], done: 'Draft moved' },
+      { t: 'receipt', context: 'Deposit schedule', title: 'This draft is moved', rows: (S) => [['Was', whenOf(S)], ['Now', 'Two business days later, once your pay has landed'], ['Next months', 'Back to the business day after your payday']], foot: 'Moving one draft does not change your program length.' },
+      { t: 'bot', text: 'Done. This one runs two business days later, after your paycheck lands, and your usual schedule stays the same. If your payday ever changes, tell me and I will move every future deposit to follow it.' },
+    ],
 
     svcSettle: [
       { t: 'divider', text: 'Five months in' },
@@ -457,7 +473,7 @@ export function factsFor(S) {
   if (v.state) out.state = v.state;
   if (S.v.total) { out.debts_found = (v.debtRows || FOUND).map((d) => ({ creditor: d.name, balance: d.amt })); out.total_debt = v.total; out.minimum_payments = minOf(S); }
   if (v.income != null && v.living != null) out.budget = budgetOf(S);
-  if (v.term) { out.program = progOf(S); out.first_deposit = v.when; }
+  if (v.term) { out.program = progOf(S); out.first_deposit = whenOf(S); out.deposit_rule = 'the business day after each payday'; }
   return out;
 }
 export function noteFor(scenes, at, waiting, S, val) {

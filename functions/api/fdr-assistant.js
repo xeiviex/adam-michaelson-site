@@ -28,6 +28,7 @@ const RULES = {
   limits: "Not everyone completes a program, most often because deposits get hard to keep up. Nothing is guaranteed: not a specific settlement amount, percentage or timeline. The person approves every settlement before any money moves. Not available in every state, including New Jersey.",
   disclaimers: "Estimates are based on prior results and assumptions, not guarantees. Freedom does not provide tax, bankruptcy, accounting or legal advice or credit repair. Suggest a tax professional for tax questions.",
   people: "Debt Consultants: " + FDR.dc.phone + ". " + FDR.dc.hours.map(([d, h]) => d + " " + h).join("; ") + ".",
+  deposit_schedule: "Deposits are scheduled for the first business day after the person's payday, the first one and every later one, so the money is already in their account when the draft runs. If their payday changes or a paycheck is late, a draft can be moved and a specialist can change the schedule.",
   budget_rule: "The deposit is sized to what is left of the person's budget after living costs, because a deposit they cannot keep up is the most common reason people do not finish.",
   illustration: "For a $38,800 balance the prototype's sample estimate is about $1,003 a month in minimum payments for decades, against about $644 a month for 48 months and about $30,912 in total, fees included. These are illustrations for a fictional person.",
 };
