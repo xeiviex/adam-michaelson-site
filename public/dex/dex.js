@@ -706,7 +706,7 @@ step('debts', async () => {
   const af = await freeform('after', { label: 'After debt', ph: 'The first thing I will do is…', sample: 'The first thing I want to do is start saving for a down payment on a home for my family. We have rented for years and I want my kids to have a place that is ours.' });
   if (!af) return; D().after = { text: af.text, goal: af.cat }; D().goal = af.cat; subDone('after');
   const mp = M.minPath(debtTotal());
-  await livSay([`${af.line} <i>"${esc(quote1(af.text))}"</i> That is what this is for, not just the balances.`, `Right now about <b>${money(mp.monthly)}</b> a month goes toward minimum payments, and most of that is interest. Next I need a quick look at your budget so any program fits your life. It takes about two minutes.`]);
+  await livSay([`${af.line} <i>"${esc(quote1(af.text))}"</i> That is what this is for, not just the balances.`, `Right now about ${money(mp.monthly)} a month goes toward minimum payments, and most of that is interest. Next I need a quick look at your budget so any program fits your life. It takes about two minutes.`]);
   banner('Your story is on the record');
   S.stageDone.push('debts'); S.stage = 3; renderRoad();
 });
@@ -755,7 +755,7 @@ step('program', async () => {
   D().term = D().term || M.recTerm(debt);
   const mk = () => M.program(debt, D().term);
   let p = mk();
-  await livSay([`Here is your personalized program, ${esc(firstName())}.`, `With minimum payments, you would pay about <b>${money(mp.monthly)}</b> a month for roughly <b>${mp.years}${mp.capped ? '+' : ''} years</b>, and the total cost climbs to about <b>${money(mp.total)}</b>. This program is built around your numbers to cut that payment, stop the interest, and ${esc((D().goal || '').toLowerCase().includes('home') ? 'get you in a position to buy a home' : 'get you debt free sooner')}.`]);
+  await livSay([`Here is your personalized program, ${esc(firstName())}.`, `With this program, you would make one deposit of about <b>${money(p.monthly)}</b> a month for about <b>${p.term} months</b>, and the estimated total is about <b>${money(p.total)}</b>, fees included.`, `For comparison, without the program, minimum payments would run about ${money(mp.monthly)} a month for roughly ${mp.years}${mp.capped ? '+' : ''} years, and the total cost climbs to about ${money(mp.total)}. This program is built around your numbers to cut that payment, stop the interest, and ${esc((D().goal || '').toLowerCase().includes('home') ? 'get you in a position to buy a home' : 'get you debt free sooner')}.`]);
   const v = await ask({
     summary: (v) => money(M.program(debt, v.term).monthly) + '/month for ' + v.term + ' months',
     build: () => {
