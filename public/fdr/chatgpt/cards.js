@@ -301,7 +301,7 @@ export function expect(step, ctx) {
     ['lock', 'One monthly deposit', 'You deposit ' + money(p.monthly) + ' into a dedicated, FDIC-insured account in your name. You control it and can see it any time.'],
     ['chat', BRAND.name + ' negotiates', 'Our team contacts your creditors to negotiate reduced settlements. We never collect a fee until an account is settled and you approve it.'],
     ['check', 'You approve every settlement', 'Each offer comes to you for sign-off before any money moves.'],
-    ['info', 'Your credit along the way', 'Settling for less than you owe will likely lower your score for a while. For many people it starts to recover within a year or so after accounts are resolved, depending on their credit history. While you save, creditors may still contact you, report late payments or take legal action. Our legal partners can help negotiate with creditors on your enrolled accounts, and a specialist will guide you on what to do. Once an account is settled, it is resolved in full, including fees and interest.'],
+    ['info', 'The hard parts', 'Your credit will take a hit and creditors may contact you or take legal action while you save. I will walk you through exactly what to expect before you sign.'],
     ['shield', 'Staying on track', 'Programs take about ' + p.term + ' months. Not everyone completes a program, most often because deposits become hard to keep up, and results are not guaranteed. That is why we size your deposit to your budget, and a specialist is there if things change.'],
   ];
   const ack = h('input', { type: 'checkbox', id: 'ack' + Math.random().toString(36).slice(2, 7) });
