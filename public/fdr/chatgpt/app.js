@@ -8,14 +8,14 @@
 
    URL: ?entry=user|agent  ?stage=shop|servicing  ?auto=0|1  ?embed=1  ?speed=<number>
         ?mock=1 swaps the live agent for canned replies (a test aid, see mockAsk below) */
-import { h, $, $$, icon, reduced, parseRich, GPT_MARK, LEAF } from './kit.js?v=rel1223d';
-import * as CARDS from './cards.js?v=rel1223d';
-import { getScenes, routeOpener, matchChoice, matchOpener, noteFor, factsFor, holdings, OPENERS, TITLES, HERO, PROTO_NOTE, SERVICING, MODALS, AGENT, NOTES, PERSON_CARD } from './script.js?v=rel1223d';
+import { h, $, $$, icon, reduced, parseRich, GPT_MARK, LEAF } from './kit.js?v=rel1223e';
+import * as CARDS from './cards.js?v=rel1223e';
+import { getScenes, routeOpener, matchChoice, matchOpener, noteFor, factsFor, holdings, OPENERS, TITLES, HERO, PROTO_NOTE, SERVICING, MODALS, AGENT, NOTES, PERSON_CARD } from './script.js?v=rel1223e';
 import { PERSON, BRAND, ASSISTANTS, M as M_ } from './data.js';
-import { HUMAN, humanTopics } from '../../dex/core/human.js?v=rel1223d';
-import { ask } from './shared/agent.js?v=rel1223d';
-import { away, watchAttention, attentionReset } from './shared/attention.js?v=rel1223d';
-import { fitKeyboard } from './shared/keyboard.js?v=rel1223d';
+import { HUMAN, humanTopics } from '../../dex/core/human.js?v=rel1223e';
+import { ask } from './shared/agent.js?v=rel1223e';
+import { away, watchAttention, attentionReset } from './shared/attention.js?v=rel1223e';
+import { fitKeyboard } from './shared/keyboard.js?v=rel1223e';
 
 /* ---------- settings ---------- */
 const Q = new URLSearchParams(location.search);

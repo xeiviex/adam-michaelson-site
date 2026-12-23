@@ -640,3 +640,4 @@ html.embed .side { padding-bottom: 10px; }
 .hcall-cap .who { display: block; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #c8d3e6; }
 .hcall-end { width: 100%; padding: 13px; border-radius: 99px; background: #d2242a; color: #fff; font-weight: 600; border: 0; cursor: pointer; } .hcall small { color: #c8d3e6; }
 @media (prefers-reduced-motion: reduce) { .hcall-wave b, .hcall-av i { animation: none; } }
+.msg.person .acts { display: none; }
