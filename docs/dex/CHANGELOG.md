@@ -39,6 +39,7 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 - Removed blue focus outline from disabled-looking buttons.
 
 ## After SPEC v1.0
+- 2026-12-23 Phone mock: numbers now come from dex/model.js (inline copy removed, formulas were identical); the options message is split into a short recommendation and a side-by-side message; auto-play waits at most 14s on long messages (it waited over a minute on the long options text).
 - 2026-12-23 Reliability: model.js is now imported with the cache-bust string everywhere (it was the one unversioned module, so a stale copy could lose the new savedLine at the program step); savedLine call guarded; a step that throws now shows "something went wrong on my side" with a Continue button (auto-play continues by itself) instead of dying silently, and stops with a reload message after 3 failures in a row. Rule: every module imported by the flow carries the version string.
 - 2026-12-23 Spacing: a title that directly follows an image ("Your commitment" under the goal image) now has 20px above it.
 - 2026-12-23 Loan-down-the-road block now states it is only open to people who start debt relief first, and that on-time deposits are the track record. Liv prompt, KB, spec updated.

@@ -114,57 +114,10 @@ main.reading header>*:not(#bar),main.reading footer,main.reading section{visibil
 <g id="faceDone"><circle cx="36" cy="36" r="29"/><path d="M21 36l10 10 20-21" stroke-width="4"/></g></svg>
 <b id="faceStatus" role="status"></b><small id="facePurpose"></small><button id="faceCancel" type="button">Cancel</button></div></div></main><div id=tools class=dev><button id=play aria-label="Toggle auto-play"></button><button id=menu aria-label="Prototype controls"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5"><path d="M1 5h14M1 11h14"/><circle cx="5" cy="5" r="2" fill="white"/><circle cx="11" cy="11" r="2" fill="white"/></svg>Prototype</button></div>
 <script type=module>
-import * as PD from '/dex/payday.js?v=rel1222f'
-import { compare as CMP, recommend as REC, PARTNER, LOAN_PATH } from '/dex/compare.js?v=rel1222f'
-import { REALITY } from '/dex/reality.js?v=rel1222f'
-/* The numbers behind the estimate and offer. Pure functions, no DOM. All figures are illustrative.
-   Calibrated so a $38,800 balance gives about $1,003/mo in minimums, 48 months at about $644/mo, and $30,912 total. */
-const money = (n) => '$' + Math.round(Number(n) || 0).toLocaleString('en-US');
-const num = (s) => Number(String(s == null ? '' : s).replace(/[^0-9.]/g, '')) || 0;
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-
-const SETTLE_RATE = 30912 / 38800; // total program cost as a share of enrolled debt, fees included
-
-/* What happens if you only pay minimums: payments shrink as the balance falls; capped at 40 years. */
-function minPath(debt) {
-  const apr = 0.19 / 12;
-  let bal = debt, months = 0, paid = 0;
-  const first = Math.round(debt * (0.01 + apr));
-  while (bal > 1 && months < 480) {
-    const interest = bal * apr;
-    const pay = Math.min(bal + interest, Math.max(35, interest + bal * 0.01));
-    bal -= pay - interest; paid += pay; months++;
-  }
-  return { monthly: first, years: Math.min(40, Math.round(months / 12)), capped: months >= 480, total: Math.round(paid) };
-}
-
-/* An illustrative consolidation loan: fixed payments at an assumed rate and term (a real rate depends on credit). */
-function loanTotal(debt, apr, months) {
-  const a = apr || 0.15, n = months || 60, r = a / 12;
-  const pmt = (debt * r) / (1 - Math.pow(1 + r, -n));
-  return { monthly: Math.round(pmt), total: Math.round(pmt * n), apr: a, months: n };
-}
-const recTerm =(debt) => clamp(Math.round(debt / 808), 24, 48);
-function program(debt, term) {
-  const t = term || recTerm(debt);
-  const total = Math.round(debt * SETTLE_RATE);
-  return { term: t, total, monthly: Math.round(total / t), savings: Math.max(0, debt - total) };
-}
-function termOptions(debt) {
-  const r = recTerm(debt);
-  return [...new Set([Math.max(24, r - 12), Math.max(24, r - 6), r])].sort((a, b) => a - b);
-}
-/* A first look before anything is verified: a range, not a promise. */
-function ballpark(debt) {
-  const r = recTerm(debt), p = program(debt, r);
-  const lo = Math.max(24, r - 12), hi = 48;
-  return { months: [lo, hi], monthly: [Math.round(p.total / hi), Math.round(p.total / lo)], total: p.total };
-}
-function budget(b) {
-  const income = num(b.income) + num(b.other);
-  const living = num(b.housing) + num(b.transport) + num(b.food) + num(b.utilities) + num(b.misc) + num(b.otherdebt);
-  return { income, living, left: income - living };
-}
+import * as PD from '/dex/payday.js?v=rel1222g'
+import { compare as CMP, recommend as REC, PARTNER, LOAN_PATH } from '/dex/compare.js?v=rel1222g'
+import { REALITY } from '/dex/reality.js?v=rel1222g'
+import { money, num, SETTLE_RATE, minPath, loanTotal, recTerm, program, termOptions, ballpark, budget } from '/dex/model.js?v=rel1222g'
 
 const products={
  home:['Home financing','Mortgage, home equity line or refinance','home',['Purchase mortgage','HELOC','Mortgage refinance']],
@@ -328,7 +281,8 @@ function scene(k,s){
  case 'category':return pick('How much do you spend each month on '+['housing','transportation','food','utilities','other expenses','other debt'][s.category]+'?',[money([2000,400,350,250,0,0][s.category]),'Skip'],()=>s.category===6?'summary':'category',v=>{s.expenses+=num(v);s.category++})
  case 'summary':return pick('That leaves '+m(left)+' each month before program deposits.',left>=program(s.total).monthly?['See my plan','Edit budget']:['Edit budget','Talk to someone'],v=>v==='Edit budget'?'budget':'bills')
  case 'bills':return pick('One quick thing before I show you your options: how are your bills going right now?',['I cannot always pay all of my bills','I am behind on some of them','I am keeping up, but it is a stretch'],'compare',v=>{s.bills=/cannot/.test(v)?'cant':/behind/.test(v)?'behind':'stretch'})
- case 'compare':{const C=CMP(s.total);const R=REC(s.total,{bills:s.bills});return pick((R?R.headline+'.\n\n'+R.reasons.map(x=>'• '+x).join('\n')+'\n\n':'')+(R?'The tradeoffs, side by side':'Your options, side by side')+', for '+m(s.total)+':\n\n'+C.rows.map(r=>r.label+'\n'+['min','loan','cc','bk','plan'].map(o=>{const n={min:'Minimums',loan:'Loan',cc:'Credit counseling',bk:'Bankruptcy',plan:'Our plan'}[o];return (r.win.includes(o)?'★ ':'• ')+n+': '+r.cells[o]}).join('\n')).join('\n\n')+'\n\n★ strongest in that row.\n\n'+C.honest+'\n\n'+LOAN_PATH.title+'\n'+LOAN_PATH.body+'\n('+LOAN_PATH.placeholder+')',['Continue with the plan','Loan with a partner','Credit counseling with a partner','Bankruptcy with a partner'],v=>/partner/.test(v)?'partner':'program',v=>{s.pathFor=v.split(' with')[0].toLowerCase()})}
+ case 'compare':{const C=CMP(s.total);const R=REC(s.total,{bills:s.bills});return pick((R?R.headline+'.\n\n'+R.reasons.map(x=>'• '+x).join('\n')+'\n\n':'Here is how your options compare for '+m(s.total)+'.\n\n')+C.honest+'\n\n'+LOAN_PATH.title+'\n'+LOAN_PATH.body+'\n('+LOAN_PATH.placeholder+')',['See the side-by-side','Continue with the plan','Loan with a partner','Credit counseling with a partner','Bankruptcy with a partner'],v=>/side-by-side/.test(v)?'compare2':/partner/.test(v)?'partner':'program',v=>{s.pathFor=v.split(' with')[0].toLowerCase()})}
+ case 'compare2':{const C=CMP(s.total);return pick('Your options, side by side, for '+m(s.total)+':\n\n'+C.rows.map(r=>r.label+'\n'+['min','loan','cc','bk','plan'].map(o=>{const n={min:'Minimums',loan:'Loan',cc:'Credit counseling',bk:'Bankruptcy',plan:'Our plan'}[o];return (r.win.includes(o)?'★ ':'• ')+n+': '+r.cells[o]}).join('\n')).join('\n\n')+'\n\n★ strongest in that row.\n\n'+C.legal,['Continue with the plan','Back to my recommendation'],v=>/Back/.test(v)?'compare':'program')}
  case 'partner':return pick(PARTNER.body(s.pathFor||'that option')+'\n\n'+PARTNER.note,[PARTNER.back],'compare')
  case 'program':return pick('For '+m(s.total)+', the estimated total including fees is '+m(plan.total)+'. Without the program, minimum payments would start around '+m(minPath(s.total).monthly)+'/mo. '+(()=>{const mp=minPath(s.total),y=Math.floor(mp.years-plan.term/12),u=Math.round((mp.total-plan.total)/100)*100;return y>=1&&u>0?' That means with debt relief, you would be out of debt about '+y+(y===1?' year':' years')+' sooner and pay about '+m(u)+' less, based on estimates.':''})()+' Which program deposit fits?\n\n'+termOptions(s.total).reverse().map(t=>t+' months · '+m(program(s.total,t).monthly)+'/mo').join('\n'),termOptions(s.total).reverse().map(t=>t+' months').concat('Compare options'),'expect',v=>s.term=num(v))
  case 'expect':return ok('You’d set aside '+m(plan.monthly)+' a month in a dedicated account. We’d negotiate and ask you to approve each settlement. Results vary. Missed payments may hurt credit, and creditors can still call or sue. Forgiven debt may be taxable.','commit')
@@ -707,7 +661,7 @@ function questionChips(k){
 function renderOptions(k,node){
  if(k==='bank'){payLink();return}
  if(typed(k)){if(k==='expenses'||k==='category')button(choices,node.options[1],()=>{pause();respond(node.options[1])});return}
- const titles={start:"How can I help?",invest:"Select an account",borrow:"Choose financing",state:"Where do you live?",debt:"Unsecured debt",budget:"Employment",program:"Choose your plan",goals:"Goal "+(state.goals.length+1)+" of 3",manage:"Account services",bank:"Select your bank",link:"Choose an account",date:"How often are you paid?",payday:"Next payday",bills:"Your bills",compare:"Your options",partner:"Partner path",real1:"The honest part",real2:"The honest part",real3:"The honest part",real4:"The honest part",review:"Review your application",debts:"Select debts to include",term:"Repayment term"}
+ const titles={start:"How can I help?",invest:"Select an account",borrow:"Choose financing",state:"Where do you live?",debt:"Unsecured debt",budget:"Employment",program:"Choose your plan",goals:"Goal "+(state.goals.length+1)+" of 3",manage:"Account services",bank:"Select your bank",link:"Choose an account",date:"How often are you paid?",payday:"Next payday",bills:"Your bills",compare:"Your options",compare2:"Side by side",partner:"Partner path",real1:"The honest part",real2:"The honest part",real3:"The honest part",real4:"The honest part",review:"Review your application",debts:"Select debts to include",term:"Repayment term"}
  if(k==='notifs'&&!log.lastChild?.reviewed){button(choices,'Review statement',()=>{pause();readPdf(log.lastChild)});return}
  let options=node.options
  if(k==='manage') options=[...new Set([...options.slice(0,4),'More services'])]
@@ -899,7 +853,7 @@ function sync(){
    playingTap=true
    try{target.click()}finally{playingTap=false}
  },850/speed)
- },Math.max(1800,a.text.length*31)/speed)
+ },Math.min(14000,Math.max(1800,a.text.length*31))/speed)
 }
 function pause(){if(!auto)return;body.querySelector('.preview')?.classList.remove('preview');auto=false;resumeTask=false;field.value='';choices.querySelector('.preview')?.classList.remove('preview');sync();notice('Auto-paused')}
 function toggle(){panel.hidden=true;if(auto)return pause();auto=true;field.blur();field.value='';
