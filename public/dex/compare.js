@@ -94,7 +94,7 @@ export function recommend(debt, ctx = {}) {
    after several on-time deposits they MAY qualify for a loan that settles the remaining debts sooner, leaving one payment. Always "may qualify", never a promise.
    The recommendation and savings numbers never depend on it. Timing, eligibility, rate, term and which brand offers it are unconfirmed placeholders. */
 export const LOAN_PATH = {
-  title: 'Want a loan down the road? This can be a way there',
-  body: 'A lot of people start out looking for a consolidation loan. Starting the program can be a path to one: you make your deposits, and after several on-time payments you may qualify for a loan that settles your remaining debts sooner, so you end up with one payment to us. This is not a promise, and whether you qualify depends on your situation.',
+  title: 'Want a loan down the road? It starts with debt relief',
+  body: 'A lot of people start out looking for a consolidation loan. This loan is only open to people who start debt relief first. Your on-time deposits are your track record: they show us you can handle a loan, and that is what we would look at. After several on-time payments you may qualify for a loan that settles your remaining debts sooner, so you end up with one payment to us. This is not a promise, and whether you qualify depends on your situation.',
   placeholder: 'Placeholders in this prototype: timing (after several deposits), eligibility, rate, term and which brand offers the loan are not confirmed.',
 };

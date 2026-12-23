@@ -49,7 +49,7 @@ Five steps (FDR /how-it-works/): free debt evaluation; one monthly deposit into 
 
 - **Order of numbers (Adam, 2026-12-23):** always give the program's figures first (deposit, months, total with fees), then minimum payments second and labeled "without the program". Never lead with or stress the minimum-payment years or total, because it reads as if the program takes that long or costs that much. Close with the person's own estimated savings, computed (not hard-coded): "That means with debt relief, you would be out of debt about X years sooner and pay about Y less, based on estimates." Omit it if there is no real saving.
 
-- **A loan later, through the program (Adam with Carlyn, 2026-12-23; PLACEHOLDER, unconfirmed):** For people who wanted a consolidation loan: after several on-time deposits they may qualify for a loan that settles the remaining debts sooner, leaving one payment to us. Say "may qualify" only. Timing, eligibility, rate, term and which brand offers it are open. Never changes the recommendation or savings figures.
+- **A loan later, through the program (Adam with Carlyn, 2026-12-23; PLACEHOLDER, unconfirmed):** For people who wanted a consolidation loan: it is only open to people who start debt relief first, and their on-time deposits are their track record that they can handle a loan. After several on-time deposits they may qualify for a loan that settles the remaining debts sooner, leaving one payment to us. Say "may qualify" only. Timing, eligibility, rate, term and which brand offers it are open. Never changes the recommendation or savings figures.
 
 ## 4. Cost (Primary)
 
