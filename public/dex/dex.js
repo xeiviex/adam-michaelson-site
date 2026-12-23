@@ -1,5 +1,5 @@
 import {preview} from './preview.js?v=20261219v';
-import {mobileHelp} from './mobile.js?v=rel1221w';
+import {mobileHelp} from './mobile.js?v=rel1221z';
 import {playback} from './playback.js?v=20261219s';
 import { plaidLink, plaidAuto } from './connect.js?v=20261219v';
 import { bankMark } from './banks.js?v=20261219n';
@@ -7,9 +7,12 @@ import { bankMark } from './banks.js?v=20261219n';
    The flow is a consolidation of the current FDR enrollment (LX intake, then the AI assistant, then enrollment), with its
    duplicate steps merged and its dead ends fixed. Everything here is sample data and stays in the browser. */
 import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc } from './dom.js';
+import * as PD from './payday.js?v=rel1221z';
+import { REALITY } from './reality.js?v=rel1221z';
+import { compare, OPTIONS } from './compare.js?v=rel1221z';
 import * as M from './model.js';
 import { BRANDS } from './brands.js';
-import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1221w';
+import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1221z';
 
 const B = BRANDS[window.DEX && window.DEX.brand] || BRANDS.achieve1;
 const L = B.legal;
@@ -27,7 +30,7 @@ const STAGES = [
   { id: 'debts', label: 'Your debts', goal: 'Review what we found', subs: [['review', 'Review your debts'], ['hardship', 'Your situation'], ['why', 'Why it matters'], ['after', 'Life after debt']] },
   { id: 'budget', label: 'Your budget', goal: 'See what fits', subs: [['budget', 'Income and expenses'], ['bsum', 'Budget summary']] },
   { id: 'program', label: 'Your program', goal: 'Review your personalized plan', subs: [['offer', 'Your plan'], ['expect', 'What to expect'], ['commit', 'Your commitment']] },
-  { id: 'enroll', label: 'Enroll', goal: 'Confirm, sign and fund', subs: [['ssn', 'Confirm identity'], ['sign', 'Agreement'], ['bank', 'Bank and first deposit'], ['welcome', 'Welcome']] },
+  { id: 'enroll', label: 'Enroll', goal: 'Confirm, sign and fund', subs: [['ssn', 'Confirm identity'], ['real', 'The honest part'], ['sign', 'Agreement'], ['bank', 'Bank and first deposit'], ['welcome', 'Welcome']] },
 ];
 const SAMPLE = {
   debt: 25000, state: 'UT', first: 'Jordan', last: 'Rivera', phone: '(801) 555-0142', email: 'jordan.rivera@example.com',
@@ -671,11 +674,14 @@ step('debts', async () => {
           h('p', { class: 'legal' }, `Illustration only, based on about ${money(total)} of enrolled debt. Minimums assume about 19% APR on your accounts. The loan assumes ${loanNote}; your actual rate would depend on your credit. The plan figure is an estimate that includes fees. Results vary and are not guaranteed.`));
         function growBars() { Array.from(chart.querySelectorAll('.pbt i')).forEach((i, n) => { i.style.width = '0'; setTimeout(() => { i.style.width = i.dataset.w + '%'; }, reduced() ? 0 : 450 + n * 220); }); }
         growBars();
-        return { nodes: [chart, h('div', { class: 'flabel' }, 'How a debt relief plan compares'), h('div', { class: 'expect' },
-        ex('debt', 'Paying minimums only', `About ${money(mp0.monthly)} a month for roughly ${mp0.years}${mp0.capped ? '+' : ''} years, and most of it goes to interest. You end up paying the full balance and more.`),
-        ex('card', 'A consolidation loan', 'Needs credit strong enough to qualify, and you still owe the full balance, plus interest on the new loan.'),
-        ex('check', `The ${B.name} plan`, 'One monthly deposit sized to your budget, with debts negotiated down. No upfront fees: we are paid only after a settlement you have approved.')),
-        h('div', { class: 'soft' }, 'Every situation is different, so we will look at yours together. Settling debts will likely lower your credit score for a while, and we cannot promise specific results. You will see your real numbers before you decide anything.')],
+        const C = compare(total);
+        const table = h('div', { class: 'cmp', role: 'group', 'aria-label': 'Your options, side by side' }, ...C.rows.map((r) => h('div', { class: 'cmp-r', 'data-row': r.id },
+          h('div', { class: 'cmp-l' }, r.label),
+          h('div', { class: 'cmp-cells' }, ...OPTIONS(total).map((o) => h('div', { class: 'cmp-c' + (o.mine ? ' mine' : '') + (r.win.includes(o.id) ? ' win' : ''), 'data-opt': o.id },
+            h('b', null, o.name), h('span', null, r.cells[o.id]), r.win.includes(o.id) ? h('em', null, 'Strongest here') : null))),
+          r.why ? h('div', { class: 'cmp-w' }, r.why) : null)));
+        return { nodes: [chart, h('div', { class: 'flabel' }, 'Your options, side by side'), table, h('div', { class: 'soft cmp-honest' }, h('b', null, 'Where each one fits. '), C.honest),
+        h('div', { class: 'soft' }, 'Every situation is different, so we will look at yours together. Settling debts will likely lower your credit score for a while, and we cannot promise specific results. You will see your real numbers before you decide anything.'), h('p', { class: 'legal' }, C.legal)],
         btn: 'Let’s explore', get: () => ({}), sample: async (wait) => { await wait(reduced() ? 0 : 1200); } }; },
     }); }
   await livSay([`Before we look at numbers, I want to ask you something that matters more than the numbers.`, `Picture the day this is behind you. <b>What will getting out of debt do for you?</b> How will it change how you feel, and what will it make possible?`]);
@@ -770,7 +776,7 @@ step('program', async () => {
           ex('lock', 'One monthly deposit', `You deposit ${money(o.monthly)} into a dedicated, FDIC-insured account in your name. You control it and can see it any time.`),
           ex('chat', `${B.name} negotiates`, 'Our team contacts your creditors to negotiate reduced settlements. We never collect a fee until an account is settled and you approve it.'),
           ex('check', 'You approve every settlement', 'Each offer comes to you for sign-off before any money moves.'),
-          ex('info', 'Your credit along the way', 'Settling for less than you owe will likely lower your score for a while. For many people it starts to recover within a year or so after accounts are resolved, depending on their credit history. While you save, creditors may still contact you, report late payments or take legal action. Our legal partners can help negotiate with creditors on your enrolled accounts, and a specialist will guide you on what to do. Once an account is settled, it is resolved in full, including fees and interest.'),
+          ex('info', 'Your credit along the way', 'Settling for less than you owe will likely lower your score for a while, and creditors may still contact you. Before you sign, I will walk you through the four hard parts honestly, one at a time.'),
           ex('shield', 'Staying on track', `Programs take about ${o.term} months. Not everyone completes a program, most often because deposits become hard to keep up, and results are not guaranteed. That is why we size your deposit to your budget, and a specialist is there if things change.`)),
         h('label', { class: 'check' }, ack, h('span', null, `I understand this is a debt relief plan, not a loan. I have read and understand how the program works, including the effect on my credit and that results are not guaranteed. I understand I will review all program materials before I enroll.`))],
         btn: 'Enroll in this program', ready: () => ack.checked, get: () => (ack.checked ? {} : null), sample: async (wait) => { await wait(reduced() ? 0 : 1200); await wait.show(ack); ack.checked = true; await wait(reduced() ? 0 : 400); },
@@ -809,7 +815,25 @@ step('enroll', async () => {
   });
   if (!v) return; subDone('ssn');
   await working(['Verifying your Social Security number', 'Reviewing your information for approval', 'Setting up your dedicated account']);
-  await livSay([`You're approved, ${esc(firstName())}. Now your agreement.`]);
+  await livSay([`You're approved, ${esc(firstName())}.`]);
+});
+/* The honest part: the scary and counter-intuitive things, one at a time, just before signing (Adam, 2026-12-23). */
+step('enroll', async () => {
+  S.liv = true; const R = REALITY, fn = esc(firstName()), n = R.items.length;
+  await livSay([R.intro(fn)]);
+  for (let i = 0; i < n; i++) {
+    const it = R.items[i];
+    const v = await ask({
+      summary: () => 'Got it: ' + it.title.toLowerCase(),
+      build: () => ({ nodes: [h('div', { class: 'real', role: 'group', 'aria-label': it.title },
+        h('small', { class: 'real-n' }, `${i + 1} of ${n}`), h('h3', null, it.title),
+        ...['reality', 'why', 'better'].map((k) => h('div', { class: 'real-p real-' + k }, h('b', null, R.labels[k]), h('p', null, it[k]))))],
+        btn: i === n - 1 ? R.ctaLast : R.cta, get: () => ({}), sample: async (wait) => { await wait(reduced() ? 0 : 1800); } }),
+    });
+    if (!v) return;
+  }
+  D().reality = { ack: R.items.map((x) => x.id) }; subDone('real');
+  await livSay([R.closing(fn)]);
 });
 step('enroll', async () => {
   S.liv = true; const o = D().offer;
@@ -842,21 +866,37 @@ step('enroll', async () => {
 });
 step('enroll', async () => {
   S.liv = true; const o = D().offer;
-  await livSay(['Nice! Almost there. Now connect the bank account your deposits will come from, and pick your first deposit date.']);
-  const dates = []; const d0 = new Date(); d0.setDate(d0.getDate() + 5); while (dates.length < 4) { d0.setDate(d0.getDate() + 1); if (d0.getDay() > 0 && d0.getDay() < 6 && !bankHoliday(d0)) dates.push(new Date(d0)); }
-  const fmt = (d) => d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  await livSay(['Nice! Almost there. Now connect the bank account your deposits will come from. Then tell me about your payday. We schedule every deposit for the first business day <b>after</b> you get paid, so the money is already there.']);
   const v = await ask({
     summary: (v) => v.bank + ' · first deposit ' + v.date,
     build: () => {
-      let bank = null, date = null;
+      let bank = null, freq = null, pay = null, plan = null;
       const linkBox = h('div', { class: 'linked', hidden: true });
       const connectBtn = h('button', { type: 'button', class: 'btn ghost', id: 'plaidBtn', onclick: async () => { const r = await plaidLink('enroll'); if (r) { bank = r; linkBox.hidden = false; connectBtn.hidden = true; linkBox.replaceChildren(bankMark(r.replace(/ (Checking|Savings) .+$/, '')), h('span', { class: 'lk' }, h('b', null, r), h('small', null, 'Linked')), h('button', { type: 'button', class: 'lnk', onclick: () => { connectBtn.click(); } }, 'Change')); card_sync(); } } }, h('span', { class: 'ico', html: icon('lock', 16) }), 'Connect your bank');
       const card_sync = () => { const c = connectBtn.closest('.card'); if (c && c._sync) c._sync(); };
-      const db = dates.map((d) => h('button', { type: 'button', class: 'opt', onclick: (e) => { date = fmt(d); db.forEach((x) => x.classList.remove('on')); e.currentTarget.classList.add('on'); } }, fmt(d)));
-      return { nodes: [h('div', null, h('div', { class: 'flabel' }, 'Your bank'), connectBtn, linkBox), h('div', null, h('div', { class: 'flabel' }, 'First deposit date'), h('div', { class: 'choice' }, db), h('div', { class: 'hint' }, 'Weekends and bank holidays are skipped.')),
+      const today = new Date(), isoMin = PD.iso(today), isoMax = PD.iso(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 45));
+      const msg = h('div', { class: 'hint', role: 'status', 'aria-live': 'polite' });
+      const expl = h('div', { class: 'mint', hidden: true });
+      const dateIn = h('input', { type: 'date', class: 'inp', id: 'payNext', min: isoMin, max: isoMax, 'aria-describedby': 'payMsg' }); msg.id = 'payMsg';
+      const upd = () => {
+        const d = PD.parseIso(dateIn.value), bad = dateIn.value ? PD.checkPayday(d, today) : null; plan = null; expl.hidden = true; msg.textContent = '';
+        if (bad) msg.textContent = bad === 'past' ? 'Pick your next payday, today or later.' : bad === 'far' ? 'Pick a payday within the next 45 days. If yours is later, choose the one before it.' : 'Enter a valid date.';
+        else if (d && freq) {
+          const s = PD.monthlyDrafts({ nextPayday: d, freq, count: 3, today }), first = s[0];
+          plan = { freq, payday: PD.iso(d), first: PD.iso(first.draft), date: PD.fmtLong(first.draft) };
+          expl.hidden = false; expl.replaceChildren(h('span', { class: 'ico', html: icon('check', 18) }), h('span', null, h('b', null, 'First deposit: ' + PD.fmtLong(first.draft)), h('br'), `The first business day after your payday (${PD.fmtLong(first.payday)}). After that, the business day after your payday each month: ${s.slice(1).map((x) => PD.fmtShort(x.draft)).join(' · ')}.`));
+        }
+        card_sync();
+      };
+      const fb = PD.FREQS.map((f) => h('button', { type: 'button', class: 'opt', onclick: (e) => { freq = f.id; fb.forEach((x) => x.classList.remove('on')); e.currentTarget.classList.add('on'); upd(); } }, f.label));
+      dateIn.addEventListener('input', upd); dateIn.addEventListener('change', upd);
+      return { nodes: [h('div', null, h('div', { class: 'flabel' }, 'Your bank'), connectBtn, linkBox),
+        h('div', null, h('div', { class: 'flabel' }, 'How often are you paid?'), h('div', { class: 'choice' }, fb)),
+        h('div', null, h('label', { class: 'flabel', for: 'payNext' }, 'When is your next payday?'), dateIn, msg, h('div', { class: 'hint' }, 'Weekends and bank holidays are skipped. A payday on a weekend or holiday counts as the business day before.')),
+        expl,
         h('div', { class: 'mint secure' }, h('span', { class: 'ico', html: icon('lock', 18) }), `Your deposit: ${money(o.monthly)} a month.`)],
-        btn: 'Confirm deposit plan', ready: () => !!(bank && date), get: () => (bank && date ? { bank, date } : null),
-        sample: async (wait) => { await wait(reduced() ? 0 : 500); await wait.show(connectBtn); connectBtn.click(); await plaidAuto(wait); await wait(reduced() ? 0 : 500); await wait.show(db[0]); db[0].click(); } };
+        btn: 'Confirm deposit plan', ready: () => !!(bank && plan), get: () => (bank && plan ? Object.assign({ bank }, plan) : null),
+        sample: async (wait) => { await wait(reduced() ? 0 : 500); await wait.show(connectBtn); connectBtn.click(); await plaidAuto(wait); await wait(reduced() ? 0 : 500); await wait.show(fb[1]); fb[1].click(); const fri = new Date(today); fri.setDate(fri.getDate() + ((5 - fri.getDay() + 7) % 7 || 7) + 7); await wait.show(dateIn, 120); dateIn.value = PD.iso(fri); upd(); } };
     },
   });
   if (!v) return; D().plan = v; subDone('bank');
@@ -867,7 +907,7 @@ step('enroll', async () => {
   banner("You're enrolled");
   await livSay([
     `<strong style="font-size:1.25em;letter-spacing:-.02em">You’re enrolled, ${esc(firstName())}!</strong>`,
-    `Welcome to ${B.id === 'fdr' ? 'Freedom Debt Relief' : 'Achieve’s debt relief program'}. Your first deposit of <b>${money(o.monthly)}</b> is scheduled for <b>${esc(p.date)}</b>.`,
+    `Welcome to ${B.id === 'fdr' ? 'Freedom Debt Relief' : 'Achieve’s debt relief program'}. Your first deposit of <b>${money(o.monthly)}</b> is scheduled for <b>${esc(p.date)}</b>, the first business day after your payday. Every deposit after that follows the same rule, so it lands right after you get paid.`,
     'Before then, we’ll set up your account and introduce you to your team. Tell us right away if you receive any legal papers.'
   ]);
   const t = turnEl('');
@@ -887,14 +927,6 @@ step('enroll', async () => {
 });
 
 /* ---------- bank holidays and the Plaid-style link (mock) ---------- */
-function bankHoliday(d) {
-  const y = d.getFullYear(), nth = (m, wd, n) => { const f = new Date(y, m, 1); return new Date(y, m, 1 + ((wd - f.getDay() + 7) % 7) + (n - 1) * 7); };
-  const last = (m, wd) => { const l = new Date(y, m + 1, 0); return new Date(y, m, l.getDate() - ((l.getDay() - wd + 7) % 7)); };
-  const obs = (m, day) => { const x = new Date(y, m, day); if (x.getDay() === 6) x.setDate(day - 1); if (x.getDay() === 0) x.setDate(day + 1); return x; };
-  const hs = [obs(0, 1), nth(0, 1, 3), nth(1, 1, 3), last(4, 1), obs(5, 19), obs(6, 4), nth(8, 1, 1), nth(9, 1, 2), obs(10, 11), nth(10, 4, 4), obs(11, 25)];
-  if (new Date(y + 1, 0, 1).getDay() === 6 && d.getMonth() === 11 && d.getDate() === 31) return true;
-  return hs.some((x) => x.getMonth() === d.getMonth() && x.getDate() === d.getDate());
-}
 const BASE = '/' + B.id + '/', ACCT = BASE + 'account/';
 const onAcct = () => /\/account\/?$/.test(location.pathname);
 function dashHandoff() {
@@ -1000,7 +1032,7 @@ async function ask2(text) {
   userSay(t);
   const covered = () => !!(document.querySelector('.hb') || document.querySelector('dialog[data-vo="layer"][open]')); // stream is hidden: mirror typed turns into the layer history
   const kept = covered() && window.DEX.voiceTurn ? window.DEX.voiceTurn('user', t) : null; // false: sensitive, so its reply is not mirrored either
-  import('./voice/helpline.js?v=voice51').then((m) => { if (m.DISTRESS_RE.test(t)) m.showHelpline(); });
+  import('./voice/helpline.js?v=voice54').then((m) => { if (m.DISTRESS_RE.test(t)) m.showHelpline(); });
   const hit = KB.find(([re]) => re.test(t));
   const ans = window.DEX.product ? (/goal|peak/i.test(t)?'Choose a first goal and two more to follow. You can update them from My climb.':/credit|information|privacy/i.test(t)?'You can review the details before you continue.':'Follow the questions in Your path. You can pause, review your terms and choose whether to continue.') : hit ? hit[1]() : `Good question. I can help with the basics, such as cost, timeline, credit impact, and where your money sits. A person can answer anything else. Use “Talk to a person” and they can pick up from here.`;
   if (kept !== false && covered() && window.DEX.voiceTurn) window.DEX.voiceTurn('liv', String(ans).split('<').join(' <').replace(/ <[^>]*>/g, ' ').trim());
@@ -1230,7 +1262,7 @@ addEventListener('popstate', () => { if (onAcct()) { if (!hubOpen()) { booting =
 (function loadVoice() {
   try {
     if (new URLSearchParams(location.search).get('voice') === 'off') return;
-    const V = '?v=voice51', base = new URL('./voice/', import.meta.url).href;
+    const V = '?v=voice54', base = new URL('./voice/', import.meta.url).href;
     const css = (href) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.append(l); };
     css(base + 'voice-base.css' + V);
     css(base + 'voice-ui.css' + V);

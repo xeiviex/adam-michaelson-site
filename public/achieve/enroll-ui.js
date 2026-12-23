@@ -3,10 +3,29 @@
 import { h, sleep, reduced, ico } from './firsttake/shared/dom.js';
 import { chooser, cont } from './qualify-ui.js';
 import * as E from './enroll.js';
+import * as PD from '../dex/payday.js?v=rel1221z';
 import { money } from './firsttake/shared/flow.js';
+import { REALITY } from '../dex/reality.js?v=rel1221z';
 
 import { pace } from './speed.js';
 const pause = (ms) => sleep(reduced() ? 0 : pace(ms));
+
+/* ---- the honest part: the scary and counter-intuitive things, one at a time (Adam, 2026-12-23) ---- */
+export function realCard(applicant, onDone) {
+  const R = REALITY, n = R.items.length; let i = 0;
+  const body = h('div', { class: 'tl-list nomt', 'aria-live': 'polite' });
+  const btn = cont(R.cta, () => { if (i < n - 1) { i++; paint(); } else onDone({ reality: R.items.map((x) => x.id) }); });
+  function paint() {
+    const it = R.items[i];
+    body.replaceChildren(
+      ...(i === 0 ? [h('p', { class: 'help' }, R.intro(applicant.first || 'there'))] : []),
+      h('small', { class: 'help' }, (i + 1) + ' of ' + n), h('h3', { style: { margin: '4px 0 8px' } }, it.title),
+      ...['reality', 'why', 'better'].map((k) => h('p', { style: { margin: '0 0 10px' } }, h('b', null, R.labels[k] + '. '), it[k])));
+  }
+  const el = h('div', { class: 'card' }, body, btn);
+  paint();
+  return { el, async auto(alive) { for (let k = 0; k < n; k++) { await pause(1600); if (!alive()) return; btn.click(); } } };
+}
 
 /* ---- review the agreement ---- */
 export function reviewCard(p, onDone) {
@@ -119,27 +138,29 @@ export function accountCard(applicant, onDone) {
 
 /* ---- automatic deposits ---- */
 export function draftCard(applicant, deposit, bankId, onDone) {
-  const st = { freq: 'monthly', day: 15, auto: true, ok: false };
+  const st = { freq: 'monthly', payday: '', auto: true, ok: false };
   const bank = E.bankById(bankId) || E.BANKS[0];
   const live = h('div', { class: 'dr-live', role: 'status' });
   const freq = chooser(E.FREQS.map((f) => ({ id: f.id, label: f.label })), { value: ['monthly'], cls: 'seg', label: 'How often', onChange: (v) => { st.freq = v[0]; paint(); } });
-  const day = chooser(E.DAYS.map((d) => ({ id: String(d), label: 'The ' + d + ordinal(d) })), { value: ['15'], cls: 'seg days', label: 'Day', onChange: (v) => { st.day = Number(v[0]); paint(); } });
+  const t0 = new Date(), payMsg = h('p', { class: 'help', role: 'status' });
+  const day = h('input', { type: 'date', class: 'inp', 'aria-label': 'Your next payday', min: PD.iso(t0), max: PD.iso(new Date(t0.getFullYear(), t0.getMonth(), t0.getDate() + 45)), onchange: () => { st.payday = day.value; paint(); }, oninput: () => { st.payday = day.value; paint(); } }); day.click = (v) => { day.value = v; st.payday = v; paint(); };
   const toggle = h('button', { type: 'button', class: 'tgl on', role: 'switch', 'aria-checked': 'true', onclick: () => { st.auto = !st.auto; paint(); } }, h('i'), h('span', null, 'Automatic deposits'));
   const why = h('p', { class: 'help' });
   const auth = h('button', { type: 'button', class: 'tl', role: 'checkbox', 'aria-checked': 'false', onclick: () => { st.ok = !st.ok; paint(); } }, h('span', { class: 'tl-box' }), h('span', { class: 'tl-main' }, h('b', { class: 'plainb' }, 'I authorize ' + E.ADMIN.name + ' to debit ' + bank.name + ' ••' + bank.last4 + ' on the schedule above. I can change or stop this with 3 business days notice.')));
-  const go = cont('Finish enrolling', () => onDone({ draft: { freq: st.freq, day: st.day, auto: st.auto, amount: E.perDraft(deposit, st.freq), first: E.firstDraft(new Date(), st.day, 5).toISOString() } }));
+  const sched = () => { const d = PD.parseIso(st.payday); return d && !PD.checkPayday(d) ? E.nextDraftDates(d, st.freq, 4) : null; };
+  const go = cont('Finish enrolling', () => { const sc = sched(); onDone({ draft: { freq: st.freq, payday: st.payday, day: sc[0].draft.getDate(), auto: st.auto, amount: E.perDraft(deposit, st.freq), first: sc[0].draft.toISOString() } }); });
   function paint() {
-    const amt = E.perDraft(deposit, st.freq), first = E.firstDraft(new Date(), st.day, 5);
-    day.el.parentElement && (day.el.parentElement.hidden = st.freq === 'biweekly');
+    const amt = E.perDraft(deposit, st.freq), sc = sched(), first = sc && sc[0].draft, bad = st.payday ? PD.checkPayday(PD.parseIso(st.payday)) : null;
+    payMsg.textContent = bad ? (bad === 'past' ? 'Pick your next payday, today or later.' : bad === 'far' ? 'Pick a payday within the next 45 days.' : 'Enter a valid date.') : sc ? 'First deposit ' + PD.fmtLong(first) + ', the first business day after your payday (' + PD.fmtLong(sc[0].payday) + '). Then ' + sc.slice(1, 3).map((x) => PD.fmtShort(x.draft)).join(' and ') + ', each the business day after a payday.' : 'Weekends and bank holidays are skipped.';
     toggle.classList.toggle('on', st.auto); toggle.setAttribute('aria-checked', String(st.auto));
-    live.replaceChildren(h('div', null, h('span', null, 'Each deposit'), h('b', null, money(amt))), h('div', null, h('span', null, 'First deposit'), h('b', null, E.fmtDate(first))), h('div', null, h('span', null, 'From'), h('b', null, bank.name + ' ••' + bank.last4)));
+    live.replaceChildren(h('div', null, h('span', null, 'Each deposit'), h('b', null, money(amt))), h('div', null, h('span', null, 'First deposit'), h('b', null, first ? E.fmtDate(first) : 'Pick your payday')), h('div', null, h('span', null, 'From'), h('b', null, bank.name + ' ••' + bank.last4)));
     why.textContent = st.auto ? 'Automatic deposits mean you never have to remember. Missed deposits can delay settlements or end the program.' : 'Without automatic deposits, you will need to send each deposit yourself, on time. You can turn this on later in your account.';
     auth.hidden = !st.auto; auth.classList.toggle('on', st.ok); auth.setAttribute('aria-checked', String(st.ok)); auth.querySelector('.tl-box').replaceChildren(...(st.ok ? [ico('check', 13, 3.4)] : []));
-    go.disabled = st.auto && !st.ok;
+    go.disabled = !sc || (st.auto && !st.ok);
   }
   const grp = (lab, c) => h('div', { class: 'qgroup' }, h('div', { class: 'qlab' }, lab), c.el);
-  const el = h('div', { class: 'card' }, grp('How often should we move your deposit?', freq), grp('On which day?', day), toggle, why, live, auth, go);
+  const el = h('div', { class: 'card' }, grp('How often should we move your deposit?', freq), grp('When is your next payday?', { el: h('div', null, day, payMsg) }), toggle, why, live, auth, go);
   paint();
-  return { el, async auto(alive) { await pause(1500); if (!alive()) return; day.click('15'); await pause(900); if (alive()) { auth.click(); await pause(1100); if (alive()) go.click(); } } };
+  return { el, async auto(alive) { await pause(1500); if (!alive()) return; { const f = new Date(); f.setDate(f.getDate() + ((5 - f.getDay() + 7) % 7 || 7) + 7); day.click(PD.iso(f)); } await pause(900); if (alive()) { auth.click(); await pause(1100); if (alive()) go.click(); } } };
 }
 const ordinal = (d) => (d % 10 === 1 && d !== 11 ? 'st' : d % 10 === 2 && d !== 12 ? 'nd' : d % 10 === 3 && d !== 13 ? 'rd' : 'th');

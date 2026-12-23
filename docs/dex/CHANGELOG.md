@@ -39,6 +39,9 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 - Removed blue focus outline from disabled-looking buttons.
 
 ## After SPEC v1.0
+- 2026-12-23 Deposits follow payday (payday.js; enrollment, hub Profile, mobile, original /achieve). Assumptions: next business day, 3-business-day lead, 45-day max, monthly cadence on /fdr and /achieve1, per-period on original /achieve. Spec 14F.1.
+- 2026-12-23 "The honest part" before signing on every prototype (reality.js). LEGAL: the lawsuit item uses generic "legal assistance" wording because Achieve's legal-support scope is unconfirmed; "a year or two" credit recovery is Adam's wording. Passive credit bullet in What to expect trimmed to a pointer. Spec 14F.3.
+- 2026-12-23 Options comparison rebuilt (compare.js): adds bankruptcy, five criteria, honest winners per row, reserved CTA slot per option (CTA itself open question). Spec 14F.2.
 - Assistant answer about meanwhile payments now says housing, utilities and food are not part of the program (no more "keep paying essentials").
 - FDR favicon: the sunrise rays from the logo (favicon.png, favicon-32.png, apple-touch-icon.png in public/fdr), linked in the FDR page. Spec asset list updated.
 - Spec cleaned of prototype-only features (click ripple, auto-play, prototype menu, URL switches, sample data); it describes the product to build, with the prototype referenced only as an example.
