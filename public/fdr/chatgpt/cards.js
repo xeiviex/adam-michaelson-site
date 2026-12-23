@@ -5,6 +5,7 @@
    ctx = { val (resolve copy that may be a function of state), S (state), pick (choose an offer), pause (a cancellable sleep) } */
 import { h, $, $$, icon, ico, LEAF, reduced, rich } from './kit.js?v=1';
 import { BANKS, BRAND, FOUND, LEGAL, M, money, lenderIcon, totalOf } from './data.js';
+import { compare, OPTIONS } from '../../dex/compare.js';
 
 const check = (size) => icon('check', size || 14, 2.6);
 
@@ -311,4 +312,25 @@ export function expect(step, ctx) {
   const el = shell(step, ctx, 'expc', h('h3', null, ctx.val(step.title)),
     h('ul', { class: 'ex' }, pts.map(([ic, t, d]) => h('li', null, h('span', { class: 'ex-i', html: icon(ic, 16, 2) }), h('div', null, h('b', null, t), h('span', null, d))))), row, btn);
   return { el, wait, auto: async (A) => { await A.pause(3200); await A.tap(row); await A.pause(500); await A.tap(btn); } };
+}
+
+/* ---------- your options, side by side (data from public/dex/compare.js, the person's own numbers) ---------- */
+export function options(step, ctx) {
+  const debt = ctx.S.v.total || totalOf(FOUND);
+  const C = compare(debt), O = OPTIONS(debt), name = Object.fromEntries(O.map((o) => [o.id, o.name]));
+  const bars = [['min', C.figs.min.total], ['loan', C.figs.loan.total], ['plan', C.figs.plan.total]];
+  const top = Math.max(...bars.map((b) => b[1]));
+  const chart = h('div', { class: 'op-bars', role: 'img', 'aria-label': 'Total paid. ' + bars.map(([id, v]) => name[id] + ': ' + money(v)).join('. ') },
+    h('div', { class: 'op-bt' }, 'What you pay back in total, on about ' + money(debt)),
+    bars.map(([id, v], i) => h('div', { class: 'op-b' + (id === 'plan' ? ' mine' : ''), style: '--d:' + i },
+      h('span', { class: 'op-bn' }, name[id]), h('div', { class: 'op-bar' }, h('i', { style: '--w:' + (v / top) * 100 + '%' })), h('b', null, money(v)))),
+    h('small', null, 'Bankruptcy often erases much of what you owe, but adds court and attorney fees and a severe credit hit, so it is not on the chart.'));
+  const rows = C.rows.map((r) => h('section', { class: 'op-r' }, h('h4', null, r.label),
+    h('ul', null, O.map((o) => h('li', { class: (o.mine ? 'mine ' : '') + (r.win.includes(o.id) ? 'win' : '') },
+      h('span', { class: 'op-n' }, o.name, r.win.includes(o.id) && h('em', null, h('span', { html: check(10) }), 'Strongest here')), h('span', { class: 'op-c' }, r.cells[o.id])))),
+    r.why && h('p', { class: 'op-w' }, r.why)));
+  const el = shell(step, ctx, 'opts', h('h3', null, ctx.val(step.title)),
+    h('p', { class: 'op-s' }, 'Using about ' + money(debt) + ' of debt. I marked who is strongest in each row, and a debt relief plan does not win every one.'),
+    chart, rows, h('div', { class: 'nt mint' }, h('span', null, h('p', null, h('b', null, 'Where each one fits. '), C.honest))), h('div', { class: 'legal' }, h('p', null, C.legal)));
+  return { el };
 }

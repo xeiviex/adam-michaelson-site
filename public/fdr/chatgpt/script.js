@@ -236,7 +236,24 @@ function scenes() {
         { k: 'goal', type: 'chips', label: 'What will being debt free make possible?', options: GOALS, auto: 0 },
         { k: 'why', type: 'text', area: true, label: 'In your own words, what will it change for you?', placeholder: 'It will let me…', auto: 'I will stop feeling sick every time the mail comes, and we can finally save for a house.' },
       ] },
-      { t: 'bot', text: (S) => 'Thank you for telling me that. ' + (S.v.hardship === 'Something else' ? 'Whatever happened, it counts.' : 'That is exactly the kind of thing a debt relief plan is built for.') + ' I will remind you of your own words along the way: “' + S.v.why + '”\n\nRight now about **' + money(minOf(S).monthly) + '** a month goes to minimum payments, and most of that is interest. Next, a quick look at your budget so any plan fits your life. It takes about two minutes.' },
+      { t: 'bot', text: (S) => 'Thank you for telling me that. ' + (S.v.hardship === 'Something else' ? 'Whatever happened, it counts.' : 'That is exactly the kind of thing a debt relief plan is built for.') + ' I will remind you of your own words along the way: “' + S.v.why + '”\n\nRight now about **' + money(minOf(S).monthly) + '** a month goes to minimum payments, and most of that is interest. Before we go further, I want you to see this against your other choices, using your own numbers.' },
+      { t: 'options', context: 'Your options', title: 'Your options, side by side' },
+      { t: 'bot', text: 'A debt relief plan is not the winner everywhere. A loan is the better choice if you qualify for a low rate and can keep up, and bankruptcy can be the better choice when debt is far beyond what you could repay. If you would rather look at one of those, I can introduce you to a partner who does it. Or we keep going with the plan.' },
+      { t: 'choice', options: [
+        { label: 'Keep going with the plan', say: 'Keep going with the plan.', auto: true, yes: true, names: ['keep going', 'the plan', 'continue', 'go on'] },
+        { label: 'A loan, with a partner', say: 'I would like to look at a loan with a partner.', go: 'partner', set: { path: 'a consolidation loan' }, names: ['loan', 'a loan', 'consolidation loan'] },
+        { label: 'Bankruptcy, with a partner', say: 'I would like to look at bankruptcy with a partner.', go: 'partner', set: { path: 'bankruptcy' }, names: ['bankruptcy'] },
+        THINK,
+      ] },
+      { t: 'bot', text: 'Good. Next, a quick look at your budget so the plan fits your life. It takes about two minutes.' },
+      { t: 'goto', scene: 'budget' },
+    ],
+
+    partner: [
+      { t: 'bot', text: (S) => 'Of course. That is a fair choice, and I would rather you pick what fits than something that does not. ' + BRAND.name + ' works with partners for ' + (S.v.path || 'other paths') + ', so I can introduce you to one. Only what you choose to share goes with you, and nothing is submitted until you say so.' },
+      { t: 'receipt', context: 'A partner for another path', title: 'Introduction to a partner', rows: (S) => [['Path', S.v.path || 'Another path'], ['Partner', 'A ' + BRAND.name + ' partner (placeholder for the prototype)'], ['What happens', 'The partner takes it from here and contacts you'], ['What is shared', 'Only what you approve']], foot: 'Prototype placeholder. No partner is named or contacted.' },
+      { t: 'bot', text: 'Whenever you want to look at the plan again, I will be here and your numbers will be just as you left them.' },
+      { t: 'choice', options: [{ label: 'Back to the plan', say: 'Take me back to the plan.', auto: true, yes: true, names: ['back to the plan', 'the plan', 'back'] }, { label: 'I am done for now', say: 'I am done for now.', neg: true, go: 'think' }] },
       { t: 'goto', scene: 'budget' },
     ],
 
@@ -456,7 +473,7 @@ const q = (x) => '“' + x + '”';
 const STAGES = {
   pitch: 'opening', agentOpen: 'opening', notNow: 'declined for now', think: 'thinking it over', person: 'talking to a person', intake: 'get started: debt amount and state', nj: 'state not available',
   contact: 'get started: basic info and consents', look: 'first look at the estimate', loan: 'asked about a loan', verify: 'verify you: credit check and identity', debts: 'your debts: confirm what was found',
-  budget: 'your budget', program: 'your program: personalized plan', enroll: 'enroll: identity, agreement, bank and first deposit',
+  budget: 'your budget', partner: 'introduced to a partner for another path', program: 'your program: personalized plan', enroll: 'enroll: identity, agreement, bank and first deposit',
   svcTransfer: 'after enrolling: the first deposit is coming up and the balance is low', svcNo: 'after enrolling', svcSettle: 'after enrolling: a settlement offer to approve', svcCounter: 'after enrolling', svcHold: 'after enrolling',
   svcLegal: 'after enrolling: a collection letter', svcHold2: 'after enrolling', svcHalfway: 'after enrolling: halfway check-in',
 };
@@ -470,6 +487,7 @@ function describe(s, S, val) {
     case 'debts': return 'the list of four accounts found on the credit report, where they can change a balance, remove one or add one, then press ' + q(s.cta);
     case 'program': return 'the personalized program card with a choice of program length, then the ' + q(s.cta) + ' button';
     case 'expect': return 'the "what to expect" card (credit impact, how settlements work, staying on track) with a box to tick, then ' + q(s.cta);
+    case 'options': return 'the side-by-side comparison of paying minimums, a consolidation loan, bankruptcy and the debt relief plan, with where each one wins';
     case 'figures': return 'a summary card: ' + q(val(s.title));
     case 'celebrate': return 'confirmation that it is done';
     case 'app': return 'the optional ' + BRAND.app + ' card';
