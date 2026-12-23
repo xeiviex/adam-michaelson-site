@@ -114,9 +114,9 @@ main.reading header>*:not(#bar),main.reading footer,main.reading section{visibil
 <g id="faceDone"><circle cx="36" cy="36" r="29"/><path d="M21 36l10 10 20-21" stroke-width="4"/></g></svg>
 <b id="faceStatus" role="status"></b><small id="facePurpose"></small><button id="faceCancel" type="button">Cancel</button></div></div></main><div id=tools class=dev><button id=play aria-label="Toggle auto-play"></button><button id=menu aria-label="Prototype controls"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5"><path d="M1 5h14M1 11h14"/><circle cx="5" cy="5" r="2" fill="white"/><circle cx="11" cy="11" r="2" fill="white"/></svg>Prototype</button></div>
 <script type=module>
-import * as PD from '/dex/payday.js?v=rel1222a'
-import { compare as CMP, recommend as REC, PARTNER } from '/dex/compare.js?v=rel1222a'
-import { REALITY } from '/dex/reality.js?v=rel1222a'
+import * as PD from '/dex/payday.js?v=rel1222b'
+import { compare as CMP, recommend as REC, PARTNER } from '/dex/compare.js?v=rel1222b'
+import { REALITY } from '/dex/reality.js?v=rel1222b'
 /* The numbers behind the estimate and offer. Pure functions, no DOM. All figures are illustrative.
    Calibrated so a $38,800 balance gives about $1,003/mo in minimums, 48 months at about $644/mo, and $30,912 total. */
 const money = (n) => '$' + Math.round(Number(n) || 0).toLocaleString('en-US');
