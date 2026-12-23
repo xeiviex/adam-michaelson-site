@@ -1,5 +1,5 @@
 import {preview} from './preview.js?v=20261219v';
-import {mobileHelp} from './mobile.js?v=rel1221z';
+import {mobileHelp} from './mobile.js?v=rel1222a';
 import {playback} from './playback.js?v=20261219s';
 import { plaidLink, plaidAuto } from './connect.js?v=20261219v';
 import { bankMark } from './banks.js?v=20261219n';
@@ -7,12 +7,12 @@ import { bankMark } from './banks.js?v=20261219n';
    The flow is a consolidation of the current FDR enrollment (LX intake, then the AI assistant, then enrollment), with its
    duplicate steps merged and its dead ends fixed. Everything here is sample data and stays in the browser. */
 import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc } from './dom.js';
-import * as PD from './payday.js?v=rel1221z';
-import { REALITY } from './reality.js?v=rel1221z';
-import { compare, recommend, OPTIONS, PARTNER } from './compare.js?v=rel1221z';
+import * as PD from './payday.js?v=rel1222a';
+import { REALITY } from './reality.js?v=rel1222a';
+import { compare, recommend, OPTIONS, PARTNER } from './compare.js?v=rel1222a';
 import * as M from './model.js';
 import { BRANDS } from './brands.js';
-import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1221z';
+import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1222a';
 
 const B = BRANDS[window.DEX && window.DEX.brand] || BRANDS.achieve1;
 const L = B.legal;
@@ -755,7 +755,7 @@ step('program', async () => {
   D().term = D().term || M.recTerm(debt);
   const mk = () => M.program(debt, D().term);
   let p = mk();
-  await livSay([`Here is your personalized program, ${esc(firstName())}.`, `With this program, you would make one deposit of about <b>${money(p.monthly)}</b> a month for about <b>${p.term} months</b>, and the estimated total is about <b>${money(p.total)}</b>, fees included.`, `For comparison, without the program, minimum payments would run about ${money(mp.monthly)} a month for roughly ${mp.years}${mp.capped ? '+' : ''} years, and the total cost climbs to about ${money(mp.total)}. This program is built around your numbers to cut that payment, stop the interest, and ${esc((D().goal || '').toLowerCase().includes('home') ? 'get you in a position to buy a home' : 'get you debt free sooner')}.`]);
+  await livSay([`Here is your personalized program, ${esc(firstName())}.`, `With this program, you would make one deposit of about <b>${money(p.monthly)}</b> a month for about <b>${p.term} months</b>, and the estimated total is about <b>${money(p.total)}</b>, fees included.`, `For comparison, without the program, minimum payments would run about ${money(mp.monthly)} a month for roughly ${mp.years}${mp.capped ? '+' : ''} years, and the total cost climbs to about ${money(mp.total)}. This program is built around your numbers to cut that payment, stop the interest, and ${esc((D().goal || '').toLowerCase().includes('home') ? 'get you in a position to buy a home' : 'get you debt free sooner')}.${M.savedLine(mp, p)}`]);
   const v = await ask({
     summary: (v) => money(M.program(debt, v.term).monthly) + '/month for ' + v.term + ' months',
     build: () => {

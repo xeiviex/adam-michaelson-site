@@ -46,3 +46,11 @@ export function budget(b) {
   const living = num(b.housing) + num(b.transport) + num(b.food) + num(b.utilities) + num(b.misc) + num(b.otherdebt);
   return { income, living, left: income - living };
 }
+
+/* The payoff sentence for the program message: time and money saved versus minimums, from the person's own numbers (estimates, rounded).
+   Returns '' unless both are a real saving, so a thin case never claims one. Wording by Adam, 2026-12-23. */
+export function savedLine(mp, p) {
+  const yrs = Math.floor(mp.years - p.term / 12), usd = Math.round((mp.total - p.total) / 100) * 100;
+  if (!(yrs >= 1) || !(usd > 0)) return '';
+  return ` That means with debt relief, you would be out of debt about <b>${yrs} ${yrs === 1 ? 'year' : 'years'}</b> sooner and pay about <b>${money(usd)}</b> less, based on estimates.`;
+}
