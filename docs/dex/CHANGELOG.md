@@ -1,5 +1,16 @@
 # DEX prototype change log
 
+## 2026-12-23: Human hand-off in /fdr/chatgpt
+- No Liv here: the host assistant says it is passing the conversation to a person at Freedom Debt Relief, Dana joins in a clearly different message block (PERSON tag), then hands back and the host assistant recaps and the scene continues. Phone variant uses a call screen. Auto-play shows chat once after the credit item; Prototype menu has "Jump to a moment" for chat and phone. Look is a draft; ChatGPT designs the final.
+
+## 2026-12-23: Human in the loop (simulated hand-off to a person)
+- Shared core: `public/dex/core/human.js` holds the states, rules, wording and scripts (persona-neutral). Surfaces render it their own way.
+- /fdr and /achieve1: asking for a person (typed, voice, or the "Talk to a person" link) hands off at once. Liv passes the context, a person (Dana, debt specialist) joins with a clearly different look (dark bubbles, name plus PERSON tag, a bar above the input, a different placeholder), then hands back; Liv recaps and the journey resumes at the exact step.
+- Phone variant: a call sheet (ringing, timer, live captions), then back to Liv. Voice "talk to a person" now starts it and ends the voice session.
+- Auto-play: one believable moment in the honest part, right after the credit item (chat). Prototype menu has "Jump to a moment": talk to a person by chat, or by phone.
+- Compliance/LEGAL: the person never gives legal advice or promises outcomes; Liv stays labeled an AI assistant at all times.
+- Open: /achieve/mobile phone mock and /fdr/chatgpt (host assistant takes back control, no Liv).
+
 Running list of changes made during Adam's QA. SPEC.md is NOT edited per change any more; it gets one full refresh when the whole prototype is approved. Each line: PR, what changed, and any compliance flag. "In spec" means SPEC.md v0.1 already reflects it (items up to #367 were edited in as they happened).
 
 ## To fold into SPEC.md at the refresh
@@ -39,6 +50,9 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 - Removed blue focus outline from disabled-looking buttons.
 
 ## After SPEC v1.0
+- 2026-12-23 Original /achieve takes comparison and honest-part content from the shared core; full run passed. Two older step-order tests updated for the new compare and real steps (they had been failing since those steps were added).
+- 2026-12-23 Phone mock takes stage names, program savings, comparison/recommendation and honest-part items from the shared core. Full runs on both brands passed.
+- 2026-12-23 Web flow (/fdr, /achieve1) now takes its step order, program-message figures, comparison/recommendation and honest-part items from the shared core; Liv's knowledge comes from core/knowledge.js (old liv-kb.js kept unused, revert by switching the import in functions/_lib/liv-prompt.js). Full runs on both brands at four amounts passed.
 - 2026-12-23 Shared core built off to the side (public/dex/core: steps, meaning, knowledge, index; scripts/check-core.mjs, build-core-knowledge.mjs, check-core-parity.mjs). Nothing live imports it yet. Spec 14G.
 - 2026-12-23 Phone mock: numbers now come from dex/model.js (inline copy removed, formulas were identical); the options message is split into a short recommendation and a side-by-side message; auto-play waits at most 14s on long messages (it waited over a minute on the long options text).
 - 2026-12-23 Reliability: model.js is now imported with the cache-bust string everywhere (it was the one unversioned module, so a stale copy could lose the new savedLine at the program step); savedLine call guarded; a step that throws now shows "something went wrong on my side" with a Continue button (auto-play continues by itself) instead of dying silently, and stops with a reload message after 3 failures in a row. Rule: every module imported by the flow carries the version string.

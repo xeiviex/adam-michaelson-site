@@ -3,16 +3,17 @@
 import { h, sleep, reduced, ico } from './firsttake/shared/dom.js';
 import { chooser, cont } from './qualify-ui.js';
 import * as E from './enroll.js';
-import * as PD from '../dex/payday.js?v=rel1222g';
+import * as PD from '../dex/payday.js?v=rel1223b';
 import { money } from './firsttake/shared/flow.js';
-import { REALITY } from '../dex/reality.js?v=rel1222g';
+import { REALITY } from '../dex/reality.js?v=rel1223b'; // intro and closing are Liv's wording (web layer)
+import { honestPartMeaning } from '../dex/core/index.js?v=rel1223b';
 
 import { pace } from './speed.js';
 const pause = (ms) => sleep(reduced() ? 0 : pace(ms));
 
 /* ---- the honest part: the scary and counter-intuitive things, one at a time (Adam, 2026-12-23) ---- */
 export function realCard(applicant, onDone) {
-  const R = REALITY, n = R.items.length; let i = 0;
+  const HP = honestPartMeaning(), R = { ...REALITY, items: HP.items, labels: HP.labels, cta: HP.acknowledge }, n = R.items.length; let i = 0;
   const body = h('div', { class: 'tl-list nomt', 'aria-live': 'polite' });
   const btn = cont(R.cta, () => { if (i < n - 1) { i++; paint(); } else onDone({ reality: R.items.map((x) => x.id) }); });
   function paint() {

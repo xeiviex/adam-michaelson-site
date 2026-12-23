@@ -1,5 +1,5 @@
 import {preview} from './preview.js?v=20261219v';
-import {mobileHelp} from './mobile.js?v=rel1222g';
+import {mobileHelp} from './mobile.js?v=rel1223b';
 import {playback} from './playback.js?v=20261219s';
 import { plaidLink, plaidAuto } from './connect.js?v=20261219v';
 import { bankMark } from './banks.js?v=20261219n';
@@ -7,12 +7,12 @@ import { bankMark } from './banks.js?v=20261219n';
    The flow is a consolidation of the current FDR enrollment (LX intake, then the AI assistant, then enrollment), with its
    duplicate steps merged and its dead ends fixed. Everything here is sample data and stays in the browser. */
 import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc } from './dom.js';
-import * as PD from './payday.js?v=rel1222g';
-import { REALITY } from './reality.js?v=rel1222g';
-import { compare, recommend, OPTIONS, PARTNER, LOAN_PATH } from './compare.js?v=rel1222g';
-import * as M from './model.js?v=rel1222g';
+import * as PD from './payday.js?v=rel1223b';
+import { REALITY } from './reality.js?v=rel1223b';
+import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics } from './core/index.js?v=rel1223b';
+import * as M from './model.js?v=rel1223b';
 import { BRANDS } from './brands.js';
-import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1222g';
+import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1223b';
 
 const B = BRANDS[window.DEX && window.DEX.brand] || BRANDS.achieve1;
 const L = B.legal;
@@ -24,14 +24,8 @@ const { money } = M;
 const STATES = 'AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ');
 
 /* ---------- the journey, defined once ---------- */
-const STAGES = [
-  { id: 'start', label: 'Get started', goal: 'Tell us about your debt', subs: [['debt', 'Debt amount'], ['state', 'Where you live'], ['contact', 'Contact details'], ['first', 'Your first look']] },
-  { id: 'verify', label: 'Verify you', goal: 'Confirm your identity', subs: [['about', 'About you'], ['id', 'Identity check']] },
-  { id: 'debts', label: 'Your debts', goal: 'Review what we found', subs: [['review', 'Review your debts'], ['hardship', 'Your situation'], ['why', 'Why it matters'], ['after', 'Life after debt']] },
-  { id: 'budget', label: 'Your budget', goal: 'See what fits', subs: [['budget', 'Income and expenses'], ['bsum', 'Budget summary']] },
-  { id: 'program', label: 'Your program', goal: 'Review your personalized plan', subs: [['offer', 'Your plan'], ['expect', 'What to expect'], ['commit', 'Your commitment']] },
-  { id: 'enroll', label: 'Enroll', goal: 'Confirm, sign and fund', subs: [['ssn', 'Confirm identity'], ['real', 'The honest part'], ['sign', 'Agreement'], ['bank', 'Bank and first deposit'], ['welcome', 'Welcome']] },
-];
+/* The step order comes from the shared core (public/dex/core/steps.js); the old literal is kept in git history to revert to. */
+const STAGES = asDexStages();
 const SAMPLE = {
   debt: 25000, state: 'UT', first: 'Jordan', last: 'Rivera', phone: '(801) 555-0142', email: 'jordan.rivera@example.com',
   addr: '1420 Willow Creek Dr', city: 'Lehi', zip: '84043', dob: '03/14/1984',
@@ -70,6 +64,7 @@ document.body.innerHTML = `
       <div class="dock-row">
         <form class="ask" id="askForm" autocomplete="off"><input id="askInput" type="text" maxlength="400" placeholder="Ask a question..." aria-label="Ask a question"><button type="submit" aria-label="Send" id="sendBtn"></button></form>
       </div>
+      <div class="hbar" id="hBar" hidden><span class="hbar-av" aria-hidden="true"></span><span class="hbar-t"><b id="hBarT"></b><small>${HUMAN.label}</small></span><button class="hbar-b" id="hBarBack" type="button">${HUMAN.ui.backButton}</button></div>
       <button class="lnk vo-human" id="humanLink" data-vo="human" type="button" hidden>Talk to a person</button>
       <p class="aiNote">AI can make mistakes. Check important info.</p>
     </div></div>
@@ -686,7 +681,7 @@ step('debts', async () => {
               h('button', { type: 'button', class: 'cmp-alt back', onclick: () => { panel.hidden = true; } }, PARTNER.back)); } }, o.cta.label));
           return h('div', { class: 'cmp-paths' }, h('div', { class: 'flabel' }, 'Prefer a different path?'), h('div', { class: 'cmp-btns' }, btns), panel);
         };
-        const C = compare(total), rec = recommend(total, { hardship: (D().hardship || {}).cat, bills: D().bills, accounts: (D().debts || FOUND).length });
+        const CM = comparisonMeaning(total, { hardship: (D().hardship || {}).cat, bills: D().bills, accounts: (D().debts || FOUND).length }), C = { rows: CM.rows, honest: CM.honest, legal: CM.legal }, rec = CM.recommendation;
         const recCard = rec && h('div', { class: 'cmp-rec', role: 'group', 'aria-label': 'Your best option' }, h('small', null, 'My recommendation'), h('h3', null, rec.headline),
           h('ul', null, ...rec.reasons.map((r) => h('li', null, r))), h('p', { class: 'help' }, rec.tail));
         const table = h('div', { class: 'opt-cmp', role: 'group', 'aria-label': 'Your options, side by side' }, ...C.rows.map((r) => h('div', { class: 'cmp-r', 'data-row': r.id },
@@ -755,7 +750,8 @@ step('program', async () => {
   D().term = D().term || M.recTerm(debt);
   const mk = () => M.program(debt, D().term);
   let p = mk();
-  await livSay([`Here is your personalized program, ${esc(firstName())}.`, `With this program, you would make one deposit of about <b>${money(p.monthly)}</b> a month for about <b>${p.term} months</b>, and the estimated total is about <b>${money(p.total)}</b>, fees included.`, `For comparison, without the program, minimum payments would run about ${money(mp.monthly)} a month for roughly ${mp.years}${mp.capped ? '+' : ''} years, and the total cost climbs to about ${money(mp.total)}. This program is built around your numbers to cut that payment, stop the interest, and ${esc((D().goal || '').toLowerCase().includes('home') ? 'get you in a position to buy a home' : 'get you debt free sooner')}.${M.savedLine ? M.savedLine(mp, p) : ''}`]);
+  const PM = programMeaning(debt, D().term), pf = PM.first, ps = PM.second, sv = PM.saving; // figures and rules come from the core; the wording below is Liv's
+  await livSay([`Here is your personalized program, ${esc(firstName())}.`, `With this program, you would make one deposit of about <b>${money(pf.monthly)}</b> a month for about <b>${pf.months} months</b>, and the estimated total is about <b>${money(pf.total)}</b>, fees included.`, `For comparison, without the program, minimum payments would run about ${money(ps.monthly)} a month for roughly ${ps.years}${ps.yearsCapped ? '+' : ''} years, and the total cost climbs to about ${money(ps.total)}. This program is built around your numbers to cut that payment, stop the interest, and ${esc((D().goal || '').toLowerCase().includes('home') ? 'get you in a position to buy a home' : 'get you debt free sooner')}.${sv ? ` That means with debt relief, you would be out of debt about <b>${sv.years} ${sv.years === 1 ? 'year' : 'years'}</b> sooner and pay about <b>${money(sv.dollars)}</b> less, based on estimates.` : ''}`]);
   const v = await ask({
     summary: (v) => money(M.program(debt, v.term).monthly) + '/month for ' + v.term + ' months',
     build: () => {
@@ -833,7 +829,7 @@ step('enroll', async () => {
 });
 /* The honest part: the scary and counter-intuitive things, one at a time, just before signing (Adam, 2026-12-23). */
 step('enroll', async () => {
-  S.liv = true; const R = REALITY, fn = esc(firstName()), n = R.items.length;
+  S.liv = true; const HP = honestPartMeaning(), R = { ...REALITY, items: HP.items, labels: HP.labels, cta: HP.acknowledge, ctaLast: HP.acknowledge }, fn = esc(firstName()), n = R.items.length, gen0 = S.gen;
   await livSay([R.intro(fn)]);
   for (let i = 0; i < n; i++) {
     const it = R.items[i];
@@ -845,6 +841,7 @@ step('enroll', async () => {
         btn: i === n - 1 ? R.ctaLast : R.cta, get: () => ({}), sample: async (wait) => { await wait(reduced() ? 0 : 1800); } }),
     });
     if (!v) return;
+    if (i === 2 && S.auto && S.hitl !== 'off' && !S.handoffDone) { await startHandoff({ channel: S.hitl === 'call' ? 'call' : 'chat', script: true, about: 'the honest part, on your credit score', resume: `the honest part, with “${R.items[3].title}” (4 of 4) next` }); if (S.gen !== gen0) return; }
   }
   D().reality = { ack: R.items.map((x) => x.id) }; subDone('real');
   await livSay([R.closing(fn)]);
@@ -982,7 +979,7 @@ let booting = false;
 function reset(stage, noRun) {
   closeHub();
   if (!booting && onAcct()) history.pushState({}, '', BASE);
-  S.gen++; S.stageDone = []; S.subDone = []; S.stage = 0; S.liv = false; S.data = {}; lastPct = 0;
+  S.gen++; S.human = false; S.humanBack = null; S.handoffDone = false; S.hitl = 'chat'; document.body.dataset.human = 'off'; { const hb = $('#hBar'); if (hb) hb.hidden = true; } document.querySelector('.hcall')?.remove(); S.stageDone = []; S.subDone = []; S.stage = 0; S.liv = false; S.data = {}; lastPct = 0;
   $$('.turn, .msg, .stage-banner', stream).forEach((e) => e.remove());
   stream.scrollTop = 0;
   let from = 0;
@@ -1059,12 +1056,13 @@ async function ask2(text) {
   userSay(t);
   const covered = () => !!(document.querySelector('.hb') || document.querySelector('dialog[data-vo="layer"][open]')); // stream is hidden: mirror typed turns into the layer history
   const kept = covered() && window.DEX.voiceTurn ? window.DEX.voiceTurn('user', t) : null; // false: sensitive, so its reply is not mirrored either
-  import('./voice/helpline.js?v=voice54').then((m) => { if (m.DISTRESS_RE.test(t)) m.showHelpline(); });
+  import('./voice/helpline.js?v=voice55').then((m) => { if (m.DISTRESS_RE.test(t)) m.showHelpline(); });
+  if (S.human) { humanChat(t); return; } // a person is on: this message goes to them, not to Liv
+  if (HUMAN.ask.test(t) && !window.DEX.product) { startHandoff({ channel: 'chat' }); return; } // an explicit ask is honored at once
   const hit = KB.find(([re]) => re.test(t));
   const ans = window.DEX.product ? (/goal|peak/i.test(t)?'Choose a first goal and two more to follow. You can update them from My climb.':/credit|information|privacy/i.test(t)?'You can review the details before you continue.':'Follow the questions in Your path. You can pause, review your terms and choose whether to continue.') : hit ? hit[1]() : `Good question. I can help with the basics, such as cost, timeline, credit impact, and where your money sits. A person can answer anything else. Use “Talk to a person” and they can pick up from here.`;
   if (kept !== false && covered() && window.DEX.voiceTurn) window.DEX.voiceTurn('liv', String(ans).split('<').join(' <').replace(/ <[^>]*>/g, ' ').trim());
   await livSay(esc(ans), h('div', { style: { marginTop: '8px' } }, h('button', { class: 'lnk', type: 'button', onclick: () => { const c = $$('.card', stream).pop(); (c || stream.lastElementChild).scrollIntoView({ block: 'center', behavior: smooth() }); } }, 'Back to your step'))); follow();
-  if (/(talk|speak|chat|connect|transfer)\s+(to|with|me to)\s+(a |an |some )?(real |live )?(person|human|agent|someone|representative|consultant|specialist)|real person|live person|human being/i.test(t)) openHuman(); // an explicit ask is honored at once
 }
 $('#askForm').addEventListener('submit', (e) => { e.preventDefault(); userPause(); ask2($('#askInput').value); });
 
@@ -1072,11 +1070,124 @@ $('#askForm').addEventListener('submit', (e) => { e.preventDefault(); userPause(
 function openHuman(opts) {
   const d = B.dc; const loan = opts && opts.loan === true;
   $('#humanBox').innerHTML = `<h3>Talk to a person</h3><p class="sub in" style="margin:0 0 4px">${loan ? `Hoping for a loan? A specialist can explain your options, including whether a loan or a debt relief plan fits you better, and can point you to lending if that is the better fit. Nothing is decided on this call.` : `A specialist can pick up right where you left off. Your progress stays saved.`}</p>
+    ${window.DEX.product ? '' : `<button class="btn" type="button" id="humanChat">Chat with a person now</button><button class="btn line" type="button" id="humanCall" style="margin-top:10px">Talk to a person by phone</button><p class="help" style="text-align:center;margin:10px 0 2px">Prototype: the person is simulated.</p>`}
     <a class="btn tel-big" href="tel:${d.href}">Call ${d.phone}</a>
     ${d.hours ? '<b style="font-size:14px">Hours of operation</b>' + d.hours.map(([a, b]) => `<div class="hr"><span>${a}</span><b>${b}</b></div>`).join('') : ''}
     <button class="btn line" type="button" id="humanClose" style="margin-top:16px">Back to my enrollment</button>`;
   $('#humanModal').hidden = false; $('#humanClose').addEventListener('click', () => { $('#humanModal').hidden = true; });
+  const hc = $('#humanChat'), hk = $('#humanCall');
+  if (hc) hc.addEventListener('click', () => { $('#humanModal').hidden = true; startHandoff({ channel: 'chat' }); });
+  if (hk) hk.addEventListener('click', () => { $('#humanModal').hidden = true; startHandoff({ channel: 'call' }); });
 }
+
+/* ---------- human hand-off (Human in the loop, simulated) ----------
+   Rules and wording live in core/human.js. Flow: Liv passes control (and the context), a person joins with a clearly different look,
+   then hands back; Liv recaps and the journey resumes at the exact step. In auto-play one believable worry happens in the honest part. */
+const HP_ = HUMAN.persona;
+function handCtx(about) {
+  const cur = STAGES[Math.min(S.stage, STAGES.length - 1)], sub = cur.subs.find(([id]) => !S.subDone.includes(id));
+  const o2 = D().offer;
+  return { first: firstName(), where: about || (sub ? sub[1].toLowerCase() : cur.label.toLowerCase()), plan: o2 ? `${money(o2.monthly)} a month for ${o2.term} months` : '' };
+}
+const hAvatar = () => h('span', { class: 'mav hav', 'aria-hidden': 'true' }, HP_.initial);
+function handBanner(text, kind) {
+  const b = h('div', { class: 'stage-banner hand-banner ' + (kind || '') }, h('span', { class: 'ico', html: icon(kind === 'ai' ? 'check' : 'phone', 18, 2.6) }), text);
+  stream.insertBefore(b, tail); requestAnimationFrame(() => b.classList.add('in')); follow(); return b;
+}
+async function humanSay(text) {
+  const g = S.gen;
+  const m = h('div', { class: 'msg bot human' }, hAvatar(), h('div', { class: 'mb' }, h('span', { class: 'hname' }, HP_.name, h('i', null, HUMAN.label)), h('span', { class: 'dots' }, h('i'), h('i'), h('i'))));
+  stream.insertBefore(m, tail); requestAnimationFrame(() => m.classList.add('in')); follow();
+  await sleep(reduced() ? 0 : 1100 + Math.min(900, text.length * 5));
+  if (g !== S.gen) return m;
+  const mb = m.querySelector('.mb'); mb.querySelector('.dots')?.remove(); mb.append(h('p', null, text)); follow();
+  await sleep(reduced() ? 0 : 500 + Math.min(1200, text.length * 6));
+  return m;
+}
+function setHumanUI(on) {
+  document.body.dataset.human = on ? 'on' : 'off';
+  $('#hBar').hidden = !on; $('#hBarT').textContent = HUMAN.ui.bar(HP_);
+  $('#hBarBack').onclick = () => S.humanBack && S.humanBack();
+  $('#askInput').placeholder = on ? HUMAN.ui.placeholder(HP_) : 'Ask a question...';
+  const note = document.querySelector('.aiNote'); if (note) note.textContent = on ? HUMAN.ui.note : 'AI can make mistakes. Check important info.';
+}
+function humanChat(t) { // a typed message while the person is on (manual)
+  S.humanTopics = [...new Set([...(S.humanTopics || []), ...humanTopics(t).map((x) => x.label)])];
+  S.humanTurns = (S.humanTurns || 0) + 1; const n = S.humanTurns;
+  const reply = n > 2 && !humanTopics(t).length ? HUMAN.nudge : humanReply(t);
+  humanSay(reply).then(() => { if (n === 2 && S.human) humanSay(HUMAN.nudge); });
+}
+async function typeAsk(text, g) { // auto-play types the worry into the real chat field, then sends it
+  const inp = $('#askInput'); inp.value = ''; inp.classList.add('sample-writing');
+  try { for (const ch of text) { if (g !== S.gen || !S.auto) return false; inp.value += ch; await sleep(reduced() ? 0 : 34); } await sleep(reduced() ? 0 : 450); } finally { inp.classList.remove('sample-writing'); }
+  inp.value = ''; return g === S.gen && S.auto;
+}
+function callSheet() {
+  const el = h('div', { class: 'hcall', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Call with a person' });
+  el.innerHTML = `<div class="hcall-in"><div class="hcall-av" aria-hidden="true"><span>${HP_.initial}</span><i></i><i></i></div>
+    <h3 id="hcName">${esc(B.name)} specialist</h3><p class="hcall-st" id="hcSt" role="status">Calling…</p>
+    <div class="hcall-wave" aria-hidden="true">${'<b></b>'.repeat(9)}</div>
+    <div class="hcall-cap" id="hcCap" aria-live="polite"></div>
+    <button class="btn hcall-end" id="hcEnd" type="button">${HUMAN.ui.callEnd}</button><p class="help" style="text-align:center;margin:0">Prototype: the person is simulated.</p></div>`;
+  document.body.append(el); requestAnimationFrame(() => el.classList.add('in')); return el;
+}
+async function callPerson(g, o) {
+  const el = callSheet(), st = $('#hcSt', el), cap = $('#hcCap', el); let ended = false, secs = 0, tick = 0;
+  const done = new Promise((r) => { $('#hcEnd', el).onclick = () => { ended = true; r(); }; });
+  S.humanBack = () => { ended = true; };
+  const wait = async (ms) => { const t0 = performance.now(); while (performance.now() - t0 < ms && !ended && g === S.gen) await sleep(60); };
+  await wait(reduced() ? 300 : 2300);
+  if (!ended) {
+    el.classList.add('live'); $('#hcName', el).textContent = HP_.name + ' · ' + HP_.role; st.textContent = '00:00 · ' + HUMAN.label;
+    tick = setInterval(() => { secs++; st.textContent = String(Math.floor(secs / 60)).padStart(2, '0') + ':' + String(secs % 60).padStart(2, '0') + ' · ' + HUMAN.label; }, 1000);
+    const lines = HUMAN.script.call;
+    for (const ln of lines) {
+      if (ended || g !== S.gen) break;
+      if (!S.auto && !o.script) { /* manual: same short call, the person can hang up at any point */ }
+      cap.replaceChildren(h('span', { class: ln.person ? 'who p' : 'who y' }, ln.person ? HP_.name : 'You'), ' ' + (ln.person || ln.you));
+      el.classList.toggle('speaking-p', !!ln.person);
+      await wait(reduced() ? 400 : 1800 + (ln.person || ln.you).length * 38);
+    }
+    clearInterval(tick);
+    if (!ended) await wait(500);
+  }
+  clearInterval(tick); el.classList.remove('in'); await sleep(reduced() ? 0 : 300); el.remove(); void done;
+}
+async function startHandoff(o = {}) {
+  if (S.human) return; S.human = true; S.humanTurns = 0; S.humanTopics = o.topics ? [...o.topics] : [];
+  const g = S.gen, channel = o.channel || 'chat', c = handCtx(o.about); openLiv(); S.liv = true;
+  try {
+    await livSay(HUMAN.aiHandsOff(esc(c.first), esc(c.where), channel));
+    if (g !== S.gen) return;
+    const cb = handBanner(channel === 'call' ? HUMAN.ui.connectingCall : HUMAN.ui.connectingChat, 'conn'); await sleep(reduced() ? 0 : 1700);
+    if (channel === 'call') {
+      window.DEX.voiceEnd && window.DEX.voiceEnd();
+      await callPerson(g, o); if (g !== S.gen) return;
+      handBanner('Call ended', 'call');
+      S.humanTopics = [...new Set([...S.humanTopics, ...(o.script === false ? [] : [HUMAN.topics[0].label])])];
+    } else {
+      cb.remove(); setHumanUI(true); handBanner(HUMAN.ui.joined(HP_), 'joined');
+      const back = new Promise((r) => { S.humanBack = r; });
+      await humanSay(HUMAN.hello(HP_, c)); if (g !== S.gen) return;
+      if (o.script) {
+        for (const ln of HUMAN.script.chat) {
+          if (!S.auto || g !== S.gen) break;
+          if (!await typeAsk(ln.you, g)) break;
+          userSay(ln.you); S.humanTopics = [...new Set([...S.humanTopics, ...humanTopics(ln.you).map((x) => x.label)])];
+          await humanSay(ln.person); if (g !== S.gen) return;
+        }
+        if (S.auto && g === S.gen) { await sleep(reduced() ? 0 : 600); S.humanBack(); }
+      }
+      await back; if (g !== S.gen) return;
+      await humanSay(HUMAN.handbackLine); if (g !== S.gen) return;
+      setHumanUI(false);
+    }
+    handBanner(HUMAN.ui.backWithAi, 'ai'); await sleep(reduced() ? 0 : 500);
+    const again = h('div', { style: { marginTop: '8px' } }, h('button', { class: 'lnk', type: 'button', onclick: () => { const cc = $$('.card', stream).pop(); (cc || stream.lastElementChild).scrollIntoView({ block: 'center', behavior: smooth() }); } }, 'Back to your step'));
+    await livSay(HUMAN.recap({ ...c, first: esc(c.first), where: esc(o.resume || c.where) }, S.humanTopics), again);
+  } finally { if (g === S.gen) { S.human = false; S.humanBack = null; S.handoffDone = true; setHumanUI(false); } else { document.body.dataset.human = 'off'; } }
+}
+window.DEX.handoff = (channel) => startHandoff({ channel: channel || 'call' });
 /* Progressive disclosure: the human link appears the moment Liv is opened (focus, first message, or voice), never as a persistent CTA. */
 function openLiv() { if (document.body.dataset.liv === 'open') return; document.body.dataset.liv = 'open'; const l = $('#humanLink'); if (l) l.hidden = false; }
 window.DEX.openLiv = openLiv;
@@ -1239,6 +1350,8 @@ function buildDev() {
   } else {
     m.append(h('p', { style: { marginTop: '6px' } }, 'Jump to a stage'));
     STAGES.forEach((s, i) => m.append(h('button', { type: 'button', onclick: () => { m.hidden = true; reset(s.id === 'start' ? null : s.id); } }, (i + 1) + '. ' + s.label)));
+    m.append(h('p', { style: { marginTop: '6px' } }, 'Jump to a moment'));
+    [['Talk to a person: chat', 'chat'], ['Talk to a person: phone', 'call']].forEach(([label, ch]) => m.append(h('button', { type: 'button', onclick: () => { m.hidden = true; setAuto(true); reset('enroll'); S.hitl = ch; } }, label)));
   }
   m.append(h('button', { type: 'button', onclick: () => { m.hidden = true; if(window.DEX.product)location.assign('/achieve1/');else reset(null); } }, 'Start over'));
   syncDev();
@@ -1289,7 +1402,7 @@ addEventListener('popstate', () => { if (onAcct()) { if (!hubOpen()) { booting =
 (function loadVoice() {
   try {
     if (new URLSearchParams(location.search).get('voice') === 'off') return;
-    const V = '?v=voice54', base = new URL('./voice/', import.meta.url).href;
+    const V = '?v=voice55', base = new URL('./voice/', import.meta.url).href;
     const css = (href) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.append(l); };
     css(base + 'voice-base.css' + V);
     css(base + 'voice-ui.css' + V);

@@ -8,13 +8,14 @@
 
    URL: ?entry=user|agent  ?stage=shop|servicing  ?auto=0|1  ?embed=1  ?speed=<number>
         ?mock=1 swaps the live agent for canned replies (a test aid, see mockAsk below) */
-import { h, $, $$, icon, reduced, parseRich, GPT_MARK, LEAF } from './kit.js?v=1';
-import * as CARDS from './cards.js?v=1';
-import { getScenes, routeOpener, matchChoice, matchOpener, noteFor, factsFor, holdings, OPENERS, TITLES, HERO, PROTO_NOTE, SERVICING, MODALS, AGENT, NOTES, PERSON_CARD } from './script.js?v=1';
-import { PERSON, BRAND } from './data.js';
-import { ask } from './shared/agent.js?v=1';
-import { away, watchAttention, attentionReset } from './shared/attention.js?v=1';
-import { fitKeyboard } from './shared/keyboard.js?v=1';
+import { h, $, $$, icon, reduced, parseRich, GPT_MARK, LEAF } from './kit.js?v=rel1223e';
+import * as CARDS from './cards.js?v=rel1223e';
+import { getScenes, routeOpener, matchChoice, matchOpener, noteFor, factsFor, holdings, OPENERS, TITLES, HERO, PROTO_NOTE, SERVICING, MODALS, AGENT, NOTES, PERSON_CARD } from './script.js?v=rel1223e';
+import { PERSON, BRAND, ASSISTANTS, M as M_ } from './data.js';
+import { HUMAN, humanTopics } from '../../dex/core/human.js?v=rel1223e';
+import { ask } from './shared/agent.js?v=rel1223e';
+import { away, watchAttention, attentionReset } from './shared/attention.js?v=rel1223e';
+import { fitKeyboard } from './shared/keyboard.js?v=rel1223e';
 
 /* ---------- settings ---------- */
 const Q = new URLSearchParams(location.search);
@@ -27,6 +28,8 @@ const cfg = {
   auto: Q.get('auto') !== '0',
   speed: Math.min(40, Math.max(0.25, Number(Q.get('speed')) || 1)),
   mock: Q.get('mock') === '1',
+  jump: one('jump', ['chat', 'call'], null),   /* Prototype menu: start at the moment someone asks for a person */
+  hitl: 'chat',
 };
 function syncUrl() {
   if (cfg.embed) return;
@@ -371,10 +374,75 @@ async function card(step) {
   else await linger(LINGER[step.t] || 1500);
 }
 
+
+/* ---------- human hand-off (Human in the loop, simulated). Rules and wording: dex/core/human.js ----------
+   Here there is no Liv: the host assistant (ChatGPT here) says it is passing the conversation to a person at Freedom Debt Relief,
+   a clearly different "person" message block appears, and when they hand back the host assistant recaps and the scene carries on.
+   Draft look only: ChatGPT (design) owns the final one; classes are .msg.person, .divider.hd, .hcall. */
+const HP = HUMAN.persona, HOST = ASSISTANTS[0], first = PERSON.first;
+async function personSay(text) {
+  const { m, t } = botOpen();
+  m.classList.add('person');
+  m.prepend(h('div', { class: 'hname' }, h('span', { class: 'hav', 'aria-hidden': 'true' }, HP.initial), HP.name + ' · ' + HP.role, h('i', null, HUMAN.label)));
+  try { await sleep(900 + Math.min(900, text.length * 5)); } catch (e) { m.remove(); throw e; }
+  await botFill(t, text);
+  await linger(600);
+}
+const hostify = (t) => String(t).replace(/Liv\b/g, HOST).replace(/\bShe has\b/g, 'It has').replace(/\bshe has\b/g, 'it has').replace(/\bShe\b/g, 'It');
+const hDivider = (text, cls) => add(h('div', { class: 'divider hd ' + (cls || ''), role: 'separator' }, h('span', null, text)));
+async function callPerson() {
+  const my = run;
+  const el = h('div', { class: 'hcall', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Call with a person' });
+  el.innerHTML = '<div class="hcall-in"><div class="hcall-av" aria-hidden="true"><span>' + HP.initial + '</span><i></i><i></i></div><h3>' + BRAND.name + ' specialist</h3><p class="hcall-st" role="status">Calling…</p><div class="hcall-wave" aria-hidden="true">' + '<b></b>'.repeat(9) + '</div><div class="hcall-cap" aria-live="polite"></div><button class="hcall-end" type="button">' + HUMAN.ui.callEnd.replace('Liv', HOST) + '</button><small>Prototype: the person is simulated.</small></div>';
+  document.body.append(el);
+  let ended = false, secs = 0, tick = 0;
+  el.querySelector('.hcall-end').onclick = () => { ended = true; };
+  const st = el.querySelector('.hcall-st'), cap = el.querySelector('.hcall-cap');
+  const wait = async (ms) => { for (let n = 0; n < ms && !ended; n += 100) await sleep(100, my); };
+  try {
+    await wait(2300);
+    if (!ended) {
+      el.classList.add('live'); el.querySelector('h3').textContent = HP.name + ' · ' + HP.role; st.textContent = '00:00 · ' + HUMAN.label;
+      tick = setInterval(() => { secs++; st.textContent = String(Math.floor(secs / 60)).padStart(2, '0') + ':' + String(secs % 60).padStart(2, '0') + ' · ' + HUMAN.label; }, 1000);
+      for (const ln of HUMAN.script.call) {
+        if (ended) break;
+        cap.replaceChildren(h('span', { class: 'who' }, ln.person ? HP.name : 'You'), ' ' + hostify(ln.person || ln.you));
+        el.classList.toggle('speaking-p', !!ln.person);
+        await wait(1800 + (ln.person || ln.you).length * 38);
+      }
+      if (!ended) await wait(500);
+    }
+  } finally { clearInterval(tick); el.remove(); }
+}
+async function humanSeg(channel, resumeAt) {
+  S.handoffDone = true;
+  const where = 'the honest part, on your credit score';
+  const topics = [HUMAN.topics[0].label];
+  await botSay('Of course, ' + first + '. I am passing this conversation to a person at ' + BRAND.name + (channel === 'call' ? ' by phone' : '') + '. They will see where we are (' + where + ') and what you have told me, so you will not repeat anything. I will be here when you are done.', null, 400);
+  const c = toolChip(); add(c.el); c.set(channel === 'call' ? HUMAN.ui.connectingCall : HUMAN.ui.connectingChat);
+  await linger(1700); c.end('Connected to a ' + BRAND.name + ' specialist'); await linger(500);
+  if (channel === 'call') {
+    await callPerson();
+    hDivider('Call ended');
+  } else {
+    hDivider(HUMAN.ui.joined(HP), 'in');
+    await personSay(hostify(HUMAN.hello(HP, { first, where, plan: '' })));
+    for (const ln of HUMAN.script.chat) {
+      await choice({ t: 'choice', options: [{ label: ln.you, say: ln.you, auto: true }] });
+      for (const t of humanTopics(ln.you)) if (!topics.includes(t.label)) topics.push(t.label);
+      await personSay(ln.person);
+    }
+    await personSay(hostify(HUMAN.handbackLine));
+  }
+  hDivider('Back with ' + HOST + ', your assistant', 'out');
+  await botSay(HUMAN.recap({ first, where: resumeAt || where, plan: '' }, topics).join('\n\n').replace(/<[^>]+>/g, '').replace("Dana's notes", 'Dana’s notes'), null, 500);
+}
+
 /* ---------- playing a scene ---------- */
 async function exec(step) {
   switch (step.t) {
     case 'bot': return void (await botSay(val(step.text), step.flag));
+    case 'human': if (!cfg.auto || S.handoffDone || cfg.hitl === 'off') return; return void (await humanSeg(cfg.hitl, step.resumeAt));
     case 'choice': return choice(step);
     case 'tool': return void (await tool(step));
     case 'divider': add(h('div', { class: 'divider', role: 'separator' }, h('span', null, step.text))); return void (await sleep(900));
@@ -433,6 +501,8 @@ async function servicing() {
   await modal('final');
 }
 async function main() {
+  const jump = cfg.jump; cfg.jump = null; cfg.hitl = jump || 'chat';
+  if (jump) { cfg.auto = true; S.started = true; Object.assign(S.v, { total: 38800, count: 4, term: M_.recTerm(38800) }); paintDev(); return play('enroll'); }
   if (cfg.stage === 'servicing') return servicing();
   if (cfg.entry === 'agent') { await sleep(900); S.started = true; return play('agentOpen'); }
   await opener();
@@ -665,6 +735,8 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !devMenu
 devToggle.addEventListener('click', () => setAuto(!cfg.auto));
 $('#doAuto').addEventListener('click', () => setAuto(!cfg.auto));
 $$('.seg button', devMenu).forEach((b) => b.addEventListener('click', () => { cfg[b.parentNode.dataset.k] = b.dataset.v; start(); setTimeout(() => setMenu(false), 450); }));
+$('#doJumpChat').addEventListener('click', () => { cfg.stage = 'shop'; cfg.jump = 'chat'; start(); setMenu(false); });
+$('#doJumpCall').addEventListener('click', () => { cfg.stage = 'shop'; cfg.jump = 'call'; start(); setMenu(false); });
 $('#doReset').addEventListener('click', () => { cfg.stage = 'shop'; start(); setMenu(false); });
 
 start();
