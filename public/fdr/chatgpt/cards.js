@@ -5,7 +5,7 @@
    ctx = { val (resolve copy that may be a function of state), S (state), pick (choose an offer), pause (a cancellable sleep) } */
 import { h, $, $$, icon, ico, LEAF, reduced, rich } from './kit.js?v=1';
 import { BANKS, BRAND, FOUND, LEGAL, M, money, lenderIcon, totalOf } from './data.js';
-import { compare, OPTIONS } from '../../dex/compare.js';
+import { compare, OPTIONS, PARTNER, recommend } from '../../dex/compare.js';
 
 const check = (size) => icon('check', size || 14, 2.6);
 
@@ -318,7 +318,15 @@ export function expect(step, ctx) {
 export function options(step, ctx) {
   const debt = ctx.S.v.total || totalOf(FOUND);
   const C = compare(debt), O = OPTIONS(debt), name = Object.fromEntries(O.map((o) => [o.id, o.name]));
-  const bars = [['min', C.figs.min.total], ['loan', C.figs.loan.total], ['plan', C.figs.plan.total]];
+  const BK = { 'I cannot always pay all of my bills': 'cant', 'I am behind on some of them': 'behind', 'I am keeping up, but it is a stretch': 'stretch' };
+  const rec = recommend(debt, { hardship: ctx.S.v.hardship, bills: BK[ctx.S.v.bills], accounts: ctx.S.v.count });
+  const recCard = rec && h('div', { class: 'op-rec', role: 'group', 'aria-label': 'Your best option' }, h('small', null, 'My recommendation'), h('b', null, rec.headline),
+    h('ul', null, rec.reasons.map((r) => h('li', null, h('span', { html: check(12) }), h('div', null, r)))), h('p', { class: 'op-w' }, rec.tail));
+  const panel = h('div', { class: 'nt', hidden: true, role: 'region', 'aria-live': 'polite' });
+  const paths = h('div', { class: 'op-paths' }, h('h4', null, 'Prefer a different path?'), h('div', { class: 'op-pb' }, O.filter((o) => o.cta).map((o) => h('button', { type: 'button', class: 'op-alt', onclick: () => {
+    panel.hidden = false; panel.replaceChildren(h('span', null, h('p', null, h('b', null, o.name)), h('p', null, PARTNER.body(o.name)), h('p', { class: 'op-w' }, PARTNER.note),
+      h('button', { type: 'button', class: 'op-alt', onclick: () => { panel.hidden = true; } }, PARTNER.back))); } }, o.cta.label))), panel);
+  const bars = [['min', C.figs.min.total], ['loan', C.figs.loan.total], ['cc', C.figs.cc.total], ['plan', C.figs.plan.total]];
   const top = Math.max(...bars.map((b) => b[1]));
   const chart = h('div', { class: 'op-bars', role: 'img', 'aria-label': 'Total paid. ' + bars.map(([id, v]) => name[id] + ': ' + money(v)).join('. ') },
     h('div', { class: 'op-bt' }, 'What you pay back in total, on about ' + money(debt)),
@@ -330,7 +338,7 @@ export function options(step, ctx) {
       h('span', { class: 'op-n' }, o.name, r.win.includes(o.id) && h('em', null, h('span', { html: check(10) }), 'Strongest here')), h('span', { class: 'op-c' }, r.cells[o.id])))),
     r.why && h('p', { class: 'op-w' }, r.why)));
   const el = shell(step, ctx, 'opts', h('h3', null, ctx.val(step.title)),
-    h('p', { class: 'op-s' }, 'Using about ' + money(debt) + ' of debt. I marked who is strongest in each row, and a debt relief plan does not win every one.'),
-    chart, rows, h('div', { class: 'nt mint' }, h('span', null, h('p', null, h('b', null, 'Where each one fits. '), C.honest))), h('div', { class: 'legal' }, h('p', null, C.legal)));
+    recCard, h('p', { class: 'op-s' }, (rec ? 'The tradeoffs, side by side. ' : '') + 'Using about ' + money(debt) + ' of debt. I marked who is strongest in each row, and a debt relief plan does not win every row.'),
+    chart, rows, h('div', { class: 'nt mint' }, h('span', null, h('p', null, h('b', null, 'Where each one fits. '), C.honest))), paths, h('div', { class: 'legal' }, h('p', null, C.legal)));
   return { el };
 }

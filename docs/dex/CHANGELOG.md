@@ -382,3 +382,5 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 - Painting step: the reference file is now sent with a real file extension (the image API can refuse a file without one), and upstream failures return a short detail that the app shows as "Code: ..." under the message.
 - Checked with the OpenAI, Wikipedia and Commons calls mocked in Node. Not checked against the real services.
 - Photo lookup: descriptive User-Agent as Wikimedia asks, retries when it answers "too many requests", and a separate "photo library is busy, try again or upload your own" message instead of "no usable photo". Wikimedia throttled the cloud session's shared address, so the lookup could not be checked against real Timpanogos data here.
+
+- 2026-12-23 /fdr/chatgpt: options comparison now matches shared public/dex/compare.js: bills question, "My recommendation" from recommend(), credit counseling as a fifth option, "Prefer a different path?" partner row (placeholder partner, no names).
