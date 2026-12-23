@@ -5,7 +5,7 @@
    ctx = { val (resolve copy that may be a function of state), S (state), pick (choose an offer), pause (a cancellable sleep) } */
 import { h, $, $$, icon, ico, LEAF, reduced, rich } from './kit.js?v=1';
 import { BANKS, BRAND, FOUND, LEGAL, M, money, lenderIcon, totalOf } from './data.js';
-import { compare, OPTIONS, PARTNER, recommend } from '../../dex/compare.js';
+import { compare, OPTIONS, PARTNER, LOAN_PATH, recommend } from '../../dex/compare.js';
 
 const check = (size) => icon('check', size || 14, 2.6);
 
@@ -339,6 +339,7 @@ export function options(step, ctx) {
     r.why && h('p', { class: 'op-w' }, r.why)));
   const el = shell(step, ctx, 'opts', h('h3', null, ctx.val(step.title)),
     recCard, h('p', { class: 'op-s' }, (rec ? 'The tradeoffs, side by side. ' : '') + 'Using about ' + money(debt) + ' of debt. I marked who is strongest in each row, and a debt relief plan does not win every row.'),
-    chart, rows, h('div', { class: 'nt mint' }, h('span', null, h('p', null, h('b', null, 'Where each one fits. '), C.honest))), paths, h('div', { class: 'legal' }, h('p', null, C.legal)));
+    chart, rows, h('div', { class: 'nt mint' }, h('span', null, h('p', null, h('b', null, 'Where each one fits. '), C.honest))),
+    h('div', { class: 'nt' }, h('span', null, h('p', null, h('b', null, LOAN_PATH.title)), h('p', null, LOAN_PATH.body), h('p', { class: 'op-w' }, LOAN_PATH.placeholder))), paths, h('div', { class: 'legal' }, h('p', null, C.legal)));
   return { el };
 }
