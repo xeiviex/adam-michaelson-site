@@ -39,6 +39,7 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 - Removed blue focus outline from disabled-looking buttons.
 
 ## After SPEC v1.0
+- 2026-12-23 Fixed plan comparison table misalignment: the new options comparison reused the .cmp class and turned the plan table into a grid; renamed to .opt-cmp.
 - 2026-12-23 Program message closes with computed time and money saved versus minimums (savedLine in model.js), in dex, mobile, Liv prompt and KB. Spec 14F.4.
 - 2026-12-23 Program intro message reworded: program figures first and bold, minimum payments second, unbolded, labeled "without the program" (Dennis Harrison feedback). Same rule in mobile, Liv's live instructions and the KB. Spec 14F.4.
 - 2026-12-23 Original /achieve gets the options comparison step (recommendation, credit counseling, partner paths, bills question); mobile mock gets the bills scene.
