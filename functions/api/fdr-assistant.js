@@ -17,16 +17,15 @@
 import Anthropic from "@anthropic-ai/sdk";
 import * as M from "../../public/dex/model.js";
 import { BRANDS } from "../../public/dex/brands.js";
+import { asText, SECTIONS } from "../../public/dex/core/knowledge.js";
 
 const ACTIONS = ["continue", "pause", "person", "home", "restart"];
 const FDR = BRANDS.fdr;
 
+/* Program facts, fees, credit, collectors, other options, security and escalation come from the shared knowledge base (public/dex/core/knowledge.js,
+   generated once for every assistant). Only host-specific prototype facts stay here. Achieve-only products and Spanish are left out of this surface. */
+const KB = asText(SECTIONS.filter((x) => x.id !== "kb-9" && x.id !== "kb-12").map((x) => x.id));
 const RULES = {
-  what_it_is: "A debt relief plan, not a loan. Freedom negotiates with creditors to settle enrolled unsecured debts for less than owed. The person makes one monthly deposit into a dedicated, FDIC-insured account in their name that they control. Freedom enrolls only unsecured debt such as credit cards, personal loans, store cards and medical bills. Mortgages, car loans and federally backed student loans are not part of it.",
-  cost: "No upfront fees. Seeing the estimate and talking to a specialist cost nothing. The fee is charged only when a debt is settled and the person has approved the settlement. The estimated total shown includes fees. Fees may vary by state.",
-  credit: "Checking options is a soft credit inquiry and does not affect the score. Settling debts for less than owed will likely lower the credit score for a while, and for many people it starts to recover within a year or so after accounts are resolved. During the program creditors may still contact the person, report late payments or take legal action. Legal partners can help negotiate with creditors on enrolled accounts.",
-  limits: "Not everyone completes a program, most often because deposits get hard to keep up. Nothing is guaranteed: not a specific settlement amount, percentage or timeline. The person approves every settlement before any money moves. Not available in every state, including New Jersey.",
-  disclaimers: "Estimates are based on prior results and assumptions, not guarantees. Freedom does not provide tax, bankruptcy, accounting or legal advice or credit repair. Suggest a tax professional for tax questions.",
   people: "Debt Consultants: " + FDR.dc.phone + ". " + FDR.dc.hours.map(([d, h]) => d + " " + h).join("; ") + ".",
   deposit_schedule: "Deposits are scheduled for the first business day after a payday (Monday to Friday, not a US bank holiday; a payday on a weekend or holiday counts as the business day before it), the first one and every later one, so the money is already in the account when the draft runs. It is one monthly deposit, drafted right after one payday a month. If the first draft would be fewer than 3 business days away it rolls to the following payday. If a paycheck is late, a one-time move of that draft by up to two business days is possible in this prototype.",
   budget_rule: "The deposit is sized to what is left of the person's budget after living costs, because a deposit they cannot keep up is the most common reason people do not finish.",
@@ -132,7 +131,7 @@ export async function onRequestPost({ request, env }) {
 
   try {
     const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
-    const res = await client.messages.create({ model: env.LT_MODEL || "claude-sonnet-5-5", max_tokens: 600, system: BASE + JSON.stringify({ program_rules: RULES, recommended_program_length_months_for_38800: M.recTerm(38800) }, null, 1) + "\n\nContext for this reply:\n" + context, messages });
+    const res = await client.messages.create({ model: env.LT_MODEL || "claude-sonnet-5-5", max_tokens: 600, system: BASE + "Shared knowledge base. It may mention Achieve; you speak only for Freedom Debt Relief. Where it says \"Liv\" it means you, the assistant: follow its guidance but never use that name.\n\n" + KB + "\n\nPrototype facts for this surface:\n" + JSON.stringify({ program_rules: RULES, recommended_program_length_months_for_38800: M.recTerm(38800) }, null, 1) + "\n\nContext for this reply:\n" + context, messages });
     const out = parseReply(res.content.filter((b) => b.type === "text").map((b) => b.text).join(""));
     if (!out) return json({ error: "empty" }, 502);
     return json(out);
