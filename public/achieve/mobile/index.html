@@ -114,6 +114,8 @@ main.reading header>*:not(#bar),main.reading footer,main.reading section{visibil
 <g id="faceDone"><circle cx="36" cy="36" r="29"/><path d="M21 36l10 10 20-21" stroke-width="4"/></g></svg>
 <b id="faceStatus" role="status"></b><small id="facePurpose"></small><button id="faceCancel" type="button">Cancel</button></div></div></main><div id=tools class=dev><button id=play aria-label="Toggle auto-play"></button><button id=menu aria-label="Prototype controls"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5"><path d="M1 5h14M1 11h14"/><circle cx="5" cy="5" r="2" fill="white"/><circle cx="11" cy="11" r="2" fill="white"/></svg>Prototype</button></div>
 <script type=module>
+import * as PD from '/dex/payday.js?v=rel1221z'
+import { REALITY } from '/dex/reality.js?v=rel1221z'
 /* The numbers behind the estimate and offer. Pure functions, no DOM. All figures are illustrative.
    Calibrated so a $38,800 balance gives about $1,003/mo in minimums, 48 months at about $644/mo, and $30,912 total. */
 const money = (n) => '$' + Math.round(Number(n) || 0).toLocaleString('en-US');
@@ -281,7 +283,18 @@ const cards=[['Chase',13300],['Bank of America',12500],['Wells Fargo',3000],['US
 const tour=['Link a bank','Notifications','Documents','Review settlement','Milestones','Spending','Deposit a check','Move money','Contributions','Debt free','Open savings']
 const stages={start:'Get started',verify:'Verify you',debts:'Your debts',budget:'Your budget',program:'Your program',enroll:'Enroll',manage:'Manage account'}
 const pick=(text,options,next,save)=>({text,options,next,save})
-const typedSteps=new Set(['contact','phone','email','verify','birth','hardship','why','after','income','expenses','category','amount','add'])
+/* Deposits run the first business day after payday (Dennis Harrison, 2026-12-23): chips are the next four Fridays, typing any date works. */
+function nextPaydayChips(){const t=new Date(),out=[];let d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+1);while(d.getDay()!==5)d.setDate(d.getDate()+1);for(let i=0;i<4;i++){out.push(new Date(d));d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+7)}return out}
+function parsePayday(v){const t=new Date(),x=String(v).trim().toLowerCase(),M=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];let m,mo,day,y;
+ if(m=x.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/)){y=+m[1];mo=+m[2]-1;day=+m[3]}
+ else if(m=x.match(/^(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2,4}))?$/)){mo=+m[1]-1;day=+m[2];y=m[3]?(m[3].length===2?2000+ +m[3]:+m[3]):0}
+ else if(m=x.match(/^(?:[a-z]+,?\s+)?([a-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(\d{4}))?$/)){mo=M.indexOf(m[1].slice(0,3));day=+m[2];y=m[3]?+m[3]:0}
+ else return null
+ if(mo<0||mo>11||day<1||day>31)return null
+ let d=new Date(y||t.getFullYear(),mo,day);if(d.getMonth()!==mo)return null
+ if(!y&&PD.checkPayday(d)==='past')d=new Date(t.getFullYear()+1,mo,day)
+ return d}
+const typedSteps=new Set(['payday','contact','phone','email','verify','birth','hardship','why','after','income','expenses','category','amount','add'])
 function typed(k){return typedSteps.has(k)||(k==='setup'&&!state.aimDone&&!fdr)||(k==='detail'&&['home','business','card','market'].includes(state.product))}
 function scene(k,s){
  const full=s.full||'Jordan Rivera',first=full.split(' ')[0]
@@ -315,12 +328,17 @@ function scene(k,s){
  case 'summary':return pick('That leaves '+m(left)+' each month before program deposits.',left>=program(s.total).monthly?['See my plan','Edit budget']:['Edit budget','Talk to someone'],v=>v==='Edit budget'?'budget':'program')
  case 'program':return pick('For '+m(s.total)+', the estimated total including fees is '+m(plan.total)+'. Minimum payments start around '+m(minPath(s.total).monthly)+'/mo. Which deposit fits?\n\n'+termOptions(s.total).reverse().map(t=>t+' months · '+m(program(s.total,t).monthly)+'/mo').join('\n'),termOptions(s.total).reverse().map(t=>t+' months').concat('Compare options'),'expect',v=>s.term=num(v))
  case 'expect':return ok('You’d set aside '+m(plan.monthly)+' a month in a dedicated account. We’d negotiate and ask you to approve each settlement. Results vary. Missed payments may hurt credit, and creditors can still call or sue. Forgiven debt may be taxable.','commit')
- case 'commit':return pick('Can you commit to those deposits for '+plan.term+' months?',['Yes','Adjust plan','Edit budget'],v=>v==='Adjust plan'?'program':v==='Edit budget'?'budget':'enroll')
+ case 'commit':return pick('Can you commit to those deposits for '+plan.term+' months?',['Yes','Adjust plan','Edit budget'],v=>v==='Adjust plan'?'program':v==='Edit budget'?'budget':'real1')
+ case 'real1':case 'real2':case 'real3':case 'real4':{const i=+k.slice(4)-1,it=REALITY.items[i],last=i===3;return pick((i===0?REALITY.intro(first)+'\n\n':'')+(i+1)+' of 4 · '+it.title+'\n\nThe reality: '+it.reality+'\n\nWhy it matters: '+it.why+'\n\nWhy it is still better: '+it.better+(last?'\n\n'+REALITY.closing(first):''),[REALITY.cta],last?'enroll':'real'+(i+2))}
  case 'enroll':return pick('Ready to enroll? Please confirm that your name should appear as '+full+' on the agreement.',['Confirm name','No thanks'],'sign')
  case 'sign':return pick('Enrollment agreement\n'+m(s.total)+' enrolled · '+plan.term+' months · '+m(plan.monthly)+'/mo\nEstimated cost with fees: '+m(plan.total)+'. Ready to sign?',['Sign agreement','No thanks'],'bank',()=>s.returnTo='date')
  case 'bank':return pick('Use this Plaid link to choose your bank and account. I’ll be here when you get back.',['Connect with Plaid'],'bank')
- case 'date':return pick('When should the first '+m(plan.monthly)+' monthly deposit come from '+s.bank+' '+s.source+'?',['Next payday','The 1st','The 15th'],'welcome',v=>{s.date=v;s.enrolled=true;s.touring=true;s.index=0})
- case 'welcome':return ok('You’re enrolled, '+first+'! Your first deposit is set for '+s.date.toLowerCase()+'. Let’s check in on your plan.',s.meaning&&!s.checked?'checkin':'manage')
+ case 'date':return pick('How often do you get paid, '+first+'? I schedule every '+m(plan.monthly)+' deposit from '+s.bank+' '+s.source+' for the first business day after you get paid, so the money is already there.',PD.FREQS.map(f=>f.label),'payday',v=>{s.payFreq=(PD.FREQS.find(f=>f.label===v)||PD.FREQS[3]).id;s.payErr=''})
+ case 'payday':{const cands=nextPaydayChips();return pick((s.payErr?s.payErr+'\n\n':'')+'When is your next payday? Tap a date or type it, like Jan 8 or 1/8.',cands.map(d=>PD.fmtShort(d)),v=>s.payErr?'payday':'welcome',v=>{
+  const hit=cands.find(d=>PD.fmtShort(d)===v);let d=hit||parsePayday(v);const bad=d?PD.checkPayday(d):'invalid'
+  if(bad){s.payErr=bad==='past'?'That date has passed. Which payday is next?':bad==='far'?'That’s more than 45 days out. Choose the payday before it.':'I couldn’t read that date. Try something like Jan 8 or 1/8.';return}
+  s.payErr='';const sc=PD.monthlyDrafts({nextPayday:d,freq:s.payFreq||'monthly',count:3});s.payday=PD.iso(d);s.payPaid=PD.fmtLong(sc[0].payday);s.date=PD.fmtLong(sc[0].draft);s.enrolled=true;s.touring=true;s.index=0})}
+ case 'welcome':return ok('You’re enrolled, '+first+'! Your first deposit is set for '+s.date+', the first business day after your payday ('+s.payPaid+'). Every deposit after that follows the same rule. Let’s check in on your plan.',s.meaning&&!s.checked?'checkin':'manage')
  case 'aimack':return ok(s.date?'That’s a good reason. I’ve added it to your goals, below your others. Let’s set it up.':'Thanks, that helps me set this up right.','setup')
  case 'checkin':return pick('One more thing, '+first+'. Earlier you told me what this would mean for you: “'+s.meaning+'” How are you feeling about it so far?',['Hopeful','Still stressed','Not now'],'checkin2',v=>{s.checked=true;s.mood=v})
  case 'checkin2':return ok(s.mood==='Still stressed'?'That makes sense. We’ll take it one step at a time, and I’m here whenever you want to talk it through.':s.mood==='Hopeful'?'I’m really glad. Each deposit is a step up.':'No problem. I’ll check in another time.','manage')
@@ -685,7 +703,7 @@ function questionChips(k){
 function renderOptions(k,node){
  if(k==='bank'){payLink();return}
  if(typed(k)){if(k==='expenses'||k==='category')button(choices,node.options[1],()=>{pause();respond(node.options[1])});return}
- const titles={start:"How can I help?",invest:"Select an account",borrow:"Choose financing",state:"Where do you live?",debt:"Unsecured debt",budget:"Employment",program:"Choose your plan",goals:"Goal "+(state.goals.length+1)+" of 3",manage:"Account services",bank:"Select your bank",link:"Choose an account",date:"First deposit",review:"Review your application",debts:"Select debts to include",term:"Repayment term"}
+ const titles={start:"How can I help?",invest:"Select an account",borrow:"Choose financing",state:"Where do you live?",debt:"Unsecured debt",budget:"Employment",program:"Choose your plan",goals:"Goal "+(state.goals.length+1)+" of 3",manage:"Account services",bank:"Select your bank",link:"Choose an account",date:"How often are you paid?",payday:"Next payday",real1:"The honest part",real2:"The honest part",real3:"The honest part",real4:"The honest part",review:"Review your application",debts:"Select debts to include",term:"Repayment term"}
  if(k==='notifs'&&!log.lastChild?.reviewed){button(choices,'Review statement',()=>{pause();readPdf(log.lastChild)});return}
  let options=node.options
  if(k==='manage') options=[...new Set([...options.slice(0,4),'More services'])]

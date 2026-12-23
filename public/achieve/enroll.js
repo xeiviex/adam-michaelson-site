@@ -2,10 +2,11 @@
    The agreement is a plain-English sample built from the program-agreement doc: it is not legal text and every
    name, fee and bank below is fictional. The first deposit is celebrated in stage 5, after the debit clears. */
 import { money } from './firsttake/shared/flow.js';
+import * as PD from '../dex/payday.js?v=rel1221z';
 
 export const ADMIN = { name: 'Harbor Trust Services', bank: 'Granite Harbor Bank', monthlyFee: 9.95 };
 
-export const E_STEPS = ['review', 'consent', 'sign', 'account', 'draft'];
+export const E_STEPS = ['real', 'review', 'consent', 'sign', 'account', 'draft'];
 export const nextEStep = (edone) => E_STEPS.find((s) => !edone.includes(s)) || null;
 export const eStepLabel = (id) => ({ review: 'Review your agreement', consent: 'Your consents', sign: 'Sign', account: 'Open your account', draft: 'Automatic deposits' }[id]);
 
@@ -55,11 +56,14 @@ export const FREQS = [
   { id: 'monthly', label: 'Once a month', n: 12, hint: 'Simple. One deposit a month.' },
   { id: 'biweekly', label: 'Every two weeks', n: 26, hint: 'Lines up with many paychecks. Smaller amounts.' },
   { id: 'twice', label: 'Twice a month', n: 24, hint: 'Half on two set days.' },
+  { id: 'weekly', label: 'Every week', n: 52, hint: 'Lines up with weekly paychecks. Smallest amounts.' },
 ];
 export const freqById = (id) => FREQS.find((f) => f.id === id);
 /* The amount of each draft so the year adds up to the monthly deposit. */
 export const perDraft = (monthly, freq) => Math.round((monthly * 12) / freqById(freq).n);
 export const DAYS = [1, 5, 10, 15, 20, 25];
+/* Every draft, the first and all later ones, runs the first business day after a payday (Dennis Harrison, 2026-12-23). See /dex/payday.js. */
+export const nextDraftDates = (nextPayday, freq, count) => PD.draftSchedule({ nextPayday, freq, count });
 /* The first draft: the next chosen day at least `gap` days after `from`. */
 export function firstDraft(from, day, gap) {
   const d = new Date(from.getFullYear(), from.getMonth(), from.getDate());

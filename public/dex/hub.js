@@ -1,3 +1,4 @@
+import * as PD from './payday.js?v=rel1221z';
 import {celebrate} from './celebrate.js?v=1';
 import {preview} from './preview.js?v=20261219v';
 import { bankMark } from './banks.js?v=20261219n';
@@ -6,12 +7,12 @@ import { apply } from './applications.js?v=20261219n';
    It is a home for all their money, with the climb out of debt at the center. Everything here is sample data.
    Entry point: openHub(ctx). ctx = { B, data, plaidLink, firstName, onExit }.  Not called "dashboard" anywhere on purpose. */
 import { h, $, $$, sleep, isPaused, reduced, icon, esc } from './dom.js';
-const V = 'rel1221w';
+const V = 'rel1221z';
 const LIV = new URL('./liv.webp', import.meta.url).href + '?v=' + V;
 const livImg = (cls) => h('img', { class: 'liv-img' + (cls ? ' ' + cls : ''), src: LIV, alt: '' });
 import * as M from './model.js';
 import * as MT from './mountains/mountains.js?v=mt7';
-import { goalsSection, activitySection, reorderByText, goalOrderList, applyGoalOrder, goalRanks } from './climb.js?v=rel1221w';
+import { goalsSection, activitySection, reorderByText, goalOrderList, applyGoalOrder, goalRanks } from './climb.js?v=rel1221z';
 import { journeyCard, journeySheet, checkinSheet, goalCard, myGoalsCard } from './journey.js?v=j5';
 
 /* ---------- icons (new ones local, the rest from dom.js) ---------- */
@@ -73,7 +74,7 @@ function init(c) {
   const bank = m ? m[1] : 'Chase', last = m ? m[3] : '4821';
   H = {
     B, first: c.firstName(), goal: d.goal || 'Buy a home', why: d.why, after: d.after, commit: d.commit, b: d.b || { housing: '2000', transport: '400', food: '350', utilities: '250', misc: '0', income: '5000' },
-    debts, total, offer, monthly: offer.monthly, term: offer.term, extra: 0, depositDate: d.plan && d.plan.date,
+    debts, total, offer, monthly: offer.monthly, term: offer.term, extra: 0, depositDate: d.plan && d.plan.date, paySched: d.plan && d.plan.payday ? { payday: d.plan.payday, freq: d.plan.freq } : null,
     tab: 'home', scen: 0, bank, last, bankType: m?.[2] || 'Checking', read: {}, todo: {}, docs: [], chat: [], notif: { sms: true, email: true, push: true, budget: true }, checkin: 'Every two weeks',
     accts: [{ id: 'fund', bank, name: m?.[2] || 'Checking', last, bal: 4218.37, type: (m?.[2] || 'Checking').toLowerCase() }],
     records: [], tx: [], seq: 1, auto: c.auto !== false, gen: 0, ph: 0,
@@ -90,7 +91,7 @@ function calc() {
   const spent = done.reduce((a, x) => a + x.paid + x.fee, 0), made = e * (H.monthly + H.extra);
   const next = debts.find((x) => x.status !== 'settled');
   const pct = n ? settledN / n : 0, free = n > 0 && settledN === n;
-  const dm = H.depositDate && String(H.depositDate).match(/([A-Za-z]{3})[a-z]* (\d+)/), nextDep = H.scen === 0 && dm ? (esOn() ? dm[2] + ' de ' + MONES[Math.max(0, MON.indexOf(dm[1]))] : dm[1] + ' ' + dm[2]) : shortDate(addMonths(new Date(), 1));
+  const dm = H.depositDate && String(H.depositDate).match(/([A-Za-z]{3})[a-z]* (\d+)/), nextDep = H.scen === 0 && dm ? (esOn() ? dm[2] + ' de ' + MONES[Math.max(0, MON.indexOf(dm[1]))] : dm[1] + ' ' + dm[2]) : shortDate((H.paySched && PD.nextDraftFrom(H.paySched, new Date())) || addMonths(new Date(), 1));
   return { debts, settledN, n, e, resolved, bal: Math.max(0, made - spent + (H.resAdd || 0)), made, next, pct, free, saved: done.reduce((a, x) => a + (x.amt - x.paid - x.fee), 0), streak: e, nextDep, monthsLeft: Math.max(0, H.term - e) };
 }
 function seedTx() {
@@ -415,12 +416,12 @@ export async function openHub(c) {
   { const ql = new URLSearchParams(location.search).get('lang'); if (ql === 'es' || ql === 'en') document.body.dataset.lang = ql; } // QA path: ?lang=es shows the Spanish hub chrome
   ensureVoice(); // so the Summit and Liv voice are ready
   init(c); H.auto = c.product?c.auto:true; c.setAuto(H.auto);
-  if (!document.getElementById('hb-css')) document.head.append(h('link', { id: 'hb-css', rel: 'stylesheet', href: new URL('./hub.css', import.meta.url).href + '?v=rel1221w' }));
+  if (!document.getElementById('hb-css')) document.head.append(h('link', { id: 'hb-css', rel: 'stylesheet', href: new URL('./hub.css', import.meta.url).href + '?v=rel1221z' }));
   if (!document.getElementById('hb-mt-css')) document.head.append(h('link', { id: 'hb-mt-css', rel: 'stylesheet', href: new URL('./mountains/mountains.css', import.meta.url).href + '?v=mt2' }));
   await new Promise((r) => { const l = document.getElementById('hb-css'); if (l.sheet) r(); else { l.addEventListener('load', r); l.addEventListener('error', r); setTimeout(r, 1500); } });
   document.body.classList.add('modal-open');
   root = h('div', { class: 'hb hb-intro', id: 'hb' }); document.body.append(root);
-  if (isEs()) { document.documentElement.lang = 'es'; import('./hub-es.js?v=rel1221w').then((m) => m.startEs(document.body, () => [H.goal, H.goal2 && H.goal2.name, ...(H.myGoals || []).map((x) => x.name), H.why && H.why.text, H.after && H.after.goal, H.first].filter(Boolean).map((x) => String(x).trim().toLowerCase()))); }
+  if (isEs()) { document.documentElement.lang = 'es'; import('./hub-es.js?v=rel1221z').then((m) => m.startEs(document.body, () => [H.goal, H.goal2 && H.goal2.name, ...(H.myGoals || []).map((x) => x.name), H.why && H.why.text, H.after && H.after.goal, H.first].filter(Boolean).map((x) => String(x).trim().toLowerCase()))); }
   root.addEventListener('pointerdown', (e) => { if (H.auto && e.isTrusted) setAuto(false); }, true);
   root.addEventListener('keydown', (e) => { if (H.auto && e.isTrusted && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) setAuto(false); }, true);
   if(c.product){
@@ -1622,11 +1623,16 @@ function formSheet(title, fields, save) {
 }
 function vVault() {
   const wrap = h('div', { class: 'hb-grid' }, h('div', { class: 'hb-c1' }));
-  import('./voice/vault.js?v=voice51').then((m) => wrap.firstChild.append(m.vaultPage()));
+  import('./voice/vault.js?v=voice54').then((m) => wrap.firstChild.append(m.vaultPage()));
   return wrap;
 }
+/* Deposits run the first business day after payday (Dennis Harrison, 2026-12-23). */
+function depSchedule(P) {
+  const nd = H.paySched && PD.nextDraftFrom(H.paySched, new Date());
+  return usd0(H.monthly + H.extra) + L2(' a month, the first business day after your payday', ' al mes, el primer día hábil después de tu día de pago') + (nd ? L2('. Next: ', '. Próximo: ') + PD.fmtShort(nd, esOn() ? 'es' : 'en') : '');
+}
 function vProfile(c) {
-  const d = ctx.data, P = H.prof || (H.prof = { phone: d.phone || '', email: d.email || '', addr: d.addr || '', city: d.city || '', zip: d.zip || '', state: d.state || '', depDay: '1st', best: 'Afternoon', paperless: true, offers: false, face: true, twofa: true, lang: 'English', trusted: '' });
+  const d = ctx.data, P = H.prof || (H.prof = { phone: d.phone || '', email: d.email || '', addr: d.addr || '', city: d.city || '', zip: d.zip || '', state: d.state || '', best: 'Afternoon', paperless: true, offers: false, face: true, twofa: true, lang: 'English', trusted: '' });
   const page = h('div', { class: 'hb-grid' }), a = h('div', { class: 'hb-c1' }), b = h('div', { class: 'hb-c2' });
   const name = `${d.first || ''} ${d.last || ''}`.trim();
   const sw = (store, k, t, sub) => { const bt = h('button', { type: 'button', class: 'hb-sw' + (store[k] ? ' on' : ''), role: 'switch', 'aria-checked': String(!!store[k]), 'aria-label': t, onclick: () => { store[k] = !store[k]; bt.classList.toggle('on', !!store[k]); bt.setAttribute('aria-checked', String(!!store[k])); } }, h('i')); return h('div', { class: 'hb-set' }, h('span', null, h('b', null, t), sub ? h('small', null, sub) : null), bt); };
@@ -1645,7 +1651,7 @@ function vProfile(c) {
       if(!match) return;
       addLinked(r); H.bank=match[1]; H.bankType=match[2]; H.last=match[3]; render();
     } } }, 'Change bank')),
-    ctx.product?null:rw('swap', 'Monthly deposit', usd0(H.monthly + H.extra) + ' on the ' + P.depDay, () => formSheet('Deposit day', [['depDay', 'Draw my deposit on the', P.depDay, null, [['1st', '1st'], ['5th', '5th'], ['15th', '15th'], ['20th', '20th']]]], (o) => { P.depDay = o.depDay; })),
+    ctx.product?null:rw('swap', L2('Deposit schedule', 'Calendario de depósitos'), depSchedule(P), () => formSheet(L2('Deposit schedule', 'Calendario de depósitos'), [['freq', L2('How often are you paid?', '¿Con qué frecuencia te pagan?'), (H.paySched && H.paySched.freq) || P.payFreq || 'monthly', null, PD.FREQS.map((f) => [f.id, esOn() ? f.es : f.label])], ['payday', L2('Next payday (we draw the next business day)', 'Próximo día de pago (retiramos el siguiente día hábil)'), (H.paySched && H.paySched.payday) || P.payday || '', 'date']], (o) => { const d = PD.parseIso(o.payday); if (d && !PD.checkPayday(d)) { P.payFreq = o.freq; P.payday = o.payday; H.paySched = { payday: o.payday, freq: o.freq }; } else if (!H.paySched || o.freq !== H.paySched.freq) { P.payFreq = o.freq; if (H.paySched) H.paySched = { payday: H.paySched.payday, freq: o.freq }; } })),
     rw('bank', 'Linked banks', H.accts.length + ' connected', () => go('accounts')))));
   a.append(h('section', { class: 'hb-sec' }, h('div', { class: 'hb-sec-h' }, h('h3', null, 'People')), h('div', { class: 'hb-card hb-list' },
     rw('heart', 'Trusted contact', P.trusted || 'Someone we can reach if we cannot reach you', () => formSheet('Trusted contact', [['trusted', 'Name and phone', P.trusted]], (o) => { P.trusted = o.trusted; })),
@@ -1653,7 +1659,7 @@ function vProfile(c) {
   b.append(h('section', { class: 'hb-card' }, h('small', { class: 'hb-fine' }, 'Notifications'), h('div', { class: 'hb-setcard flat' }, sw(H.notif, 'push', 'Push notifications', 'Deposits, offers and your climb'), sw(H.notif, 'sms', 'Text messages', 'Time-sensitive alerts'), sw(H.notif, 'email', 'Email', 'Statements and updates'), sw(H.notif, 'budget', 'Weekly budget check-in', 'A short summary each week')), h('small', { class: 'hb-fine' }, 'Check-in call with your rep'), chips(H, 'checkin', ['Weekly', 'Every two weeks', 'Monthly', 'Only when needed'])));
   b.append(h('section', { class: 'hb-card' }, h('small', { class: 'hb-fine' }, 'Security'), h('div', { class: 'hb-setcard flat' }, sw(P, 'twofa', 'Two-step verification', 'A code by text when you sign in'), sw(P, 'face', 'Face ID or fingerprint', 'Sign in on your phone faster')), h('button', { type: 'button', class: 'btn ghost sm', onclick: () => formSheet('Change password', [['cur', 'Current password', '', 'password'], ['neu', 'New password', '', 'password']], () => {}) }, 'Change password')));
   b.append(h('section', { class: 'hb-card' }, h('small', { class: 'hb-fine' }, 'Preferences'), h('div', { class: 'hb-setcard flat' }, sw(P, 'paperless', 'Paperless statements', 'Get documents here instead of by mail'), sw(P, 'offers', 'Offers and tips', 'Optional product news')), h('div', { class: 'hb-set' }, h('b', null, 'Language'), h('span', { class: 'hb-muted' }, 'English'))));
-  b.append(h('section', { class: 'hb-card hb-list' }, rw('lock', 'Your private vault', 'Saved details, Face ID protected', () => go('vault')), rw('shield', 'Clear Liv’s notes', 'Choose what to forget', () => import('./voice/vault.js?v=voice51').then((m) => m.forgetMe()))));
+  b.append(h('section', { class: 'hb-card hb-list' }, rw('lock', 'Your private vault', 'Saved details, Face ID protected', () => go('vault')), rw('shield', 'Clear Liv’s notes', 'Choose what to forget', () => import('./voice/vault.js?v=voice54').then((m) => m.forgetMe()))));
   b.append(h('section', { class: 'hb-card hb-list' }, rw('file', 'Terms of use', 'How the program works', () => toast('Opening terms')), rw('shield', 'Privacy notice', 'How we use your information', () => toast('Opening privacy notice')), rw('phone', 'Communication consent', 'Review what you agreed to', () => toast('Opening consent')), rw('pause', 'Change or pause my program', 'Talk with a specialist', () => callSheet())));
   b.append(h('button', { type: 'button', class: 'btn ghost', id: 'hbLogout', onclick: () => { closeSheets(); closeHub(); } }, 'Log out'));
   page.append(a, b); return page;
@@ -1701,7 +1707,7 @@ function livStart() {
   setTimeout(() => { const f = s.el.querySelector('.hb-livopt'); (f || foc()[0]) && (f || foc()[0]).focus({ preventScroll: true }); }, reduced() ? 0 : 60);
 }
 /* Voice in the account: the Liv dock (mic, indicator, captions) moves into a contextual layer. Account mode tells Liv there is no form and no live account data. */
-const VQ = '?v=voice51';
+const VQ = '?v=voice54';
 function ensureVoice() {
   if (window.__voLoad !== undefined) return window.__voLoad;
   if (new URLSearchParams(location.search).get('voice') === 'off') return (window.__voLoad = Promise.resolve(null));
