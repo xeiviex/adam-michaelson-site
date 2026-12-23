@@ -1,5 +1,5 @@
 import {preview} from './preview.js?v=20261219v';
-import {mobileHelp} from './mobile.js?v=rel1222a';
+import {mobileHelp} from './mobile.js?v=rel1222b';
 import {playback} from './playback.js?v=20261219s';
 import { plaidLink, plaidAuto } from './connect.js?v=20261219v';
 import { bankMark } from './banks.js?v=20261219n';
@@ -7,12 +7,12 @@ import { bankMark } from './banks.js?v=20261219n';
    The flow is a consolidation of the current FDR enrollment (LX intake, then the AI assistant, then enrollment), with its
    duplicate steps merged and its dead ends fixed. Everything here is sample data and stays in the browser. */
 import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc } from './dom.js';
-import * as PD from './payday.js?v=rel1222a';
-import { REALITY } from './reality.js?v=rel1222a';
-import { compare, recommend, OPTIONS, PARTNER } from './compare.js?v=rel1222a';
+import * as PD from './payday.js?v=rel1222b';
+import { REALITY } from './reality.js?v=rel1222b';
+import { compare, recommend, OPTIONS, PARTNER } from './compare.js?v=rel1222b';
 import * as M from './model.js';
 import { BRANDS } from './brands.js';
-import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1222a';
+import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1222b';
 
 const B = BRANDS[window.DEX && window.DEX.brand] || BRANDS.achieve1;
 const L = B.legal;
@@ -689,7 +689,7 @@ step('debts', async () => {
         const C = compare(total), rec = recommend(total, { hardship: (D().hardship || {}).cat, bills: D().bills, accounts: (D().debts || FOUND).length });
         const recCard = rec && h('div', { class: 'cmp-rec', role: 'group', 'aria-label': 'Your best option' }, h('small', null, 'My recommendation'), h('h3', null, rec.headline),
           h('ul', null, ...rec.reasons.map((r) => h('li', null, r))), h('p', { class: 'help' }, rec.tail));
-        const table = h('div', { class: 'cmp', role: 'group', 'aria-label': 'Your options, side by side' }, ...C.rows.map((r) => h('div', { class: 'cmp-r', 'data-row': r.id },
+        const table = h('div', { class: 'opt-cmp', role: 'group', 'aria-label': 'Your options, side by side' }, ...C.rows.map((r) => h('div', { class: 'cmp-r', 'data-row': r.id },
           h('div', { class: 'cmp-l' }, r.label),
           h('div', { class: 'cmp-cells' }, ...OPTIONS(total).map((o) => h('div', { class: 'cmp-c' + (o.mine ? ' mine' : '') + (r.win.includes(o.id) ? ' win' : ''), 'data-opt': o.id },
             h('b', null, o.name), h('span', null, r.cells[o.id]), r.win.includes(o.id) ? h('em', null, 'Strongest here') : null))),

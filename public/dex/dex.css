@@ -561,7 +561,7 @@ button.btn.is-off:focus-visible { outline:2px dashed #8c96a8; outline-offset:3px
 .real-better { background: var(--ind-t); }
 
 /* Your options, side by side: one criterion at a time, our plan marked, the honest winner of each row called out */
-.cmp { display: grid; gap: 14px; margin-bottom: 14px; }
+.opt-cmp { display: grid; gap: 14px; margin-bottom: 14px; }
 .cmp-r { display: grid; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); }
 .cmp-r:first-child { border-top: 0; padding-top: 0; }
 .cmp-l { font-weight: 700; font-size: 15px; letter-spacing: -.01em; }
