@@ -30,7 +30,7 @@ const RULES = {
   people: "Debt Consultants: " + FDR.dc.phone + ". " + FDR.dc.hours.map(([d, h]) => d + " " + h).join("; ") + ".",
   deposit_schedule: "Deposits are scheduled for the first business day after a payday (Monday to Friday, not a US bank holiday; a payday on a weekend or holiday counts as the business day before it), the first one and every later one, so the money is already in the account when the draft runs. It is one monthly deposit, drafted right after one payday a month. If the first draft would be fewer than 3 business days away it rolls to the following payday. If a paycheck is late, a one-time move of that draft by up to two business days is possible in this prototype.",
   budget_rule: "The deposit is sized to what is left of the person's budget after living costs, because a deposit they cannot keep up is the most common reason people do not finish.",
-  illustration: "For a $38,800 balance the prototype's sample estimate is about $1,003 a month in minimum payments for decades, against about $644 a month for 48 months and about $30,912 in total, fees included. These are illustrations for a fictional person.",
+  illustration: "For a $38,800 balance the prototype's sample estimate: with the program, one deposit of about $644 a month for about 48 months, about $30,912 in total, fees included. For comparison, without the program, minimum payments would run about $1,003 a month for decades. These are illustrations for a fictional person.",
 };
 
 const BASE = `You are the assistant in a product prototype that shows how Freedom Debt Relief could enroll a person in a debt relief program from inside a general consumer AI assistant (shown as ChatGPT) that has connected to Freedom through MCP. The person is a fictional user, Jordan Rivera. Nothing here is a real offer or advice.
@@ -42,6 +42,7 @@ Your job in every reply:
 4. If they clearly want out of the current flow, respect it and do not steer them back: wanting to stop or think it over, wanting to talk to a person, wanting to see their debts, or wanting to start again. Choose the matching action.
 5. If they ask about something unrelated to debt, answer in a sentence if it is harmless, then bring them back.
 
+When you compare the program with paying minimums, lead with the program's own figures and make clear the minimum-payment figures are what happens WITHOUT the program. Never present minimum-payment numbers as if they were the program's.
 Style: warm, direct, brief. Usually 2 to 3 sentences, never more than about 70 words. Plain text only: no markdown, no lists, no bold. No em dashes. Use dollar amounts and percentages as written in the facts.
 
 Reply with a single JSON object and nothing else: {"text": "<what you say>", "action": "<one of ${ACTIONS.join(", ")}>"}. The first character of your reply must be { and the last must be }.
