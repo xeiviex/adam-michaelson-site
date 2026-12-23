@@ -179,11 +179,11 @@ function scenes() {
       END_SHOP,
     ],
     contact: [
-      { t: 'bot', text: (S) => 'About ' + money(S.v.debt) + ' of unsecured debt. To show you a first look, ' + BRAND.name + ' needs a way to reach you. You can share the name and email on your ' + ASSISTANTS[0] + ' account, and add a phone number. Checking your options won’t affect your credit score.' },
+      { t: 'bot', text: (S) => 'About ' + money(S.v.debt) + ' of unsecured debt. Since I already know a good bit about you from your ' + ASSISTANTS[0] + ' account, I have pre-filled what I can below. Check it, fix anything that is off, and nothing goes to ' + BRAND.name + ' until you press the button. Checking your options won’t affect your credit score.' },
       { t: 'form', title: 'Your basic info', context: 'Get started', submit: 'See my estimate', fields: [
         { k: 'first', type: 'text', label: 'First name', value: PERSON.first },
         { k: 'last', type: 'text', label: 'Last name', value: PERSON.last },
-        { k: 'phone', type: 'text', label: 'Mobile phone', placeholder: '(___) ___-____', fmt: 'phone', ok: (v) => v.replace(/\D/g, '').length === 10, auto: PERSON.phone, mode: 'tel' },
+        { k: 'phone', type: 'text', label: 'Mobile phone', placeholder: '(___) ___-____', fmt: 'phone', ok: (v) => v.replace(/\D/g, '').length === 10, value: PERSON.phone, mode: 'tel' },
         { k: 'email', type: 'text', label: 'Email address', value: PERSON.email },
         { type: 'note', kind: 'mint', text: '**No upfront fees.** You pay nothing to see your estimate or to talk to us.' },
         { k: 'sms', type: 'check', optional: true, auto: true, text: LEGAL.sms },
@@ -217,12 +217,13 @@ function scenes() {
 
     /* ----- verify you ----- */
     verify: [
-      { t: 'bot', text: 'Next, a few details so ' + BRAND.name + ' can find your accounts. It uses a soft credit check, which does not affect your score.' },
+      { t: 'bot', text: 'Next, a few details so ' + BRAND.name + ' can find your accounts. I already know your address and date of birth, so they are filled in below for you to check. It uses a soft credit check, which does not affect your score, and nothing is sent until you confirm.' },
       { t: 'form', title: 'About you', context: 'Verify you', submit: 'Check my credit (no score impact)', fields: [
-        { k: 'addr', type: 'text', label: 'Street address', auto: PERSON.address },
-        { k: 'city', type: 'text', label: 'City', auto: PERSON.city },
-        { k: 'zip', type: 'text', label: 'ZIP code', fmt: 'zip', ok: (v) => v.length === 5, auto: PERSON.zip, mode: 'numeric' },
-        { k: 'dob', type: 'text', label: 'Date of birth', placeholder: 'MM/DD/YYYY', fmt: 'dob', ok: (v) => /^\d\d\/\d\d\/\d{4}$/.test(v), auto: PERSON.dob, mode: 'numeric' },
+        { type: 'note', kind: 'mint', text: 'Pre-filled from what I know about you. Check it and change anything that is not right.' },
+        { k: 'addr', type: 'text', label: 'Street address', value: PERSON.address },
+        { k: 'city', type: 'text', label: 'City', value: PERSON.city },
+        { k: 'zip', type: 'text', label: 'ZIP code', fmt: 'zip', ok: (v) => v.length === 5, value: PERSON.zip, mode: 'numeric' },
+        { k: 'dob', type: 'text', label: 'Date of birth', placeholder: 'MM/DD/YYYY', fmt: 'dob', ok: (v) => /^\d\d\/\d\d\/\d{4}$/.test(v), value: PERSON.dob, mode: 'numeric' },
         { type: 'note', kind: 'mint', secure: true, text: 'We keep your personal information secure. It goes to ' + BRAND.name + ' and not into this conversation.' },
         { k: 'creditAuth', type: 'check', auto: true, text: LEGAL.creditAuth.replace('“Check my credit”', '“Check my credit (no score impact)”') },
       ] },
@@ -271,11 +272,12 @@ function scenes() {
     /* ----- your budget ----- */
     budget: [
       { t: 'form', title: 'Your monthly budget', context: 'Your budget', submit: 'Continue', live: { label: 'Left each month', calc: (v) => M.budget({ income: v.income, other: v.other, housing: v.housing, misc: v.living, otherdebt: v.otherdebt }).left }, fields: [
-        { k: 'employ', type: 'chips', label: 'Job status', options: ['Full-time', 'Part-time', 'Self-employed', 'Retired', 'Other'], auto: 0 },
-        { k: 'income', type: 'slider', label: 'Take-home pay each month', min: 0, max: 15000, step: 100, value: 3000, auto: 5000, fmt: 'money' },
+        { type: 'note', kind: 'mint', secure: true, text: 'Filled in from your connected Chase accounts. Look it over and change anything that is not right. Nothing goes to ' + BRAND.name + ' until you continue.' },
+        { k: 'employ', type: 'chips', label: 'Job status', options: ['Full-time', 'Part-time', 'Self-employed', 'Retired', 'Other'], preset: 0 },
+        { k: 'income', type: 'slider', label: 'Take-home pay each month', min: 0, max: 15000, step: 100, value: 5000, auto: 5000, fmt: 'money' },
         { k: 'other', type: 'slider', label: 'Other income each month', min: 0, max: 5000, step: 100, value: 0, auto: 0, fmt: 'money' },
-        { k: 'housing', type: 'slider', label: 'Housing (rent or mortgage)', min: 0, max: 6000, step: 50, value: 1000, auto: 2000, fmt: 'money' },
-        { k: 'living', type: 'slider', label: 'Other living costs (transport, food, utilities)', min: 0, max: 5000, step: 50, value: 500, auto: 1000, fmt: 'money' },
+        { k: 'housing', type: 'slider', label: 'Housing (rent or mortgage)', min: 0, max: 6000, step: 50, value: 2000, auto: 2000, fmt: 'money' },
+        { k: 'living', type: 'slider', label: 'Other living costs (transport, food, utilities)', min: 0, max: 5000, step: 50, value: 1000, auto: 1000, fmt: 'money' },
         { k: 'otherdebt', type: 'slider', label: 'Other debt payments (car loan, student loans)', min: 0, max: 3000, step: 50, value: 0, auto: 0, fmt: 'money' },
         { type: 'note', text: 'Estimates are fine, and you can change them later. A deposit you can’t keep up with is the most common reason people don’t finish, so I size yours to what is left after your living costs.' },
       ] },
@@ -327,13 +329,13 @@ function scenes() {
       ]; },
         consents: ['I have read and understand the program agreement and all program materials.', 'I consent to sign electronically and to receive documents electronically (E-Sign Consent).', 'I authorize ' + BRAND.name + ' to open a dedicated account for me and to set up the monthly deposits I choose next.'],
         cta: 'Sign agreement', signer: PERSON.first + ' ' + PERSON.last },
-      { t: 'bot', text: 'Signed. One last piece: connect the bank account your deposits will come from, and tell me when you get paid. I schedule your deposits for the first business day after a payday, so the money is already there.' },
-      { t: 'checklist', context: 'Secure connection', title: 'Connect your bank', cta: 'Connect Chase', items: [
-        { icon: 'bank', title: 'Chase Total Checking', sub: acct(bank('chase')), done: 'Linked. Read-only access to balance and account details' },
+      { t: 'bot', text: 'Signed. One last piece. Your Chase account is already connected here, so I will use it for your deposits if you say so. I can also see your paychecks come in every two weeks, so I have filled in your payday below. Check it and change anything that is off. I schedule your deposits for the first business day after a payday, so the money is already there.' },
+      { t: 'checklist', context: 'Secure connection', title: 'Use your connected bank account', cta: 'Use Chase for my deposits', items: [
+        { icon: 'bank', title: 'Chase Total Checking', sub: acct(bank('chase')), done: 'Confirmed. Read-only access to balance and account details' },
       ], foot: 'Read-only. You can disconnect it at any time.' },
       { t: 'form', title: 'When do you get paid?', context: 'Your deposits', submit: 'Confirm deposit plan', fields: [
-        { k: 'payFreq', type: 'chips', label: 'How often are you paid?', options: ['Every week', 'Every two weeks', 'Twice a month', 'Once a month'], auto: 1 },
-        { k: 'payday', type: 'chips', label: 'When is your next payday?', options: paydays, auto: 0, hint: 'Your deposit runs on the first business day after a payday. If that is less than 3 business days away, it rolls to your following payday. A payday on a weekend or bank holiday counts as the business day before it.' },
+        { k: 'payFreq', type: 'chips', label: 'How often are you paid?', options: ['Every week', 'Every two weeks', 'Twice a month', 'Once a month'], preset: 'Every two weeks' },
+        { k: 'payday', type: 'chips', label: 'When is your next payday?', options: paydays, preset: 0, hint: 'Your deposit runs on the first business day after a payday. If that is less than 3 business days away, it rolls to your following payday. A payday on a weekend or bank holiday counts as the business day before it.' },
         { type: 'note', kind: 'mint', secure: true, text: (S) => 'Your deposit: ' + money(progOf(S).monthly) + ' a month from ' + acct(bank('chase')) + ', once a month, right after one of your paydays.' },
       ] },
       { t: 'tool', lines: ['Opening your dedicated account', 'Scheduling your deposits', 'Introducing your team'], done: 'Enrolled' },
