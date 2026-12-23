@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site-bar.css?v=3">
-<link rel="stylesheet" href="/fdr/chatgpt/assistant.css?v=1">
+<link rel="stylesheet" href="/fdr/chatgpt/assistant.css?v=rel1223d">
 <script>(function(){var q=location.search;if(/[?&]embed=1/.test(q))document.documentElement.classList.add('embed');})();</script>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -70,6 +70,8 @@
     <div class="seg" role="group" aria-labelledby="lblEntry" data-k="entry"><button type="button" data-v="user">Person asks</button><button type="button" data-v="agent">Assistant notices</button></div>
     <div class="seg-l" id="lblStage">Stage</div>
     <div class="seg" role="group" aria-labelledby="lblStage" data-k="stage"><button type="button" data-v="shop">Enrolling</button><button type="button" data-v="servicing">After enrolling</button></div>
+    <div class="seg-l" id="lblJump">Jump to a moment</div>
+    <div class="seg" role="group" aria-labelledby="lblJump"><button type="button" id="doJumpChat">Talk to a person: chat</button><button type="button" id="doJumpCall">Talk to a person: phone</button></div>
     <button type="button" id="doReset" class="dev-reset">Restart</button>
     <p class="dev-n" id="devNote"></p>
   </div>
@@ -93,6 +95,6 @@
     <div class="pm-acts" id="pmActs"></div>
   </div>
 </div>
-<script type="module" src="/fdr/chatgpt/app.js?v=1"></script>
+<script type="module" src="/fdr/chatgpt/app.js?v=rel1223d"></script>
 </body>
 </html>

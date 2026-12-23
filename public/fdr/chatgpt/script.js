@@ -313,6 +313,7 @@ function scenes() {
       ...REALITY.items.flatMap((it, i) => [
         { t: 'bot', text: '**' + (i + 1) + '. ' + it.title + '**\n\n**' + REALITY.labels.reality + '.** ' + inFdrVoice(it.reality) + '\n\n**' + REALITY.labels.why + '.** ' + inFdrVoice(it.why) + '\n\n**' + REALITY.labels.better + '.** ' + inFdrVoice(it.better) },
         { t: 'choice', options: [{ label: REALITY.cta, say: REALITY.cta + '.', auto: true, yes: true, names: ['got it', 'ok', 'okay', 'understood', 'i understand', 'ok got it'] }] },
+        ...(i === 2 ? [{ t: 'human', resumeAt: 'the honest part, with “' + REALITY.items[3].title + '” (4 of 4) next' }] : []),
       ]),
       { t: 'bot', text: 'That is the real picture, ' + first + '. It is hard for a while, and that is exactly why it works. Freedom Debt Relief will be with you through all of it. Ready to sign?' },
       { t: 'choice', options: [{ label: 'Yes, I’m ready', say: 'Yes, I’m ready.', auto: true, yes: true, names: ['ready', 'im ready', 'ok', 'okay', 'got it'] }, { ...THINK }] },

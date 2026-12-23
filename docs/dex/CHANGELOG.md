@@ -1,5 +1,8 @@
 # DEX prototype change log
 
+## 2026-12-23: Human hand-off in /fdr/chatgpt
+- No Liv here: the host assistant says it is passing the conversation to a person at Freedom Debt Relief, Dana joins in a clearly different message block (PERSON tag), then hands back and the host assistant recaps and the scene continues. Phone variant uses a call screen. Auto-play shows chat once after the credit item; Prototype menu has "Jump to a moment" for chat and phone. Look is a draft; ChatGPT designs the final.
+
 ## 2026-12-23: Human in the loop (simulated hand-off to a person)
 - Shared core: `public/dex/core/human.js` holds the states, rules, wording and scripts (persona-neutral). Surfaces render it their own way.
 - /fdr and /achieve1: asking for a person (typed, voice, or the "Talk to a person" link) hands off at once. Liv passes the context, a person (Dana, debt specialist) joins with a clearly different look (dark bubbles, name plus PERSON tag, a bar above the input, a different placeholder), then hands back; Liv recaps and the journey resumes at the exact step.
