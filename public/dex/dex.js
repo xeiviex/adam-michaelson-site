@@ -9,7 +9,7 @@ import { bankMark } from './banks.js?v=20261219n';
 import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc } from './dom.js';
 import * as PD from './payday.js?v=rel1221z';
 import { REALITY } from './reality.js?v=rel1221z';
-import { compare, OPTIONS } from './compare.js?v=rel1221z';
+import { compare, recommend, OPTIONS, PARTNER } from './compare.js?v=rel1221z';
 import * as M from './model.js';
 import { BRANDS } from './brands.js';
 import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1221z';
@@ -658,6 +658,11 @@ step('debts', async () => {
   { const mp0 = M.minPath(debtTotal());
     await livSay([`Good news: based on what you've shared, your situation and these debts look like a fit for a debt relief plan. Final approval comes later, after one more identity check.`,
       `Here is what that means. Instead of paying every creditor every month, you make <b>one monthly deposit</b> into an account you own. Our team negotiates with your creditors to settle each debt for <b>significantly less than the full balance</b>, and you approve every settlement before it is paid. The aim is to resolve what you owe for less, and sooner, than you would on your own.`]);
+    { const BILLS = [['cant', 'I cannot always pay all of my bills'], ['behind', 'I am behind on some of them'], ['stretch', 'I am keeping up, but it is a stretch']];
+      const bv = await ask({ q: ['One quick thing before I show you your options: how are your bills going right now?'], summary: (v) => (BILLS.find((x) => x[0] === v.bills) || [])[1] || 'Answered',
+        build: () => { let pick = null; const cs = BILLS.map(([k, t]) => h('button', { type: 'button', class: 'chip', onclick: (ev) => { pick = k; cs.forEach((c) => c.classList.remove('on')); ev.currentTarget.classList.add('on'); } }, t));
+          return { nodes: [h('div', { class: 'chips', role: 'group', 'aria-label': 'How your bills are going' }, cs)], btn: 'Continue', get: () => pick ? { bills: pick } : null, sample: async (wait) => { await wait.show(cs[0]); cs[0].click(); } }; } });
+      if (!bv) return; D().bills = bv.bills; }
     await ask({
       summary: () => 'Let’s explore',
       build: () => {
@@ -674,13 +679,22 @@ step('debts', async () => {
           h('p', { class: 'legal' }, `Illustration only, based on about ${money(total)} of enrolled debt. Minimums assume about 19% APR on your accounts. The loan assumes ${loanNote}; your actual rate would depend on your credit. The plan figure is an estimate that includes fees. Results vary and are not guaranteed.`));
         function growBars() { Array.from(chart.querySelectorAll('.pbt i')).forEach((i, n) => { i.style.width = '0'; setTimeout(() => { i.style.width = i.dataset.w + '%'; }, reduced() ? 0 : 450 + n * 220); }); }
         growBars();
-        const C = compare(total);
+        const partnerPaths = () => {
+          const panel = h('div', { class: 'cmp-pp', hidden: true, role: 'region', 'aria-live': 'polite' });
+          const btns = OPTIONS(total).filter((o) => o.cta).map((o) => h('button', { type: 'button', class: 'cmp-alt', 'data-opt': o.id, onclick: () => {
+            panel.hidden = false; panel.replaceChildren(h('b', null, o.name), h('p', null, PARTNER.body(o.name)), h('p', { class: 'help' }, PARTNER.note),
+              h('button', { type: 'button', class: 'cmp-alt back', onclick: () => { panel.hidden = true; } }, PARTNER.back)); } }, o.cta.label));
+          return h('div', { class: 'cmp-paths' }, h('div', { class: 'flabel' }, 'Prefer a different path?'), h('div', { class: 'cmp-btns' }, btns), panel);
+        };
+        const C = compare(total), rec = recommend(total, { hardship: (D().hardship || {}).cat, bills: D().bills, accounts: (D().debts || FOUND).length });
+        const recCard = rec && h('div', { class: 'cmp-rec', role: 'group', 'aria-label': 'Your best option' }, h('small', null, 'My recommendation'), h('h3', null, rec.headline),
+          h('ul', null, ...rec.reasons.map((r) => h('li', null, r))), h('p', { class: 'help' }, rec.tail));
         const table = h('div', { class: 'cmp', role: 'group', 'aria-label': 'Your options, side by side' }, ...C.rows.map((r) => h('div', { class: 'cmp-r', 'data-row': r.id },
           h('div', { class: 'cmp-l' }, r.label),
           h('div', { class: 'cmp-cells' }, ...OPTIONS(total).map((o) => h('div', { class: 'cmp-c' + (o.mine ? ' mine' : '') + (r.win.includes(o.id) ? ' win' : ''), 'data-opt': o.id },
             h('b', null, o.name), h('span', null, r.cells[o.id]), r.win.includes(o.id) ? h('em', null, 'Strongest here') : null))),
           r.why ? h('div', { class: 'cmp-w' }, r.why) : null)));
-        return { nodes: [chart, h('div', { class: 'flabel' }, 'Your options, side by side'), table, h('div', { class: 'soft cmp-honest' }, h('b', null, 'Where each one fits. '), C.honest),
+        return { nodes: [recCard, chart, h('div', { class: 'flabel' }, rec ? 'The tradeoffs, side by side' : 'Your options, side by side'), table, h('div', { class: 'soft cmp-honest' }, h('b', null, 'Where each one fits. '), C.honest), partnerPaths(total),
         h('div', { class: 'soft' }, 'Every situation is different, so we will look at yours together. Settling debts will likely lower your credit score for a while, and we cannot promise specific results. You will see your real numbers before you decide anything.'), h('p', { class: 'legal' }, C.legal)],
         btn: 'Let’s explore', get: () => ({}), sample: async (wait) => { await wait(reduced() ? 0 : 1200); } }; },
     }); }

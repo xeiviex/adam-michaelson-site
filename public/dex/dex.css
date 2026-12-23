@@ -574,4 +574,19 @@ button.btn.is-off:focus-visible { outline:2px dashed #8c96a8; outline-offset:3px
 .cmp-c em { font-style: normal; font-size: 12px; font-weight: 700; color: var(--ind); }
 .cmp-w { font-size: 13px; color: var(--mut); }
 .cmp-honest { margin-bottom: 8px; }
-@media (min-width: 900px) { .cmp-cells { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 380px) { .cmp-cells { grid-template-columns: minmax(0, 1fr); } }
+.cmp-c.mine { grid-column: 1 / -1; }
+
+/* partner paths: deliberately quieter than the main Let's explore button */
+.cmp-paths { display: grid; gap: 8px; margin: 6px 0 12px; }
+.cmp-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.cmp-alt { font: inherit; font-size: 14px; padding: 9px 14px; min-height: 44px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
+.cmp-alt:hover, .cmp-alt:focus-visible { border-color: var(--ind); color: var(--ind); }
+.cmp-pp { display: grid; gap: 6px; padding: 12px 14px; border-radius: var(--r); background: #f4f6fb; font-size: 14px; line-height: 1.45; }
+.cmp-pp p { margin: 0; }
+
+.cmp-rec { display: grid; gap: 8px; padding: 16px; margin-bottom: 16px; border-radius: var(--r); background: var(--ind-t); border: 2px solid var(--ind); }
+.cmp-rec small { font-weight: 700; color: var(--ind); text-transform: uppercase; letter-spacing: .04em; }
+.cmp-rec h3 { margin: 0; font-size: 20px; line-height: 1.25; letter-spacing: -.02em; }
+.cmp-rec ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 15px; line-height: 1.45; }
+.cmp-rec p { margin: 0; }
