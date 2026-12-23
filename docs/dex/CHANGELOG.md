@@ -392,3 +392,4 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 
 - 2026-12-23 /fdr/chatgpt: options comparison now matches shared public/dex/compare.js: bills question, "My recommendation" from recommend(), credit counseling as a fifth option, "Prefer a different path?" partner row (placeholder partner, no names).
 - 2026-12-23 /fdr/chatgpt: program message now leads with the program's own bold figures; minimum-payment figures second, unbolded, labeled as without the program (Dennis feedback). Agent rules updated.
+- 2026-12-23 /fdr/chatgpt: no Liv persona (assistant speaks as itself, recommendation is Freedom's); agent voice rule; singular-account wording in shared recommend().

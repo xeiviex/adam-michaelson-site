@@ -79,8 +79,8 @@ export function recommend(debt, ctx = {}) {
   const h = ctx.hardship ? String(ctx.hardship).toLowerCase() : '';
   const BILLS = { cant: 'you cannot always pay all of your bills', behind: 'you are behind on some of your bills', stretch: 'you are keeping up, but it is a stretch' };
   const reasons = [
-    ctx.bills && BILLS[ctx.bills] ? `You told me ${BILLS[ctx.bills]}. One deposit sized to your budget replaces ${ctx.accounts ? `${ctx.accounts} separate payments` : 'many separate payments'}, so there is less to juggle each month.` : null,
-    `With about ${money(debt)} to pay off${ctx.accounts ? ` across ${ctx.accounts} accounts` : ''}, minimums run about ${money(min.monthly)} a month for ${min.capped ? 'more than ' : 'about '}${min.years} years, and most of it is interest. That is more debt than a monthly payment can realistically clear.`,
+    ctx.bills && BILLS[ctx.bills] ? `You told me ${BILLS[ctx.bills]}. One deposit sized to your budget ${ctx.accounts === 1 ? 'keeps it to a single payment' : ctx.accounts ? `replaces ${ctx.accounts} separate payments` : 'replaces many separate payments'}, so there is less to juggle each month.` : null,
+    `With about ${money(debt)} to pay off${ctx.accounts ? (ctx.accounts === 1 ? ' on 1 account' : ` across ${ctx.accounts} accounts`) : ''}, minimums run about ${money(min.monthly)} a month for ${min.capped ? 'more than ' : 'about '}${min.years} years, and most of it is interest. That is more debt than a monthly payment can realistically clear.`,
     `You would pay back about ${money(plan.total)}, fees included. The next cheapest option that keeps you out of court is ${bestName} at about ${money(bestTotal)}, so about ${money(bestTotal - plan.total)} more.`,
     `One deposit of about ${money(plan.monthly)} a month, compared with about ${money(min.monthly)} a month in minimums today, and most of those minimums go to interest.`,
     `About ${plan.term} months to be done, instead of ${min.capped ? 'more than ' : 'about '}${min.years} years on minimums.`,

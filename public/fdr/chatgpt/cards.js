@@ -320,8 +320,8 @@ export function options(step, ctx) {
   const C = compare(debt), O = OPTIONS(debt), name = Object.fromEntries(O.map((o) => [o.id, o.name]));
   const BK = { 'I cannot always pay all of my bills': 'cant', 'I am behind on some of them': 'behind', 'I am keeping up, but it is a stretch': 'stretch' };
   const rec = recommend(debt, { hardship: ctx.S.v.hardship, bills: BK[ctx.S.v.bills], accounts: ctx.S.v.count });
-  const recCard = rec && h('div', { class: 'op-rec', role: 'group', 'aria-label': 'Your best option' }, h('small', null, 'My recommendation'), h('b', null, rec.headline),
-    h('ul', null, rec.reasons.map((r) => h('li', null, h('span', { html: check(12) }), h('div', null, r)))), h('p', { class: 'op-w' }, rec.tail));
+  const recCard = rec && h('div', { class: 'op-rec', role: 'group', 'aria-label': 'Your best option' }, h('small', null, 'Freedom Debt Relief recommends'), h('b', null, 'Based on what you shared, a Freedom Debt Relief plan looks like your best option'),
+    h('ul', null, rec.reasons.map((r) => h('li', null, h('span', { html: check(12) }), h('div', null, r)))), h('p', { class: 'op-w' }, 'Where another option comes out ahead below, it is marked, with why this plan still wins for you.'));
   const panel = h('div', { class: 'nt', hidden: true, role: 'region', 'aria-live': 'polite' });
   const paths = h('div', { class: 'op-paths' }, h('h4', null, 'Prefer a different path?'), h('div', { class: 'op-pb' }, O.filter((o) => o.cta).map((o) => h('button', { type: 'button', class: 'op-alt', onclick: () => {
     panel.hidden = false; panel.replaceChildren(h('span', null, h('p', null, h('b', null, o.name)), h('p', null, PARTNER.body(o.name)), h('p', { class: 'op-w' }, PARTNER.note),
