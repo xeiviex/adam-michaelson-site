@@ -19,6 +19,8 @@
    The flow follows /fdr/ (public/dex): get started, verify you, your debts, your budget, your program, enroll. The same
    disclosures sit where they apply. Everything is sample content for a fictional person, Jordan Rivera. */
 
+import { REALITY } from '../../dex/reality.js?v=rel1222f';
+import * as PD from '../../dex/payday.js?v=rel1222f';
 import { PERSON, BRAND, ASSISTANTS, BANKS, FOUND, DEBT_STATED, GOALS, HARDSHIPS, ID_QS, FDR, LEGAL, M, money, totalOf } from './data.js';
 
 const first = PERSON.first;
@@ -100,21 +102,18 @@ const APP_CARD = {
 
 /* Deposits are scheduled for the first business day AFTER a payday, so the money is already in the account when the draft runs.
    The person says when they are next paid; the first draft and every later one follow that. */
-const HOLIDAYS = ['01-01', '06-19', '07-04', '11-11', '12-25'];
-const md = (d) => String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-const isBizDay = (d) => d.getDay() > 0 && d.getDay() < 6 && !HOLIDAYS.includes(md(d));
-const fmtDay = (d) => d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+/* The shared honest-part copy is written as Freedom Debt Relief speaking ("us"); the assistant names Freedom instead of using "us" and keeps everything else as written. */
+const inFdrVoice = (t) => t.replace(/gives us something/g, 'gives Freedom Debt Relief something').replace(/alongside us\b/g, 'alongside Freedom Debt Relief');
+const fmtDay = (d) => PD.fmtLong(d);
 const DRAFT = {};   /* payday label -> the draft label that follows it */
-const bizAfter = (d) => { const n = new Date(d); do { n.setDate(n.getDate() + 1); } while (!isBizDay(n)); return n; };
-const bizBetween = (a, b) => { let n = 0; const d = new Date(a); while (d < b) { d.setDate(d.getDate() + 1); if (isBizDay(d)) n++; } return n; };
-/* Upcoming paydays whose draft is at least three business days away (a closer draft rolls to the following payday). */
+/* Upcoming paydays whose draft is at least three business days away (a closer draft rolls to the following payday). The rule itself lives in dex/payday.js. */
 function paydays() {
-  const out = [], today = new Date(), d = new Date();
+  const out = [], d = new Date(), earliest = PD.addBusinessDays(new Date(), PD.MIN_LEAD_BUSINESS_DAYS);
   while (out.length < 4) {
     d.setDate(d.getDate() + 1);
-    if (!isBizDay(d)) continue;
-    const next = bizAfter(d);
-    if (bizBetween(today, next) < 3) continue;
+    if (!PD.isBusinessDay(d)) continue;
+    const next = PD.businessDayAfter(d);
+    if (next < earliest) continue;
     DRAFT[fmtDay(d)] = fmtDay(next); out.push(fmtDay(d));
   }
   return out;
@@ -303,14 +302,10 @@ function scenes() {
       ] },
       { t: 'tool', lines: ['Verifying your Social Security number', 'Reviewing your information for approval', 'Setting up your dedicated account'], done: 'Approved' },
       { t: 'bot', text: 'You are approved, ' + first + '. Before you sign, let’s get real about what Freedom Debt Relief asks of you. This program works, but a few parts feel backwards, and a couple of them are scary. It is better to hear them now than be surprised later. There are four. We will take them one at a time.' },
-      { t: 'bot', text: '**1. You will stop paying your creditors**\n\n**The reality.** Starting now, you stop sending payments to the cards and bills you enrolled. That money goes into your own dedicated account instead.\n\n**Why it matters.** That balance is what gives us something to negotiate with. Creditors settle when there is real money on the table, and every settlement comes out of your account, after you approve it.\n\n**Why it is still better.** If you keep paying minimums, most of each payment goes to interest and the balance barely moves. Here, your money builds toward paying less than you owe.' },
-      { t: 'choice', options: [{ label: 'Ok, got it', say: 'Ok, got it.', auto: true, yes: true, names: ['got it', 'ok', 'okay', 'understood', 'i understand', 'ok got it'] }] },
-      { t: 'bot', text: '**2. Collectors will probably call**\n\n**The reality.** Expect calls, letters and texts. Enrolling does not make them stop on its own, and for a while they may get more persistent.\n\n**Why it matters.** To a creditor, a stopped payment looks like a problem. That pressure is part of what makes them willing to settle.\n\n**Why it is still better.** It is noisy, but it has an end: each debt that settles goes quiet. Staying on minimums keeps the calls going for years. You never have to face them alone, so tell your specialist whenever it gets to be too much.' },
-      { t: 'choice', options: [{ label: 'Ok, got it', say: 'Ok, got it.', auto: true, yes: true, names: ['got it', 'ok', 'okay', 'understood', 'i understand', 'ok got it'] }] },
-      { t: 'bot', text: '**3. Your credit score will drop**\n\n**The reality.** Because payments stop, your score will fall, and it will stay low for a while.\n\n**Why it matters.** That drop is a big part of why creditors accept a settlement instead of waiting.\n\n**Why it is still better.** It comes back up. For many people that takes a year or two once their accounts are resolved. Staying stuck in high-interest debt keeps it down with no end in sight.' },
-      { t: 'choice', options: [{ label: 'Ok, got it', say: 'Ok, got it.', auto: true, yes: true, names: ['got it', 'ok', 'okay', 'understood', 'i understand', 'ok got it'] }] },
-      { t: 'bot', text: '**4. A creditor could sue you**\n\n**The reality.** It is not the most common outcome, but it can happen. Enrolling does not stop a lawsuit by itself.\n\n**Why it matters.** Some creditors escalate when payments stop.\n\n**Why it is still better.** If it happens, you will not face it alone. Legal assistance works with the creditor alongside us, and your specialist walks you through what to do. Going it alone, with no plan, is a lot riskier.' },
-      { t: 'choice', options: [{ label: 'Ok, got it', say: 'Ok, got it.', auto: true, yes: true, names: ['got it', 'ok', 'okay', 'understood', 'i understand', 'ok got it'] }] },
+      ...REALITY.items.flatMap((it, i) => [
+        { t: 'bot', text: '**' + (i + 1) + '. ' + it.title + '**\n\n**' + REALITY.labels.reality + '.** ' + inFdrVoice(it.reality) + '\n\n**' + REALITY.labels.why + '.** ' + inFdrVoice(it.why) + '\n\n**' + REALITY.labels.better + '.** ' + inFdrVoice(it.better) },
+        { t: 'choice', options: [{ label: REALITY.cta, say: REALITY.cta + '.', auto: true, yes: true, names: ['got it', 'ok', 'okay', 'understood', 'i understand', 'ok got it'] }] },
+      ]),
       { t: 'bot', text: 'That is the real picture, ' + first + '. It is hard for a while, and that is exactly why it works. Freedom Debt Relief will be with you through all of it. Ready to sign?' },
       { t: 'choice', options: [{ label: 'Yes, I’m ready', say: 'Yes, I’m ready.', auto: true, yes: true, names: ['ready', 'im ready', 'ok', 'okay', 'got it'] }, { ...THINK }] },
       { t: 'bot', text: 'Here is your agreement, in plain English. The full agreement is one tap away.' },
