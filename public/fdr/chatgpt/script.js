@@ -118,6 +118,14 @@ function paydays() {
   }
   return out;
 }
+/* This surface's scene ids, mapped to the shared core's step ids (public/dex/core/steps.js). tests/fdr-chatgpt.test.mjs checks that every core id named here exists. */
+export const CORE_IDS = {
+  pitch: 'host.pitch', agentOpen: 'host.pitch', notNow: 'host.not-now', think: 'host.think', person: 'host.person', loan: 'host.loan-look', partner: 'host.partner', nj: 'host.state-stop',
+  intake: ['start.debt', 'start.state'], contact: 'start.contact', look: 'start.first', verify: ['verify.about', 'verify.id'],
+  debts: ['debts.review', 'debts.hardship', 'debts.why', 'debts.after'], budget: ['budget.budget', 'budget.bsum'], program: ['program.offer', 'program.expect', 'program.commit'],
+  enroll: ['enroll.ssn', 'enroll.real', 'enroll.sign', 'enroll.bank', 'enroll.welcome'],
+  svcTransfer: 'after.late-pay', svcShift: 'after.late-pay', svcSettle: 'after.settlement-offer', svcLegal: 'after.legal-letter', svcHalfway: 'after.halfway',
+};
 export const whenOf = (S) => DRAFT[S.v.payday] || 'the first business day after your next payday';
 const hoursRows = () => (DC.hours || []).map(([d, h]) => [d, h]);
 export const PERSON_CARD = { context: 'Talk to a person', title: 'Call a Debt Consultant', rows: [['Phone', DC.phone], ...hoursRows()], foot: 'You can come back to this conversation any time.' };

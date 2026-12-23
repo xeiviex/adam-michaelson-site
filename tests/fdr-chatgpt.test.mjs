@@ -64,3 +64,14 @@ test('sensitive values are never released to the live agent', () => {
   for (const k of sensitiveKeys()) assert.ok(!isSensitive('total') && !facts.includes('"' + k + '"'), k + ' leaked');
   for (const v of ['123456789', '04/12/1985', 'Chase 1234']) assert.ok(!facts.includes(v), v + ' leaked');
 });
+
+import { CORE_IDS } from '../public/fdr/chatgpt/script.js';
+import { flat, HOST_STEPS, AFTER_ENROLL } from '../public/dex/core/steps.js';
+test('every core id this surface maps to exists in the shared core', () => {
+  const known = new Set([...flat().map((x) => x.path), ...HOST_STEPS.map((x) => 'host.' + x.id), ...AFTER_ENROLL.map((x) => 'after.' + x.id)]);
+  const sc = getScenes();
+  for (const [scene, ids] of Object.entries(CORE_IDS)) {
+    assert.ok(sc[scene], scene + ' is a scene here');
+    for (const id of [].concat(ids)) assert.ok(known.has(id), scene + ' -> ' + id + ' not in core');
+  }
+});
