@@ -3,10 +3,10 @@
 import { h, sleep, reduced, ico } from './firsttake/shared/dom.js';
 import { chooser, cont } from './qualify-ui.js';
 import * as E from './enroll.js';
-import * as PD from '../dex/payday.js?v=rel1223a';
+import * as PD from '../dex/payday.js?v=rel1223b';
 import { money } from './firsttake/shared/flow.js';
-import { REALITY } from '../dex/reality.js?v=rel1223a'; // intro and closing are Liv's wording (web layer)
-import { honestPartMeaning } from '../dex/core/index.js?v=rel1223a';
+import { REALITY } from '../dex/reality.js?v=rel1223b'; // intro and closing are Liv's wording (web layer)
+import { honestPartMeaning } from '../dex/core/index.js?v=rel1223b';
 
 import { pace } from './speed.js';
 const pause = (ms) => sleep(reduced() ? 0 : pace(ms));

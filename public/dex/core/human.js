@@ -17,7 +17,7 @@ export const HUMAN = {
     connectingCall: 'Calling a specialist…',
     joined: (p) => `${p.name} joined · ${p.role} · a real person`,
     backWithAi: 'Back with Liv, your AI assistant',
-    bar: (p) => `You are talking with ${p.name}, a person`,
+    bar: (p) => `${p.name} · ${p.role}`,
     backButton: 'Hand back to Liv',
     placeholder: (p) => `Message ${p.name}…`,
     note: 'You are talking with a person. In this prototype the conversation is simulated.',
