@@ -86,7 +86,8 @@ export function form(step, ctx) {
       const wrap = h('div', { class: 'chips', role: 'radiogroup', 'aria-label': label });
       opts.forEach((o) => { const b = h('button', { type: 'button', class: 'chip', role: 'radio', 'aria-checked': 'false', onclick: () => { $$('.chip', wrap).forEach((x) => x.setAttribute('aria-checked', String(x === b))); set(f.k)(o); } }, o); wrap.append(b); });
       body = wrap;
-      autos.push(async (A) => { await A.tap(wrap.children[f.auto || 0]); });
+      if (f.preset != null) { const pi = typeof f.preset === 'number' ? f.preset : opts.indexOf(f.preset); if (pi >= 0 && wrap.children[pi]) { wrap.children[pi].setAttribute('aria-checked', 'true'); values[f.k] = opts[pi]; } }
+      else autos.push(async (A) => { await A.tap(wrap.children[f.auto || 0]); });
     } else if (f.type === 'account') {
       need.add(f.k);
       body = accountField(f, ctx, set(f.k));

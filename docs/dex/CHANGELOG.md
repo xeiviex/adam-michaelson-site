@@ -412,3 +412,4 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 - 2026-12-23 /fdr/chatgpt: no Liv persona (assistant speaks as itself, recommendation is Freedom's); agent voice rule; singular-account wording in shared recommend().
 - 2026-12-23 /fdr/chatgpt: honest-part items now come from dex/reality.js (own intro/close, 'us' replaced by Freedom Debt Relief) and the payday rule from dex/payday.js; imports versioned ?v=rel1222f.
 - 2026-12-23 /fdr/chatgpt: live agent reads program facts from the shared core knowledge base (public/dex/core/knowledge.js); tests check the journey against core order rules and that sensitive fields never reach the agent.
+- 2026-12-23 /fdr/chatgpt: assumes the assistant already knows the person (name, phone, email, address, DOB pre-filled to check) and has their bank accounts connected (budget and payday pre-filled from them, deposit account confirmed not linked). SSN still asked. Agent prompt updated.
