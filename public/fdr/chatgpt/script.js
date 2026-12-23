@@ -98,17 +98,28 @@ const APP_CARD = {
   cta: 'Text me the link', done: 'Link sent to your phone', alt: 'Or keep everything here',
 };
 
-/* The first deposit date options: the next four business days, starting about a week out. */
+/* Deposits are scheduled for the first business day AFTER a payday, so the money is already in the account when the draft runs.
+   The person says when they are next paid; the first draft and every later one follow that. */
 const HOLIDAYS = ['01-01', '06-19', '07-04', '11-11', '12-25'];
-function depositDates() {
-  const out = [], d = new Date(); d.setDate(d.getDate() + 5);
+const md = (d) => String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const isBizDay = (d) => d.getDay() > 0 && d.getDay() < 6 && !HOLIDAYS.includes(md(d));
+const fmtDay = (d) => d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+const DRAFT = {};   /* payday label -> the draft label that follows it */
+const bizAfter = (d) => { const n = new Date(d); do { n.setDate(n.getDate() + 1); } while (!isBizDay(n)); return n; };
+const bizBetween = (a, b) => { let n = 0; const d = new Date(a); while (d < b) { d.setDate(d.getDate() + 1); if (isBizDay(d)) n++; } return n; };
+/* Upcoming paydays whose draft is at least three business days away (a closer draft rolls to the following payday). */
+function paydays() {
+  const out = [], today = new Date(), d = new Date();
   while (out.length < 4) {
     d.setDate(d.getDate() + 1);
-    const md = String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-    if (d.getDay() > 0 && d.getDay() < 6 && !HOLIDAYS.includes(md)) out.push(d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }));
+    if (!isBizDay(d)) continue;
+    const next = bizAfter(d);
+    if (bizBetween(today, next) < 3) continue;
+    DRAFT[fmtDay(d)] = fmtDay(next); out.push(fmtDay(d));
   }
   return out;
 }
+export const whenOf = (S) => DRAFT[S.v.payday] || 'the first business day after your next payday';
 const hoursRows = () => (DC.hours || []).map(([d, h]) => [d, h]);
 export const PERSON_CARD = { context: 'Talk to a person', title: 'Call a Debt Consultant', rows: [['Phone', DC.phone], ...hoursRows()], foot: 'You can come back to this conversation any time.' };
 
@@ -270,7 +281,18 @@ function scenes() {
         { type: 'note', kind: 'mint', secure: true, text: 'This form is ' + BRAND.name + '’s. Your number goes straight to them, encrypted. It is not shared with ' + ASSISTANTS[0] + ' and is not kept in this conversation.' },
       ] },
       { t: 'tool', lines: ['Verifying your Social Security number', 'Reviewing your information for approval', 'Setting up your dedicated account'], done: 'Approved' },
-      { t: 'bot', text: 'You are approved, ' + first + '. Now your agreement, in plain English. The full agreement is one tap away.' },
+      { t: 'bot', text: 'You are approved, ' + first + '. Before you sign, I want to get real with you. This program works, but a few parts feel backwards, and a couple of them are scary. I would rather you hear them from me now than be surprised later. There are four. We will take them one at a time.' },
+      { t: 'bot', text: '**1. You will stop paying your creditors**\n\n**The reality.** Starting now, you stop sending payments to the cards and bills you enrolled. That money goes into your own dedicated account instead.\n\n**Why it matters.** That balance is what gives us something to negotiate with. Creditors settle when there is real money on the table, and every settlement comes out of your account, after you approve it.\n\n**Why it is still better.** If you keep paying minimums, most of each payment goes to interest and the balance barely moves. Here, your money builds toward paying less than you owe.' },
+      { t: 'choice', options: [{ label: 'Ok, got it', say: 'Ok, got it.', auto: true, yes: true, names: ['got it', 'ok', 'okay', 'understood', 'i understand', 'ok got it'] }] },
+      { t: 'bot', text: '**2. Collectors will probably call**\n\n**The reality.** Expect calls, letters and texts. Enrolling does not make them stop on its own, and for a while they may get more persistent.\n\n**Why it matters.** To a creditor, a stopped payment looks like a problem. That pressure is part of what makes them willing to settle.\n\n**Why it is still better.** It is noisy, but it has an end: each debt that settles goes quiet. Staying on minimums keeps the calls going for years. You never have to face them alone, so tell your specialist whenever it gets to be too much.' },
+      { t: 'choice', options: [{ label: 'Ok, got it', say: 'Ok, got it.', auto: true, yes: true, names: ['got it', 'ok', 'okay', 'understood', 'i understand', 'ok got it'] }] },
+      { t: 'bot', text: '**3. Your credit score will drop**\n\n**The reality.** Because payments stop, your score will fall, and it will stay low for a while.\n\n**Why it matters.** That drop is a big part of why creditors accept a settlement instead of waiting.\n\n**Why it is still better.** It comes back up. For many people that takes a year or two once their accounts are resolved. Staying stuck in high-interest debt keeps it down with no end in sight.' },
+      { t: 'choice', options: [{ label: 'Ok, got it', say: 'Ok, got it.', auto: true, yes: true, names: ['got it', 'ok', 'okay', 'understood', 'i understand', 'ok got it'] }] },
+      { t: 'bot', text: '**4. A creditor could sue you**\n\n**The reality.** It is not the most common outcome, but it can happen. Enrolling does not stop a lawsuit by itself.\n\n**Why it matters.** Some creditors escalate when payments stop.\n\n**Why it is still better.** If it happens, you will not face it alone. Legal assistance works with the creditor alongside us, and your specialist walks you through what to do. Going it alone, with no plan, is a lot riskier.' },
+      { t: 'choice', options: [{ label: 'Ok, got it', say: 'Ok, got it.', auto: true, yes: true, names: ['got it', 'ok', 'okay', 'understood', 'i understand', 'ok got it'] }] },
+      { t: 'bot', text: 'That is the real picture, ' + first + '. It is hard for a while, and that is exactly why it works. I will be with you through all of it. Ready to sign?' },
+      { t: 'choice', options: [{ label: 'Yes, I’m ready', say: 'Yes, I’m ready.', auto: true, yes: true, names: ['ready', 'im ready', 'ok', 'okay', 'got it'] }, { ...THINK }] },
+      { t: 'bot', text: 'Here is your agreement, in plain English. The full agreement is one tap away.' },
       { t: 'contract', context: 'Your agreement', title: 'Your program agreement', sections: (S) => { const p = progOf(S); return [
         { h: 'Enrolled debt', v: money(debtOf(S)), p: S.v.count + ' unsecured accounts. Secured debt and federally backed student loans are not part of the program.' },
         { h: 'Your deposit', v: money(p.monthly) + ' a month', p: 'For about ' + p.term + ' months, into a dedicated, FDIC-insured account in your name. You control it and can see it any time.' },
@@ -280,19 +302,20 @@ function scenes() {
       ]; },
         consents: ['I have read and understand the program agreement and all program materials.', 'I consent to sign electronically and to receive documents electronically (E-Sign Consent).', 'I authorize ' + BRAND.name + ' to open a dedicated account for me and to set up the monthly deposits I choose next.'],
         cta: 'Sign agreement', signer: PERSON.first + ' ' + PERSON.last },
-      { t: 'bot', text: 'Signed. One last piece: connect the bank account your deposits will come from, and pick a first deposit date.' },
+      { t: 'bot', text: 'Signed. One last piece: connect the bank account your deposits will come from, and tell me when you get paid. I schedule your deposits for the first business day after a payday, so the money is already there.' },
       { t: 'checklist', context: 'Secure connection', title: 'Connect your bank', cta: 'Connect Chase', items: [
         { icon: 'bank', title: 'Chase Total Checking', sub: acct(bank('chase')), done: 'Linked. Read-only access to balance and account details' },
       ], foot: 'Read-only. You can disconnect it at any time.' },
-      { t: 'form', title: 'First deposit date', context: 'Your deposits', submit: 'Confirm deposit plan', fields: [
-        { k: 'when', type: 'chips', label: 'Choose a first deposit date', options: depositDates, auto: 0, hint: 'Weekends and bank holidays are skipped.' },
-        { type: 'note', kind: 'mint', secure: true, text: (S) => 'Your deposit: ' + money(progOf(S).monthly) + ' a month from ' + acct(bank('chase')) + '.' },
+      { t: 'form', title: 'When do you get paid?', context: 'Your deposits', submit: 'Confirm deposit plan', fields: [
+        { k: 'payFreq', type: 'chips', label: 'How often are you paid?', options: ['Every week', 'Every two weeks', 'Twice a month', 'Once a month'], auto: 1 },
+        { k: 'payday', type: 'chips', label: 'When is your next payday?', options: paydays, auto: 0, hint: 'Your deposit runs on the first business day after a payday. If that is less than 3 business days away, it rolls to your following payday. A payday on a weekend or bank holiday counts as the business day before it.' },
+        { type: 'note', kind: 'mint', secure: true, text: (S) => 'Your deposit: ' + money(progOf(S).monthly) + ' a month from ' + acct(bank('chase')) + ', once a month, right after one of your paydays.' },
       ] },
       { t: 'tool', lines: ['Opening your dedicated account', 'Scheduling your deposits', 'Introducing your team'], done: 'Enrolled' },
-      { t: 'celebrate', title: 'You’re enrolled', sub: (S) => 'Your first deposit of ' + money(progOf(S).monthly) + ' is scheduled for ' + S.v.when + '.', track: ['Signed', 'Account opened', 'First deposit', 'Settlements'], at: 2, note: 'Tell us right away if you receive any legal papers.' },
+      { t: 'celebrate', title: 'You’re enrolled', sub: (S) => 'Your first deposit of ' + money(progOf(S).monthly) + ' is scheduled for ' + whenOf(S) + ', the first business day after your payday. Every deposit after that follows the same rule, so it lands right after you get paid.', track: ['Signed', 'Account opened', 'First deposit', 'Settlements'], at: 2, note: 'Tell us right away if you receive any legal papers.' },
       { t: 'receipt', context: 'What happens next', title: 'What happens next', rows: (S) => [
         ['Today', 'Your agreement is signed and your account is being opened.'], ['Within a day', 'A specialist reaches out to welcome you and answer anything on your mind.'],
-        [S.v.when, 'Your first deposit of ' + money(progOf(S).monthly) + '.'], ['Then', 'Settlements begin, each one sent to you to approve before any money moves.'],
+        [whenOf(S), 'Your first deposit of ' + money(progOf(S).monthly) + ', the first business day after your payday (' + (S.v.payday || 'your next payday') + '). After that, one deposit a month, right after a payday.'], ['Then', 'Settlements begin, each one sent to you to approve before any money moves.'],
         ['About ' + progOf(S).term + ' months', 'Your enrolled debts are resolved. Timing depends on your creditors.'],
       ], foot: 'Questions? Call ' + DC.phone + '.' },
       { t: 'bot', text: (S) => 'Congratulations, ' + first + '. That was a real step, and you did it in one conversation. I will keep an eye on your program through ' + BRAND.name + ', and bring you anything that needs a decision.\n\nOne more thing that will make it easier to live with:' },
@@ -303,9 +326,13 @@ function scenes() {
 
     /* ----- after enrolling ----- */
     svcTransfer: [
-      { t: 'divider', text: 'A few days before your first deposit' },
-      { t: 'bot', flag: { text: 'Noticed through ' + BRAND.name }, text: (S) => 'Hi ' + first + '. Your first deposit of ' + money(progOf(S).monthly) + ' comes out of ' + PAY_FROM.name + ' ••' + PAY_FROM.last4 + ' on ' + (S.v.when || 'Monday') + ', but I noticed the balance there is ' + money(PAY_FROM.balance, 2) + '. A missed first deposit can delay your program.\n\nWould you like to make a transfer?' },
-      { t: 'choice', options: [{ label: 'Yes, let’s move some money', say: 'Yes, let’s move some money.', auto: true }, { label: 'No, I’m covered', say: 'No, I’m covered.', neg: true, go: 'svcNo' }] },
+      { t: 'divider', text: 'The week of your first deposit' },
+      { t: 'bot', flag: { text: 'Noticed through ' + BRAND.name }, text: (S) => 'Hi ' + first + '. Your first deposit of ' + money(progOf(S).monthly) + ' is set to run on ' + whenOf(S) + ', the first business day after your payday. But I noticed your paycheck has not landed in ' + PAY_FROM.name + ' ••' + PAY_FROM.last4 + ' yet, and the balance is ' + money(PAY_FROM.balance, 2) + '. A missed first deposit can delay your program.\n\nI can move money from savings to cover it, or shift this one draft a couple of days to follow your pay. Which would you like?' },
+      { t: 'choice', options: [
+        { label: 'Move money from savings', say: 'Move money from savings.', auto: true, yes: true, names: ['move money', 'transfer', 'savings'] },
+        { label: 'Shift the draft', say: 'Shift the draft a couple of days.', go: 'svcShift', names: ['shift', 'shift the draft', 'move the draft', 'delay it'] },
+        { label: 'No, I’m covered', say: 'No, I’m covered.', neg: true, go: 'svcNo' },
+      ] },
       { t: 'tool', lines: ['Checking your linked accounts through the ' + BRAND.agent], done: '2 accounts linked' },
       { t: 'bot', text: 'I would pull from savings and leave your checking to cover everyday things. **$500** covers the deposit with room to spare.' },
       { t: 'form', title: 'Move money to ' + PAY_FROM.name + ' ••' + PAY_FROM.last4, context: 'Transfer', submit: 'Review transfer', fields: [
@@ -318,7 +345,12 @@ function scenes() {
       { t: 'receipt', context: 'Transfer', title: 'Transfer sent', rows: (S) => { const n = M.num(S.v.xferAmount) || 500; return [['From', acct(SAVINGS)], ['To', acct(PAY_FROM)], ['Amount', money(n, 2)], ['New balance', money(PAY_FROM.balance + n, 2)]]; }, foot: 'Arrives today.' },
       { t: 'bot', text: 'Done. Your first deposit is covered. I will check the balance a few days before each deposit so this never sneaks up on you.' },
     ],
-    svcNo: [{ t: 'bot', text: 'Got it, nothing moved. I will remind you the day before the deposit in case anything changes.' }],
+    svcNo: [{ t: 'bot', text: 'Got it, nothing moved. I will check again the day before the deposit in case anything changes.' }],
+    svcShift: [
+      { t: 'tool', lines: ['Asking the ' + BRAND.agent + ' to move this draft'], done: 'Draft moved' },
+      { t: 'receipt', context: 'Deposit schedule', title: 'This draft is moved', rows: (S) => [['Was', whenOf(S)], ['Now', 'Up to two business days later, once your pay has landed'], ['Next months', 'Back to the business day after your payday']], foot: 'Moving one draft does not change your program length. A one-time change like this is a prototype assumption.' },
+      { t: 'bot', text: 'Done. This one runs up to two business days later, after your paycheck lands, and your later deposits stay on the same schedule. If your payday ever changes, tell me and I will move every future deposit to follow it.' },
+    ],
 
     svcSettle: [
       { t: 'divider', text: 'Five months in' },
@@ -457,7 +489,7 @@ export function factsFor(S) {
   if (v.state) out.state = v.state;
   if (S.v.total) { out.debts_found = (v.debtRows || FOUND).map((d) => ({ creditor: d.name, balance: d.amt })); out.total_debt = v.total; out.minimum_payments = minOf(S); }
   if (v.income != null && v.living != null) out.budget = budgetOf(S);
-  if (v.term) { out.program = progOf(S); out.first_deposit = v.when; }
+  if (v.term) { out.program = progOf(S); out.first_deposit = whenOf(S); out.deposit_rule = 'the business day after each payday'; }
   return out;
 }
 export function noteFor(scenes, at, waiting, S, val) {
