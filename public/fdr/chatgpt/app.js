@@ -335,7 +335,7 @@ async function choice(step) {
     ({ o, text } = await awaitUser({ kind: 'choice', opts, done, auto: autoChoice(opts) }, wait));
   }
   userRow(text);
-  if (o.set) { if (o.set.sel) { S.sel = o.set.sel; S.list = o.set.list || null; if (!o.set.list) S.mainSel = o.set.sel; } }
+  if (o.set) { Object.assign(S.v, Object.fromEntries(Object.entries(o.set).filter(([k]) => k !== 'sel' && k !== 'list')));  if (o.set.sel) { S.sel = o.set.sel; S.list = o.set.list || null; if (!o.set.list) S.mainSel = o.set.sel; } }
   if (o.pick) markOffer(o.pick);
   await sleep(500);
   return o.go;
@@ -360,7 +360,7 @@ function markOffer(id) {
 }
 
 /* ---------- embedded cards ---------- */
-const LINGER = { figures: 2800, celebrate: 3000, app: 2600, receipt: 2400 };
+const LINGER = { figures: 2800, options: 4000, celebrate: 3000, app: 2600, receipt: 2400 };
 const cardCtx = () => { const my = run; return { val, get S() { return S; }, pick, pause: (ms) => sleep(ms, my) }; };
 async function card(step) {
   const r = CARDS[step.t](step, cardCtx());
