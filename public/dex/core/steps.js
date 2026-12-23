@@ -55,6 +55,12 @@ export const releasesFor = (stepPath) => (flat().find((x) => x.path === stepPath
 /* Moments that only exist on some surfaces. The core names them so every surface agrees what they mean; each surface renders them its own way. */
 export const HOST_STEPS = [
   { id: 'connect', label: 'Approve what the host shares', surface: 'host', note: 'the person approves what a host assistant (for example ChatGPT) may see' },
+  { id: 'pitch', label: 'Opening from the host', surface: 'host', note: 'the host assistant opens the offer; maps to start.debt' },
+  { id: 'not-now', label: 'Not now', surface: 'host', note: 'the person declines for now; nothing is sent' },
+  { id: 'think', label: 'Let me think about it', surface: 'host', note: 'pause with a way back' },
+  { id: 'person', label: 'Talk to a person', surface: 'all', note: 'always available; honoured at once' },
+  { id: 'loan-look', label: 'Loan look', surface: 'host', note: 'a loan-first entry; maps to the comparison and the loan-down-the-road block' },
+  { id: 'partner', label: 'Partner path', surface: 'all', note: 'secondary option under the comparison; placeholder partner' },
   { id: 'state-stop', label: 'State stop', surface: 'all', note: 'flow ends with a clear message when the service is not available in their state' },
 ];
 export const INTERRUPTS = ['continue', 'pause', 'talk to a person', 'show my debts', 'restart'];
