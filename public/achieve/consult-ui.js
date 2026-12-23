@@ -2,7 +2,7 @@
 import { h, sleep, reduced, ico } from './firsttake/shared/dom.js';
 import { chooser, cont } from './qualify-ui.js';
 import * as C from './consult.js';
-import { compare as CMP, recommend as REC, OPTIONS, PARTNER } from '../dex/compare.js?v=rel1222b';
+import { compare as CMP, recommend as REC, OPTIONS, PARTNER, LOAN_PATH } from '../dex/compare.js?v=rel1222c';
 
 import { pace } from './speed.js';
 const pause = (ms) => sleep(reduced() ? 0 : pace(ms));
@@ -168,7 +168,7 @@ export function compareCard(total, accounts, saved, onDone) {
       ...(R ? [h('small', { class: 'help' }, 'My recommendation'), h('h3', { style: { margin: '2px 0 8px' } }, R.headline), h('ul', { style: { margin: '0 0 12px', paddingLeft: '18px' } }, R.reasons.map((x) => h('li', { style: { marginBottom: '6px' } }, x)))] : []),
       h('h4', { style: { margin: '8px 0' } }, R ? 'The tradeoffs, side by side' : 'Your options, side by side'),
       ...Cm.rows.map((r) => h('div', { style: { margin: '0 0 12px' } }, h('b', null, r.label), ...OPTIONS(total).map((o) => h('p', { style: { margin: '2px 0', fontWeight: r.win.includes(o.id) ? '700' : '400' } }, (r.win.includes(o.id) ? '\u2605 ' : '') + o.name + ': ' + r.cells[o.id])))),
-      h('p', { class: 'help' }, Cm.honest), h('div', { class: 'help' }, 'Prefer a different path?'), h('div', null, alts), slot, h('p', { class: 'help' }, Cm.legal));
+      h('p', { class: 'help' }, Cm.honest), h('p', { style: { margin: '8px 0 2px' } }, h('b', null, LOAN_PATH.title)), h('p', { style: { margin: '0 0 4px' } }, LOAN_PATH.body), h('p', { class: 'help' }, LOAN_PATH.placeholder), h('div', { class: 'help' }, 'Prefer a different path?'), h('div', null, alts), slot, h('p', { class: 'help' }, Cm.legal));
     body.after(go); go.hidden = false;
   }
   const chips = BILLS.map(([k, t]) => h('button', { type: 'button', class: 'chip', onclick: () => { bills = k; paintResult(); } }, t));

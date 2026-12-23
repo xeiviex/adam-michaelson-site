@@ -590,3 +590,6 @@ button.btn.is-off:focus-visible { outline:2px dashed #8c96a8; outline-offset:3px
 .cmp-rec h3 { margin: 0; font-size: 20px; line-height: 1.25; letter-spacing: -.02em; }
 .cmp-rec ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 15px; line-height: 1.45; }
 .cmp-rec p { margin: 0; }
+
+.cmp-lp { display: grid; gap: 4px; padding: 12px 14px; margin: 0 0 12px; border-radius: var(--r); background: #f4f6fb; font-size: 14px; line-height: 1.45; }
+.cmp-lp p { margin: 0; }
