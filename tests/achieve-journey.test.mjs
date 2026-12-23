@@ -95,7 +95,8 @@ test('listening replies are warm and the default never dead-ends', () => {
 });
 test('consult steps run in order', () => {
   assert.equal(C.nextCStep([]), 'debts');
-  assert.equal(C.nextCStep(['debts', 'goals', 'talk', 'expect']), 'plan');
+  assert.equal(C.nextCStep(['debts', 'goals', 'talk']), 'compare'); // the options comparison comes before what to expect
+  assert.equal(C.nextCStep(['debts', 'goals', 'talk', 'compare', 'expect']), 'plan');
   assert.equal(C.nextCStep(C.C_STEPS), null);
 });
 
@@ -121,8 +122,9 @@ test('first draft is at least five days out and lands on the chosen day', () => 
   assert.equal(E.firstDraft(new Date(2026, 10, 12), 15, 5).getMonth(), 11);
 });
 test('enroll steps run in order and the persona signature matches the sample name', () => {
-  assert.equal(E.nextEStep([]), 'review');
-  assert.equal(E.nextEStep(['review', 'consent', 'sign', 'account']), 'draft');
+  assert.equal(E.nextEStep([]), 'real'); // the honest part comes first, before the agreement
+  assert.equal(E.nextEStep(['real']), 'review');
+  assert.equal(E.nextEStep(['real', 'review', 'consent', 'sign', 'account']), 'draft');
   assert.equal(E.PERSONA_E.sign, J.PERSONA.first + ' ' + J.PERSONA.last);
   assert.equal(E.CONSENTS.length, 4);
 });
