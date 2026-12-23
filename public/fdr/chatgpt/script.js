@@ -105,17 +105,21 @@ const md = (d) => String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.get
 const isBizDay = (d) => d.getDay() > 0 && d.getDay() < 6 && !HOLIDAYS.includes(md(d));
 const fmtDay = (d) => d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
 const DRAFT = {};   /* payday label -> the draft label that follows it */
+const bizAfter = (d) => { const n = new Date(d); do { n.setDate(n.getDate() + 1); } while (!isBizDay(n)); return n; };
+const bizBetween = (a, b) => { let n = 0; const d = new Date(a); while (d < b) { d.setDate(d.getDate() + 1); if (isBizDay(d)) n++; } return n; };
+/* Upcoming paydays whose draft is at least three business days away (a closer draft rolls to the following payday). */
 function paydays() {
-  const out = [], d = new Date(); d.setDate(d.getDate() + 3);
+  const out = [], today = new Date(), d = new Date();
   while (out.length < 4) {
     d.setDate(d.getDate() + 1);
     if (!isBizDay(d)) continue;
-    const next = new Date(d); do { next.setDate(next.getDate() + 1); } while (!isBizDay(next));
+    const next = bizAfter(d);
+    if (bizBetween(today, next) < 3) continue;
     DRAFT[fmtDay(d)] = fmtDay(next); out.push(fmtDay(d));
   }
   return out;
 }
-export const whenOf = (S) => DRAFT[S.v.payday] || 'the business day after your next payday';
+export const whenOf = (S) => DRAFT[S.v.payday] || 'the first business day after your next payday';
 const hoursRows = () => (DC.hours || []).map(([d, h]) => [d, h]);
 export const PERSON_CARD = { context: 'Talk to a person', title: 'Call a Debt Consultant', rows: [['Phone', DC.phone], ...hoursRows()], foot: 'You can come back to this conversation any time.' };
 
@@ -287,19 +291,20 @@ function scenes() {
       ]; },
         consents: ['I have read and understand the program agreement and all program materials.', 'I consent to sign electronically and to receive documents electronically (E-Sign Consent).', 'I authorize ' + BRAND.name + ' to open a dedicated account for me and to set up the monthly deposits I choose next.'],
         cta: 'Sign agreement', signer: PERSON.first + ' ' + PERSON.last },
-      { t: 'bot', text: 'Signed. One last piece: connect the bank account your deposits will come from, and tell me when you get paid. I schedule your deposits for the day after your payday, so the money is already there.' },
+      { t: 'bot', text: 'Signed. One last piece: connect the bank account your deposits will come from, and tell me when you get paid. I schedule your deposits for the first business day after a payday, so the money is already there.' },
       { t: 'checklist', context: 'Secure connection', title: 'Connect your bank', cta: 'Connect Chase', items: [
         { icon: 'bank', title: 'Chase Total Checking', sub: acct(bank('chase')), done: 'Linked. Read-only access to balance and account details' },
       ], foot: 'Read-only. You can disconnect it at any time.' },
       { t: 'form', title: 'When do you get paid?', context: 'Your deposits', submit: 'Confirm deposit plan', fields: [
-        { k: 'payday', type: 'chips', label: 'When is your next payday?', options: paydays, auto: 0, hint: 'Pick the closest one. Your deposit runs the next business day after, and the same way each month after that.' },
-        { type: 'note', kind: 'mint', secure: true, text: (S) => 'Your deposit: ' + money(progOf(S).monthly) + ' a month from ' + acct(bank('chase')) + ', the business day after you are paid.' },
+        { k: 'payFreq', type: 'chips', label: 'How often are you paid?', options: ['Every week', 'Every two weeks', 'Twice a month', 'Once a month'], auto: 1 },
+        { k: 'payday', type: 'chips', label: 'When is your next payday?', options: paydays, auto: 0, hint: 'Your deposit runs on the first business day after a payday. If that is less than 3 business days away, it rolls to your following payday. A payday on a weekend or bank holiday counts as the business day before it.' },
+        { type: 'note', kind: 'mint', secure: true, text: (S) => 'Your deposit: ' + money(progOf(S).monthly) + ' a month from ' + acct(bank('chase')) + ', once a month, right after one of your paydays.' },
       ] },
       { t: 'tool', lines: ['Opening your dedicated account', 'Scheduling your deposits', 'Introducing your team'], done: 'Enrolled' },
-      { t: 'celebrate', title: 'You’re enrolled', sub: (S) => 'Your first deposit of ' + money(progOf(S).monthly) + ' is scheduled for ' + whenOf(S) + ', the day after your payday.', track: ['Signed', 'Account opened', 'First deposit', 'Settlements'], at: 2, note: 'Tell us right away if you receive any legal papers.' },
+      { t: 'celebrate', title: 'You’re enrolled', sub: (S) => 'Your first deposit of ' + money(progOf(S).monthly) + ' is scheduled for ' + whenOf(S) + ', the first business day after your payday. Every deposit after that follows the same rule, so it lands right after you get paid.', track: ['Signed', 'Account opened', 'First deposit', 'Settlements'], at: 2, note: 'Tell us right away if you receive any legal papers.' },
       { t: 'receipt', context: 'What happens next', title: 'What happens next', rows: (S) => [
         ['Today', 'Your agreement is signed and your account is being opened.'], ['Within a day', 'A specialist reaches out to welcome you and answer anything on your mind.'],
-        [whenOf(S), 'Your first deposit of ' + money(progOf(S).monthly) + '. After that, the business day after each payday.'], ['Then', 'Settlements begin, each one sent to you to approve before any money moves.'],
+        [whenOf(S), 'Your first deposit of ' + money(progOf(S).monthly) + ', the first business day after your payday (' + (S.v.payday || 'your next payday') + '). After that, one deposit a month, right after a payday.'], ['Then', 'Settlements begin, each one sent to you to approve before any money moves.'],
         ['About ' + progOf(S).term + ' months', 'Your enrolled debts are resolved. Timing depends on your creditors.'],
       ], foot: 'Questions? Call ' + DC.phone + '.' },
       { t: 'bot', text: (S) => 'Congratulations, ' + first + '. That was a real step, and you did it in one conversation. I will keep an eye on your program through ' + BRAND.name + ', and bring you anything that needs a decision.\n\nOne more thing that will make it easier to live with:' },
@@ -311,7 +316,7 @@ function scenes() {
     /* ----- after enrolling ----- */
     svcTransfer: [
       { t: 'divider', text: 'The week of your first deposit' },
-      { t: 'bot', flag: { text: 'Noticed through ' + BRAND.name }, text: (S) => 'Hi ' + first + '. Your first deposit of ' + money(progOf(S).monthly) + ' is set to run on ' + whenOf(S) + ', the day after your payday. But I noticed your paycheck has not landed in ' + PAY_FROM.name + ' ••' + PAY_FROM.last4 + ' yet, and the balance is ' + money(PAY_FROM.balance, 2) + '. A missed first deposit can delay your program.\n\nI can move money from savings to cover it, or shift this one draft a couple of days to follow your pay. Which would you like?' },
+      { t: 'bot', flag: { text: 'Noticed through ' + BRAND.name }, text: (S) => 'Hi ' + first + '. Your first deposit of ' + money(progOf(S).monthly) + ' is set to run on ' + whenOf(S) + ', the first business day after your payday. But I noticed your paycheck has not landed in ' + PAY_FROM.name + ' ••' + PAY_FROM.last4 + ' yet, and the balance is ' + money(PAY_FROM.balance, 2) + '. A missed first deposit can delay your program.\n\nI can move money from savings to cover it, or shift this one draft a couple of days to follow your pay. Which would you like?' },
       { t: 'choice', options: [
         { label: 'Move money from savings', say: 'Move money from savings.', auto: true, yes: true, names: ['move money', 'transfer', 'savings'] },
         { label: 'Shift the draft', say: 'Shift the draft a couple of days.', go: 'svcShift', names: ['shift', 'shift the draft', 'move the draft', 'delay it'] },
@@ -332,8 +337,8 @@ function scenes() {
     svcNo: [{ t: 'bot', text: 'Got it, nothing moved. I will check again the day before the deposit in case anything changes.' }],
     svcShift: [
       { t: 'tool', lines: ['Asking the ' + BRAND.agent + ' to move this draft'], done: 'Draft moved' },
-      { t: 'receipt', context: 'Deposit schedule', title: 'This draft is moved', rows: (S) => [['Was', whenOf(S)], ['Now', 'Two business days later, once your pay has landed'], ['Next months', 'Back to the business day after your payday']], foot: 'Moving one draft does not change your program length.' },
-      { t: 'bot', text: 'Done. This one runs two business days later, after your paycheck lands, and your usual schedule stays the same. If your payday ever changes, tell me and I will move every future deposit to follow it.' },
+      { t: 'receipt', context: 'Deposit schedule', title: 'This draft is moved', rows: (S) => [['Was', whenOf(S)], ['Now', 'Up to two business days later, once your pay has landed'], ['Next months', 'Back to the business day after your payday']], foot: 'Moving one draft does not change your program length. A one-time change like this is a prototype assumption.' },
+      { t: 'bot', text: 'Done. This one runs up to two business days later, after your paycheck lands, and your later deposits stay on the same schedule. If your payday ever changes, tell me and I will move every future deposit to follow it.' },
     ],
 
     svcSettle: [
