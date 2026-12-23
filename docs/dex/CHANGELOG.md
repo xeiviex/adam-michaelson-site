@@ -39,6 +39,7 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 - Removed blue focus outline from disabled-looking buttons.
 
 ## After SPEC v1.0
+- 2026-12-23 Program intro message reworded: program figures first and bold, minimum payments second, unbolded, labeled "without the program" (Dennis Harrison feedback). Same rule in mobile, Liv's live instructions and the KB. Spec 14F.4.
 - 2026-12-23 Original /achieve gets the options comparison step (recommendation, credit counseling, partner paths, bills question); mobile mock gets the bills scene.
 - 2026-12-23 New light question before the comparison ("How are your bills going right now?", stored as bills); recommendation reasons now tie to the four qualifiers (income, cannot pay all bills, excessive debt, hardship). Thresholds are assumptions. Spec 14F.2.
 - 2026-12-23 Options comparison opens with a personalised recommendation (recommend() in compare.js) only when the numbers support it; tradeoffs follow. Spec 14F.2.
