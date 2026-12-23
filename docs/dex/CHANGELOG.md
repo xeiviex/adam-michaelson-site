@@ -1,5 +1,13 @@
 # DEX prototype change log
 
+## 2026-12-23: Human in the loop (simulated hand-off to a person)
+- Shared core: `public/dex/core/human.js` holds the states, rules, wording and scripts (persona-neutral). Surfaces render it their own way.
+- /fdr and /achieve1: asking for a person (typed, voice, or the "Talk to a person" link) hands off at once. Liv passes the context, a person (Dana, debt specialist) joins with a clearly different look (dark bubbles, name plus PERSON tag, a bar above the input, a different placeholder), then hands back; Liv recaps and the journey resumes at the exact step.
+- Phone variant: a call sheet (ringing, timer, live captions), then back to Liv. Voice "talk to a person" now starts it and ends the voice session.
+- Auto-play: one believable moment in the honest part, right after the credit item (chat). Prototype menu has "Jump to a moment": talk to a person by chat, or by phone.
+- Compliance/LEGAL: the person never gives legal advice or promises outcomes; Liv stays labeled an AI assistant at all times.
+- Open: /achieve/mobile phone mock and /fdr/chatgpt (host assistant takes back control, no Liv).
+
 Running list of changes made during Adam's QA. SPEC.md is NOT edited per change any more; it gets one full refresh when the whole prototype is approved. Each line: PR, what changed, and any compliance flag. "In spec" means SPEC.md v0.1 already reflects it (items up to #367 were edited in as they happened).
 
 ## To fold into SPEC.md at the refresh

@@ -596,3 +596,46 @@ button.btn.is-off:focus-visible { outline:2px dashed #8c96a8; outline-offset:3px
 
 /* a title that directly follows an image needs room above it, at least matching the gap below */
 img + .sec-title, .goal-scene + .sec-title { margin-top: 20px; }
+
+/* ---- human hand-off (Human in the loop): a person looks clearly different from Liv ---- */
+.msg.human .mb{background:#14243c;color:#fff;border-bottom-left-radius:5px}
+.msg.human .mb p{margin:0}
+.msg.human .hname{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:.02em;color:#c8d3e6}
+.msg.human .hname i{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:99px;background:#fff;color:#14243c}
+.msg.human .dots i{background:#fff}
+.mav.hav{background:#14243c;color:#fff;font-size:15px;font-weight:800;box-shadow:0 0 0 2px #fff,0 0 0 4px #14243c}
+.hand-banner{background:#14243c!important;color:#fff!important}
+.hand-banner.ai{background:var(--mint)!important;color:var(--mint-ink)!important}
+.hand-banner.conn .ico{animation:hpulse 1.1s ease-in-out infinite}
+@keyframes hpulse{50%{opacity:.35}}
+.hbar{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:8px 10px 8px 12px;border-radius:14px;background:#14243c;color:#fff}
+.hbar[hidden]{display:none}
+.hbar-av{width:8px;height:8px;border-radius:50%;background:#5de08a;box-shadow:0 0 0 4px #5de08a33}
+.hbar-t{flex:1;min-width:0;display:grid;font-size:14px;font-weight:700;line-height:1.25}
+.hbar-t small{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#c8d3e6}
+.hbar-b{border:0;border-radius:99px;padding:9px 14px;min-height:40px;font:700 13px var(--font);background:#fff;color:#14243c;cursor:pointer}
+.hbar-b:hover{background:var(--ind-t)}
+body[data-human=on] .dock{box-shadow:inset 0 3px 0 #14243c}
+body[data-human=on] #askForm{outline:2px solid #14243c;outline-offset:2px;border-radius:99px}
+.hcall{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;padding:16px;background:#0b1626f2;color:#fff;opacity:0;transition:opacity .3s}
+.hcall.in{opacity:1}
+.hcall-in{width:min(380px,100%);display:grid;justify-items:center;gap:12px;text-align:center}
+.hcall-in h3{margin:6px 0 0;font:750 22px var(--font)}
+.hcall-st{margin:0;font-size:15px;color:#c8d3e6;font-variant-numeric:tabular-nums}
+.hcall-av{position:relative;width:96px;height:96px;display:grid;place-items:center}
+.hcall-av span{position:relative;z-index:1;display:grid;place-items:center;width:96px;height:96px;border-radius:50%;background:#fff;color:#14243c;font:800 40px var(--font)}
+.hcall-av i{position:absolute;inset:0;border-radius:50%;border:2px solid #fff;opacity:0;animation:hring 1.8s ease-out infinite}
+.hcall-av i+i{animation-delay:.9s}
+.hcall.live .hcall-av i{animation:none}
+@keyframes hring{from{transform:scale(1);opacity:.6}to{transform:scale(1.8);opacity:0}}
+.hcall-wave{display:flex;gap:4px;align-items:center;height:30px;visibility:hidden}
+.hcall.live .hcall-wave{visibility:visible}
+.hcall-wave b{width:4px;height:6px;border-radius:2px;background:#5de08a;animation:hwave .9s ease-in-out infinite}
+.hcall-wave b:nth-child(2n){animation-delay:.15s}.hcall-wave b:nth-child(3n){animation-delay:.3s}
+.hcall:not(.speaking-p) .hcall-wave b{background:#8aa0c4}
+@keyframes hwave{50%{height:26px}}
+.hcall-cap{min-height:84px;font-size:16px;line-height:1.45;color:#fff;padding:12px 14px;border-radius:14px;background:#ffffff14;width:100%;box-sizing:border-box;visibility:hidden}
+.hcall.live .hcall-cap{visibility:visible}
+.hcall-cap .who{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#c8d3e6;margin-bottom:2px}
+.hcall-end{background:#d2242a!important;color:#fff!important;width:100%}
+@media (prefers-reduced-motion:reduce){.hcall-wave b,.hcall-av i,.hand-banner.conn .ico{animation:none}}
