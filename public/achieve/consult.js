@@ -69,7 +69,7 @@ export const PERSONA_C = {
   talk: PERSONA_TALK,
 };
 
-export const C_STEPS = ['debts', 'goals', 'talk', 'expect', 'plan'];
+export const C_STEPS = ['debts', 'goals', 'talk', 'compare', 'expect', 'plan'];
 export const nextCStep = (cdone) => C_STEPS.find((s) => !cdone.includes(s)) || null;
-export const cStepLabel = (id) => ({ debts: 'Your debts', goals: 'Your goals', talk: 'Tell us more', expect: 'What to expect', plan: 'Your plan' }[id]);
+export const cStepLabel = (id) => ({ debts: 'Your debts', goals: 'Your goals', talk: 'Tell us more', compare: 'Your options', expect: 'What to expect', plan: 'Your plan' }[id]);
 export { money, RULES };

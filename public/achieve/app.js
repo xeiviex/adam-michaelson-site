@@ -343,6 +343,7 @@ const CMETA = {
   debts: { q: 'Here is what we found on your credit report', sub: 'Check that these are right. Add anything we missed.' },
   goals: { q: 'What would make this a win for you?', sub: 'A few questions a specialist would ask on a call.' },
   talk: { q: 'Tell us in your own words', sub: 'This is where you say what the forms cannot.' },
+  compare: { q: 'Your options, side by side', sub: 'Why a debt relief plan may or may not be the right fit for you.' },
   expect: { q: 'Before we go further: what to expect', sub: 'The honest version. We would rather you know now.' },
   plan: { q: 'Here is your plan', sub: 'Move the deposit to see how it changes the timeline.' },
 };
@@ -353,6 +354,7 @@ function cSummary(id) {
   if (id === 'debts') { const d = selectedDebts(); return d.length + ' debts, ' + money0(d.reduce((t, x) => t + x.balance, 0)); }
   if (id === 'goals') return (c.goals || []).map((g) => C.GOALS.find((x) => x.id === g).label).join(' · ');
   if (id === 'talk') return c.talk ? (c.talk.length > 70 ? c.talk.slice(0, 67) + '...' : c.talk) : 'Nothing more to add';
+  if (id === 'compare') return 'Reviewed my options';
   if (id === 'expect') return 'I understand what to expect';
   if (id === 'plan') return money0(deposit()) + ' a month';
   return '';
@@ -369,6 +371,7 @@ const askC = (id) => runTurn(id, CMETA[id], (t) => {
   if (id === 'debts') return CU.debtsCard(state.c, done);
   if (id === 'goals') return CU.goalsCard(state.c, done);
   if (id === 'talk') return CU.talkCard(state.c, done);
+  if (id === 'compare') return CU.compareCard(selectedDebts().reduce((t, x) => t + x.balance, 0), selectedDebts().length, state.c, done);
   if (id === 'expect') return CU.expectCard(C.plan(selectedDebts(), deposit()).months, done);
   return CU.planCard(selectedDebts(), deposit(), done);
 });
