@@ -37,8 +37,8 @@ h1{font-size:22px;margin:4px 0 2px}
 .card.on{transform:translate(-50%,-50%) scale(1);opacity:1;pointer-events:auto}
 .card .x{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:50%;border:0;background:var(--tint);font-size:18px}
 .cardrow{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center}
-.stage-art{background:linear-gradient(#dcebfa,#f1f6ee);border-radius:14px;padding:8px 10px 0;height:200px;display:flex;justify-content:center;align-items:flex-end;overflow:hidden}
-.stage-art svg{height:190px;width:auto}
+.stage-art{background:linear-gradient(#dcebfa,#f1f6ee);border-radius:14px;padding:0;height:200px;display:flex;justify-content:center;align-items:flex-end;overflow:hidden}
+.spr{background-repeat:no-repeat;flex:none}.port{display:block;border-radius:50%;background-repeat:no-repeat;background-color:#dfe9f5}.picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.pick{border:3px solid transparent;border-radius:50%;padding:0;background:none}.pick.on{border-color:var(--ind)}.stage-art .spr{margin-bottom:-6px}
 .mood{font-weight:800;font-size:18px;margin:0 0 4px}
 .moodsub{color:var(--mut);font-size:14px;margin:0 0 10px}
 .meter{margin:8px 0}
@@ -94,12 +94,12 @@ input[type=search]{width:100%;padding:9px 12px;border:1.5px solid var(--line);bo
 .summit .end{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);background:#fff;border-radius:16px;padding:16px 20px;text-align:center;max-width:90%;opacity:0;pointer-events:none;transition:opacity .8s;z-index:2}
 .summit .end.on{opacity:1;pointer-events:auto}
 .summit .sm{position:absolute;left:16px;bottom:16px;color:#fff;font-size:12px;opacity:.75;z-index:2}
-@media(max-width:560px){.cardrow,.mgrid{grid-template-columns:1fr}.stage-art{height:170px}.stage-art svg{height:160px}}
+@media(max-width:560px){.cardrow,.mgrid{grid-template-columns:1fr}.stage-art{height:200px}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="note"><b>Design demo only.</b> Not linked from the prototype. Placeholder art is drawn in code, and nothing here is saved to a server. Use the controls under the mountain to play out different situations.</div>
+  <div class="note"><b>Design demo only.</b> Not linked from the prototype. Hiker art is ChatGPT’s R-042 set; gear, supplies and scenery are still placeholders. Nothing here is saved to a server. Use the controls under the mountain to play out different situations.</div>
   <h1>Your hiker</h1>
   <p class="sub">Tap the glowing dot on the mountain.</p>
   <div class="hero" id="hero">
@@ -116,8 +116,7 @@ input[type=search]{width:100%;padding:9px 12px;border:1.5px solid var(--line);bo
 </div>
 
 <div class="modal" id="mHiker"><div class="sheet" id="sHiker"></div></div>
-<div class="modal" id="mDress"><div class="sheet" id="sDress"></div></div>
 <div class="summit" id="summit"><button class="skip" id="skip">Skip</button><div class="end" id="end"></div><div class="sm">Placeholder scenery, drawn in code</div></div>
-<script type="module" src="./demo.js?v=1"></script>
+<script type="module" src="./demo.js?v=2"></script>
 </body>
 </html>

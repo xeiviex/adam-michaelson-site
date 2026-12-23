@@ -30,7 +30,7 @@ function layer(W, H, seed, base, amp, color, haze, jag) {
   return c;
 }
 
-export function runSummit({ root, hikerImg, onDone, onSkip, playMusic, label }) {
+export function runSummit({ root, sheet, frames, onDone, onSkip, playMusic, label }) {
   const cv = document.createElement('canvas');
   cv.className = 'summit-cv';
   root.appendChild(cv);
@@ -43,7 +43,6 @@ export function runSummit({ root, hikerImg, onDone, onSkip, playMusic, label }) 
   const mid = layer(PW, PH, 23, 380, 130, '#6f88b8', '#b9c8e3', 24);
   const near = layer(PW, PH, 37, 470, 90, '#47608f', '#8da2c8', 18);
   const clouds = Array.from({ length: 16 }, (_, i) => { const r = rng(i * 7 + 3); return { a: r() * TAU, y: 0.15 + r() * 0.32, s: 0.5 + r() * 1.1, sp: 0.01 + r() * 0.02 }; });
-  const hiker = new Image(); hiker.src = hikerImg;
   const T = { A: 4.6, B: 9, C: 36 };
   let t0 = performance.now(), raf, done = false, music = false;
 
@@ -88,20 +87,12 @@ export function runSummit({ root, hikerImg, onDone, onSkip, playMusic, label }) 
     ctx.beginPath(); ctx.moveTo(W * 0.1, H * 1.4); ctx.lineTo(W * 0.1, gy + 40 * unit); ctx.quadraticCurveTo(W * 0.5, gy - 70 * unit, W * 0.9, gy + 40 * unit); ctx.lineTo(W * 0.9, H * 1.4); ctx.fill();
     ctx.fillStyle = '#9a9184';
     ctx.beginPath(); ctx.moveTo(W * 0.3, gy + 6 * unit); ctx.quadraticCurveTo(W * 0.5, gy - 60 * unit, W * 0.7, gy + 6 * unit); ctx.fill();
-    /* hiker, back to camera, planting the flag */
-    const hh = 330 * unit * lerp(1, 0.5, ease((t - T.A) / (T.B - T.A))), hw = hh * (140 / 220);
-    const hx = W * 0.5 - hw / 2, hy = gy - hh * 0.9 - 28 * unit * ease((t - T.A) / (T.B - T.A));
-    /* flag pole rises while planted (1.2s to 3.6s), flag unfurls */
-    const pl = ease((t - 1.2) / 2.4), pxx = W * 0.5 + hw * 0.34, pb = hy + hh * 0.72;
-    const poleH = hh * 0.95 * pl;
-    ctx.strokeStyle = '#d9d9de'; ctx.lineWidth = 4 * unit; ctx.beginPath(); ctx.moveTo(pxx, pb); ctx.lineTo(pxx, pb - poleH); ctx.stroke();
-    if (pl > 0.6) {
-      const u = ease((pl - 0.6) / 0.4); ctx.fillStyle = '#d9542b'; ctx.beginPath();
-      const fw = 80 * unit * u, fy = pb - poleH;
-      const w = Math.sin(t * 6) * 4 * unit;
-      ctx.moveTo(pxx, fy); ctx.bezierCurveTo(pxx + fw * 0.4, fy + w, pxx + fw * 0.7, fy - w, pxx + fw, fy + 6 * unit); ctx.lineTo(pxx + fw, fy + 34 * unit); ctx.bezierCurveTo(pxx + fw * 0.7, fy + 30 * unit - w, pxx + fw * 0.4, fy + 38 * unit + w, pxx, fy + 32 * unit); ctx.fill();
-    }
-    if (hiker.complete) ctx.drawImage(hiker, hx, hy, hw, hh);
+    /* hiker (R-042 sprite frames): back to camera, plants the flag, then looks out */
+    const frame = t < 1.4 ? 'back' : t < 3.4 ? 'plant-flag' : t < 6 ? 'raise-flag' : 'look-out';
+    const hh = 420 * unit * lerp(1, 0.55, ease((t - T.A) / (T.B - T.A))), hw = hh;
+    const hx = W * 0.5 - hw / 2, hy = gy - hh * 0.93 - 28 * unit * ease((t - T.A) / (T.B - T.A));
+    const [fc, fr] = frames[frame];
+    if (sheet.complete && sheet.naturalWidth) ctx.drawImage(sheet, fc * 320, fr * 320, 320, 320, hx, hy, hw, hh);
     ctx.restore();
     /* ending card + vignette */
     const end = ease((t - (T.C - 3)) / 2.5);

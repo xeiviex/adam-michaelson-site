@@ -1,10 +1,9 @@
-import { hikerSVG, HIKER_CSS, SKINS, HAIRS, STYLES, COATS, PRESETS, GEAR, owned, stageGear, gearName } from './hiker.js?v=1';
-import { runSummit } from './summit.js?v=1';
+import { FEATURED, MORE, FRAMES, SEQ, sheetUrl, GEAR, owned, stageGear, gearName } from './hiker.js?v=2';
+import { runSummit } from './summit.js?v=2';
 
 const $ = (s) => document.querySelector(s);
-const st = document.createElement('style'); st.textContent = HIKER_CSS; document.head.appendChild(st);
-const KEY = 'hikerDemo1';
-const S = Object.assign({ look: { ...PRESETS[0] }, stage: 0, step: 0, days: 0, cons: { water: 0, mix: 0, aid: 0 }, sound: false, songs: {} },
+const KEY = 'hikerDemo2';
+const S = Object.assign({ hiker: '01', stage: 0, step: 0, days: 0, cons: { water: 0, mix: 0, aid: 0 }, sound: false, songs: {} },
   (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })());
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 let cheer = 0; /* timestamp until which the hiker cheers */
@@ -12,7 +11,7 @@ let cheer = 0; /* timestamp until which the hiker cheers */
 /* ---- energy model ----
    Days since a completed step: 0-4 energized, 5-9 steady, 10+ winded. Winded is the floor (never empty). */
 const energy = () => (S.days <= 3 ? 100 - S.days * 6 : S.days < 10 ? 70 - (S.days - 4) * 6 : 25);
-const moodOf = () => (performance.now() < cheer ? 'energized' : energy() >= 66 ? 'energized' : energy() >= 34 ? 'steady' : 'winded');
+const moodOf = () => (performance.now() < cheer ? 'cheer' : energy() >= 66 ? 'energized' : energy() >= 34 ? 'steady' : 'winded');
 const MOOD = {
   energized: ['Feeling strong', 'Smiling, loosening up, ready to move.'],
   steady: ['Steady pace', 'Looking around, taking it all in.'],
@@ -71,25 +70,40 @@ const G = {
 const glyph = (id) => `<svg viewBox="0 0 26 26" aria-hidden="true">${G[id]}</svg>`;
 const TIERN = ['Basic', 'Trail', 'Premium'];
 
-/* ---- hiker render ---- */
-const hk = (o) => hikerSVG(Object.assign({ skin: S.look.skin, hair: S.look.hair, hairStyle: S.look.style, coat: S.look.coat, view: 'front', geared: true, gear: owned(S.stage), mood: moodOf() }, o));
+/* ---- hiker sprites (ChatGPT R-042 art): frames of a 4x4 sheet, animated by frame swaps ---- */
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function spr(id, size, frame = 'steady') {
+  const [c, r] = FRAMES[frame];
+  return `<div class="spr" data-h="${id}" style="width:${size}px;height:${size}px;background-image:url(${sheetUrl(id)});background-size:${size * 4}px ${size * 4}px;background-position:${-c * size}px ${-r * size}px" role="img" aria-label="Your hiker"></div>`;
+}
+function setFrame(el, frame) { const [c, r] = FRAMES[frame], z = el.offsetWidth; el.style.backgroundPosition = `${-c * z}px ${-r * z}px`; }
+const timers = new Set();
+function animate(el, mood) {
+  if (REDUCED) return setFrame(el, mood === 'winded' ? 'camp' : 'steady');
+  const seq = SEQ[mood]; let i = 0;
+  const tick = () => { if (!el.isConnected) return; const [f, ms] = seq[i++ % seq.length]; setFrame(el, f); const t = setTimeout(tick, ms); timers.add(t); };
+  tick();
+}
+function stopAnims() { timers.forEach(clearTimeout); timers.clear(); }
+const portrait = (id, size = 64) => `<span class="port" style="width:${size}px;height:${size}px;background-image:url(${sheetUrl(id)});background-size:${size * 12.8}px ${size * 12.8}px;background-position:${-size * 1.1}px ${-size * 0.02}px"></span>`;
 
 /* ---- drill-in card ---- */
 function renderCard() {
-  const m = moodOf(), e = energy(), g = owned(S.stage), n = Object.keys(g).length;
+  const m = moodOf(), e = energy(), g = owned(S.stage), n = Object.keys(g).length, mk = m === 'cheer' ? 'energized' : m;
   const nextItems = S.stage < 6 ? stageGear(S.stage + 1) : [];
   const one = S.step >= 2;
   const packPct = Math.round(((n / 10) * 0.7 + Math.min(1, (S.cons.water + S.cons.mix + S.cons.aid) / 12) * 0.3) * 100);
   $('#card').innerHTML = `<button class="x" aria-label="Close" id="cx">×</button>
-  <div class="cardrow"><div class="stage-art" id="art">${hk({ mood: m, camp: m === 'winded' })}</div>
-  <div><p class="mood">${MOOD[m][0]}</p><p class="moodsub">${MOOD[m][1]}</p>
-   <div class="meter nrg"><label><span>Energy</span><span>${m === 'winded' ? 'Resting' : m === 'steady' ? 'Steady' : 'Strong'}</span></label><div class="bar"><i style="width:${e}%"></i></div></div>
+  <div class="cardrow"><div class="stage-art" id="art">${spr(S.hiker, 200)}</div>
+  <div><p class="mood">${MOOD[mk][0]}</p><p class="moodsub">${MOOD[mk][1]}</p>
+   <div class="meter nrg"><label><span>Energy</span><span>${mk === 'winded' ? 'Resting' : mk === 'steady' ? 'Steady' : 'Strong'}</span></label><div class="bar"><i style="width:${e}%"></i></div></div>
    <div class="meter pck"><label><span>Pack</span><span>${packPct}%</span></label><div class="bar"><i style="width:${packPct}%"></i></div></div></div></div>
-  ${m === 'winded' ? `<p class="moodsub" style="margin-top:10px"><b>Liv:</b> Your hiker is ready when you are. One small step today gets them back on the trail.</p>` : ''}
+  ${mk === 'winded' ? `<p class="moodsub" style="margin-top:10px"><b>Liv:</b> Your hiker is ready when you are. One small step today gets them back on the trail.</p>` : ''}
   <div class="h4">Gear</div><div class="pack">${Object.entries(g).map(([id, t]) => `<div class="tile t${t}"><span class="tier">${TIERN[t]}</span>${glyph(id)}${gearName(id, t)}</div>`).join('')}
   ${nextItems.map((it) => `<div class="tile sil${one ? ' reveal' : ''}">${glyph(it.id)}${one ? gearName(it.id, 1) : 'Next at ' + nextLabel()}</div>`).join('')}</div>
   <div class="cons"><span>Water ×${S.cons.water}</span><span>Trail mix ×${S.cons.mix}</span><span>Bandages ×${S.cons.aid}</span></div>
   <div class="row"><button class="btn sm" id="cstep">Complete a small step (demo)</button><button class="btn sm alt" id="cman">Manage my hiker</button></div>`;
+  stopAnims(); animate($('#art .spr'), m);
   $('#cx').onclick = closeCard; $('#cstep').onclick = () => { doStep(); }; $('#cman').onclick = () => { closeCard(); openHiker(); };
 }
 function placeFromDot(on) {
@@ -142,22 +156,20 @@ function search(q) { return new Promise((res, rej) => { const cb = 'jp' + Date.n
 /* ---- manage hiker (Profile > My hiker) ---- */
 function openHiker() {
   const sh = $('#sHiker'); $('#mHiker').classList.add('on');
-  const sw = (arr, key, round) => `<div class="chips">${arr.map((c, i) => `<button class="sw${S.look[key] === i ? ' on' : ''}" data-k="${key}" data-v="${i}" style="background:${c}" aria-label="${key} ${i + 1}"></button>`).join('')}</div>`;
+  const pick = (ids) => ids.map((id) => `<button class="pick${S.hiker === id ? ' on' : ''}" data-id="${id}" aria-label="Hiker ${id}">${portrait(id, 64)}</button>`).join('');
   sh.innerHTML = `<button class="x" id="hx" aria-label="Close">×</button><h2 style="margin:0 0 10px">My hiker</h2>
-  <div class="mgrid"><div class="stage-art" style="height:230px">${hk({ mood: 'steady' })}</div><div>
-   <label class="val">Quick picks</label><div class="chips">${PRESETS.map((p, i) => `<button class="chip" data-p="${i}">${p.name}</button>`).join('')}</div>
-   <label>Skin tone</label>${sw(SKINS, 'skin')}<label>Hair color</label>${sw(HAIRS, 'hair')}
-   <label>Hair style</label><div class="chips">${STYLES.map(([k, n]) => `<button class="chip${S.look.style === k ? ' on' : ''}" data-st="${k}">${n}</button>`).join('')}</div>
-   <label>Jacket color</label>${sw(COATS, 'coat')}</div></div>
-  <div class="h4">Gear collection</div><div class="pack">${GEAR.map((g) => { const t = owned(S.stage)[g.id]; return t === undefined ? `<div class="tile sil">${glyph(g.id)}Locked</div>` : `<div class="tile t${t}"><span class="tier">${TIERN[t]}</span>${glyph(g.id)}${gearName(g.id, t)}</div>`; }).join('')}</div>
+  <div class="mgrid"><div class="stage-art" style="height:230px">${spr(S.hiker, 220)}</div><div>
+   <label class="val">Choose your hiker</label><div class="picks">${pick(FEATURED)}</div>
+   <details style="margin-top:8px"${MORE.includes(S.hiker) ? ' open' : ''}><summary class="moodsub" style="cursor:pointer">More hikers</summary><div class="picks" style="margin-top:6px">${pick(MORE)}</div></details>
+   <p class="moodsub" style="margin-top:8px">Everyone gets the same choices. Skin, hair and jacket color tweaks come later, with the tint masks.</p></div></div>
+    <div class="h4">Gear collection</div><div class="pack">${GEAR.map((g) => { const t = owned(S.stage)[g.id]; return t === undefined ? `<div class="tile sil">${glyph(g.id)}Locked</div>` : `<div class="tile t${t}"><span class="tier">${TIERN[t]}</span>${glyph(g.id)}${gearName(g.id, t)}</div>`; }).join('')}</div>
   <div class="h4">Music</div>
   <div id="songs"></div><input type="search" id="q" placeholder="Search a song (30-second previews)"><div id="res"></div>
-  <div class="row"><button class="btn sm alt" id="hdress">Replay getting dressed</button><button class="btn sm" id="hdone">Done</button></div>`;
+  <div class="row"><button class="btn sm" id="hdone">Done</button></div>`;
+  stopAnims(); animate(sh.querySelector('.spr'), 'steady');
   const close = () => { $('#mHiker').classList.remove('on'); sync(); save(); };
-  $('#hx').onclick = close; $('#hdone').onclick = close; $('#hdress').onclick = () => { close(); dressUp(); };
-  sh.querySelectorAll('[data-k]').forEach((b) => (b.onclick = () => { S.look[b.dataset.k] = +b.dataset.v; save(); openHiker(); }));
-  sh.querySelectorAll('[data-st]').forEach((b) => (b.onclick = () => { S.look.style = b.dataset.st; save(); openHiker(); }));
-  sh.querySelectorAll('[data-p]').forEach((b) => (b.onclick = () => { const p = PRESETS[+b.dataset.p]; S.look = { ...p }; save(); openHiker(); }));
+  $('#hx').onclick = close; $('#hdone').onclick = close;
+  sh.querySelectorAll('[data-id]').forEach((b) => (b.onclick = () => { S.hiker = b.dataset.id; save(); openHiker(); }));
   const songs = () => { $('#songs').innerHTML = ['milestone', 'summit'].map((w) => `<div class="song"><div><b>${w === 'milestone' ? 'Milestone song' : 'Summit song'}</b><span>${S.songs[w] ? S.songs[w].title + ' · ' + S.songs[w].artist : 'None chosen'}</span></div><button class="btn sm alt" data-play="${w}">Preview</button></div>`).join(''); document.querySelectorAll('[data-play]').forEach((b) => (b.onclick = () => { const was = S.sound; S.sound = true; playClip(b.dataset.play, 8); S.sound = was; })); };
   songs();
   let qt; $('#q').oninput = (e) => { clearTimeout(qt); const q = e.target.value.trim(); if (q.length < 2) return; qt = setTimeout(async () => {
@@ -167,30 +179,12 @@ function openHiker() {
     catch { $('#res').innerHTML = '<p class="moodsub">Could not reach the music search from here. It works on the live site.</p>'; } }, 350); };
 }
 
-/* ---- getting-dressed animation ---- */
-function dressUp() {
-  const sh = $('#sDress'); $('#mDress').classList.add('on');
-  const frames = [
-    ['Everyday clothes', { geared: false, gear: {} }],
-    ['Hiking pants and boots', { geared: true, gear: { boots: 0 }, pants: 1 }],
-    ['A light jacket', { geared: true, gear: { boots: 0, coat: 0 } }],
-    ['A daypack', { geared: true, gear: { boots: 0, coat: 0, pack: 0 } }],
-    ['And a water bottle', { geared: true, gear: { boots: 0, coat: 0, pack: 0, water: 0 } }],
-    ['Ready to climb', { geared: true, gear: { boots: 0, coat: 0, pack: 0, water: 0 }, mood: 'energized' }],
-  ];
-  sh.innerHTML = `<button class="x" id="dx" aria-label="Close">×</button><div class="dress-cap" id="dcap"></div><div class="dress-stage" id="dst"></div><div class="row"><button class="btn sm" id="dagain">Replay</button></div>`;
-  let timers = [];
-  const play = () => { timers.forEach(clearTimeout); frames.forEach(([cap, o], i) => timers.push(setTimeout(() => { $('#dcap').textContent = cap; $('#dst').innerHTML = hk(Object.assign({ mood: 'steady' }, o)); $('#dst svg').classList.add('dress'); }, i * 1100))); };
-  $('#dx').onclick = () => { timers.forEach(clearTimeout); $('#mDress').classList.remove('on'); }; $('#dagain').onclick = play; play();
-}
-
 /* ---- summit ---- */
 let summitRun;
 function playSummit() {
   const root = $('#summit'), end = $('#end'); root.classList.add('on'); end.classList.remove('on'); closeCard();
-  const back = hikerSVG({ skin: S.look.skin, hair: S.look.hair, hairStyle: S.look.style, coat: S.look.coat, view: 'back', geared: true, gear: owned(6), mood: 'steady' }).replace('>', '><style>.biceps,.sweat,.mouth{display:none}</style>');
-  const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(back);
-  summitRun = runSummit({ root, hikerImg: url, playMusic: () => playClip('summit', 34),
+  const sheet = new Image(); sheet.src = sheetUrl(S.hiker);
+  summitRun = runSummit({ root, sheet, frames: FRAMES, playMusic: () => playClip('summit', 34),
     onDone: () => { end.innerHTML = '<h2 style="margin:0 0 4px">You made it.</h2><p class="moodsub">Liv: Take a breath. What would you like to climb next?</p><div class="row" style="justify-content:center"><button class="btn sm" id="sreplay">Replay</button><button class="btn sm alt" id="sclose">Close</button></div>'; end.classList.add('on'); $('#sreplay').onclick = () => { stopSummit(); playSummit(); }; $('#sclose').onclick = stopSummit; } });
 }
 function stopSummit() { stopClip(); summitRun && summitRun.stop(); summitRun = null; $('#summit').classList.remove('on'); }
@@ -200,8 +194,8 @@ $('#skip').onclick = stopSummit;
 function drawControls() {
   const e = energy(), m = moodOf();
   $('#controls').innerHTML = `
-  <div class="box"><h3>Hiker</h3><div class="chips">${PRESETS.map((p, i) => `<button class="chip${S.look.name === p.name ? ' on' : ''}" data-pre="${i}">${p.name}</button>`).join('')}</div>
-   <div class="row"><button class="btn sm" id="cman2">My hiker (Profile)</button><button class="btn sm alt" id="cdress">Getting dressed</button></div></div>
+  <div class="box"><h3>Hiker</h3><div class="picks">${FEATURED.map((id) => `<button class="pick${S.hiker === id ? ' on' : ''}" data-pre="${id}" aria-label="Hiker ${id}">${portrait(id, 48)}</button>`).join('')}</div>
+   <div class="row"><button class="btn sm" id="cman2">My hiker (Profile)</button></div></div>
   <div class="box"><h3>Energy</h3><label>Days since the last completed step: <span class="val">${S.days}</span></label><input type="range" id="cdays" min="0" max="14" value="${S.days}">
    <p class="moodsub" style="margin:8px 0 0">State: <b>${m}</b> (energized to 4 days, steady to 9, winded at 10+; never empty)</p></div>
   <div class="box"><h3>Progress</h3><label>Milestones reached: <span class="val">${S.stage} of 6</span></label><input type="range" id="cstage" min="0" max="6" value="${S.stage}">
@@ -209,8 +203,8 @@ function drawControls() {
    <div class="row"><button class="btn sm" id="cdo">Complete a small step</button><button class="btn sm alt" id="csum">Play summit sequence</button></div></div>
   <div class="box"><h3>Sound</h3><div class="chips"><button class="chip${S.sound ? ' on' : ''}" id="csnd">${S.sound ? 'Sound on' : 'Sound off (default)'}</button></div>
    <p class="moodsub" style="margin:8px 0 0">Pick songs in My hiker. With none chosen, milestones play a soft chime.</p></div>`;
-  document.querySelectorAll('[data-pre]').forEach((b) => (b.onclick = () => { S.look = { ...PRESETS[+b.dataset.pre] }; save(); sync(); }));
-  $('#cman2').onclick = openHiker; $('#cdress').onclick = dressUp; $('#cdo').onclick = doStep; $('#csum').onclick = playSummit;
+  document.querySelectorAll('[data-pre]').forEach((b) => (b.onclick = () => { S.hiker = b.dataset.pre; save(); sync(); }));
+  $('#cman2').onclick = openHiker; $('#cdo').onclick = doStep; $('#csum').onclick = playSummit;
   $('#cdays').oninput = (ev) => { S.days = +ev.target.value; save(); drawControlsKeep('cdays'); if ($('#card').classList.contains('on')) renderCard(); };
   $('#cstage').oninput = (ev) => { S.stage = +ev.target.value; S.step = 0; S.days = 0; save(); drawMap(); if ($('#card').classList.contains('on')) renderCard(); drawControlsKeep('cstage'); };
   $('#cstepr').oninput = (ev) => { S.step = +ev.target.value; save(); drawMap(); if ($('#card').classList.contains('on')) renderCard(); drawControlsKeep('cstepr'); };
@@ -223,5 +217,4 @@ function drawControlsKeep(id) { /* re-render labels without losing slider drag *
 drawMap(); drawControls();
 if (location.hash === '#card') setTimeout(openCard, 400);
 if (location.hash === '#summit') setTimeout(playSummit, 400);
-if (location.hash === '#dress') dressUp();
 if (location.hash === '#hiker') openHiker();

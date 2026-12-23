@@ -1,0 +1,140 @@
+{
+  "featured": [
+    "01",
+    "14",
+    "02",
+    "12",
+    "06",
+    "10",
+    "09",
+    "04",
+    "07",
+    "13",
+    "15",
+    "03"
+  ],
+  "more": [
+    "05",
+    "08",
+    "11"
+  ],
+  "frames": [
+    {
+      "name": "steady",
+      "x": 0,
+      "y": 0,
+      "width": 320,
+      "height": 320
+    },
+    {
+      "name": "look-left",
+      "x": 320,
+      "y": 0,
+      "width": 320,
+      "height": 320
+    },
+    {
+      "name": "look-right",
+      "x": 640,
+      "y": 0,
+      "width": 320,
+      "height": 320
+    },
+    {
+      "name": "flex",
+      "x": 960,
+      "y": 0,
+      "width": 320,
+      "height": 320
+    },
+    {
+      "name": "jog-01",
+      "x": 0,
+      "y": 320,
+      "width": 320,
+      "height": 320
+    },
+    {
+      "name": "jog-02",
+      "x": 320,
+      "y": 320,
+      "width": 320,
+      "height": 320
+    },
+    {
+      "name": "jog-03",
+      "x": 640,
+      "y": 320,
+      "width": 320,
+      "height": 320
+    },
+    {
+      "name": "jog-04",
+      "x": 960,
+      "y": 320,
+      "width": 320,
+      "height": 320
+    },
+    {
+      "name": "catch-breath",
+      "x": 0,
+      "y": 640,
+      "width": 320,
+      "height": 320
+    },
+    {
+      "name": "wipe-brow",
+      "x": 320,
+      "y": 640,
+      "width": 320,
+      "height": 320
+    },
+    {
+      "name": "camp",
+      "x": 640,
+      "y": 640,
+      "width": 320,
+      "height": 320
+    },
+    {
+      "name": "cheer",
+      "x": 960,
+      "y": 640,
+      "width": 320,
+      "height": 320
+    },
+    {
+      "name": "back",
+      "x": 0,
+      "y": 960,
+      "width": 320,
+      "height": 320
+    },
+    {
+      "name": "raise-flag",
+      "x": 320,
+      "y": 960,
+      "width": 320,
+      "height": 320
+    },
+    {
+      "name": "plant-flag",
+      "x": 640,
+      "y": 960,
+      "width": 320,
+      "height": 320
+    },
+    {
+      "name": "look-out",
+      "x": 960,
+      "y": 960,
+      "width": 320,
+      "height": 320
+    }
+  ],
+  "mask": {
+    "r": "skin",
+    "g": "hair",
+    "b": "jacket"
+  }
+}
