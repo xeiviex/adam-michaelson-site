@@ -1224,6 +1224,8 @@ Applies to /fdr, /achieve1, /achieve/mobile, the original /achieve and the ChatG
 
 **14F.3 The honest part (just before signing).** Own step "The honest part" between identity confirmation and the agreement (original /achieve: before the agreement review; mobile: after the commitment, before enrolling). Liv says there are four counter-intuitive or scary things, then one card at a time, each: The reality, Why it matters, Why it is still better, with one button, "Ok, got it". Items: you stop paying your creditors; collectors will probably call; your credit score will drop (comes back in a year or two once accounts are resolved); a creditor could sue (legal assistance works with the creditor). Friend tone, not a legal disclosure; it does not replace the agreement or consents. Acknowledgements are stored with the enrollment record. Copy: `public/dex/reality.js`, mirrored in `/mnt/project-files/dex-prototypes/REALITY-CHECK-COPY.md`.
 
+**14F.4 Order of numbers (Adam, 2026-12-23, after Dennis Harrison's feedback).** Wherever the program's figures and minimum-payment figures appear together, in any prototype, in English or Spanish, in chat, voice and Liv's instructions: the program's own numbers come first and carry the emphasis (monthly deposit, months, estimated total with fees), then minimum payments second, unbolded and labeled as what happens without the program ("for comparison, without the program..."). Bold or lead with minimum-payment years or totals never, because it reads as if the program takes that long or costs that much. Liv's live instructions carry this as a hard rule.
+
 ## 15. Setup walkthrough for Adam **[ADAM]** (do when implementation begins)
 
 **A. OpenAI API (voice model)**
