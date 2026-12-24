@@ -610,7 +610,6 @@ img + .sec-title, .goal-scene + .sec-title { margin-top: 20px; }
 @keyframes hpulse{50%{opacity:.35}}
 .hbar{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:8px 10px 8px 12px;border-radius:14px;background:#14243c;color:#fff}
 .hbar[hidden]{display:none}
-.hbar-av{width:8px;height:8px;border-radius:50%;background:#5de08a;box-shadow:0 0 0 4px #5de08a33}
 .hbar-t{flex:1;min-width:0;display:grid;font-size:14px;font-weight:700;line-height:1.25}
 .hbar-t small{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#c8d3e6}
 .hbar-b{border:0;border-radius:99px;padding:9px 14px;min-height:40px;font:700 13px var(--font);background:#fff;color:#14243c;cursor:pointer}
@@ -639,5 +638,38 @@ body[data-human=on] #askForm{outline:2px solid #14243c;outline-offset:2px;border
 .hcall-cap .who{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#c8d3e6;margin-bottom:2px}
 .hcall-end{background:#d2242a!important;color:#fff!important;width:100%}
 @media (prefers-reduced-motion:reduce){.hcall-wave b,.hcall-av i,.hand-banner.conn .ico{animation:none}}
-.hbar{margin:12px 0 8px}
 body[data-human=on] #humanLink{display:none}
+
+.col>.hbar{margin:0}
+.hbar-av:empty{display:none}
+/* R-043 v2 design export (ChatGPT), merged after the draft rules above. */
+.hbar{position:sticky;top:0;z-index:2;background:#143756;color:white;padding:12px 16px;flex-wrap:wrap;gap:10px;border-radius:18px 18px 0 0}
+.hbar .hbar-t{font-size:17px;flex:1 1 140px;overflow-wrap:anywhere}
+.hbar .hbar-t small{justify-self:start;display:inline-flex;align-items:center;background:#d6f4ec;color:#08504d;padding:4px 9px;border-radius:7px;font-size:13px;letter-spacing:normal;text-transform:none}
+.hbar .hbar-b{background:transparent;color:white;min-height:44px;min-width:44px;font-size:15px;text-decoration:underline;text-underline-offset:4px;padding:6px}
+.hbar .hbar-b:hover{background:#234465}
+.hbar-b:focus-visible,.hcall-end:focus-visible{outline:3px solid #a0efde;outline-offset:3px}
+.msg.human .mb,.b.hum{background:#143756;color:white;border-radius:5px 18px 18px;padding:13px 16px;overflow-wrap:anywhere}
+.msg.human .hname,.b.hum .who{font-size:15px;color:#fff;letter-spacing:normal}
+.msg.human .hname i,.b.hum .who i,.msg.person .hname i{display:none}
+.msg.person .hname{font-weight:700;font-size:15px}
+.mav.hav,.msg.person .hav,.hbar .hbar-av:not(:empty){background:#d6f4ec;color:#08504d;border-radius:30%;box-shadow:none;display:grid;place-items:center}
+.hbar .hbar-av:not(:empty){width:44px;height:44px;font-size:22px;font-weight:700}
+.hand-banner,.sysl.joined,.divider.hd{font-size:14px;line-height:1.45;text-align:center;font-weight:600}
+.hand-banner{color:#455975;background:white}
+.hcall{background:#112f50;overflow:auto}
+.hcall .hcall-av span,.hcall .hcall-av i{border-radius:30%}
+.hcall .hcall-av span{background:#d6f4ec;color:#08504d}
+.hcall .hcall-cap{background:#234465;text-align:start;color:white;font-size:17px;line-height:1.45}
+.hcall .hcall-cap .who{color:#a0efde;font-size:14px;letter-spacing:normal;text-transform:none}
+.hcall.speaking-p .hcall-wave b{background:#99e9d8}
+.hcall .hcall-end{min-height:52px;background:white;color:var(--ind,#25408f)}
+.hcall.live .hcall-end{background:#d2242a;color:white}
+@media(prefers-reduced-motion:no-preference){
+.hbar:not([hidden]),.hand-banner{animation:r043-enter 160ms ease-out}
+@keyframes r043-enter{from{opacity:0}to{opacity:1}}
+}
+@media(prefers-reduced-motion:reduce){
+.hbar,.hand-banner,.hcall,.hcall .hcall-av i,.hcall .hcall-wave b{animation:none!important;transition:none!important}
+.hcall .hcall-wave b:nth-child(odd){height:16px}
+}

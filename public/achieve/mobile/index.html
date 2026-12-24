@@ -103,6 +103,52 @@ main.reading header>*:not(#bar),main.reading footer,main.reading section{visibil
 #sheets svg+svg{margin-top:14px}
 @media(max-width:600px),(pointer:coarse){#reader{top:env(safe-area-inset-top)}}
 @media(max-width:720px),(pointer:coarse){#sheets{padding-bottom:calc(64px + env(safe-area-inset-bottom))}}
+
+.b.hum{--c:#14243c;color:#fff}.b .who{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#c8d3e6;margin-bottom:2px}
+.sysl{display:block;text-align:center;font-size:12px;font-weight:600;color:#86868b;margin:12px 0}.sysl.joined{color:#14243c;font-weight:700}.sysl.ai{color:#146c55}.sysl.conn{animation:pulse 1s infinite alternate}
+.hav{display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:#14243c;color:#fff;font:800 26px -apple-system,Arial,sans-serif;box-shadow:0 0 0 2px #fff,0 0 0 4px #14243c}
+nav button.primary{background:#14243c;color:#fff;border-color:#14243c}
+.hcall{position:absolute;inset:0;z-index:7;display:grid;place-items:center;padding:20px;background:#0b1626;color:#fff;animation:pop .3s}.hcall-cap .who{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#c8d3e6;margin-bottom:2px}
+.hcall-in{width:100%;display:grid;justify-items:center;gap:12px;text-align:center}.hcall-in h3{margin:6px 0 0;font:750 21px -apple-system,Arial,sans-serif}.hcall-st{margin:0;font-size:15px;color:#c8d3e6;font-variant-numeric:tabular-nums}
+.hcall-av{position:relative;width:92px;height:92px;display:grid;place-items:center}.hcall-av span{position:relative;z-index:1;display:grid;place-items:center;width:92px;height:92px;border-radius:50%;background:#fff;color:#14243c;font:800 38px -apple-system,Arial,sans-serif}
+.hcall-av i{position:absolute;inset:0;width:auto;height:auto;border-radius:50%;background:none;border:2px solid #fff;opacity:0;animation:hring 1.8s ease-out infinite}.hcall-av i+i{animation-delay:.9s}.hcall.live .hcall-av i{animation:none}
+@keyframes hring{from{transform:scale(1);opacity:.6}to{transform:scale(1.8);opacity:0}}
+.hcall-wave{display:flex;gap:4px;align-items:center;height:30px;visibility:hidden}.hcall.live .hcall-wave{visibility:visible}.hcall-wave b{width:4px;height:6px;border-radius:2px;background:#5de08a;animation:hwave .9s ease-in-out infinite}.hcall-wave b:nth-child(2n){animation-delay:.15s}.hcall-wave b:nth-child(3n){animation-delay:.3s}.hcall:not(.speaking-p) .hcall-wave b{background:#8aa0c4}
+@keyframes hwave{50%{height:26px}}
+.hcall-cap{min-height:96px;width:100%;font-size:16px;line-height:1.4;padding:12px 14px;border-radius:14px;background:#ffffff14;visibility:hidden;white-space:normal}.hcall.live .hcall-cap{visibility:visible}
+.hcall-end{width:100%;padding:13px;border-radius:24px;background:#d2242a;color:#fff;font-weight:600}.hcall small{color:#c8d3e6;font-size:12px}
+
+/* R-043 additive design export. Append after existing styles. Do not replace the full sheet. */
+.hbar{position:sticky;top:0;z-index:2;background:#143756;color:white;padding:12px 16px;flex-wrap:wrap;gap:10px;border-radius:18px 18px 0 0}
+.hbar .hbar-t{font-size:17px;flex:1 1 140px;overflow-wrap:anywhere}
+.hbar .hbar-t small{justify-self:start;display:inline-flex;align-items:center;background:#d6f4ec;color:#08504d;padding:4px 9px;border-radius:7px;font-size:13px;letter-spacing:normal;text-transform:none}
+.hbar .hbar-b{background:transparent;color:white;min-height:44px;min-width:44px;font-size:15px;text-decoration:underline;text-underline-offset:4px;padding:6px}
+.hbar .hbar-b:hover{background:#234465}
+.hbar-b:focus-visible,.hcall-end:focus-visible{outline:3px solid #a0efde;outline-offset:3px}
+.msg.human .mb,.b.hum{background:#143756;color:white;border-radius:5px 18px 18px;padding:13px 16px;overflow-wrap:anywhere}
+.msg.human .hname,.b.hum .who{font-size:15px;color:#fff;letter-spacing:normal}
+.msg.human .hname i,.b.hum .who i,.msg.person .hname i{display:none}
+.msg.person .hname{font-weight:700;font-size:15px}
+.mav.hav,.msg.person .hav,.hbar .hbar-av:not(:empty){background:#d6f4ec;color:#08504d;border-radius:30%;box-shadow:none;display:grid;place-items:center}
+.hbar .hbar-av:not(:empty){width:44px;height:44px;font-size:22px;font-weight:700}
+.hand-banner,.sysl.joined,.divider.hd{font-size:14px;line-height:1.45;text-align:center;font-weight:600}
+.hand-banner{color:#455975;background:white}
+.hcall{background:#112f50;overflow:auto}
+.hcall .hcall-av span,.hcall .hcall-av i{border-radius:30%}
+.hcall .hcall-av span{background:#d6f4ec;color:#08504d}
+.hcall .hcall-cap{background:#234465;text-align:start;color:white;font-size:17px;line-height:1.45}
+.hcall .hcall-cap .who{color:#a0efde;font-size:14px;letter-spacing:normal;text-transform:none}
+.hcall.speaking-p .hcall-wave b{background:#99e9d8}
+.hcall .hcall-end{min-height:52px;background:white;color:var(--ind,#25408f)}
+.hcall.live .hcall-end{background:#d2242a;color:white}
+@media(prefers-reduced-motion:no-preference){
+.hbar:not([hidden]),.hand-banner{animation:r043-enter 160ms ease-out}
+@keyframes r043-enter{from{opacity:0}to{opacity:1}}
+}
+@media(prefers-reduced-motion:reduce){
+.hbar,.hand-banner,.hcall,.hcall .hcall-av i,.hcall .hcall-wave b{animation:none!important;transition:none!important}
+.hcall .hcall-wave b:nth-child(odd){height:16px}
+}
 </style>
 <main><header><div id=bar>9:41<svg width=76 height=18 viewBox="0 0 76 18"><path d="M1 15V10H4V15M6 15V8H9V15M11 15V5H14V15M16 15V3H19V15M23 6Q32 -2 41 6L39 8Q32 2 25 8M26 9Q32 4 38 9L36 11Q32 8 28 11M29 12Q32 10 35 12L32 16"/><rect x=46 y=3 width=25 height=12 rx=4 fill=none stroke="#888"/><rect x=48 y=5 width=21 height=8 rx=2 /><path d="M73 7q4 2 0 5"/></svg></div>
 <button class="glass side" id=back aria-label="Previous message"></button><button id=person><img src="/dex/liv.webp" alt=""><strong class=glass>Liv <span>›</span></strong></button><button class="glass side" id=video aria-label="Talk to someone"></button></header>
@@ -114,10 +160,10 @@ main.reading header>*:not(#bar),main.reading footer,main.reading section{visibil
 <g id="faceDone"><circle cx="36" cy="36" r="29"/><path d="M21 36l10 10 20-21" stroke-width="4"/></g></svg>
 <b id="faceStatus" role="status"></b><small id="facePurpose"></small><button id="faceCancel" type="button">Cancel</button></div></div></main><div id=tools class=dev><button id=play aria-label="Toggle auto-play"></button><button id=menu aria-label="Prototype controls"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5"><path d="M1 5h14M1 11h14"/><circle cx="5" cy="5" r="2" fill="white"/><circle cx="11" cy="11" r="2" fill="white"/></svg>Prototype</button></div>
 <script type=module>
-import * as PD from '/dex/payday.js?v=rel1223b'
-import { comparisonMeaning, programMeaning, honestPartMeaning, STAGES as CORE_STAGES, PARTNER, LOAN_PATH } from '/dex/core/index.js?v=rel1223b'
-import { REALITY } from '/dex/reality.js?v=rel1223b'
-import { money, num, SETTLE_RATE, minPath, loanTotal, recTerm, program, termOptions, ballpark, budget } from '/dex/model.js?v=rel1223b'
+import * as PD from '/dex/payday.js?v=rel1223f'
+import { comparisonMeaning, programMeaning, honestPartMeaning, HUMAN, humanTopics, humanReply, personLabel, STAGES as CORE_STAGES, PARTNER, LOAN_PATH } from '/dex/core/index.js?v=rel1223f'
+import { REALITY } from '/dex/reality.js?v=rel1223f'
+import { money, num, SETTLE_RATE, minPath, loanTotal, recTerm, program, termOptions, ballpark, budget } from '/dex/model.js?v=rel1223f'
 
 const products={
  home:['Home financing','Mortgage, home equity line or refinance','home',['Purchase mortgage','HELOC','Mortgage refinance']],
@@ -342,7 +388,7 @@ function scene(k,s){
  case 'vaultdone':return ok('You’re back from the secure Vault page. Here’s what’s saved, labels only:\n• Date of birth\n• Photo ID\n• Bank account (••4821)\n\nFrom the Vault page you can reuse any of these in an application or delete them.','manage')
  case 'settings':return pick(full+' · '+s.location+'\nWhich setting should I update?',['Text alerts','Email alerts','Paperless statements'],'setting',v=>s.setting=v)
  case 'setting':return pick(s.setting+' are '+(s[s.setting]||'off')+'.',['On','Off'],'manage',v=>s[s.setting]=v)
- case 'human':return pick('Would you like a callback or would you prefer to chat here?',['Callback','Chat','Cancel'],'handoff',v=>s.channel=v)
+ case 'human':return pick('I can bring in a person. Would you like to chat here or talk by phone?',['Chat','Phone call','Cancel'],'handoff',v=>s.channel=v)
  case 'handoff':return ok(s.channel==='Callback'?'I’ve scheduled your callback for tomorrow morning.':'A specialist has joined the chat and can see our conversation.')
  default:throw Error(k)
  }}
@@ -622,6 +668,7 @@ function attach(k,s){
  log.append(card)
 }
 function init(k='start',product){
+ hgen++;human=null;hitl='chat';document.querySelector('.hcall')?.remove();setHeader(false)
  if(reading)dismissPdf(true)
  if(linking)closeBank(false)
  log.querySelectorAll('.pdfCard').forEach(el=>URL.revokeObjectURL(el.href))
@@ -634,6 +681,7 @@ function bubble(t,me=false){const el=document.createElement('div');el.className=
 function scrollEnd(){thread.style.paddingBottom=($('footer').offsetHeight+10)+'px';thread.scrollTop=thread.scrollHeight}
 function button(parent,label,fn){let el=document.createElement('button');el.textContent=label;el.onclick=fn;parent.append(el)}
 function show(k,prefix='',repeat=false){
+ if(k==='handoff'){const ch=state.channel,from=state.humanFrom||'start';state.humanFrom=null;busy=false;if(ch==='Cancel'){show(from,'No problem. Let’s keep going.\n\n');return}startHandoff(/phone/i.test(ch)?'call':'chat',{from});return}
  if(k==='profile'&&!state.detailsReady){state.applying=true;k=state.email?'verify':'contact'}
  if(k==='debt'||k==='state'||k==='profile')state.applying=false
  busy=false;current=k;const node=scene(k,state)
@@ -732,6 +780,7 @@ async function askLiv(text){
  }catch(e){return ''}
 }
 function respond(input,selected,signed=false){
+ if(human&&human.channel==='chat'){const t=input.trim();if(t){field.value='';bubble(t,true);humanTyped(t)}return}
  if(busy||linking||!input.trim())return
  if(current==='notifs'&&!log.lastChild?.reviewed&&/^(review statement|mark as read|read|continue|yes|ok|next)$/i.test(input.trim())){field.value='';pause();readPdf(log.lastChild);return}
  if(current==='bank'&&/^(yes|connect|continue|open|plaid|connect with plaid)$/i.test(input.trim())){openBank();return}
@@ -749,7 +798,8 @@ function respond(input,selected,signed=false){
  if(!v&&/^(yes|ok|sure|continue|next|yep|agree|go ahead|sounds good)[.!]?$/i.test(raw))v=a.options[0]
  if(!v&&/^(no|stop|cancel|no thanks)$/i.test(raw))v='Cancel'
  if(!v&&/link (a |my )?bank|connect (a |my )?bank/i.test(raw))v='Link a bank'
- if(!v&&/human|agent|specialist|call me|talk to someone/i.test(raw))v='Talk to someone'
+ if(!v&&HUMAN.ask.test(raw)){s.humanFrom=k;s.channel='Chat';next='handoff'}
+ if(!v&&!next&&/human|agent|specialist|call me|talk to someone/i.test(raw))v='Talk to someone'
  if(!v&&/how.*work|what is.*settlement|how.*negotiate/i.test(raw))retryQ('We negotiate with creditors as your dedicated balance grows. You decide whether to accept each offer. Results aren’t guaranteed.')
  else if(!v&&/how much.*cost|fees?|credit score|how long|safe\?|what is debt relief|compare options/i.test(raw)||v==='Compare options')retryQ(/credit score/i.test(raw)?'A soft credit check won’t affect your score. Missing payments could lower your score.':'For '+money(s.total)+', estimated relief costs '+money(program(s.total).total)+' including fees. A 60-month consolidation loan at 15% totals '+money(loanTotal(s.total).total)+'.')
  else if(!v&&/manage|dashboard|^my account$|main menu/i.test(raw))v=menu[0]
@@ -776,7 +826,7 @@ function respond(input,selected,signed=false){
  if(k==='email'&&!next&&v===raw&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(raw))retry('Please enter your full email address.')
  if(!next&&v==='No thanks'){next='start';prefix='No problem. I’ve stopped that request.\n\n';pause()}
  if(!next&&Object.hasOwn(routes,v)){
- next=routes[v];s.operation=v;if(['invest','borrow','debt'].includes(next))s.editing=false
+ next=routes[v];if(next==='human')s.humanFrom=k;s.operation=v;if(['invest','borrow','debt'].includes(next))s.editing=false
  if(k==='tour'&&v===tour[s.index]){s.index++;s.progress=Math.min(100,Math.floor(s.index/3)*25)}
  else if(!['Walk me through it','Continue'].includes(v))s.touring=false
  if(v==='Link a bank')s.returnTo=s.touring?'tour':'manage'
@@ -800,8 +850,54 @@ function respond(input,selected,signed=false){
  busy=true;bubble(signed?(k==='vault'?'Opened the secure Vault page':k==='settle'?'Settlement approved':k==='sign'?'Agreement signed':v==='Sign and apply'?'Application signed':'Account agreement signed'):selected?'Include '+selected.map(c=>c[0]).join(', ')+' · '+money(s.total):raw,true);sync()
  const dots=bubble('');dots.id='typing';dots.style.display='flex';dots.innerHTML='<i></i><i></i><i></i>'
  if(ask&&next===k){const fallback=prefix,key=++askSeq;replyTimer=setTimeout(async()=>{const r=await askLiv(ask);if(key!==askSeq||!dots.isConnected)return;dots.remove();if(r){bubble(r);show(next,'')}else show(next,fallback)},500/speed);return}
- replyTimer=setTimeout(()=>{dots.remove();show(next,prefix)},800/speed)
+ replyTimer=setTimeout(()=>{dots.remove();if(k==='real3'&&auto&&!s.handoffDone&&hitl!=='off'){startHandoff(hitl,{script:true,about:'the honest part, on your credit score',resumeAt:'the honest part, with “'+honestPartMeaning().items[3].title+'” (4 of 4) next',resume:()=>show(next,prefix)});return}show(next,prefix)},800/speed)
 }
+
+/* ---------- human hand-off (Human in the loop, simulated). Rules and wording: /dex/core/human.js ---------- */
+let human=null,hgen=0,hitl='chat'
+const HP=HUMAN.persona,sleepM=ms=>new Promise(r=>setTimeout(r,ms/speed)),strip=t=>String(t).replace(/<[^>]+>/g,'')
+const personHtml=$('#person').innerHTML
+function setHeader(on){$('#person').innerHTML=on?'<span class=hav aria-hidden=true>'+HP.initial+'</span><strong class="glass hn">'+HP.name+' · '+personLabel()+'</strong>':personHtml;field.placeholder=on?HUMAN.ui.placeholder(HP):'iMessage';document.body.dataset.human=on?'on':'off'}
+function sysLine(t,cls=''){const el=document.createElement('small');el.className='sysl '+cls;if(cls==='joined'||cls==='ai')el.setAttribute('role','status');el.textContent=t;log.append(el);scrollEnd();return el}
+function dotsBubble(cls=''){const d=bubble('');d.id='typing';d.style.display='flex';d.className+=' '+cls;d.innerHTML='<i></i><i></i><i></i>';return d}
+async function livSayM(t,g){const d=dotsBubble();await sleepM(900);d.remove();if(g!==hgen)return;bubble(strip(t));await sleepM(450)}
+async function personSay(t,g){const d=dotsBubble('hum');await sleepM(1000+Math.min(900,t.length*5));d.remove();if(g!==hgen)return;const el=document.createElement('div');el.className='b hum';const w=document.createElement('b');w.className='who';w.textContent=HP.name;el.append(w,document.createTextNode(t));log.append(el);scrollEnd();await sleepM(500)}
+function handCtx(about){const k=current,pl=/^(real|enroll|sign|bank|date|payday|commit|welcome)/.test(k)&&state.total?program(state.total,state.term):null
+ return {first:(state.full||'Jordan Rivera').split(' ')[0],where:about||(/^real/.test(k)?'the honest part':(stages[k]||'your enrollment').toLowerCase()),plan:pl?money(pl.monthly)+' a month for '+pl.term+' months':''}}
+function backChip(){choices.replaceChildren();button(choices,HUMAN.ui.backButton,()=>human&&human.go&&human.go());choices.lastChild.className='primary'}
+function humanTyped(t){human.topics=[...new Set([...human.topics,...humanTopics(t).map(x=>x.label)])];const n=++human.turns,g=hgen
+ personSay(n>2&&!humanTopics(t).length?HUMAN.nudge:humanReply(t),g).then(()=>{if(n===2&&human&&g===hgen)return personSay(HUMAN.nudge,g)})}
+async function typeScript(text,g){field.value='';for(const ch of text){if(!auto||g!==hgen)return false;field.value+=ch;sendIcon();await sleepM(40)}await sleepM(400);field.value='';sendIcon();return auto&&g===hgen}
+async function callPerson(g){
+ const el=document.createElement('div');el.className='hcall';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Call with a person')
+ el.innerHTML='<div class=hcall-in><div class=hcall-av aria-hidden=true><span>'+HP.initial+'</span><i></i><i></i></div><h3>'+(fdr?'Freedom Debt Relief':'Achieve')+' specialist</h3><p class=hcall-st role=status>Calling…</p><div class=hcall-wave aria-hidden=true>'+'<b></b>'.repeat(9)+'</div><div class=hcall-cap aria-live=polite></div><button class=hcall-end type=button>'+HUMAN.ui.callEnd+'</button><small>Prototype: the person is simulated.</small></div>'
+ $('main').append(el);let ended=false,secs=0,tick=0;el.querySelector('.hcall-end').onclick=()=>{ended=true}
+ const st=el.querySelector('.hcall-st'),cap=el.querySelector('.hcall-cap'),wait=async ms=>{const t0=performance.now();while(performance.now()-t0<ms/speed&&!ended&&g===hgen)await new Promise(r=>setTimeout(r,60))}
+ await wait(2300)
+ if(!ended){el.classList.add('live');el.querySelector('h3').textContent=HP.name+' · '+HP.role;st.textContent='00:00 · '+HUMAN.label
+  tick=setInterval(()=>{secs++;st.textContent=String(Math.floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0')+' · '+HUMAN.label},1000)
+  for(const ln of HUMAN.script.call){if(ended||g!==hgen)break;cap.innerHTML='';const w=document.createElement('span');w.className='who';w.textContent=ln.person?HP.name:'You';cap.append(w,' '+(ln.person||ln.you));el.classList.toggle('speaking-p',!!ln.person);await wait(1800+(ln.person||ln.you).length*38)}
+  clearInterval(tick);if(!ended)await wait(500)}
+ clearInterval(tick);el.remove()}
+async function startHandoff(channel,o={}){
+ if(human)return;const g=++hgen;human={channel,topics:o.topics?[...o.topics]:[],turns:0};const c=handCtx(o.about);busy=false;clearTimeout(timer);choices.replaceChildren()
+ try{
+  for(const t of HUMAN.aiHandsOff(c.first,c.where,channel)){await livSayM(t,g);if(g!==hgen)return}
+  const conn=sysLine(channel==='call'?HUMAN.ui.connectingCall:HUMAN.ui.connectingChat,'conn');await sleepM(1700);conn.remove();if(g!==hgen)return
+  if(channel==='call'){window.DEX?.voiceEnd?.();await callPerson(g);if(g!==hgen)return;sysLine('Call ended');human.topics=[...new Set([...human.topics,HUMAN.topics[0].label])]}
+  else{
+   setHeader(true);sysLine(HUMAN.ui.joined(HP),'joined');const back=new Promise(r=>{human.go=r});backChip()
+   await personSay(HUMAN.hello(HP,c),g);if(g!==hgen)return
+   if(o.script){for(const ln of HUMAN.script.chat){if(!auto||g!==hgen)break;if(!await typeScript(ln.you,g))break;bubble(ln.you,true);human.topics=[...new Set([...human.topics,...humanTopics(ln.you).map(x=>x.label)])];await personSay(ln.person,g);if(g!==hgen)return}
+    if(auto&&g===hgen){await sleepM(600);human.go()}}
+   await back;if(g!==hgen)return
+   choices.replaceChildren();await personSay(HUMAN.handbackLine,g);if(g!==hgen)return;setHeader(false)}
+  sysLine(HUMAN.ui.backWithAi,'ai');await sleepM(500)
+  await livSayM(HUMAN.recap({first:c.first,where:o.resumeAt||c.where,plan:c.plan},human.topics).join('\n\n'),g)
+  if(g!==hgen)return
+ }finally{if(g===hgen){const t=human;human=null;state.handoffDone=true;setHeader(false);if(t){if(o.resume)o.resume();else show(o.from||current,'',true)}}}
+}
+window.DEX=Object.assign(window.DEX||{},{handoff:ch=>startHandoff(ch==='call'?'call':'chat')})
 
 function svg(path){return '<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'}
 $('#back').innerHTML=svg('M15 4l-8 8 8 8')
@@ -869,6 +965,8 @@ function controls(dev){
  add('Speed · '+speed+'×',()=>{speed=speed===1?2:speed===2?4:1;sync();notice(speed+'×')})
  add('Switch to '+(fdr?'Achieve':'Freedom Debt Relief'),()=>{fdr=!fdr;init()})
  add('Start over',()=>init())
+ add('Jump to: talk to a person (chat)',()=>{auto=true;init('real1');hitl='chat';sync()})
+ add('Jump to: talk to a person (phone)',()=>{auto=true;init('real1');hitl='call';sync()})
  for(let [k,v] of Object.entries(stages))add(v,()=>init(k))
  if(!fdr)for(let k of names)add(products[k][0],()=>init('setup',k))
  ;['Day 1','Early','Midway','Nearly there','Debt free'].forEach((t,i)=>add(t,()=>{init('manage');state.progress=i*25;state.touring=true;state.index=[0,3,5,8,9][i];show('progress')}))

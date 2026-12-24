@@ -1,5 +1,9 @@
 # DEX prototype change log
 
+## 2026-12-24: Final handoff design (R-043 v2, ChatGPT)
+- Person / Persona appears only in the persistent header (.hbar on web and ChatGPT version, phone header on the mock). Dana's name and initial stay on messages; the role tag is gone from bubbles and accessible names. One live announcement on join and return. Fragment merged into dex.css, assistant.css and the phone mock; person.svg added under dex/voice/assets.
+- /achieve/mobile hand-off: PR #526 merged without its code by mistake; landed here.
+
 ## 2026-12-23: Human hand-off in /fdr/chatgpt
 - No Liv here: the host assistant says it is passing the conversation to a person at Freedom Debt Relief, Dana joins in a clearly different message block (PERSON tag), then hands back and the host assistant recaps and the scene continues. Phone variant uses a call screen. Auto-play shows chat once after the credit item; Prototype menu has "Jump to a moment" for chat and phone. Look is a draft; ChatGPT designs the final.
 
