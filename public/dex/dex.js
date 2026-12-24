@@ -9,7 +9,7 @@ import { bankMark } from './banks.js?v=20261219n';
 import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc } from './dom.js';
 import * as PD from './payday.js?v=rel1223b';
 import { REALITY } from './reality.js?v=rel1223b';
-import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics } from './core/index.js?v=rel1223b';
+import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics, personLabel } from './core/index.js?v=rel1223b';
 import * as M from './model.js?v=rel1223b';
 import { BRANDS } from './brands.js';
 import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1223b';
@@ -58,13 +58,13 @@ document.body.innerHTML = `
 </button>
 <div class="shell">
   <main class="col" aria-label="Your enrollment">
+    <div class="hbar" id="hBar" hidden><span class="hbar-av" id="hBarAv" aria-hidden="true"></span><span class="hbar-t"><b id="hBarT"></b><small id="hBarL"></small></span><button class="hbar-b" id="hBarBack" type="button">${HUMAN.ui.backButton}</button></div>
     <div class="stream" id="stream" tabindex="0"><div class="tail" id="tail"></div></div>
     <div class="dock"><div class="dock-in">
       <div class="sugg-row" id="sugg"></div>
       <div class="dock-row">
         <form class="ask" id="askForm" autocomplete="off"><input id="askInput" type="text" maxlength="400" placeholder="Ask a question..." aria-label="Ask a question"><button type="submit" aria-label="Send" id="sendBtn"></button></form>
       </div>
-      <div class="hbar" id="hBar" hidden><span class="hbar-av" aria-hidden="true"></span><span class="hbar-t"><b id="hBarT"></b><small>${HUMAN.label}</small></span><button class="hbar-b" id="hBarBack" type="button">${HUMAN.ui.backButton}</button></div>
       <button class="lnk vo-human" id="humanLink" data-vo="human" type="button" hidden>Talk to a person</button>
       <p class="aiNote">AI can make mistakes. Check important info.</p>
     </div></div>
@@ -1091,12 +1091,12 @@ function handCtx(about) {
 }
 const hAvatar = () => h('span', { class: 'mav hav', 'aria-hidden': 'true' }, HP_.initial);
 function handBanner(text, kind) {
-  const b = h('div', { class: 'stage-banner hand-banner ' + (kind || '') }, h('span', { class: 'ico', html: icon(kind === 'ai' ? 'check' : 'phone', 18, 2.6) }), text);
+  const b = h('div', Object.assign({ class: 'stage-banner hand-banner ' + (kind || '') }, kind === 'joined' || kind === 'ai' ? { role: 'status' } : {}), h('span', { class: 'ico', html: icon(kind === 'ai' ? 'check' : 'phone', 18, 2.6) }), text);
   stream.insertBefore(b, tail); requestAnimationFrame(() => b.classList.add('in')); follow(); return b;
 }
 async function humanSay(text) {
   const g = S.gen;
-  const m = h('div', { class: 'msg bot human' }, hAvatar(), h('div', { class: 'mb' }, h('span', { class: 'hname' }, HP_.name, h('i', null, HUMAN.label)), h('span', { class: 'dots' }, h('i'), h('i'), h('i'))));
+  const m = h('div', { class: 'msg bot human' }, hAvatar(), h('div', { class: 'mb' }, h('span', { class: 'hname' }, HP_.name), h('span', { class: 'dots' }, h('i'), h('i'), h('i'))));
   stream.insertBefore(m, tail); requestAnimationFrame(() => m.classList.add('in')); follow();
   await sleep(reduced() ? 0 : 1100 + Math.min(900, text.length * 5));
   if (g !== S.gen) return m;
@@ -1106,7 +1106,7 @@ async function humanSay(text) {
 }
 function setHumanUI(on) {
   document.body.dataset.human = on ? 'on' : 'off';
-  $('#hBar').hidden = !on; $('#hBarT').textContent = HUMAN.ui.bar(HP_);
+  $('#hBar').hidden = !on; $('#hBarT').textContent = HUMAN.ui.bar(HP_); $('#hBarAv').textContent = on ? HP_.initial : ''; { const l = $('#hBarL'); l.replaceChildren(h('img', { src: '/dex/voice/assets/person.svg', alt: '', width: 16, height: 16 }), personLabel()); }
   $('#hBarBack').onclick = () => S.humanBack && S.humanBack();
   $('#askInput').placeholder = on ? HUMAN.ui.placeholder(HP_) : 'Ask a question...';
   const note = document.querySelector('.aiNote'); if (note) note.textContent = on ? HUMAN.ui.note : 'AI can make mistakes. Check important info.';
