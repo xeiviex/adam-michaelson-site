@@ -5,7 +5,7 @@
    ctx = { val (resolve copy that may be a function of state), S (state), pick (choose an offer), pause (a cancellable sleep) } */
 import { h, $, $$, icon, ico, LEAF, reduced, rich } from './kit.js?v=rel1223f';
 import { BANKS, BRAND, FOUND, LEGAL, M, money, lenderIcon, totalOf } from './data.js';
-import { compare, OPTIONS, PARTNER, LOAN_PATH, recommend } from '../../dex/compare.js?v=rel1222f';
+import { compare, OPTIONS, PARTNER, LOAN_PATH, recommend } from '../../dex/compare.js?v=rel1225p';
 
 const check = (size) => icon('check', size || 14, 2.6);
 
