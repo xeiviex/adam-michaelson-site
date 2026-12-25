@@ -942,3 +942,19 @@ input[type=range] { width: 100%; accent-color: var(--ind); height: 40px; margin:
 .hb-mt-steps li.done::before { background: var(--ind, #243b57); border-color: var(--ind, #243b57); }
 @keyframes hbMtSpin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .hb-mt-steps li.now::before { animation: none; border-top-color: var(--ind, #243b57); } }
+
+/* Preview (ChatGPT first look, 2026-12-24): Ask Liv is its own quiet row above three equal tabs, outside the scroll area. Same hit target data-vo="liv-start". */
+@media (max-width: 899px) {
+  .hb-tabs { margin-top: 0; grid-template-columns: repeat(3, 1fr); row-gap: 2px; padding-top: 6px; }
+  .hb-tabs .hb-liv-fab[data-vo="liv-start"], .hb-tabs .hb-liv-fab[data-vo="liv-start"]:active { position: static; left: auto; bottom: auto; transform: none; grid-column: 1 / -1; grid-row: 1; justify-self: center; width: auto; min-width: 150px; height: 44px; margin: 0 0 4px; padding: 0 16px 0 6px; flex-direction: row; gap: 10px; border-radius: 22px; border: 1px solid var(--line); box-shadow: none; }
+  .hb-tabs .hb-liv-fab[data-vo="liv-start"] > img:first-child, .hb-tabs .hb-liv-fab .liv-img.fab { width: 32px; height: 32px; margin: 0; }
+  .hb-tabs .hb-liv-fab .hb-fab-t { font-size: 14px; margin: 0; color: var(--ink); font-weight: 700; }
+  .hb-tabs .hb-tab { grid-row: 2; }
+}
+@media (max-width: 899px) and (max-height: 500px) {
+  .hb-tabs { grid-template-columns: repeat(3, 1fr) auto; }
+  .hb-tabs .hb-liv-fab[data-vo="liv-start"] { grid-column: 4; grid-row: 1; margin: 0; min-width: 0; padding: 0 6px; }
+  .hb-tabs .hb-liv-fab .hb-fab-t { display: none; }
+  .hb-tabs .hb-tab { grid-row: 1; }
+}
+.hbw-gohome { margin: 12px auto 0; display: inline-flex; }

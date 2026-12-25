@@ -673,3 +673,35 @@ body[data-human=on] #humanLink{display:none}
 .hbar,.hand-banner,.hcall,.hcall .hcall-av i,.hcall .hcall-wave b{animation:none!important;transition:none!important}
 .hcall .hcall-wave b:nth-child(odd){height:16px}
 }
+
+/* Preview (ChatGPT first look, 2026-12-24): on phones, pause and Menu sit in a slim row above the page header. */
+@media (max-width: 899px) {
+  body { padding-top: 40px; }
+  body .hb { top: 40px; }
+  .dev { position: fixed; top: 0; left: 0; right: 0; bottom: auto; height: 40px; z-index: 60; background: #14243c; padding: 0 10px 0 14px; gap: 0; }
+  .dev::before { content: 'Prototype · Auto-play'; color: #fff; font-size: 13px; font-weight: 600; margin-right: auto; }
+  html[lang="es"] .dev::before { content: 'Prototipo · Automático'; }
+  .dev-main { height: 30px; background: #26375a; color: #fff; border-color: #3a4d75; }
+  .dev-lbl span:not(.ico) { display: inline; font-size: 0; }
+  .dev-lbl span:not(.ico)::after { content: 'Menu'; font-size: 13px; }
+  html[lang="es"] .dev-lbl span:not(.ico)::after { content: 'Menú'; }
+  .dev-menu { top: 44px; right: 6px; left: auto; width: min(320px, calc(100vw - 12px)); }
+}
+/* Speed (single choice with a visible check) */
+.dev-menu .spd { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px; background: var(--tint); border-radius: 10px; }
+.dev-menu .spd button { text-align: center; background: transparent; font-weight: 600; }
+.dev-menu .spd button.on { background: #fff; color: var(--ind); box-shadow: 0 1px 3px #0002; }
+.dev-menu .spd button.on::before { content: '✓ '; }
+.dev-menu .spd-note { margin: 0; }
+/* Desktop auto-play cursor: one soft pointer and a single click ring; never takes input */
+.dex-cursor { position: fixed; left: 0; top: 0; width: 22px; height: 22px; z-index: 2147483000; pointer-events: none; opacity: 0; transition: opacity .2s; will-change: transform; filter: drop-shadow(0 1px 2px #0005); }
+.dex-cursor.on { opacity: 1; }
+.dex-cursor svg { display: block; }
+.dex-ring { position: fixed; z-index: 2147482999; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; border: 2px solid var(--ind, #3c4fe0); pointer-events: none; animation: dexring .55s ease-out forwards; }
+@keyframes dexring { from { transform: scale(.4); opacity: .9; } to { transform: scale(2.6); opacity: 0; } }
+
+.review-answers { margin: 0 auto 24px; max-width: 560px; border: 1px solid var(--line-d); border-radius: 14px; background: #fff; }
+.review-answers > summary { cursor: pointer; padding: 14px 16px; min-height: 44px; font-weight: 700; color: var(--ind); list-style: none; display: flex; align-items: center; justify-content: space-between; }
+.review-answers > summary::after { content: '\25BE'; }
+.review-answers[open] > summary::after { content: '\25B4'; }
+.review-answers > .turn, .review-answers > .msg, .review-answers > .stage-banner { padding: 0 16px; }
