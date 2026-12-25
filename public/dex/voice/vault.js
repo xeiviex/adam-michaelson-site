@@ -1,6 +1,7 @@
 /* Vault page and Forget me (spec section 10, Groups E/F). Owner: Claude.
    PROTOTYPE storage only: values are AES-GCM encrypted in this browser (IndexedDB) with a non-extractable key; opening, revealing and deleting are gated by device verification
    (Face ID where available, otherwise the labelled simulated walkthrough). Nothing here is production security. Liv never sees values. The log holds labels and times only. */
+const TK = (e, p) => { try { window.DexAnalytics && window.DexAnalytics.track(e, p); } catch (_) {} };
 import * as K from './confirm.js';
 import * as L from './layer.js';
 
@@ -13,7 +14,7 @@ let COPY = null, key = null, items = null, unlockTimer = 0, idle = 0;
 async function copy() {
   if (COPY) return COPY;
   const lang = document.body.dataset.lang || ((navigator.language || 'en').slice(0, 2) === 'es' ? 'es' : 'en');
-  try { const r = await fetch(BASE + 'copy.' + lang + '.json?v=voice55'); if (r.ok) COPY = await r.json(); } catch (_) {}
+  try { const r = await fetch(BASE + 'copy.' + lang + '.json?v=voice56'); if (r.ok) COPY = await r.json(); } catch (_) {}
   return COPY || {};
 }
 /* ---- storage ---- */
@@ -25,7 +26,7 @@ const saveItems = (list) => kv('readwrite', (s) => s.put(list, 'items'));
 const enc = async (text) => { const k = await getKey(); const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, new TextEncoder().encode(text)); return { iv, ct }; };
 const dec = async (it) => new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: it.iv }, await getKey(), it.ct));
 const mask = (v) => { const t = String(v).replace(/\s/g, ''); return t.length > 4 ? '•••• ' + t.slice(-4) : '••••'; };
-const log = (event, label) => { const l = JSON.parse(localStorage.getItem(LOGKEY) || '[]'); l.unshift({ at: Date.now(), event, label: label || '' }); localStorage.setItem(LOGKEY, JSON.stringify(l.slice(0, 50))); };
+const log = (event, label) => { TK('vault_action', { action_type: String(event) });  const l = JSON.parse(localStorage.getItem(LOGKEY) || '[]'); l.unshift({ at: Date.now(), event, label: label || '' }); localStorage.setItem(LOGKEY, JSON.stringify(l.slice(0, 50))); };
 export const vaultCount = async () => { try { return (await loadItems()).length; } catch (_) { return 0; } };
 
 function setState(s) { document.body.dataset.vault = s; }

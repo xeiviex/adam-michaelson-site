@@ -1,5 +1,6 @@
+import './track-tags.js?v=an1';
 import {preview} from './preview.js?v=20261219v';
-import {mobileHelp} from './mobile.js?v=rel1223b';
+import {mobileHelp} from './mobile.js?v=rel1225a';
 import {playback} from './playback.js?v=20261219s';
 import { plaidLink, plaidAuto } from './connect.js?v=20261219v';
 import { bankMark } from './banks.js?v=20261219n';
@@ -7,12 +8,13 @@ import { bankMark } from './banks.js?v=20261219n';
    The flow is a consolidation of the current FDR enrollment (LX intake, then the AI assistant, then enrollment), with its
    duplicate steps merged and its dead ends fixed. Everything here is sample data and stays in the browser. */
 import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc } from './dom.js';
-import * as PD from './payday.js?v=rel1223b';
-import { REALITY } from './reality.js?v=rel1223b';
-import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics, personLabel } from './core/index.js?v=rel1223b';
-import * as M from './model.js?v=rel1223b';
+import * as PD from './payday.js?v=rel1225a';
+import { REALITY } from './reality.js?v=rel1225a';
+import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics, personLabel } from './core/index.js?v=rel1225a';
+import * as M from './model.js?v=rel1225a';
 import { BRANDS } from './brands.js';
-import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1223b';
+import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1225a';
+const TK = (e, p) => { try { window.DexAnalytics && window.DexAnalytics.track(e, p); } catch (_) {} };
 
 const B = BRANDS[window.DEX && window.DEX.brand] || BRANDS.achieve1;
 const L = B.legal;
@@ -955,6 +957,7 @@ async function run(from) {
     const f = flow[i]; const si = stageIdx(f.stage);
     if (si !== S.stage && si > S.stage) { S.stage = si; }
     renderRoad();
+    try { window.DexAnalytics && window.DexAnalytics.setStep(f.stage + '-' + i, f.stage); } catch (_) {}
     let r;
     try { r = await f.fn(); }
     catch (err) {
@@ -1056,7 +1059,7 @@ async function ask2(text) {
   userSay(t);
   const covered = () => !!(document.querySelector('.hb') || document.querySelector('dialog[data-vo="layer"][open]')); // stream is hidden: mirror typed turns into the layer history
   const kept = covered() && window.DEX.voiceTurn ? window.DEX.voiceTurn('user', t) : null; // false: sensitive, so its reply is not mirrored either
-  import('./voice/helpline.js?v=voice55').then((m) => { if (m.DISTRESS_RE.test(t)) m.showHelpline(); });
+  import('./voice/helpline.js?v=voice56').then((m) => { if (m.DISTRESS_RE.test(t)) m.showHelpline(); });
   if (S.human) { humanChat(t); return; } // a person is on: this message goes to them, not to Liv
   if (HUMAN.ask.test(t) && !window.DEX.product) { startHandoff({ channel: 'chat' }); return; } // an explicit ask is honored at once
   const hit = KB.find(([re]) => re.test(t));
@@ -1155,7 +1158,7 @@ async function callPerson(g, o) {
 }
 async function startHandoff(o = {}) {
   if (S.human) return; S.human = true; S.humanTurns = 0; S.humanTopics = o.topics ? [...o.topics] : [];
-  const g = S.gen, channel = o.channel || 'chat', c = handCtx(o.about); openLiv(); S.liv = true;
+  const g = S.gen, channel = o.channel || 'chat', c = handCtx(o.about); openLiv(); S.liv = true; TK('liv_human_handoff', { step_id: (S.stage != null && STAGES[S.stage] ? STAGES[S.stage].id : 'unknown') });
   try {
     await livSay(HUMAN.aiHandsOff(esc(c.first), esc(c.where), channel));
     if (g !== S.gen) return;
@@ -1189,7 +1192,7 @@ async function startHandoff(o = {}) {
 }
 window.DEX.handoff = (channel) => startHandoff({ channel: channel || 'call' });
 /* Progressive disclosure: the human link appears the moment Liv is opened (focus, first message, or voice), never as a persistent CTA. */
-function openLiv() { if (document.body.dataset.liv === 'open') return; document.body.dataset.liv = 'open'; const l = $('#humanLink'); if (l) l.hidden = false; }
+function openLiv() { if (document.body.dataset.liv === 'open') return; document.body.dataset.liv = 'open'; TK('liv_chat_start', { trigger: 'open' }); try { if (document.body.dataset.voice === undefined || document.body.dataset.voice === 'off') window.DexAnalytics.setLivMode('text'); } catch (_) {} const l = $('#humanLink'); if (l) l.hidden = false; }
 window.DEX.openLiv = openLiv;
 /* Voice turns join the page conversation (R-028). Returns false when the stream is covered (hub or layer open) so voice can use its own log. */
 window.DEX.addTurn = (who, text) => {
@@ -1402,7 +1405,7 @@ addEventListener('popstate', () => { if (onAcct()) { if (!hubOpen()) { booting =
 (function loadVoice() {
   try {
     if (new URLSearchParams(location.search).get('voice') === 'off') return;
-    const V = '?v=voice55', base = new URL('./voice/', import.meta.url).href;
+    const V = '?v=voice56', base = new URL('./voice/', import.meta.url).href;
     const css = (href) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.append(l); };
     css(base + 'voice-base.css' + V);
     css(base + 'voice-ui.css' + V);
