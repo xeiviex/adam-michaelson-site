@@ -1,6 +1,8 @@
 import './track-tags.js?v=an1';
+import { cursorTo, cursorRing, cursorMove } from './cursor.js?v=an4';
+import { speedGroup, menuMotion } from './devmenu.js?v=an5';
 import {preview} from './preview.js?v=20261219v';
-import {mobileHelp} from './mobile.js?v=rel1225d';
+import {mobileHelp} from './mobile.js?v=rel1225l';
 import {playback} from './playback.js?v=20261219s';
 import { plaidLink, plaidAuto } from './connect.js?v=20261219v';
 import { bankMark } from './banks.js?v=20261219n';
@@ -8,12 +10,12 @@ import { bankMark } from './banks.js?v=20261219n';
    The flow is a consolidation of the current FDR enrollment (LX intake, then the AI assistant, then enrollment), with its
    duplicate steps merged and its dead ends fixed. Everything here is sample data and stays in the browser. */
 import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc } from './dom.js';
-import * as PD from './payday.js?v=rel1225d';
-import { REALITY } from './reality.js?v=rel1225d';
-import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics, personLabel } from './core/index.js?v=rel1225d';
-import * as M from './model.js?v=rel1225d';
+import * as PD from './payday.js?v=rel1225l';
+import { REALITY } from './reality.js?v=rel1225l';
+import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics, personLabel } from './core/index.js?v=rel1225l';
+import * as M from './model.js?v=rel1225l';
 import { BRANDS } from './brands.js';
-import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1225d';
+import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1225l';
 const TK = (e, p) => { try { window.DexAnalytics && window.DexAnalytics.track(e, p); } catch (_) {} };
 
 const B = BRANDS[window.DEX && window.DEX.brand] || BRANDS.achieve1;
@@ -269,6 +271,7 @@ async function autoRun(card, btn, built, g) {
         if(live())userPause();
         throw stopped;
       }
+      if(el.matches&&!el.matches('button,a,[role=button]')){await cursorMove(el,live);if(!live())throw stopped}
     };
     try { await built.sample(wait); } catch(error) { if(error===stopped)return; throw error; }
     if(!live())return;
@@ -278,7 +281,7 @@ async function autoRun(card, btn, built, g) {
   stopFollow();
   if(btn&&!await preview(btn,live)){if(live())userPause();return}
   if(!live())return;
-  if(btn){tapFx(btn);await sleep(reduced()?0:410);if(!live())return}
+  if(btn){await cursorTo(btn,live);if(!live())return;cursorRing();tapFx(btn);await sleep(reduced()?0:410);if(!live())return}
   (btn || { click: built.submit }).click();
 }
 
@@ -459,8 +462,18 @@ step('start', async () => {
   });
   if (!v) return; Object.assign(D(), v); subDone('contact');
 });
+/* Preview (ChatGPT first look): at the estimate, earlier answers fold into one "Review your answers" control. The same nodes are moved, so edits and history stay intact. */
+function collapseAnswers() {
+  if ($('.review-answers', stream)) return;
+  const earlier = $$('.turn, .msg, .stage-banner', stream);
+  if (!earlier.length) return;
+  const d = h('details', { class: 'review-answers' }, h('summary', null, 'Review your answers'));
+  stream.insertBefore(d, earlier[0]);
+  earlier.forEach((n) => d.append(n));
+}
 step('start', async () => {
   /* the first look: the estimate the current flow promises and never shows */
+  collapseAnswers();
   const bp = M.ballpark(D().debt);
   await ask({
     q: `Here's a first look, ${firstName()}.`, lead: false, sub: `A rough range for about ${money(D().debt)} of debt, before we check anything. We'll sharpen it in the next few steps.`,
@@ -1060,7 +1073,7 @@ async function ask2(text) {
   userSay(t);
   const covered = () => !!(document.querySelector('.hb') || document.querySelector('dialog[data-vo="layer"][open]')); // stream is hidden: mirror typed turns into the layer history
   const kept = covered() && window.DEX.voiceTurn ? window.DEX.voiceTurn('user', t) : null; // false: sensitive, so its reply is not mirrored either
-  import('./voice/helpline.js?v=voice57').then((m) => { if (m.DISTRESS_RE.test(t)) m.showHelpline(); });
+  import('./voice/helpline.js?v=voice58').then((m) => { if (m.DISTRESS_RE.test(t)) m.showHelpline(); });
   if (S.human) { humanChat(t); return; } // a person is on: this message goes to them, not to Liv
   if (HUMAN.ask.test(t) && !window.DEX.product) { startHandoff({ channel: 'chat' }); return; } // an explicit ask is honored at once
   const hit = KB.find(([re]) => re.test(t));
@@ -1344,6 +1357,7 @@ export async function productAccount(product,goals,manual){
 function buildDev() {
   const m = $('#devMenu'); m.innerHTML = '<p><span>Prototype controls</span> · <span>No live transactions. Use test information only.</span></p>';
   m.append(h('button', { class: 'sw', id: 'devAuto', type: 'button', onclick: () => setAuto(!S.auto) }, ''));
+  m.append(...speedGroup(buildDev));
   if (hubOpen()) {
     m.append(h('p', { style: { marginTop: '6px' } }, 'Jump to an account step'));
     hubScenes().forEach(([label, on], i) => m.append(h('button', { type: 'button', class: on ? 'on' : '', onclick: () => { m.hidden = true; setScen(i); } }, label)));
@@ -1360,6 +1374,7 @@ function buildDev() {
   m.append(h('button', { type: 'button', onclick: () => { m.hidden = true; if(window.DEX.product)location.assign('/achieve1/');else reset(null); } }, 'Start over'));
   syncDev();
 }
+menuMotion($('#devMenu'));
 buildDev();
 $('#devBtn').addEventListener('click', () => { const m = $('#devMenu'); if (m.hidden) buildDev(); m.hidden = !m.hidden; $('#devBtn').setAttribute('aria-expanded', String(!m.hidden)); });
 document.addEventListener('pointerdown',e=>{
@@ -1406,7 +1421,7 @@ addEventListener('popstate', () => { if (onAcct()) { if (!hubOpen()) { booting =
 (function loadVoice() {
   try {
     if (new URLSearchParams(location.search).get('voice') === 'off') return;
-    const V = '?v=voice57', base = new URL('./voice/', import.meta.url).href;
+    const V = '?v=voice58', base = new URL('./voice/', import.meta.url).href;
     const css = (href) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.append(l); };
     css(base + 'voice-base.css' + V);
     css(base + 'voice-ui.css' + V);

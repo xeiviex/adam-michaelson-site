@@ -1,6 +1,7 @@
 /* Spanish pass for the account hub (?lang=es). Exact-match dictionary plus a few number patterns, applied to text nodes
    and aria-label / placeholder / title attributes as they are added. Draft translations: Spanish review is still an open item. */
 const D = {
+  'Speed': 'Velocidad', 'Normal': 'Normal', 'Fast': 'Rápida', 'Normal gives more time to read.': 'Normal da más tiempo para leer.', 'Fast plays at the original speed.': 'Rápida reproduce a la velocidad original.', 'Go to Home': 'Ir al inicio', 'Review your answers': 'Revisar tus respuestas',
   'Prototype controls': 'Controles del prototipo', 'No live transactions. Use test information only.': 'No se realizan transacciones reales. Usa solo datos de prueba.', 'Auto-play: on': 'Reproducción automática activada', 'Auto-play: off': 'Reproducción automática desactivada', 'Jump to an account step': 'Ir a un paso de la cuenta', 'Day 1': 'Día 1', 'Early': 'Inicio del programa', 'Midway': 'A mitad de camino', 'Nearly there': 'En la recta final', 'Start over': 'Volver a empezar',
   'Add money': 'Agregar dinero', 'Home': 'Inicio', 'My climb': 'Mi ascenso', 'Accounts': 'Cuentas', 'Your climb': 'Tu ascenso',
   'Base camp. Your climb starts here.': 'Campamento base. Tu ascenso empieza aquí.', 'Everest: Debt freedom': 'Everest: libertad de deudas',
