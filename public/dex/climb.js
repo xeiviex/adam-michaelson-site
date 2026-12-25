@@ -1,6 +1,6 @@
 /* My climb: ordered goals list and activity feed (account flows C2 to C4).
    Kept in its own file so the hub and the goal journeys can change without colliding. */
-import { h } from './dom.js';
+import { h } from './dom.js?v=an6';
 import { addGoalSheet, goalSheet } from './journey.js?v=j5';
 
 const mine = (H) => (H.myGoals ||= []);
