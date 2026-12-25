@@ -1,21 +1,21 @@
-import './track-tags.js?v=an1';
-import { cursorTo, cursorRing, cursorMove } from './cursor.js?v=an4';
-import { speedGroup, menuMotion } from './devmenu.js?v=an5';
-import {preview} from './preview.js?v=20261219v';
-import {mobileHelp} from './mobile.js?v=rel1225n';
-import {playback} from './playback.js?v=20261219s';
-import { plaidLink, plaidAuto } from './connect.js?v=20261219v';
-import { bankMark } from './banks.js?v=20261219n';
+import './track-tags.js?v=rel1225p';
+import { cursorTo, cursorRing, cursorMove } from './cursor.js?v=rel1225p';
+import { speedGroup, menuMotion } from './devmenu.js?v=rel1225p';
+import {preview} from './preview.js?v=rel1225p';
+import {mobileHelp} from './mobile.js?v=rel1225p';
+import {playback} from './playback.js?v=rel1225p';
+import { plaidLink, plaidAuto } from './connect.js?v=rel1225p';
+import { bankMark } from './banks.js?v=rel1225p';
 /* Digital enrollment prototype ("DEX"). One engine, two brands: /achieve1 and /fdr set window.DEX and load this file.
    The flow is a consolidation of the current FDR enrollment (LX intake, then the AI assistant, then enrollment), with its
    duplicate steps merged and its dead ends fixed. Everything here is sample data and stays in the browser. */
-import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc } from './dom.js?v=an6';
-import * as PD from './payday.js?v=rel1225n';
-import { REALITY } from './reality.js?v=rel1225n';
-import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics, personLabel } from './core/index.js?v=rel1225n';
-import * as M from './model.js?v=rel1225n';
+import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc } from './dom.js?v=rel1225p';
+import * as PD from './payday.js?v=rel1225p';
+import { REALITY } from './reality.js?v=rel1225p';
+import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics, personLabel } from './core/index.js?v=rel1225p';
+import * as M from './model.js?v=rel1225p';
 import { BRANDS } from './brands.js';
-import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1225n';
+import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1225p';
 const TK = (e, p) => { try { window.DexAnalytics && window.DexAnalytics.track(e, p); } catch (_) {} };
 
 const B = BRANDS[window.DEX && window.DEX.brand] || BRANDS.achieve1;
@@ -1073,7 +1073,7 @@ async function ask2(text) {
   userSay(t);
   const covered = () => !!(document.querySelector('.hb') || document.querySelector('dialog[data-vo="layer"][open]')); // stream is hidden: mirror typed turns into the layer history
   const kept = covered() && window.DEX.voiceTurn ? window.DEX.voiceTurn('user', t) : null; // false: sensitive, so its reply is not mirrored either
-  import('./voice/helpline.js?v=voice58').then((m) => { if (m.DISTRESS_RE.test(t)) m.showHelpline(); });
+  import('./voice/helpline.js?v=voice59').then((m) => { if (m.DISTRESS_RE.test(t)) m.showHelpline(); });
   if (S.human) { humanChat(t); return; } // a person is on: this message goes to them, not to Liv
   if (HUMAN.ask.test(t) && !window.DEX.product) { startHandoff({ channel: 'chat' }); return; } // an explicit ask is honored at once
   const hit = KB.find(([re]) => re.test(t));
@@ -1421,7 +1421,7 @@ addEventListener('popstate', () => { if (onAcct()) { if (!hubOpen()) { booting =
 (function loadVoice() {
   try {
     if (new URLSearchParams(location.search).get('voice') === 'off') return;
-    const V = '?v=voice58', base = new URL('./voice/', import.meta.url).href;
+    const V = '?v=voice59', base = new URL('./voice/', import.meta.url).href;
     const css = (href) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.append(l); };
     css(base + 'voice-base.css' + V);
     css(base + 'voice-ui.css' + V);

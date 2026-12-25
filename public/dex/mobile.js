@@ -1,4 +1,4 @@
-import {icon} from './dom.js?v=an6';
+import {icon} from './dom.js?v=rel1225p';
 const narrow=matchMedia('(max-width:899px)');
 function sheet(title,content){
  const box=document.createElement('dialog');
