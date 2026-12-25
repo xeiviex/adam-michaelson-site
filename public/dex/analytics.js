@@ -1,6 +1,9 @@
 // Public identifiers (no credentials).
 export const GA4_MEASUREMENT_ID = 'G-1TRY7CFCFG';
 export const CLARITY_PROJECT_ID = 'zw79mz26w9';
+// Session replay stays OFF until masking is verified (Clarity Strict mode, Liv transcript, vault, balances,
+// typed fields masked in a real replay) and Adam approves. Flip to true in a reviewed PR; see Issue #7.
+export const CLARITY_ENABLED = false;
 
 const TESTER_RE = /^[a-z0-9_-]{1,24}$/;
 const IDLE_THRESHOLD_MS = 30_000;
@@ -277,7 +280,7 @@ function loadVendorsAfterPaint() {
         document.head.appendChild(s);
       }
 
-      if (CLARITY_PROJECT_ID && !CLARITY_PROJECT_ID.includes('XXXX')) {
+      if (CLARITY_ENABLED && CLARITY_PROJECT_ID && !CLARITY_PROJECT_ID.includes('XXXX')) {
         (function (c, l, a, r, i, t, y) {
           c[a] =
             c[a] ||
