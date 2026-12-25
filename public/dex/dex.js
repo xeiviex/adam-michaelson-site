@@ -1,7 +1,7 @@
 import './track-tags.js?v=an1';
 import { cursorTo } from './cursor.js?v=an2';
 import {preview} from './preview.js?v=20261219v';
-import {mobileHelp} from './mobile.js?v=rel1225d';
+import {mobileHelp} from './mobile.js?v=rel1225e';
 import {playback} from './playback.js?v=20261219s';
 import { plaidLink, plaidAuto } from './connect.js?v=20261219v';
 import { bankMark } from './banks.js?v=20261219n';
@@ -9,12 +9,12 @@ import { bankMark } from './banks.js?v=20261219n';
    The flow is a consolidation of the current FDR enrollment (LX intake, then the AI assistant, then enrollment), with its
    duplicate steps merged and its dead ends fixed. Everything here is sample data and stays in the browser. */
 import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc } from './dom.js';
-import * as PD from './payday.js?v=rel1225d';
-import { REALITY } from './reality.js?v=rel1225d';
-import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics, personLabel } from './core/index.js?v=rel1225d';
-import * as M from './model.js?v=rel1225d';
+import * as PD from './payday.js?v=rel1225e';
+import { REALITY } from './reality.js?v=rel1225e';
+import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics, personLabel } from './core/index.js?v=rel1225e';
+import * as M from './model.js?v=rel1225e';
 import { BRANDS } from './brands.js';
-import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1225d';
+import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1225e';
 const TK = (e, p) => { try { window.DexAnalytics && window.DexAnalytics.track(e, p); } catch (_) {} };
 
 const B = BRANDS[window.DEX && window.DEX.brand] || BRANDS.achieve1;
