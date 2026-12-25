@@ -1,4 +1,4 @@
-import * as PD from './payday.js?v=rel1225e';
+import * as PD from './payday.js?v=rel1225f';
 import {celebrate} from './celebrate.js?v=1';
 import {preview} from './preview.js?v=20261219v';
 import { bankMark } from './banks.js?v=20261219n';
@@ -6,13 +6,14 @@ import { apply } from './applications.js?v=20261219n';
 /* The account hub: where a client lands after enrolling. Shared by /achieve1 and /fdr (brand colors come from the page).
    It is a home for all their money, with the climb out of debt at the center. Everything here is sample data.
    Entry point: openHub(ctx). ctx = { B, data, plaidLink, firstName, onExit }.  Not called "dashboard" anywhere on purpose. */
-import { h, $, $$, sleep, isPaused, reduced, icon, esc } from './dom.js';
-const V = 'rel1225e';
+import { h, $, $$, sleep, isPaused, reduced, icon, esc, speed } from './dom.js';
+import { cursorTo, cursorRing, cursorPlan } from './cursor.js?v=an3';
+const V = 'rel1225f';
 const LIV = new URL('./liv.webp', import.meta.url).href + '?v=' + V;
 const livImg = (cls) => h('img', { class: 'liv-img' + (cls ? ' ' + cls : ''), src: LIV, alt: '' });
-import * as M from './model.js?v=rel1225e';
+import * as M from './model.js?v=rel1225f';
 import * as MT from './mountains/mountains.js?v=mt7';
-import { goalsSection, activitySection, reorderByText, goalOrderList, applyGoalOrder, goalRanks } from './climb.js?v=rel1225e';
+import { goalsSection, activitySection, reorderByText, goalOrderList, applyGoalOrder, goalRanks } from './climb.js?v=rel1225f';
 import { journeyCard, journeySheet, checkinSheet, goalCard, myGoalsCard } from './journey.js?v=j5';
 
 /* ---------- icons (new ones local, the rest from dom.js) ---------- */
@@ -416,13 +417,13 @@ export async function openHub(c) {
   { const ql = new URLSearchParams(location.search).get('lang'); if (ql === 'es' || ql === 'en') document.body.dataset.lang = ql; } // QA path: ?lang=es shows the Spanish hub chrome
   ensureVoice(); // so the Summit and Liv voice are ready
   init(c); H.auto = c.product?c.auto:true; c.setAuto(H.auto);
-  if (!document.getElementById('hb-css')) document.head.append(h('link', { id: 'hb-css', rel: 'stylesheet', href: new URL('./hub.css', import.meta.url).href + '?v=rel1225e' }));
+  if (!document.getElementById('hb-css')) document.head.append(h('link', { id: 'hb-css', rel: 'stylesheet', href: new URL('./hub.css', import.meta.url).href + '?v=rel1225f' }));
   if (!document.getElementById('hb-mt-css')) document.head.append(h('link', { id: 'hb-mt-css', rel: 'stylesheet', href: new URL('./mountains/mountains.css', import.meta.url).href + '?v=mt2' }));
   await new Promise((r) => { const l = document.getElementById('hb-css'); if (l.sheet) r(); else { l.addEventListener('load', r); l.addEventListener('error', r); setTimeout(r, 1500); } });
   document.body.classList.add('modal-open');
   try { window.DexAnalytics && window.DexAnalytics.setStep('hub-open', 'hub'); } catch (_) {}
   root = h('div', { class: 'hb hb-intro', id: 'hb' }); document.body.append(root);
-  if (isEs()) { document.documentElement.lang = 'es'; import('./hub-es.js?v=rel1225e').then((m) => m.startEs(document.body, () => [H.goal, H.goal2 && H.goal2.name, ...(H.myGoals || []).map((x) => x.name), H.why && H.why.text, H.after && H.after.goal, H.first].filter(Boolean).map((x) => String(x).trim().toLowerCase()))); }
+  if (isEs()) { document.documentElement.lang = 'es'; import('./hub-es.js?v=rel1225f').then((m) => m.startEs(document.body, () => [H.goal, H.goal2 && H.goal2.name, ...(H.myGoals || []).map((x) => x.name), H.why && H.why.text, H.after && H.after.goal, H.first].filter(Boolean).map((x) => String(x).trim().toLowerCase()))); }
   root.addEventListener('pointerdown', (e) => { if (H.auto && e.isTrusted) setAuto(false); }, true);
   root.addEventListener('keydown', (e) => { if (H.auto && e.isTrusted && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) setAuto(false); }, true);
   if(c.product){
@@ -440,7 +441,7 @@ async function welcome() {
   const ids = ['hello', 'app', 'climb', 'bank', 'notif'];
   const dots = h('div', { class: 'hbw-bars' }); let idx = 0;
   const body = h('div', { class: 'hbw-body' });
-  const skip = h('button', { type: 'button', class: 'hbw-skip', onclick: () => finish() }, 'Skip');
+  const skip = h('button', { type: 'button', class: 'hbw-skip', 'data-vo': 'go-home', onclick: () => finish() }, 'Go to Home');
   wrap.append(h('div', { class: 'hbw-top' }, brandLogo, skip), dots, body);
   const next = h('button', { type: 'button', class: 'btn cta-big hbw-next', id: 'hbNext' }, 'Continue');
   const foot = h('div', { class: 'hbw-foot' }, next); wrap.append(foot);
@@ -449,8 +450,7 @@ async function welcome() {
   slides.push(() => h('div', { class: 'hbw-s hbw-hello' },
     h('div', { class: 'hbw-sun' }, ...Array.from({ length: 9 }, (_, i) => h('i', { style: `--r:${(i - 4) * 17}deg;--d:${(i * 0.07).toFixed(2)}s` }))),
     h('h1', null, `Welcome, ${esc(H.first)}.`), h('p', { class: 'hbw-lead' }, 'You just took the hardest step. This is your home for everything money, and the first thing it will help you do is get free of debt.'),
-    h('div', { class: 'hbw-chips' }, ['Your climb', 'All your banks', 'Move money', 'Help any time'].map((t, i) => h('span', { style: `--d:${(0.5 + i * 0.12).toFixed(2)}s` }, t))),
-    h('button', { type: 'button', class: 'hb-link hbw-gohome', 'data-vo': 'go-home', onclick: () => finish() }, 'Go to Home')));
+    h('div', { class: 'hbw-chips' }, ['Your climb', 'All your banks', 'Move money', 'Help any time'].map((t, i) => h('span', { style: `--d:${(0.5 + i * 0.12).toFixed(2)}s` }, t)))));
   /* 1 app */
   slides.push(appSlide);
   /* 2 climb */
@@ -556,9 +556,12 @@ async function runTour() {
     }
     if(!await preview(el,live)){if(live())ctx.setAuto(false);throw STOP}
     /* Normal: at least 5 s between account actions, counting cursor travel and the 1 s settled hold. */
-    if(speed()==='normal'&&H.lastAct){const gap=5000-(Date.now()-H.lastAct);if(gap>0)await w(gap/1.28)}
+    /* Normal: at least 5 s between activations. Cursor travel and its 1 s hold count inside that time. */
+    if(speed()==='normal'&&H.lastAct){const gap=5000-(Date.now()-H.lastAct)-cursorPlan(el);if(gap>0)await w(gap/1.28)}
     await cursorTo(el,live);
+    if(!live())throw STOP;
     H.lastAct=Date.now();
+    cursorRing();
     el.classList.add('hb-tap');
     try{await w(220);el.click()}finally{setTimeout(()=>el.classList.remove('hb-tap'),400)}
   };

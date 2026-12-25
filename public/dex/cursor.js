@@ -14,15 +14,32 @@ function wire() {
   if (wired) return; wired = true;
   ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((e) => addEventListener(e, (ev) => { if (ev.isTrusted) hideCursor(); }, { passive: true, capture: true }));
 }
-/* Glide to the middle of el, then show one ring. Resolves when the ring starts (the click follows). */
+const HOLD = 1000;
+/* Land clear of the label: right of centre on wide targets, centre on small ones. */
+function aim(el) {
+  const r = el.getBoundingClientRect();
+  const tx = r.width > 140 ? r.right - Math.min(26, r.width * 0.12) : r.left + r.width / 2;
+  return [Math.round(tx), Math.round(r.top + r.height / 2)];
+}
+const travel = (tx, ty) => Math.round(Math.min(620, Math.max(350, 350 + Math.hypot(tx - x, ty - y) * 0.3)));
+/* Milliseconds the cursor will use before activation (travel plus the 1 s hold); 0 when there is no cursor. */
+export function cursorPlan(el) {
+  if (!desktop() || reduced() || !el || !el.isConnected) return 0;
+  const [tx, ty] = aim(el); return travel(tx, ty) + HOLD;
+}
+/* Glide to the target, then hold 1 s on it. The caller shows the ring at activation with cursorRing(). */
 export async function cursorTo(el, live = () => true) {
   if (!desktop() || reduced() || !el || !el.isConnected || document.hidden) return;
-  wire(); const c = make(), r = el.getBoundingClientRect();
-  const tx = Math.round(r.left + Math.min(r.width * 0.5, r.width - 6)), ty = Math.round(r.top + r.height * 0.5);
-  const dist = Math.hypot(tx - x, ty - y), ms = Math.round(Math.min(620, Math.max(350, 350 + dist * 0.3)));
+  wire(); const c = make(), [tx, ty] = aim(el), ms = travel(tx, ty);
   c.classList.add('on');
   const a = c.animate([{ transform: `translate(${x}px,${y}px)` }, { transform: `translate(${tx}px,${ty}px)` }], { duration: ms, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
   await a.finished.catch(() => {}); x = tx; y = ty; c.style.transform = `translate(${x}px,${y}px)`; a.cancel();
-  if (!live()) { hideCursor(); return; }
-  const ring = document.createElement('i'); ring.className = 'dex-ring'; ring.style.left = tx + 'px'; ring.style.top = ty + 'px'; document.body.append(ring); setTimeout(() => ring.remove(), 600);
+  await new Promise((r) => setTimeout(r, HOLD));
+  if (!live()) hideCursor();
+}
+/* One subtle ring where the cursor sits, at the moment of activation. */
+export function cursorRing() {
+  if (!node || !node.classList.contains('on')) return;
+  const ring = document.createElement('i'); ring.className = 'dex-ring'; ring.style.left = x + 'px'; ring.style.top = y + 'px';
+  document.body.append(ring); setTimeout(() => ring.remove(), 600);
 }

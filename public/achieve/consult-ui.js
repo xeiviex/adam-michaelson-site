@@ -2,7 +2,7 @@
 import { h, sleep, reduced, ico } from './firsttake/shared/dom.js';
 import { chooser, cont } from './qualify-ui.js';
 import * as C from './consult.js';
-import { comparisonMeaning, OPTIONS, PARTNER, LOAN_PATH } from '../dex/core/index.js?v=rel1225e';
+import { comparisonMeaning, OPTIONS, PARTNER, LOAN_PATH } from '../dex/core/index.js?v=rel1225f';
 
 import { pace } from './speed.js';
 const pause = (ms) => sleep(reduced() ? 0 : pace(ms));

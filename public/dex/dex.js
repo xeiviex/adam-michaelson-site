@@ -1,20 +1,20 @@
 import './track-tags.js?v=an1';
-import { cursorTo } from './cursor.js?v=an2';
+import { cursorTo, cursorRing } from './cursor.js?v=an3';
 import {preview} from './preview.js?v=20261219v';
-import {mobileHelp} from './mobile.js?v=rel1225e';
+import {mobileHelp} from './mobile.js?v=rel1225f';
 import {playback} from './playback.js?v=20261219s';
 import { plaidLink, plaidAuto } from './connect.js?v=20261219v';
 import { bankMark } from './banks.js?v=20261219n';
 /* Digital enrollment prototype ("DEX"). One engine, two brands: /achieve1 and /fdr set window.DEX and load this file.
    The flow is a consolidation of the current FDR enrollment (LX intake, then the AI assistant, then enrollment), with its
    duplicate steps merged and its dead ends fixed. Everything here is sample data and stays in the browser. */
-import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc } from './dom.js';
-import * as PD from './payday.js?v=rel1225e';
-import { REALITY } from './reality.js?v=rel1225e';
-import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics, personLabel } from './core/index.js?v=rel1225e';
-import * as M from './model.js?v=rel1225e';
+import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc, speed, setSpeed } from './dom.js';
+import * as PD from './payday.js?v=rel1225f';
+import { REALITY } from './reality.js?v=rel1225f';
+import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics, personLabel } from './core/index.js?v=rel1225f';
+import * as M from './model.js?v=rel1225f';
 import { BRANDS } from './brands.js';
-import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1225e';
+import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1225f';
 const TK = (e, p) => { try { window.DexAnalytics && window.DexAnalytics.track(e, p); } catch (_) {} };
 
 const B = BRANDS[window.DEX && window.DEX.brand] || BRANDS.achieve1;
@@ -279,7 +279,7 @@ async function autoRun(card, btn, built, g) {
   stopFollow();
   if(btn&&!await preview(btn,live)){if(live())userPause();return}
   if(!live())return;
-  if(btn){await cursorTo(btn,live);if(!live())return;tapFx(btn);await sleep(reduced()?0:410);if(!live())return}
+  if(btn){await cursorTo(btn,live);if(!live())return;cursorRing();tapFx(btn);await sleep(reduced()?0:410);if(!live())return}
   (btn || { click: built.submit }).click();
 }
 
