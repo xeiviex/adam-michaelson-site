@@ -1,21 +1,21 @@
-import './track-tags.js?v=rel1225p';
-import { cursorTo, cursorRing, cursorMove } from './cursor.js?v=rel1225p';
-import { speedGroup, menuMotion } from './devmenu.js?v=rel1225p';
-import {preview} from './preview.js?v=rel1225p';
-import {mobileHelp} from './mobile.js?v=rel1225p';
-import {playback} from './playback.js?v=rel1225p';
-import { plaidLink, plaidAuto } from './connect.js?v=rel1225p';
-import { bankMark } from './banks.js?v=rel1225p';
+import './track-tags.js?v=rel1225q';
+import { cursorTo, cursorRing, cursorMove } from './cursor.js?v=rel1225q';
+import { speedGroup, menuMotion } from './devmenu.js?v=rel1225q';
+import {preview} from './preview.js?v=rel1225q';
+import {mobileHelp} from './mobile.js?v=rel1225q';
+import {playback} from './playback.js?v=rel1225q';
+import { plaidLink, plaidAuto } from './connect.js?v=rel1225q';
+import { bankMark } from './banks.js?v=rel1225q';
 /* Digital enrollment prototype ("DEX"). One engine, two brands: /achieve1 and /fdr set window.DEX and load this file.
    The flow is a consolidation of the current FDR enrollment (LX intake, then the AI assistant, then enrollment), with its
    duplicate steps merged and its dead ends fixed. Everything here is sample data and stays in the browser. */
-import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc } from './dom.js?v=rel1225p';
-import * as PD from './payday.js?v=rel1225p';
-import { REALITY } from './reality.js?v=rel1225p';
-import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics, personLabel } from './core/index.js?v=rel1225p';
-import * as M from './model.js?v=rel1225p';
+import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc } from './dom.js?v=rel1225q';
+import * as PD from './payday.js?v=rel1225q';
+import { REALITY } from './reality.js?v=rel1225q';
+import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics, personLabel } from './core/index.js?v=rel1225q';
+import * as M from './model.js?v=rel1225q';
 import { BRANDS } from './brands.js';
-import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1225p';
+import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1225q';
 const TK = (e, p) => { try { window.DexAnalytics && window.DexAnalytics.track(e, p); } catch (_) {} };
 
 const B = BRANDS[window.DEX && window.DEX.brand] || BRANDS.achieve1;
