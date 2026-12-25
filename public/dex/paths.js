@@ -4,7 +4,7 @@ import {ico,money} from './common.js?v=20261219t';
 import {esc,sleep,reduced} from './dom.js';
 import {plaidLink} from './connect.js?v=20261219v';
 window.DEX.product=true;
-const {productQuestion,productReset,productAccount}=await import('./dex.js?v=rel1225l');
+const {productQuestion,productReset,productAccount}=await import('./dex.js?v=rel1225m');
 const products={
  home:['Home financing','Mortgage, home equity line or refinance','home',['Purchase mortgage','HELOC','Mortgage refinance']],
  auto:['Auto loan','Buy a new or used car','bag'],

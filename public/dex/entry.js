@@ -108,7 +108,9 @@ async function introduce(){
       frame=requestAnimationFrame(tick);
     });
     control.style.borderRadius=getComputedStyle(control.querySelector('.dev-main') || control).borderTopLeftRadius;
-    return control.animate([{boxShadow:'0 0 0 0 var(--ind)'},{boxShadow:'0 0 0 11px transparent'}],{duration:reduced?0:780}).finished.catch(()=>{});
+    /* On phones the control is a full-width row, so the ring pulses inside it instead of spreading outside as a strip. */
+    const wide=control.getBoundingClientRect().width>innerWidth*.8;
+    return control.animate(wide?[{boxShadow:'inset 0 0 0 4px var(--ind)'},{boxShadow:'inset 0 0 0 4px transparent'}]:[{boxShadow:'0 0 0 0 var(--ind)'},{boxShadow:'0 0 0 11px transparent'}],{duration:reduced?0:780}).finished.catch(()=>{});
   }finally{listeners.abort();overlay.close();overlay.remove()}
 }
 // Load the single variable face alongside the route, before first render.
@@ -117,9 +119,9 @@ const face=document.fonts.load('700 16px Figtree').then(f=>f.length>0,()=>false)
 const ready=Promise.race([face,new Promise(resolve=>setTimeout(()=>resolve(false),750))]);
 if(!await ready)document.documentElement.style.setProperty('--font','system-ui, sans-serif');
 try{
-  if(dashboard) (await import('./paths.js?v=rel1225l')).account(saved);
-  else if(account || q.has('stage') || q.has('amount') || q.get('path')==='debt' || (q.has('auto')&&!q.has('path'))) await import('./dex.js?v=rel1225l');
-  else if(achieve && ['borrow','invest'].includes(q.get('path'))) (await import('./paths.js?v=rel1225l')).start(q.get('path'));
+  if(dashboard) (await import('./paths.js?v=rel1225m')).account(saved);
+  else if(account || q.has('stage') || q.has('amount') || q.get('path')==='debt' || (q.has('auto')&&!q.has('path'))) await import('./dex.js?v=rel1225m');
+  else if(achieve && ['borrow','invest'].includes(q.get('path'))) (await import('./paths.js?v=rel1225m')).start(q.get('path'));
   else await import('./front.js?v=intro1');
   if(showIntro)await introduce();
 }finally{
