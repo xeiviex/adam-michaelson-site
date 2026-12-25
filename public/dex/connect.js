@@ -1,5 +1,5 @@
 import {preview} from './preview.js?v=20261219v';
-import { h, icon, sleep, reduced } from './dom.js';
+import { h, icon, sleep, reduced } from './dom.js?v=an6';
 import { PL_BANKS, bankMark } from './banks.js?v=20261219n';
 let plRoot = null;
 export function plaidLink(mode = 'add') {

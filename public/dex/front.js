@@ -4,7 +4,7 @@ const external='<svg class="outLink" width="16" height="16" viewBox="0 0 20 20" 
 import {playback} from './playback.js?v=20261219s';
 import { B,base,fdr,nav,ico,money } from './common.js?v=20261219t';
 import { speedGroup, menuMotion } from './devmenu.js?v=an5';
-import { speed } from './dom.js';
+import { speed } from './dom.js?v=an6';
 document.title=fdr?'Freedom Debt Relief | Explore your options':'Achieve | Choose your financial path';
 const paths=[
  ['debt&auto=0','debt','Get out of debt','Explore a plan for your unsecured debt.'],

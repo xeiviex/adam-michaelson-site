@@ -1,7 +1,7 @@
 /* Guided goal journeys: one pattern for every goal (define, baseline, plan, do, check in, adapt).
    This file holds the debt playbook and the screens that run it. Pure logic is exported separately so it can be tested.
    Approach doc: "Guided goal journeys: approach". Every action is one of a small set of library components. */
-import { h } from './dom.js';
+import { h } from './dom.js?v=an6';
 
 /* ---------- pure logic (no DOM) ---------- */
 export const PEAKS = [
