@@ -3,9 +3,10 @@
    Contract: body[data-voice], [data-vo="..."] hooks (see docs/dex/UNIFIED-PROTOTYPE-SPEC.md section 3.5). */
 import * as F0 from './flow-adapter.js';
 import * as L from './layer.js';
-import * as H from './helpline.js?v=voice55';
-import * as M from './milestone.js?v=voice55';
+import * as H from './helpline.js?v=voice56';
+import * as M from './milestone.js?v=voice56';
 import * as K from './confirm.js';
+const TK = (e, p) => { try { window.DexAnalytics && window.DexAnalytics.track(e, p); } catch (_) {} };
 
 let F = F0; // the flow adapter can be swapped (the iMessage prototype brings its own)
 export function useAdapter(a) { F = a; }
@@ -27,7 +28,7 @@ const lang = () => B.dataset.lang || ((navigator.language || 'en').slice(0, 2) =
 let COPY = { indicator: { listening: 'Listening', thinking: 'Thinking', speaking: 'Liv is speaking', muted: 'Mic muted', connecting: 'Connecting' }, speaker: { on: 'Spoken replies on', off: 'Spoken replies off' }, mic: { start: 'Talk to Liv', stop: 'Stop voice' }, preprompt: { title: 'Talk to Liv', body: 'Your browser will ask for microphone access so that Liv can work with you vocally. She\'ll have you type any sensitive data. You can mute or stop through the on-screen controls. Hit Continue if you\'re ready.', allow: 'Continue', notnow: 'Not now' }, denied: { title: 'Your microphone is off', body: 'You can still type to Liv. To talk, allow microphone access for this site in your browser settings, then tap the mic again.' }, error: { title: 'Voice is unavailable', reconnecting: 'Reconnecting\u2026', fallback: 'You can keep typing to Liv right where you left off. To try voice again, tap the mic.', blocked: 'Something on your network, browser or device is blocking voice, such as a security setting or a work or school restriction. Our service is up and running. You can keep typing to Liv right where you left off, or try voice again from another network or device.' }, dismiss: 'Got it', layer: { back: 'Back', nodata: 'No data' }, confirm: { go: 'Confirm with Face ID', cancel: 'Cancel', save: 'Save order', voice_hint: 'Say \u201cyes\u201d or tap below to save.', retry: 'Try again', canceled: 'Canceled. No money moved.', prototype_note: 'Prototype: no real money moves.' }, faceid: { title: 'Face ID', waiting: 'Look at your device to confirm.', failed: 'Face ID couldn\u2019t verify you. Nothing has changed.', retry: 'Try Face ID again', success_title: 'Identity verified', success_body: 'Face ID confirmed your identity.', failed_title: 'Face ID' } };
 async function loadCopy() {
   const l = lang(); B.dataset.lang = l; B.dataset.brand = brand();
-  try { const r = await fetch(BASE + 'copy.' + l + '.json?v=voice55'); if (r.ok) COPY = await r.json(); } catch (_) {}
+  try { const r = await fetch(BASE + 'copy.' + l + '.json?v=voice56'); if (r.ok) COPY = await r.json(); } catch (_) {}
   labels();
 }
 function labels() {
@@ -43,7 +44,12 @@ function labels() {
     const sb = $('#sendBtn'); if (sb) sb.setAttribute('aria-label', Hh.send);
   }
 }
-function setState(s) { state = s; B.dataset.voice = s; labels(); announce(s); }
+function setState(s) {
+  const was = state; state = s; B.dataset.voice = s; labels(); announce(s);
+  const on = (x) => x && x !== 'off' && x !== 'error' && x !== 'denied';
+  if (!on(was) && on(s)) { TK('liv_voice_start', { trigger: 'mic' }); try { window.DexAnalytics.setLivMode('voice'); } catch (_) {} }
+  else if (on(was) && !on(s)) { TK('liv_voice_stop', { reason: s === 'error' ? 'error' : 'user' }); try { window.DexAnalytics.setLivMode(document.body.dataset.liv === 'open' ? 'text' : 'none'); } catch (_) {} }
+}
 function announce(s) {
   const lab = $('[data-vo="indicator"] .vo-label');
   const key = { listening: 'listening', hearing: 'listening', thinking: 'thinking', speaking: 'speaking', muted: 'muted', connecting: 'connecting' }[s];
@@ -285,7 +291,7 @@ const send = (o) => { if (dc && dc.readyState === 'open') dc.send(JSON.stringify
 /* ---------- ending voice ---------- */
 const END_RE = /\b(hang up|stop listening|end (the )?(voice|call|conversation|chat)|turn off (the )?(voice|mic|microphone)|that'?s all,? (liv|thanks|thank you)|goodbye|good bye|bye liv|cuelga|deja de escuchar|termina (la )?(voz|llamada|conversaci[oó]n)|apaga (el )?(micr[oó]fono|voz)|adi[oó]s)\b/i;
 function endVoice(farewell = true) {
-  if (pendingEnd) return; pendingEnd = true;
+  if (pendingEnd) return; pendingEnd = true; TK('liv_hangup', { reason: 'spoken' });
   clearTimeout(endTimer);
   if (!farewell) return stop();
   // let Liv say one short goodbye, then hang up when her audio ends (or after a short cap)

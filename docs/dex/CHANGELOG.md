@@ -54,6 +54,7 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 - Removed blue focus outline from disabled-looking buttons.
 
 ## After SPEC v1.0
+- 2026-12-25 Analytics wired in: setStep on flow, hub and phone-mock steps; Liv mode, voice start/stop, hangup, human handoff, layers, Face ID, vault, celebrations; data-track ids assigned automatically by dex/track-tags.js (never from visible text).
 - 2026-12-23 Original /achieve takes comparison and honest-part content from the shared core; full run passed. Two older step-order tests updated for the new compare and real steps (they had been failing since those steps were added).
 - 2026-12-23 Phone mock takes stage names, program savings, comparison/recommendation and honest-part items from the shared core. Full runs on both brands passed.
 - 2026-12-23 Web flow (/fdr, /achieve1) now takes its step order, program-message figures, comparison/recommendation and honest-part items from the shared core; Liv's knowledge comes from core/knowledge.js (old liv-kb.js kept unused, revert by switching the import in functions/_lib/liv-prompt.js). Full runs on both brands at four amounts passed.

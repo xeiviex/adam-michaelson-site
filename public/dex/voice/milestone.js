@@ -1,6 +1,7 @@
 /* Milestone celebrations (spec 12, Group F). Owner: Claude.
    Tier comes from the verified EVENT, never from the model. No celebration during distress. No loops, no audio.
    small = inline card, medium = inline card with rays, big = full overlay on the summit art that finishes before any follow-on transition. */
+const TK = (e, p) => { try { window.DexAnalytics && window.DexAnalytics.track(e, p); } catch (_) {} };
 import * as L from './layer.js';
 const TIER = { deposit: 'small', enrolled: 'medium', settlement: 'medium', peak: 'big', debt_free: 'summit' };
 const mk = (tag, attrs = {}, text) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); if (text) n.textContent = text; return n; };
@@ -15,6 +16,7 @@ export function celebrate({ event, headline, message, copy }) {
   if (!tier) return Promise.resolve({ ok: false, error: 'unknown_event' });
   if (B.dataset.distress === 'on' || document.querySelector('[data-vo="helpline"]')) return Promise.resolve({ ok: false, error: 'not_during_distress' });
   if (busy) return Promise.resolve({ ok: false, error: 'already_celebrating' });
+  TK('celebration_trigger', { tier: String(tier), goal_type: String(event) });
   const C = copy || {}; const label = (C.celebrate && C.celebrate[tier === 'summit' ? 'big' : tier] && C.celebrate[tier === 'summit' ? 'big' : tier].label) || '';
   const card = mk('section', { 'data-vo': 'celebrate', 'data-tier': tier, role: 'status', 'aria-label': label });
   card.append(mk('h2', { tabindex: '-1' }, String(headline || label)));
@@ -33,7 +35,7 @@ export function celebrate({ event, headline, message, copy }) {
   busy = dlg;
   return new Promise((resolve) => {
     finish = resolve;
-    const fin = () => { if (!busy) return; dlg.close(); dlg.remove(); busy = null; finish = null; resolve({ ok: true, tier, continued: true }); };
+    const fin = () => { if (!busy) return; TK('celebration_action', { tier: String(tier), action: 'continue' }); dlg.close(); dlg.remove(); busy = null; finish = null; resolve({ ok: true, tier, continued: true }); };
     go.onclick = fin; dlg.addEventListener('cancel', (e) => { e.preventDefault(); fin(); });
     dlg.showModal(); card.querySelector('h2').focus({ preventScroll: true });
   });
