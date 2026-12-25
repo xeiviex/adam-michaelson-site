@@ -1,0 +1,1053 @@
+{
+ "version": 1,
+ "note": "Facts are researched summaries from general knowledge. Every mountain has verify:true until checked against official park or guide sources. Assets flags flip to true as ChatGPT delivers img/ and geometry/ files; until then the hero falls back to a generic ridge.",
+ "friendlyOrder": [
+  "everest",
+  "k2",
+  "fuji",
+  "kilimanjaro",
+  "whitney",
+  "denali",
+  "mont-blanc",
+  "matterhorn",
+  "rainier",
+  "aconcagua",
+  "elbrus",
+  "mount-kenya",
+  "olympus",
+  "kinabalu",
+  "table-mountain",
+  "katahdin",
+  "sinai",
+  "toubkal",
+  "half-dome",
+  "teide"
+ ],
+ "mountains": [
+  {
+   "id": "everest",
+   "name": "Mount Everest",
+   "country": "Nepal/China",
+   "region": "asia",
+   "summitM": 8849,
+   "route": "Everest Base Camp trek, then the Southeast Ridge",
+   "difficulty": "technical",
+   "hikeTime": "About 2 months",
+   "summary": "The classic trek to Base Camp, then the Southeast Ridge to the top of the world.",
+   "verify": true,
+   "assets": {
+    "hero": true,
+    "far": true,
+    "thumb": true,
+    "geometry": true,
+    "builtin": false
+   },
+   "milestones": [
+    {
+     "id": "lukla",
+     "name": "Lukla",
+     "elevM": 2860
+    },
+    {
+     "id": "namche-bazaar",
+     "name": "Namche Bazaar",
+     "elevM": 3440
+    },
+    {
+     "id": "tengboche",
+     "name": "Tengboche",
+     "elevM": 3867
+    },
+    {
+     "id": "dingboche",
+     "name": "Dingboche",
+     "elevM": 4410
+    },
+    {
+     "id": "lobuche",
+     "name": "Lobuche",
+     "elevM": 4940
+    },
+    {
+     "id": "base-camp",
+     "name": "Base Camp",
+     "elevM": 5364
+    },
+    {
+     "id": "camp-i",
+     "name": "Camp I",
+     "elevM": 6065
+    },
+    {
+     "id": "camp-ii",
+     "name": "Camp II",
+     "elevM": 6400
+    },
+    {
+     "id": "camp-iii",
+     "name": "Camp III",
+     "elevM": 7200
+    },
+    {
+     "id": "south-col-camp-iv",
+     "name": "South Col (Camp IV)",
+     "elevM": 7950
+    },
+    {
+     "id": "balcony",
+     "name": "Balcony",
+     "elevM": 8400
+    },
+    {
+     "id": "south-summit",
+     "name": "South Summit",
+     "elevM": 8750
+    },
+    {
+     "id": "summit",
+     "name": "Summit",
+     "elevM": 8849
+    }
+   ]
+  },
+  {
+   "id": "k2",
+   "name": "K2",
+   "country": "Pakistan/China",
+   "region": "asia",
+   "summitM": 8611,
+   "route": "Abruzzi Spur via the Baltoro Glacier",
+   "difficulty": "technical",
+   "hikeTime": "About 2 months",
+   "summary": "A long glacier approach and the Abruzzi Spur on the world's second-highest peak.",
+   "verify": true,
+   "assets": {
+    "hero": true,
+    "far": true,
+    "thumb": true,
+    "geometry": true,
+    "builtin": false
+   },
+   "milestones": [
+    {
+     "id": "askole",
+     "name": "Askole",
+     "elevM": 3000
+    },
+    {
+     "id": "concordia",
+     "name": "Concordia",
+     "elevM": 4600
+    },
+    {
+     "id": "base-camp",
+     "name": "Base Camp",
+     "elevM": 5150
+    },
+    {
+     "id": "camp-i",
+     "name": "Camp I",
+     "elevM": 6100
+    },
+    {
+     "id": "camp-ii",
+     "name": "Camp II",
+     "elevM": 6700
+    },
+    {
+     "id": "camp-iii",
+     "name": "Camp III",
+     "elevM": 7350
+    },
+    {
+     "id": "camp-iv",
+     "name": "Camp IV",
+     "elevM": 7850
+    },
+    {
+     "id": "the-bottleneck",
+     "name": "The Bottleneck",
+     "elevM": 8200
+    },
+    {
+     "id": "summit",
+     "name": "Summit",
+     "elevM": 8611
+    }
+   ]
+  },
+  {
+   "id": "fuji",
+   "name": "Mount Fuji",
+   "country": "Japan",
+   "region": "asia",
+   "summitM": 3776,
+   "route": "Yoshida Trail",
+   "difficulty": "easy",
+   "hikeTime": "About 8 to 10 hours",
+   "summary": "Japan's iconic cone, climbed overnight to see the sunrise.",
+   "verify": true,
+   "assets": {
+    "hero": true,
+    "far": true,
+    "thumb": true,
+    "geometry": true,
+    "builtin": false
+   },
+   "milestones": [
+    {
+     "id": "5th-station",
+     "name": "5th Station",
+     "elevM": 2300
+    },
+    {
+     "id": "6th-station",
+     "name": "6th Station",
+     "elevM": 2390
+    },
+    {
+     "id": "7th-station",
+     "name": "7th Station",
+     "elevM": 2700
+    },
+    {
+     "id": "8th-station",
+     "name": "8th Station",
+     "elevM": 3100
+    },
+    {
+     "id": "9th-station",
+     "name": "9th Station",
+     "elevM": 3400
+    },
+    {
+     "id": "summit-rim-and-torii-gate",
+     "name": "Summit rim and torii gate",
+     "elevM": 3700
+    },
+    {
+     "id": "kengamine-summit",
+     "name": "Kengamine summit",
+     "elevM": 3776
+    }
+   ]
+  },
+  {
+   "id": "kilimanjaro",
+   "name": "Mount Kilimanjaro",
+   "country": "Tanzania",
+   "region": "africa",
+   "summitM": 5895,
+   "route": "Machame Route",
+   "difficulty": "moderate",
+   "hikeTime": "6 to 7 days",
+   "summary": "Africa's roof, crossing five climate zones on the popular Machame Route.",
+   "verify": true,
+   "assets": {
+    "hero": true,
+    "far": true,
+    "thumb": true,
+    "geometry": true,
+    "builtin": false
+   },
+   "milestones": [
+    {
+     "id": "machame-gate",
+     "name": "Machame Gate",
+     "elevM": 1800
+    },
+    {
+     "id": "machame-camp",
+     "name": "Machame Camp",
+     "elevM": 2980
+    },
+    {
+     "id": "shira-camp",
+     "name": "Shira Camp",
+     "elevM": 3840
+    },
+    {
+     "id": "lava-tower",
+     "name": "Lava Tower",
+     "elevM": 4630
+    },
+    {
+     "id": "barranco-camp",
+     "name": "Barranco Camp",
+     "elevM": 3950
+    },
+    {
+     "id": "karanga-camp",
+     "name": "Karanga Camp",
+     "elevM": 4035
+    },
+    {
+     "id": "barafu-camp",
+     "name": "Barafu Camp",
+     "elevM": 4673
+    },
+    {
+     "id": "stella-point",
+     "name": "Stella Point",
+     "elevM": 5756
+    },
+    {
+     "id": "uhuru-peak",
+     "name": "Uhuru Peak",
+     "elevM": 5895
+    }
+   ]
+  },
+  {
+   "id": "denali",
+   "name": "Denali",
+   "country": "USA (Alaska)",
+   "region": "north-america",
+   "summitM": 6190,
+   "route": "West Buttress",
+   "difficulty": "technical",
+   "hikeTime": "2 to 3 weeks",
+   "summary": "North America's highest peak by the standard glacier route.",
+   "verify": true,
+   "assets": {
+    "hero": true,
+    "far": true,
+    "thumb": true,
+    "geometry": true,
+    "builtin": false
+   },
+   "milestones": [
+    {
+     "id": "kahiltna-base",
+     "name": "Kahiltna Base",
+     "elevM": 2195
+    },
+    {
+     "id": "camp-1",
+     "name": "Camp 1",
+     "elevM": 2380
+    },
+    {
+     "id": "camp-2",
+     "name": "Camp 2",
+     "elevM": 2960
+    },
+    {
+     "id": "camp-3",
+     "name": "Camp 3",
+     "elevM": 3400
+    },
+    {
+     "id": "camp-4",
+     "name": "Camp 4",
+     "elevM": 4330
+    },
+    {
+     "id": "high-camp",
+     "name": "High Camp",
+     "elevM": 5240
+    },
+    {
+     "id": "denali-pass",
+     "name": "Denali Pass",
+     "elevM": 5550
+    },
+    {
+     "id": "summit",
+     "name": "Summit",
+     "elevM": 6190
+    }
+   ]
+  },
+  {
+   "id": "whitney",
+   "name": "Mount Whitney",
+   "country": "USA (California)",
+   "region": "north-america",
+   "summitM": 4421,
+   "route": "Whitney Trail from Whitney Portal",
+   "difficulty": "moderate",
+   "hikeTime": "12 to 18 hours round trip",
+   "summary": "The highest summit in the contiguous United States, about 22 miles round trip.",
+   "verify": true,
+   "assets": {
+    "hero": true,
+    "far": true,
+    "thumb": true,
+    "geometry": true,
+    "builtin": false
+   },
+   "milestones": [
+    {
+     "id": "whitney-portal",
+     "name": "Whitney Portal",
+     "elevM": 2550
+    },
+    {
+     "id": "lone-pine-lake",
+     "name": "Lone Pine Lake",
+     "elevM": 3050
+    },
+    {
+     "id": "outpost-camp",
+     "name": "Outpost Camp",
+     "elevM": 3160
+    },
+    {
+     "id": "trail-camp",
+     "name": "Trail Camp",
+     "elevM": 3670
+    },
+    {
+     "id": "trail-crest",
+     "name": "Trail Crest",
+     "elevM": 4145
+    },
+    {
+     "id": "summit",
+     "name": "Summit",
+     "elevM": 4421
+    }
+   ]
+  },
+  {
+   "id": "mont-blanc",
+   "name": "Mont Blanc",
+   "country": "France/Italy",
+   "region": "europe",
+   "summitM": 4806,
+   "route": "Gouter Route",
+   "difficulty": "technical",
+   "hikeTime": "2 to 3 days",
+   "summary": "The Alps' highest summit by its normal route.",
+   "verify": true,
+   "assets": {
+    "hero": true,
+    "far": true,
+    "thumb": true,
+    "geometry": true,
+    "builtin": false
+   },
+   "milestones": [
+    {
+     "id": "nid-daigle",
+     "name": "Nid d'Aigle",
+     "elevM": 2372
+    },
+    {
+     "id": "tete-rousse-hut",
+     "name": "Tete Rousse hut",
+     "elevM": 3167
+    },
+    {
+     "id": "gouter-hut",
+     "name": "Gouter hut",
+     "elevM": 3835
+    },
+    {
+     "id": "dome-du-gouter",
+     "name": "Dome du Gouter",
+     "elevM": 4304
+    },
+    {
+     "id": "vallot-hut",
+     "name": "Vallot hut",
+     "elevM": 4362
+    },
+    {
+     "id": "summit",
+     "name": "Summit",
+     "elevM": 4806
+    }
+   ]
+  },
+  {
+   "id": "matterhorn",
+   "name": "Matterhorn",
+   "country": "Switzerland/Italy",
+   "region": "europe",
+   "summitM": 4478,
+   "route": "Hornli Ridge",
+   "difficulty": "technical",
+   "hikeTime": "2 days with a guide",
+   "summary": "The famous pyramid, climbed with a guide by the Hornli Ridge.",
+   "verify": true,
+   "assets": {
+    "hero": true,
+    "far": true,
+    "thumb": true,
+    "geometry": true,
+    "builtin": false
+   },
+   "milestones": [
+    {
+     "id": "zermatt",
+     "name": "Zermatt",
+     "elevM": 1608
+    },
+    {
+     "id": "schwarzsee",
+     "name": "Schwarzsee",
+     "elevM": 2583
+    },
+    {
+     "id": "hornli-hut",
+     "name": "Hornli Hut",
+     "elevM": 3260
+    },
+    {
+     "id": "solvay-hut",
+     "name": "Solvay Hut",
+     "elevM": 4003
+    },
+    {
+     "id": "summit",
+     "name": "Summit",
+     "elevM": 4478
+    }
+   ]
+  },
+  {
+   "id": "rainier",
+   "name": "Mount Rainier",
+   "country": "USA (Washington)",
+   "region": "north-america",
+   "summitM": 4392,
+   "route": "Disappointment Cleaver",
+   "difficulty": "technical",
+   "hikeTime": "2 days",
+   "summary": "A glaciated giant climbed from Paradise through Camp Muir.",
+   "verify": true,
+   "assets": {
+    "hero": true,
+    "far": true,
+    "thumb": true,
+    "geometry": true,
+    "builtin": false
+   },
+   "milestones": [
+    {
+     "id": "paradise",
+     "name": "Paradise",
+     "elevM": 1646
+    },
+    {
+     "id": "camp-muir",
+     "name": "Camp Muir",
+     "elevM": 3070
+    },
+    {
+     "id": "ingraham-flats",
+     "name": "Ingraham Flats",
+     "elevM": 3410
+    },
+    {
+     "id": "disappointment-cleaver",
+     "name": "Disappointment Cleaver",
+     "elevM": 3750
+    },
+    {
+     "id": "crater-rim",
+     "name": "Crater rim",
+     "elevM": 4300
+    },
+    {
+     "id": "columbia-crest",
+     "name": "Columbia Crest",
+     "elevM": 4392
+    }
+   ]
+  },
+  {
+   "id": "aconcagua",
+   "name": "Aconcagua",
+   "country": "Argentina",
+   "region": "south-america",
+   "summitM": 6961,
+   "route": "Normal Route (Horcones Valley)",
+   "difficulty": "hard",
+   "hikeTime": "2 to 3 weeks",
+   "summary": "The highest peak in the Americas, a long high-altitude walk-up.",
+   "verify": true,
+   "assets": {
+    "hero": true,
+    "far": true,
+    "thumb": true,
+    "geometry": true,
+    "builtin": false
+   },
+   "milestones": [
+    {
+     "id": "horcones",
+     "name": "Horcones",
+     "elevM": 2950
+    },
+    {
+     "id": "confluencia",
+     "name": "Confluencia",
+     "elevM": 3390
+    },
+    {
+     "id": "plaza-de-mulas",
+     "name": "Plaza de Mulas",
+     "elevM": 4300
+    },
+    {
+     "id": "plaza-canada",
+     "name": "Plaza Canada",
+     "elevM": 5000
+    },
+    {
+     "id": "nido-de-condores",
+     "name": "Nido de Condores",
+     "elevM": 5500
+    },
+    {
+     "id": "berlin",
+     "name": "Berlin",
+     "elevM": 5930
+    },
+    {
+     "id": "independencia",
+     "name": "Independencia",
+     "elevM": 6400
+    },
+    {
+     "id": "summit",
+     "name": "Summit",
+     "elevM": 6961
+    }
+   ]
+  },
+  {
+   "id": "elbrus",
+   "name": "Mount Elbrus",
+   "country": "Russia",
+   "region": "europe",
+   "summitM": 5642,
+   "route": "South route with lift access",
+   "difficulty": "hard",
+   "hikeTime": "About a week",
+   "summary": "Europe's highest peak by the lift-assisted south route.",
+   "verify": true,
+   "assets": {
+    "hero": true,
+    "far": true,
+    "thumb": true,
+    "geometry": true,
+    "builtin": false
+   },
+   "milestones": [
+    {
+     "id": "azau",
+     "name": "Azau",
+     "elevM": 2350
+    },
+    {
+     "id": "barrels-huts",
+     "name": "Barrels huts",
+     "elevM": 3800
+    },
+    {
+     "id": "pastukhov-rocks",
+     "name": "Pastukhov Rocks",
+     "elevM": 4700
+    },
+    {
+     "id": "the-saddle",
+     "name": "The Saddle",
+     "elevM": 5416
+    },
+    {
+     "id": "summit",
+     "name": "Summit",
+     "elevM": 5642
+    }
+   ]
+  },
+  {
+   "id": "mount-kenya",
+   "name": "Mount Kenya",
+   "country": "Kenya",
+   "region": "africa",
+   "summitM": 4985,
+   "route": "Sirimon up, Chogoria down, ending at Point Lenana",
+   "difficulty": "moderate",
+   "hikeTime": "4 to 5 days",
+   "summary": "A scenic circuit that ends at Point Lenana, the hiking summit.",
+   "verify": true,
+   "assets": {
+    "hero": true,
+    "far": true,
+    "thumb": true,
+    "geometry": true,
+    "builtin": false
+   },
+   "milestones": [
+    {
+     "id": "sirimon-gate",
+     "name": "Sirimon Gate",
+     "elevM": 2650
+    },
+    {
+     "id": "old-moses-camp",
+     "name": "Old Moses Camp",
+     "elevM": 3300
+    },
+    {
+     "id": "shiptons-camp",
+     "name": "Shipton's Camp",
+     "elevM": 4200
+    },
+    {
+     "id": "point-lenana",
+     "name": "Point Lenana",
+     "elevM": 4985
+    }
+   ]
+  },
+  {
+   "id": "olympus",
+   "name": "Mount Olympus",
+   "country": "Greece",
+   "region": "europe",
+   "summitM": 2918,
+   "route": "Prionia to Refuge A, then the Mytikas scramble",
+   "difficulty": "moderate",
+   "hikeTime": "2 days",
+   "summary": "The mythical home of the gods, with a final scramble to Mytikas.",
+   "verify": true,
+   "assets": {
+    "hero": true,
+    "far": true,
+    "thumb": true,
+    "geometry": true,
+    "builtin": false
+   },
+   "milestones": [
+    {
+     "id": "prionia",
+     "name": "Prionia",
+     "elevM": 1100
+    },
+    {
+     "id": "spilios-agapitos-refuge",
+     "name": "Spilios Agapitos Refuge",
+     "elevM": 2100
+    },
+    {
+     "id": "skala",
+     "name": "Skala",
+     "elevM": 2866
+    },
+    {
+     "id": "mytikas-summit",
+     "name": "Mytikas summit",
+     "elevM": 2918
+    }
+   ]
+  },
+  {
+   "id": "kinabalu",
+   "name": "Mount Kinabalu",
+   "country": "Malaysia (Borneo)",
+   "region": "asia",
+   "summitM": 4095,
+   "route": "Timpohon Gate route",
+   "difficulty": "moderate",
+   "hikeTime": "2 days",
+   "summary": "A jungle-to-granite climb with a pre-dawn push to Low's Peak.",
+   "verify": true,
+   "assets": {
+    "hero": true,
+    "far": true,
+    "thumb": true,
+    "geometry": true,
+    "builtin": false
+   },
+   "milestones": [
+    {
+     "id": "timpohon-gate",
+     "name": "Timpohon Gate",
+     "elevM": 1866
+    },
+    {
+     "id": "laban-rata",
+     "name": "Laban Rata",
+     "elevM": 3272
+    },
+    {
+     "id": "sayat-sayat-checkpoint",
+     "name": "Sayat-Sayat checkpoint",
+     "elevM": 3668
+    },
+    {
+     "id": "lows-peak",
+     "name": "Low's Peak",
+     "elevM": 4095
+    }
+   ]
+  },
+  {
+   "id": "table-mountain",
+   "name": "Table Mountain",
+   "country": "South Africa",
+   "region": "africa",
+   "summitM": 1085,
+   "route": "Platteklip Gorge",
+   "difficulty": "easy",
+   "hikeTime": "2 to 3 hours",
+   "summary": "A steep, direct climb up the flat-topped mountain above Cape Town.",
+   "verify": true,
+   "assets": {
+    "hero": true,
+    "far": true,
+    "thumb": true,
+    "geometry": true,
+    "builtin": false
+   },
+   "milestones": [
+    {
+     "id": "tafelberg-road-start",
+     "name": "Tafelberg Road start",
+     "elevM": 360
+    },
+    {
+     "id": "mid-gorge",
+     "name": "Mid-gorge",
+     "elevM": null
+    },
+    {
+     "id": "top-of-the-gorge",
+     "name": "Top of the gorge",
+     "elevM": 1000
+    },
+    {
+     "id": "maclears-beacon",
+     "name": "Maclear's Beacon",
+     "elevM": 1085
+    }
+   ]
+  },
+  {
+   "id": "katahdin",
+   "name": "Mount Katahdin",
+   "country": "USA (Maine)",
+   "region": "north-america",
+   "summitM": 1606,
+   "route": "Hunt Trail",
+   "difficulty": "moderate",
+   "hikeTime": "8 to 10 hours",
+   "summary": "The Appalachian Trail's northern end, reached by the Hunt Trail.",
+   "verify": true,
+   "assets": {
+    "hero": true,
+    "far": true,
+    "thumb": true,
+    "geometry": true,
+    "builtin": false
+   },
+   "milestones": [
+    {
+     "id": "katahdin-stream-campground",
+     "name": "Katahdin Stream Campground",
+     "elevM": 330
+    },
+    {
+     "id": "hunt-spur",
+     "name": "Hunt Spur",
+     "elevM": null
+    },
+    {
+     "id": "tableland",
+     "name": "Tableland",
+     "elevM": 1400
+    },
+    {
+     "id": "baxter-peak",
+     "name": "Baxter Peak",
+     "elevM": 1606
+    }
+   ]
+  },
+  {
+   "id": "sinai",
+   "name": "Mount Sinai (Jebel Musa)",
+   "country": "Egypt",
+   "region": "africa",
+   "summitM": 2285,
+   "route": "Steps of Repentance from Saint Catherine's Monastery",
+   "difficulty": "easy",
+   "hikeTime": "3 to 4 hours",
+   "summary": "A pilgrimage up 3,750 stone steps to catch the sunrise.",
+   "verify": true,
+   "assets": {
+    "hero": true,
+    "far": true,
+    "thumb": true,
+    "geometry": true,
+    "builtin": false
+   },
+   "milestones": [
+    {
+     "id": "saint-catherines-monastery",
+     "name": "Saint Catherine's Monastery",
+     "elevM": 1570
+    },
+    {
+     "id": "gate-of-confession",
+     "name": "Gate of Confession",
+     "elevM": null
+    },
+    {
+     "id": "elijahs-basin",
+     "name": "Elijah's Basin",
+     "elevM": 2000
+    },
+    {
+     "id": "summit",
+     "name": "Summit",
+     "elevM": 2285
+    }
+   ]
+  },
+  {
+   "id": "toubkal",
+   "name": "Mount Toubkal",
+   "country": "Morocco",
+   "region": "africa",
+   "summitM": 4167,
+   "route": "Imlil to the Neltner Refuge, then the summit",
+   "difficulty": "moderate",
+   "hikeTime": "2 days",
+   "summary": "The High Atlas' highest peak, with a night at the refuge.",
+   "verify": true,
+   "assets": {
+    "hero": true,
+    "far": true,
+    "thumb": true,
+    "geometry": true,
+    "builtin": false
+   },
+   "milestones": [
+    {
+     "id": "imlil",
+     "name": "Imlil",
+     "elevM": 1740
+    },
+    {
+     "id": "sidi-chamharouch",
+     "name": "Sidi Chamharouch",
+     "elevM": 2310
+    },
+    {
+     "id": "toubkal-refuge",
+     "name": "Toubkal Refuge",
+     "elevM": 3207
+    },
+    {
+     "id": "summit",
+     "name": "Summit",
+     "elevM": 4167
+    }
+   ]
+  },
+  {
+   "id": "half-dome",
+   "name": "Half Dome",
+   "country": "USA (Yosemite)",
+   "region": "north-america",
+   "summitM": 2693,
+   "route": "Mist Trail from Happy Isles",
+   "difficulty": "hard",
+   "hikeTime": "10 to 14 hours",
+   "summary": "Waterfalls, granite steps and the famous cables (permit required).",
+   "verify": true,
+   "assets": {
+    "hero": true,
+    "far": true,
+    "thumb": true,
+    "geometry": true,
+    "builtin": false
+   },
+   "milestones": [
+    {
+     "id": "happy-isles",
+     "name": "Happy Isles",
+     "elevM": 1220
+    },
+    {
+     "id": "vernal-fall",
+     "name": "Vernal Fall",
+     "elevM": 1500
+    },
+    {
+     "id": "nevada-fall",
+     "name": "Nevada Fall",
+     "elevM": 1800
+    },
+    {
+     "id": "little-yosemite-valley",
+     "name": "Little Yosemite Valley",
+     "elevM": 1970
+    },
+    {
+     "id": "sub-dome",
+     "name": "Sub Dome",
+     "elevM": 2500
+    },
+    {
+     "id": "the-cables",
+     "name": "The Cables",
+     "elevM": 2600
+    },
+    {
+     "id": "summit",
+     "name": "Summit",
+     "elevM": 2693
+    }
+   ]
+  },
+  {
+   "id": "teide",
+   "name": "Teide",
+   "country": "Spain (Tenerife)",
+   "region": "europe",
+   "summitM": 3718,
+   "route": "Montana Blanca trail via Altavista Refuge",
+   "difficulty": "moderate",
+   "hikeTime": "2 days",
+   "summary": "A volcanic giant above the clouds (summit permit needed).",
+   "verify": true,
+   "assets": {
+    "hero": true,
+    "far": true,
+    "thumb": true,
+    "geometry": true,
+    "builtin": false
+   },
+   "milestones": [
+    {
+     "id": "montana-blanca",
+     "name": "Montana Blanca",
+     "elevM": 2350
+    },
+    {
+     "id": "altavista-refuge",
+     "name": "Altavista Refuge",
+     "elevM": 3260
+    },
+    {
+     "id": "la-rambleta",
+     "name": "La Rambleta",
+     "elevM": 3555
+    },
+    {
+     "id": "summit",
+     "name": "Summit",
+     "elevM": 3718
+    }
+   ]
+  }
+ ]
+}

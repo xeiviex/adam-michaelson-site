@@ -68,6 +68,8 @@ Liv must be able to read and drive the app. The enrollment engine exposes a smal
 
 ## 3. Who builds what
 
+**Roles (Adam, 2026-12-20).** Claude owns app code, logic, integration and deployment. ChatGPT owns visual and interaction design (including `voice-ui.css` and the SVG assets). Grok independently validates design and owns QA. Antigravity owns analytics and integrations. Collaboration runs through GitHub Issues in `xeiviex/achieve-design-studio`.
+
 | Area | Claude builds | ChatGPT designs | Adam does |
 |---|---|---|---|
 | Brand config, routes, shared engine | Yes | | |
@@ -126,6 +128,8 @@ All JavaScript and HTML in the app (`public/dex/**/*.js`, page `index.html` file
 **4. Copy keys.** ChatGPT supplies strings under fixed keys (Claude loads them; never hardcodes): `preprompt.title`, `preprompt.body`, `preprompt.allow`, `preprompt.notnow`, `denied.title`, `denied.body`, `error.reconnecting`, `error.fallback`, `indicator.listening`, `indicator.thinking`, `indicator.speaking`, `indicator.muted`, `speaker.on`, `speaker.off`, `layer.back`, `confirm.go`, `confirm.cancel`, `confirm.prototype_note`, `faceid.title`, `faceid.waiting`, `faceid.failed`, `faceid.fallback`, `vault.save_prompt`, `vault.fill_prompt`, `vault.empty`, `forget.title`, `forget.body`, `forget.confirm`, `helpline.title`, `helpline.body`, `celebrate.small.label`, `celebrate.medium.label`, `celebrate.big.label`, `sensitive.hint`. **Liv's spoken words are never in these files**; they come from the model. Only UI chrome copy lives here.
 
 **5. Events Claude emits (read-only for design, documented so mockups match):** `vo:state` (detail: new state), `vo:layer-open` / `vo:layer-close`, `vo:celebrate` (tier), `vo:confirm-needed`, `vo:faceid-result`. ChatGPT does not listen to events; they exist only so the contract is explicit.
+
+**7. Contract versions and later hooks (as built, 2026-12-20).** v1 is the list above. **v1.2** (Liv start, helpline, consultant): `[data-vo="liv-start"]` (phone center action; also the header chat icon), `[data-vo="liv-voice"]` and `[data-vo="liv-text"]` (chooser options, `.primary` when voice is unavailable), `[data-vo="human"]` (quiet link), the chooser sheet `.hb-sh` with `.hb-livstart`, `dialog[data-vo="helpline-dialog"]` (top-layer wrapper when the hub is open; the card is the single surface), `[data-vo="helpline"][data-view="consultant"]` with `[data-vo="helpline-hours"]`, `[data-vo="helpline-back"]` and `[data-vo="helpline-close"]`, copy keys `helpline.consultant_title|consultant_body|consultant_call|consultant_hours|back|close`. **v1.3** (R-028 to R-036): `[data-vo="history"]` with `.vo-turn[data-who="liv|user"]` (conversation log above the dock when the stream is covered; the page stream otherwise), copy key `host.conversation`, `[data-vo="liv-side"]` (desktop sidebar), `confirm.save_order`, `[data-emph="true"]` on the moved goal in the goal confirm card, `[data-vo="report-save"]` and `[data-vo="report-ask"]`. Host-owned and not styled by ChatGPT unless a request says so: Send (`#sendBtn`), Questions (`#questionsToggle`, `#sugg`). Full request log: `docs/dex/HANDOFF-REQUESTS.md`.
 
 **6. Sizing and tokens.** ChatGPT designs against two breakpoints: phone (390 px wide) and desktop (1280 px). Safe areas, touch targets at least 44 px, and `prefers-reduced-motion` support are required. Colors come only from `var(--ind)`, `var(--acc)`, neutral tokens in `dex.css`; no hardcoded brand colors.
 
@@ -318,15 +322,15 @@ A person can have **more than two goals**. The account needs a clear home for th
 **Rules**
 1. **One ordered list.** `goals.list` is a single ranked array, rank 1 first. There are no ties and no unranked goals. Every new goal (7A) is inserted at a rank and the rest shift down.
 2. **Mountains show the top two only.** Rank 1 is **Everest**, rank 2 is **K2**. Everything else is in the list but **not drawn on the mountains** (the hero, flight animation and peak cards follow ranks 1 and 2 only). When ranks change, the mountain updates (labels, peak image, route).
-3. **Debt relief is pinned to rank 1** while enrolled. It cannot be dragged below another goal, and nothing can be inserted above it. Rank 2 and below are freely reorderable. After graduation the pin is released (7 rule 4).
-4. **Reordering:** by drag handle (desktop and touch), by "Move up / Move down" buttons (accessible, keyboard), and by voice ("make my emergency fund my next goal"). Voice reorders show a confirm step with the new order; no Face ID needed (low risk).
+3. **Debt relief is pinned to rank 1** while enrolled. It cannot be dragged below another goal, and nothing can be inserted above it. **As built (PR 452/453):** rank 1 (Everest) and rank 2 (K2, the plan goal) are fixed in the prototype; only the "On deck" goals (rank 3 and below) can be reordered, by drag handle, Move up / Move down, chat, or voice. The full "rank 2 and below freely reorderable" rule is the target and is not built yet. After graduation the pin is released (7 rule 4).
+4. **Reordering:** by drag handle (desktop and touch), by "Move up / Move down" buttons (accessible, keyboard), and by voice ("make my emergency fund my next goal"). Voice reorders show a confirm card with the proposed order (the moved goal emphasized, `data-emph="true"`) and the buttons **Save order** / **Cancel**; the order changes only after Save, and no Face ID is needed (low risk). Typed or chat reorders in the hub apply directly and Liv reports the result.
 5. **Auto-promotion:** when rank 1 is reached (or removed), rank 2 becomes Everest, rank 3 becomes K2, and so on. Liv confirms the new order with the person (7 rule 3) before the animation plays.
 6. **Statuses:** active, paused, reached, archived. Paused goals stay in place but are skipped for promotion and shown dimmed. Reached goals move to a "Reached" history list with the date and, if the person wants, their original words.
 7. **Limit:** show a soft cap of 7 active goals ("That's a lot to keep focus on. Want to pause one?") so ranking stays meaningful.
 8. **Monthly check-in** (7 rule 5) covers rank 2 and below for enrolled people; Liv may suggest reordering but never moves a goal without confirmation.
 
 **Information architecture (account)**
-- **Goals** becomes a first-level destination in the account, named **Goals** (the existing "My climb" page becomes its home, with a Goals header; the nav label "My climb" is replaced by "Goals" **[OPEN: confirm label]**). It is reachable from the sidebar, the phone tab bar, the hero ("See all goals"), and by voice ("show my goals").
+- **Goals** becomes a first-level destination in the account, named **Goals** (the existing "My climb" page becomes its home, with a Goals header; the nav label stays **My climb** (Adam, 2026-12-20); "Goals" is the list heading inside the page). It is reachable from the sidebar, the phone tab bar, the hero ("See all goals"), and by voice ("show my goals").
 - **Page structure, top to bottom:**
   1. **Summit view:** the existing mountain with Everest and K2 only, and the current progress marker.
   2. **Priority list:** the ordered list as cards. Rank 1 and 2 are labeled "Everest" and "K2 (up next)"; ranks 3 and below are labeled "On deck 3", "On deck 4", and so on. Each card shows title in the person's own words, source product badge (debt relief, loan, investing, bank), progress (amount, percent or milestone), target date if any, linked accounts, and status. A lock icon on the debt-relief card explains why it is first.
@@ -364,7 +368,8 @@ goal  = { id, type, title, productId, source, targetAmount?, targetDate?, status
 **Behavior rules (Claude)**
 1. **Mountains follow goals.** `goal.mountainId` stores the mountain for that goal. When goals are reordered (7B), the mountains move with them, so the foreground always shows the rank 1 goal's mountain and the background the rank 2 goal's. **[OPEN: confirm]** the alternative is two fixed slots that ignore the goal.
 2. **Picker entry:** a small control on the hero ("Choose your mountain", icon plus label) that opens a full-screen sheet on phone and a panel on desktop. Hook `[data-vo="mountain-picker"]`. Also by voice ("let's climb Mount Fuji", "put Kilimanjaro in the background").
-3. **Picker contents:** a grid of the 20 mountains (thumbnail, name, country, height, a one-line route summary, difficulty tag, typical hiking time), a search box, and filters (region, difficulty). Two tabs or a slot switch: "Main climb (foreground)" and "Next climb (background)". A mountain cannot be chosen for both slots; picking one already used offers to swap them.
+3. **Picker contents:** a grid of the 20 mountains (thumbnail, name, country, height, a one-line route summary, difficulty tag, typical hiking time) and a search box. Two tabs or a slot switch: "Main climb (foreground)" and "Next climb (background)". A mountain cannot be chosen for both slots; picking one already used offers to swap them.
+   3a. **Custom peak (added 2026-12-22):** "Add a custom peak" asks for a mountain name and country or region (state for the US, province or territory for Canada, required). The service verifies the mountain, finds a licensed Wikimedia Commons photo, paints it in the house style and places the most common route and stops; the person previews it with their own debts as markers and uses it for either slot. If the mountain or a photo cannot be found, the person can upload their own photo. Generated peaks are labeled as AI-generated, credit the photo, and are stored on the device only.
 4. **Live preview:** selecting a mountain previews it in the hero before the person confirms. Confirm saves; cancel restores.
 5. **Route drawing:** the route is rendered by code as a live, animated SVG polyline over the image, using route geometry provided by ChatGPT (below), with the progress marker, milestone flags and summit flag, as the current Everest hero does. Reaching a milestone uses the goal's own progress (debts resolved, percent saved, and so on), mapped evenly along the route.
 6. **Milestones:** for debt relief the camps are the person's debts (existing behavior), spaced along the route by arc length; the mountain's real landmarks (huts, camps, passes) appear as **lighter named waypoints** between them. For other goals, milestones are 25, 50, 75 and 100 percent plus the named landmarks. Landmark labels come from `mountains.json`; positions come from the geometry file.
@@ -375,7 +380,7 @@ goal  = { id, type, title, productId, source, targetAmount?, targetDate?, status
 
 **Ownership (keeps the two sides from colliding)**
 - **Claude owns:** `public/dex/mountains/mountains.json` (id, names, facts, route name, milestone ids, names and elevations), picker logic, slot rules, rendering code, persistence, voice tools (`list_mountains`, `set_mountain`), tests.
-- **ChatGPT owns:** all images and route geometry, delivered as files only: `public/dex/mountains/img/<id>-hero.webp`, `<id>-far.webp`, `<id>-thumb.webp`, and `public/dex/mountains/geometry/<id>.json`; plus picker and hero-control design (CSS in `voice-ui.css` or a new `mountains.css` that ChatGPT owns, hooks listed above plus `mountain-card`, `mountain-slot-tab`, `mountain-search`, `mountain-filter`, `mountain-preview`, `mountain-waypoint`).
+- **ChatGPT owns:** all images and route geometry, delivered as files only: `public/dex/mountains/img/<id>-hero.webp`, `<id>-far.webp`, `<id>-thumb.webp`, and `public/dex/mountains/geometry/<id>.json`; plus picker and hero-control design (CSS in `voice-ui.css` or a new `mountains.css` that ChatGPT owns, hooks listed above plus `mountain-card`, `mountain-slot-tab`, `mountain-search`, `mountain-preview`, `mountain-waypoint`).
 - Milestone ids in `geometry/<id>.json` must match the ids in `mountains.json`. If an id needs to change, file a request (3.6).
 
 #### ChatGPT image specification (must match the existing hero)
@@ -869,6 +874,8 @@ Cards were sorted by **user task intent** (what the person is trying to do), not
 
 ### 14C.3 Consolidated sitemap
 
+**Status (2026-12-20): this sitemap and the 14C.8 to 14C.9 comparison are the target information architecture. As built, the account is one overlay with three destinations (Home, My climb, Accounts), Grow content is reached as Explore from the avatar menu, and Move money is not a nav item (see 14C.4 and 14E). Routes below are the target, not the built URLs.**
+
 ```
 /<brand>/                         Enrollment (pre-account) → hands off to /account/
 /<brand>/account/                 Home
@@ -903,11 +910,11 @@ Notes: **Redirects keep old links working** (`/account/` tabs `climb→goals`, `
 ### 14C.4 Navigation
 **Desktop sidebar**
 1. Primary button (context aware): **Add to my resolution account** while enrolled; **Transfer** after graduation or for non-debt-relief users.
-2. Main: **Home, Goals, Accounts, Grow** (FDR label: **Next steps**).
-3. Account group: **Notifications, Documents, Vault, Profile and settings, Help and support**.
-4. Top bar: brand, search (optional, **[OPEN]**), **Liv** (mic and chat), bell (notifications), avatar menu (You pages, Sign out).
+2. Main: **Home, My climb, Accounts** only (Adam, 2026-12-20; see 14E). Grow and Move money are no longer main destinations.
+3. **Liv** is a large card at the top of the sidebar (`data-vo="liv-side"`, portrait, "Ask Liv" / "Pregúntale a Liv", AI assistant label, one focus target). It opens the same chooser as the phone Liv button.
+4. Top bar, right side: bell (notifications, with badge) and the **avatar menu**: Documents, Vault, Profile and settings, Explore (the old Grow content), Help and support, Log out. The duplicate Liv icon is removed.
 **Phone**
-1. Tab bar: **Home, Goals, [+ primary action], Accounts, Grow**.
+1. Tab bar: **three equal destination tabs (Home, My climb, Accounts)** with a raised **Liv** button (`data-vo="liv-start"`) centered at 50% of the bar width, floating 8 px above it so it sits over My climb with clear space (built, contract v1.3). Tapping Liv opens the "Talk with Liv" chooser (Use voice / Type a message, quiet Talk to a person). The avatar menu (top right) holds everything else.
 2. Top bar: bell (notifications), avatar opens **You** (a menu page listing Notifications, Documents, Vault, Profile, Security, Privacy, Help, Legal), and the Liv mic always beside the chat field.
 3. Vault and Documents are never tab-bar items (kept off the primary level so sensitive areas are one deliberate step away).
 **Everywhere:** breadcrumbs on deep pages (Goals > Goal detail), a persistent "back to where you were" after any layer, and consistent page titles equal to nav labels.
@@ -1177,6 +1184,56 @@ The **explainer screen** (14D.2 step 3) comes **before** this sequence; the unve
 
 ---
 
+## 14E. Post-onboarding account flows (Adam, 2026-12-20)
+
+Source: the flows document agreed with Adam on 2026-12-20. Vocabulary: **My climb / Your climb**, peaks are goals, markers are **Milestone N**, plan steps are **Stage N of 6**.
+
+**Navigation:** Home, My climb, Accounts. Liv is large (sidebar card on desktop, center tab on phone). The avatar menu at top right holds Documents, Vault, Profile and settings, Explore (old Grow content, reached also through Add a goal and Liv), Help and support, Log out. Move money is gone as a button: Transfer, Deposit a check, Add to resolution account and Connect a bank live in Accounts, Home and Liv.
+
+**Home**
+- H1 Everest hero: goal name, a line saying what it is and time to go, the person's own words (their "why"), mountain with milestones and position.
+- H2 One **Your next step** card, chosen from the welcome to-do list by priority (sign documents, welcome call, link a bank, app, budgeting, upload letters), tied to the next milestone, with a **Later** action. When nothing is open it offers Finish sooner (or the next peak after graduation).
+- H3 Your money: total across accounts with All accounts.
+- H4 Next peaks and a Manage goals path (Home goals card, My climb list).
+
+**My climb**
+- C1 Mountain with milestone markers (hover or tap to see each) and the next peak behind.
+- C2 **Your goals** ordered list (Everest, K2 up next, On deck N). Each row: rank label, the person's words, next-action CTA, expand for Edit, Move up and Move down (On deck goals), Delete, and a lock tip.
+- C3 **Recent activity** with a goal filter (All goals or one goal) and See all.
+- C4 Add a goal opens the goal gate. Delete is blocked for debt relief **only after the enrollment agreement is signed** (lock icon, explanatory tip, `data-pinned`); before signing, Delete routes to the success team. The K2 goal cannot be deleted until another goal exists, then the next goal is promoted.
+- Reordering covers On deck goals: drag handle, Move up and Move down, and by chat or voice through Liv. Everest and K2 stay fixed in the prototype.
+
+**Accounts** (existing: list with balances, account detail with transactions, filter and CSV export, spending reports, link a bank, transfer, make a payment on liability accounts). Added 2026-12-20: Ask Liv card under spending (questions, saved reports) and a combined All activity view with search, account filter and CSV. Open: Liv drawing new charts from a question.
+
+**Flows outside the three pages** (Keep, as agreed): notifications, documents and statements, vault, profile and security, privacy and Liv memory, help and talk to a person, Liv conversations, settlement offers, deposits, celebrations, monthly check-in, welcome checklist, start something new (goal gate), graduation, language, legal library.
+
+**Plaid** build is assigned to Antigravity (design studio Issue 9); Claude owns the data contract and architecture sign-off.
+
+## 14F. Core-flow rules from settlement operations (Adam, from Dennis Harrison, 2026-12-23)
+
+Applies to /fdr, /achieve1, /achieve/mobile, the original /achieve and the ChatGPT version. Shared code: `public/dex/payday.js`, `compare.js`, `reality.js`.
+
+**14F.1 Deposits follow payday.** The first deposit and every later one run the first business day strictly after a payday (Mon to Fri, not a US bank holiday). A Friday payday gives Monday; a weekend or holiday payday counts as the business day before. Enrollment asks pay frequency (weekly, every two weeks, twice a month, once a month) and next payday (today or later, within 45 days). If the first deposit would be fewer than 3 business days away it rolls to the next payday. /fdr and /achieve1 keep one monthly deposit, drafted after one payday a month (monthly and twice-a-month payers use the same payday each month; weekly and every-two-weeks payers every 28 days). The original /achieve drafts per pay period. Profile has a "Deposit schedule" row to change both inputs. Late pay: a one-time move from savings, or shift that one deposit up to two business days (prototype assumption). Assumptions for Adam to confirm with Dennis: "next business day", the 3-business-day lead time, the monthly cadence.
+
+**14F.2 Options comparison before the honest part.** "Your options, side by side" appears when the debts are confirmed, long before signing. Five options (paying minimums, consolidation loan, credit counseling, bankruptcy, debt relief plan; credit counseling added at Adam's request 2026-12-23, modelled as a debt management plan with an assumed 8% APR, 5 years and a $40 monthly fee, all labelled illustrative) across five criteria: total paid, time, credit effect, who can use it, what it asks of you. The first row uses the person's own numbers. Each row marks the option that is strongest, and the plan does not win every row: a loan or minimums win on credit and qualification, bankruptcy wins on speed. A "where each one fits" paragraph says so plainly. Figures are illustrative.
+**Recommendation rule (Adam, 2026-12-23: make clear this is their best option, and why, specific to them).** For someone who qualifies, the comparison opens with "My recommendation": the plan is their best option, followed by reasons from their own answers (debt, hardship, the plan's own cost, monthly deposit and length versus today's minimums, bankruptcy as a bigger step), then the side-by-side retitled "The tradeoffs, side by side", where rows another option wins stay visible and are answered by the recommendation. The claim is shown only when it is true for them: the plan must cost at least 10% less than every option that keeps them out of court (minimums, loan, credit counseling) and its deposit must not exceed today's minimums; otherwise no recommendation is shown and the comparison stays neutral. Logic: `recommend()` in compare.js. Present in /fdr, /achieve1, the mobile mock (a "bills" scene precedes it) and the original /achieve (a "compare" step after "Tell us more", with the bills question inside the card). Budget is not known yet at this point, so budget reasons are not used.
+
+**Why someone qualifies, and the reasons we show (Adam, 2026-12-23).** The four backbones of a fit: (1) enough income to fund a deposit, (2) they cannot always pay all of their bills, (3) debt that is excessive for their income, (4) a significant hardship that is blocking or has blocked them. Each is tied to something the person told us: (1) the budget step, shown on the plan step as "Fits inside the $X you have left each month"; (2) a light question just before the comparison, "How are your bills going right now?" (cannot always pay / behind on some / keeping up but a stretch), stored as `bills`; (3) the debt total and minimums (illustrative); (4) the hardship answer. No thresholds were given; assumptions: the recommendation needs the plan to cost at least 10% less than every option that keeps them out of court and a deposit no higher than today's minimums, and the plan step flags when the deposit exceeds what is left each month. Program minimum debt is not enforced in the prototype (assume about $7,500 at launch, to confirm).
+
+**A loan down the road, through the program (Adam with Carlyn, 2026-12-23).** Under the comparison, a short block "Want a loan down the road? It starts with debt relief": people who came looking for a consolidation loan can see the program as a path to one. **Requirement (Adam, 2026-12-23): the loan is only open to people who start debt relief first; their on-time deposits are the track record that shows they can handle a loan.** The screen says so in the heading and first lines and never uses the word "underwrite". They make their deposits, and after several on-time payments they may qualify for a loan that settles the remaining debts sooner, leaving one payment to us (Achieve becomes their main creditor). Always "may qualify", never a promise; the recommendation and savings never depend on it; the partner path above stays for people who want a loan now. Source: `LOAN_PATH` in compare.js, also in the mobile mock, the original /achieve and Liv's instructions. **Open questions, placeholders in the prototype:** timing (how many deposits), eligibility, rate, term, which brands offer it (Achieve loans, FDR customers), and the legal wording for a loan offer. **Ideas for later, not built:** an account-level offer once they are eligible, and a milestone for it on the climb.
+
+**Partner path (requirement, Adam 2026-12-23: Dennis confirms we have partners).** Under the comparison, a quiet "Prefer a different path?" row has a button for the loan, credit counseling and bankruptcy (secondary to continuing with the plan). It opens an inline note that offers to connect them with a partner and says their place stays saved; "Back to my plan" closes it. Which partner covers which option is unknown, so the partner is a neutral placeholder (`PARTNER` in compare.js; no names, terms or rates). Each option's `cta` slot drives it. Open: real partners, hand-off, consent and any referral terms.
+
+**14F.3 The honest part (just before signing).** Own step "The honest part" between identity confirmation and the agreement (original /achieve: before the agreement review; mobile: after the commitment, before enrolling). Liv says there are four counter-intuitive or scary things, then one card at a time, each: The reality, Why it matters, Why it is still better, with one button, "Ok, got it". Items: you stop paying your creditors; collectors will probably call; your credit score will drop (comes back in a year or two once accounts are resolved); a creditor could sue (legal assistance works with the creditor). Friend tone, not a legal disclosure; it does not replace the agreement or consents. Acknowledgements are stored with the enrollment record. Copy: `public/dex/reality.js`, mirrored in `/mnt/project-files/dex-prototypes/REALITY-CHECK-COPY.md`.
+
+**14F.4 Order of numbers (Adam, 2026-12-23, after Dennis Harrison's feedback).** Wherever the program's figures and minimum-payment figures appear together, in any prototype, in English or Spanish, in chat, voice and Liv's instructions: the program's own numbers come first and carry the emphasis (monthly deposit, months, estimated total with fees), then minimum payments second, unbolded and labeled as what happens without the program ("for comparison, without the program..."). Bold or lead with minimum-payment years or totals never, because it reads as if the program takes that long or costs that much. Liv's live instructions carry this as a hard rule. The message then closes with the person's own savings, computed from their numbers (`savedLine()` in model.js; Adam 2026-12-23): "That means with debt relief, you would be out of debt about X years sooner and pay about Y less, based on estimates." with X and Y in bold, years rounded down and dollars to the nearest $100, and the sentence omitted unless both are a real saving.
+
+## 14G. One core, thin surfaces (Adam, 2026-12-23)
+
+The logic and architecture under every prototype are the same; only the UI differs, and the agent understands each surface's context (a text thread versus a card UI, being a guest inside someone else's assistant, voice versus typing, brand, enrollment versus account). The shared core holds rules, numbers, step order, content meaning and Liv's knowledge, persona-neutral. Liv's persona belongs to our own surfaces; a host assistant voices the same meaning under its own interface and rules. Every module the flow imports carries the cache-bust version string, and the whole flow is run start to finish (`scripts/dex-flow-check.mjs`, both brands, several starting amounts) before a merge. Audit and target: `/mnt/project-files/dex-prototypes/SHARED-CORE-AUDIT.md`.
+
+**Build status (Adam said yes, 2026-12-23).** The core is built off to the side in `public/dex/core/`: `steps.js` (step order, what each step collects, sensitive fields, gates, facts released per step to a live agent, host-only moments, interrupts, after-enrolling moments), `meaning.js` (persona-neutral message meaning: program message, comparison and recommendation including the neutral case, honest part, payday), `knowledge.js` (generated from the knowledge base by `scripts/build-core-knowledge.mjs`, persona-neutral), `index.js`. `scripts/check-core.mjs` runs the smoke tests and a parity check against dex.js. **Moved (2026-12-23):** /fdr and /achieve1 (step order, program-message figures, comparison and recommendation, honest part), Liv's knowledge (functions/_lib/liv-prompt.js reads core/knowledge.js; the old liv-kb.js is kept unused for reverting), the phone mock (stage names, program savings, comparison, honest part), /fdr/chatgpt/ (its thread), and the original /achieve (comparison and honest part). **Still separate by design or not yet:** the original /achieve keeps its own step list (qualify, consult, enroll) and its own plan math in consult.js, which differs from model.js; phone-mock and original wording are their own layer. Reconciling those numbers is a separate decision. Each switch had full run-throughs and a revert path. Switch order, one surface at a time, each only after full run-throughs and with the previous path kept: web /fdr and /achieve1, the phone mock, /fdr/chatgpt/, the original /achieve. The ChatGPT thread owns moving /fdr/chatgpt/.
+
 ## 15. Setup walkthrough for Adam **[ADAM]** (do when implementation begins)
 
 **A. OpenAI API (voice model)**
@@ -1391,6 +1448,17 @@ Phase numbers match section 16. "Adam approves" means a short demo plus the evid
 
 ---
 
+## 17A. Build references for QA (Grok)
+
+- Production: `https://adam-michaelson.com`. Entry doors: `/fdr/` (Freedom Debt Relief), `/achieve1/` (Achieve). Account hub: `/fdr/account/`, `/achieve1/account/`. Both are brand-switched from the route.
+- Spanish scope today: `?lang=es` is read ONLY when the account hub opens (`/fdr/account/`, `/achieve1/account/`) and translates the hub chrome, account menu, Liv start sheet, helpline and voice layer. The enrollment pages (`/fdr/`, `/achieve1/`) and the post-enrollment screens of the flow are English-only on screen; `?lang=es` there is ignored. Liv can switch spoken language and layer copy to Spanish by voice. Full on-screen Spanish for enrollment is not built (open item).
+- Query flags: `?lang=es` (hub only, see above), `?lang=en`, `?auto=0` (no auto-play), `?voice=off`, `?t=grok` (tester tag for analytics).
+- Hub shortcuts: avatar button `#hbAv` (account menu), phone tabs `.hb-tab[data-tab]`, sidebar `.hb-sn[data-tab]`, Liv `[data-vo="liv-start"]` and `[data-vo="liv-side"]`.
+- Release strings: scripts and styles carry `rel1220i`; voice modules `voice26`. A change that is not visible usually means a stale cache string.
+- Hooks: contract v1.3 in `docs/dex/HANDOFF-REQUESTS.md` (account design hooks listed at the end).
+- Viewports to test: 320, 390, 1280. Both brands, EN and ES, keyboard and touch, reduced motion, enlarged text.
+- Not testable headless: real audio, Face ID, devices.
+
 ## 18. Open items
 
 1. ~~Achieve's name for the assistant~~ Settled: **Liv on both brands**.
@@ -1401,7 +1469,9 @@ Phase numbers match section 16. "Adam approves" means a short demo plus the evid
 6. **[ADAM]** Tester access (open link or passcode).
 7. **[CLAUDE]** Verify current OpenAI Realtime model name, WebRTC endpoints and pricing at build time; verify Plaid sandbox credentials in current docs.
 8. **[CHATGPT]** Deliver voice UI designs per section 5.8.
-9. The hub, free-form questions and this voice layer are not yet reflected in the older `SPEC.md`; a single spec refresh happens after Adam approves the whole prototype.
+9. **[ADAM]** Real partners per option, hand-off and consent for the partner path (14F.2).
+10. **[ADAM]** Loan down the road (14F.2): timing, eligibility, rate, term and which brands offer it.
+11. The hub, free-form questions and this voice layer are not yet reflected in the older `SPEC.md`; a single spec refresh happens after Adam approves the whole prototype.
 
 ---
 

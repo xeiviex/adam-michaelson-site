@@ -13,7 +13,7 @@ let COPY = null, key = null, items = null, unlockTimer = 0, idle = 0;
 async function copy() {
   if (COPY) return COPY;
   const lang = document.body.dataset.lang || ((navigator.language || 'en').slice(0, 2) === 'es' ? 'es' : 'en');
-  try { const r = await fetch(BASE + 'copy.' + lang + '.json?v=voice15'); if (r.ok) COPY = await r.json(); } catch (_) {}
+  try { const r = await fetch(BASE + 'copy.' + lang + '.json?v=voice55'); if (r.ok) COPY = await r.json(); } catch (_) {}
   return COPY || {};
 }
 /* ---- storage ---- */
@@ -99,7 +99,8 @@ export async function forgetMe() {
   const run = async () => {
     if (both.checked && !(await K.verify(C, go))) return; // cancel preserves both
     status.textContent = F.pending; go.disabled = true;
-    Object.keys(localStorage).filter((k) => k.startsWith('liv.notes')).forEach((k) => localStorage.removeItem(k));
+    Object.keys(localStorage).filter((k) => k.startsWith('liv.notes') || k === 'dex.mountains.v1' || k === 'dex.mountains.custom.v1').forEach((k) => localStorage.removeItem(k));
+    try { indexedDB.deleteDatabase('dex-mountains-custom'); } catch (e) { /* ignore */ }
     let ok = true;
     if (both.checked) {
       key = null; items = null; // release anything this tab holds so the delete is not blocked by us

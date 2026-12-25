@@ -72,7 +72,7 @@ body.public-site a.textlink{display:inline-flex;align-items:center;gap:6px}
  .dex .dock-row .mTrigger,.dex .human-cta{border-radius:50%;background:var(--ind-t);border:0;color:var(--ind);width:44px;height:44px;padding:0}
  .dex .ask{min-width:0}
  .dex .ask input{padding-left:13px;padding-right:46px}
- .dex .ask button{width:40px;height:40px;top:4px;right:4px}
+ .dex .ask button{width:44px;height:44px;top:50%;right:2px}
  .dex .stream>.turn:first-of-type,.dex .stream>.msg:first-child{margin-top:24px}
  .dex .card{padding:16px}
  body.dex.mTyping{height:var(--visible-height)}
@@ -140,3 +140,9 @@ body.public-site a.textlink{display:inline-flex;align-items:center;gap:6px}
  .public-site .proof img:first-child{width:113px}
  .public-site .proof img:nth-child(2){width:92px}
 }
+
+/* Suggested questions: one 46px tinted circle with a centered "?" between the mic and the field (approved preview) */
+.dex .dock-row .mTrigger{width:46px;height:46px;min-width:46px;min-height:46px;flex:none;border-radius:50%;background:var(--ind-t);color:var(--ind);font:800 20px/1 var(--font)}
+.dex .dock-row .mTrigger .qm{display:block;line-height:1}
+.dex .dock-row .mTrigger[aria-expanded=true]{background:var(--ind);color:#fff}
+.dex .dock-row .mTrigger:focus-visible{outline:3px solid var(--ind);outline-offset:3px}

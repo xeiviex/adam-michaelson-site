@@ -1,5 +1,5 @@
 import {preview} from './preview.js?v=20261219v';
-import {mobileHelp} from './mobile.js?v=20261219t';
+import {mobileHelp} from './mobile.js?v=rel1223b';
 import {playback} from './playback.js?v=20261219s';
 import { plaidLink, plaidAuto } from './connect.js?v=20261219v';
 import { bankMark } from './banks.js?v=20261219n';
@@ -7,9 +7,12 @@ import { bankMark } from './banks.js?v=20261219n';
    The flow is a consolidation of the current FDR enrollment (LX intake, then the AI assistant, then enrollment), with its
    duplicate steps merged and its dead ends fixed. Everything here is sample data and stays in the browser. */
 import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc } from './dom.js';
-import * as M from './model.js';
+import * as PD from './payday.js?v=rel1223b';
+import { REALITY } from './reality.js?v=rel1223b';
+import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics, personLabel } from './core/index.js?v=rel1223b';
+import * as M from './model.js?v=rel1223b';
 import { BRANDS } from './brands.js';
-import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=shared5';
+import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1223b';
 
 const B = BRANDS[window.DEX && window.DEX.brand] || BRANDS.achieve1;
 const L = B.legal;
@@ -21,14 +24,8 @@ const { money } = M;
 const STATES = 'AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ');
 
 /* ---------- the journey, defined once ---------- */
-const STAGES = [
-  { id: 'start', label: 'Get started', goal: 'Tell us about your debt', subs: [['debt', 'Debt amount'], ['state', 'Where you live'], ['contact', 'Contact details'], ['first', 'Your first look']] },
-  { id: 'verify', label: 'Verify you', goal: 'Confirm your identity', subs: [['about', 'About you'], ['id', 'Identity check']] },
-  { id: 'debts', label: 'Your debts', goal: 'Review what we found', subs: [['review', 'Review your debts'], ['hardship', 'Your situation'], ['why', 'Why it matters'], ['after', 'Life after debt']] },
-  { id: 'budget', label: 'Your budget', goal: 'See what fits', subs: [['budget', 'Income and expenses'], ['bsum', 'Budget summary']] },
-  { id: 'program', label: 'Your program', goal: 'Review your personalized plan', subs: [['offer', 'Your plan'], ['expect', 'What to expect'], ['commit', 'Your commitment']] },
-  { id: 'enroll', label: 'Enroll', goal: 'Confirm, sign and fund', subs: [['ssn', 'Confirm identity'], ['sign', 'Agreement'], ['bank', 'Bank and first deposit'], ['welcome', 'Welcome']] },
-];
+/* The step order comes from the shared core (public/dex/core/steps.js); the old literal is kept in git history to revert to. */
+const STAGES = asDexStages();
 const SAMPLE = {
   debt: 25000, state: 'UT', first: 'Jordan', last: 'Rivera', phone: '(801) 555-0142', email: 'jordan.rivera@example.com',
   addr: '1420 Willow Creek Dr', city: 'Lehi', zip: '84043', dob: '03/14/1984',
@@ -61,6 +58,7 @@ document.body.innerHTML = `
 </button>
 <div class="shell">
   <main class="col" aria-label="Your enrollment">
+    <div class="hbar" id="hBar" hidden><span class="hbar-av" id="hBarAv" aria-hidden="true"></span><span class="hbar-t"><b id="hBarT"></b><small id="hBarL"></small></span><button class="hbar-b" id="hBarBack" type="button">${HUMAN.ui.backButton}</button></div>
     <div class="stream" id="stream" tabindex="0"><div class="tail" id="tail"></div></div>
     <div class="dock"><div class="dock-in">
       <div class="sugg-row" id="sugg"></div>
@@ -655,6 +653,11 @@ step('debts', async () => {
   { const mp0 = M.minPath(debtTotal());
     await livSay([`Good news: based on what you've shared, your situation and these debts look like a fit for a debt relief plan. Final approval comes later, after one more identity check.`,
       `Here is what that means. Instead of paying every creditor every month, you make <b>one monthly deposit</b> into an account you own. Our team negotiates with your creditors to settle each debt for <b>significantly less than the full balance</b>, and you approve every settlement before it is paid. The aim is to resolve what you owe for less, and sooner, than you would on your own.`]);
+    { const BILLS = [['cant', 'I cannot always pay all of my bills'], ['behind', 'I am behind on some of them'], ['stretch', 'I am keeping up, but it is a stretch']];
+      const bv = await ask({ q: ['One quick thing before I show you your options: how are your bills going right now?'], summary: (v) => (BILLS.find((x) => x[0] === v.bills) || [])[1] || 'Answered',
+        build: () => { let pick = null; const cs = BILLS.map(([k, t]) => h('button', { type: 'button', class: 'chip', onclick: (ev) => { pick = k; cs.forEach((c) => c.classList.remove('on')); ev.currentTarget.classList.add('on'); } }, t));
+          return { nodes: [h('div', { class: 'chips', role: 'group', 'aria-label': 'How your bills are going' }, cs)], btn: 'Continue', get: () => pick ? { bills: pick } : null, sample: async (wait) => { await wait.show(cs[0]); cs[0].click(); } }; } });
+      if (!bv) return; D().bills = bv.bills; }
     await ask({
       summary: () => 'Let’s explore',
       build: () => {
@@ -671,11 +674,23 @@ step('debts', async () => {
           h('p', { class: 'legal' }, `Illustration only, based on about ${money(total)} of enrolled debt. Minimums assume about 19% APR on your accounts. The loan assumes ${loanNote}; your actual rate would depend on your credit. The plan figure is an estimate that includes fees. Results vary and are not guaranteed.`));
         function growBars() { Array.from(chart.querySelectorAll('.pbt i')).forEach((i, n) => { i.style.width = '0'; setTimeout(() => { i.style.width = i.dataset.w + '%'; }, reduced() ? 0 : 450 + n * 220); }); }
         growBars();
-        return { nodes: [chart, h('div', { class: 'flabel' }, 'How a debt relief plan compares'), h('div', { class: 'expect' },
-        ex('debt', 'Paying minimums only', `About ${money(mp0.monthly)} a month for roughly ${mp0.years}${mp0.capped ? '+' : ''} years, and most of it goes to interest. You end up paying the full balance and more.`),
-        ex('card', 'A consolidation loan', 'Needs credit strong enough to qualify, and you still owe the full balance, plus interest on the new loan.'),
-        ex('check', `The ${B.name} plan`, 'One monthly deposit sized to your budget, with debts negotiated down. No upfront fees: we are paid only after a settlement you have approved.')),
-        h('div', { class: 'soft' }, 'Every situation is different, so we will look at yours together. Settling debts will likely lower your credit score for a while, and we cannot promise specific results. You will see your real numbers before you decide anything.')],
+        const partnerPaths = () => {
+          const panel = h('div', { class: 'cmp-pp', hidden: true, role: 'region', 'aria-live': 'polite' });
+          const btns = OPTIONS(total).filter((o) => o.cta).map((o) => h('button', { type: 'button', class: 'cmp-alt', 'data-opt': o.id, onclick: () => {
+            panel.hidden = false; panel.replaceChildren(h('b', null, o.name), h('p', null, PARTNER.body(o.name)), h('p', { class: 'help' }, PARTNER.note),
+              h('button', { type: 'button', class: 'cmp-alt back', onclick: () => { panel.hidden = true; } }, PARTNER.back)); } }, o.cta.label));
+          return h('div', { class: 'cmp-paths' }, h('div', { class: 'flabel' }, 'Prefer a different path?'), h('div', { class: 'cmp-btns' }, btns), panel);
+        };
+        const CM = comparisonMeaning(total, { hardship: (D().hardship || {}).cat, bills: D().bills, accounts: (D().debts || FOUND).length }), C = { rows: CM.rows, honest: CM.honest, legal: CM.legal }, rec = CM.recommendation;
+        const recCard = rec && h('div', { class: 'cmp-rec', role: 'group', 'aria-label': 'Your best option' }, h('small', null, 'My recommendation'), h('h3', null, rec.headline),
+          h('ul', null, ...rec.reasons.map((r) => h('li', null, r))), h('p', { class: 'help' }, rec.tail));
+        const table = h('div', { class: 'opt-cmp', role: 'group', 'aria-label': 'Your options, side by side' }, ...C.rows.map((r) => h('div', { class: 'cmp-r', 'data-row': r.id },
+          h('div', { class: 'cmp-l' }, r.label),
+          h('div', { class: 'cmp-cells' }, ...OPTIONS(total).map((o) => h('div', { class: 'cmp-c' + (o.mine ? ' mine' : '') + (r.win.includes(o.id) ? ' win' : ''), 'data-opt': o.id },
+            h('b', null, o.name), h('span', null, r.cells[o.id]), r.win.includes(o.id) ? h('em', null, 'Strongest here') : null))),
+          r.why ? h('div', { class: 'cmp-w' }, r.why) : null)));
+        return { nodes: [recCard, chart, h('div', { class: 'flabel' }, rec ? 'The tradeoffs, side by side' : 'Your options, side by side'), table, h('div', { class: 'soft cmp-honest' }, h('b', null, 'Where each one fits. '), C.honest), h('div', { class: 'cmp-lp' }, h('b', null, LOAN_PATH.title), h('p', null, LOAN_PATH.body), h('p', { class: 'help' }, LOAN_PATH.placeholder)), partnerPaths(total),
+        h('div', { class: 'soft' }, 'Every situation is different, so we will look at yours together. Settling debts will likely lower your credit score for a while, and we cannot promise specific results. You will see your real numbers before you decide anything.'), h('p', { class: 'legal' }, C.legal)],
         btn: 'Let’s explore', get: () => ({}), sample: async (wait) => { await wait(reduced() ? 0 : 1200); } }; },
     }); }
   await livSay([`Before we look at numbers, I want to ask you something that matters more than the numbers.`, `Picture the day this is behind you. <b>What will getting out of debt do for you?</b> How will it change how you feel, and what will it make possible?`]);
@@ -686,7 +701,7 @@ step('debts', async () => {
   const af = await freeform('after', { label: 'After debt', ph: 'The first thing I will do is…', sample: 'The first thing I want to do is start saving for a down payment on a home for my family. We have rented for years and I want my kids to have a place that is ours.' });
   if (!af) return; D().after = { text: af.text, goal: af.cat }; D().goal = af.cat; subDone('after');
   const mp = M.minPath(debtTotal());
-  await livSay([`${af.line} <i>"${esc(quote1(af.text))}"</i> That is what this is for, not just the balances.`, `Right now about <b>${money(mp.monthly)}</b> a month goes toward minimum payments, and most of that is interest. Next I need a quick look at your budget so any program fits your life. It takes about two minutes.`]);
+  await livSay([`${af.line} <i>"${esc(quote1(af.text))}"</i> That is what this is for, not just the balances.`, `Right now about ${money(mp.monthly)} a month goes toward minimum payments, and most of that is interest. Next I need a quick look at your budget so any program fits your life. It takes about two minutes.`]);
   banner('Your story is on the record');
   S.stageDone.push('debts'); S.stage = 3; renderRoad();
 });
@@ -735,7 +750,8 @@ step('program', async () => {
   D().term = D().term || M.recTerm(debt);
   const mk = () => M.program(debt, D().term);
   let p = mk();
-  await livSay([`Here is your personalized program, ${esc(firstName())}.`, `With minimum payments, you would pay about <b>${money(mp.monthly)}</b> a month for roughly <b>${mp.years}${mp.capped ? '+' : ''} years</b>, and the total cost climbs to about <b>${money(mp.total)}</b>. This program is built around your numbers to cut that payment, stop the interest, and ${esc((D().goal || '').toLowerCase().includes('home') ? 'get you in a position to buy a home' : 'get you debt free sooner')}.`]);
+  const PM = programMeaning(debt, D().term), pf = PM.first, ps = PM.second, sv = PM.saving; // figures and rules come from the core; the wording below is Liv's
+  await livSay([`Here is your personalized program, ${esc(firstName())}.`, `With this program, you would make one deposit of about <b>${money(pf.monthly)}</b> a month for about <b>${pf.months} months</b>, and the estimated total is about <b>${money(pf.total)}</b>, fees included.`, `For comparison, without the program, minimum payments would run about ${money(ps.monthly)} a month for roughly ${ps.years}${ps.yearsCapped ? '+' : ''} years, and the total cost climbs to about ${money(ps.total)}. This program is built around your numbers to cut that payment, stop the interest, and ${esc((D().goal || '').toLowerCase().includes('home') ? 'get you in a position to buy a home' : 'get you debt free sooner')}.${sv ? ` That means with debt relief, you would be out of debt about <b>${sv.years} ${sv.years === 1 ? 'year' : 'years'}</b> sooner and pay about <b>${money(sv.dollars)}</b> less, based on estimates.` : ''}`]);
   const v = await ask({
     summary: (v) => money(M.program(debt, v.term).monthly) + '/month for ' + v.term + ' months',
     build: () => {
@@ -770,7 +786,7 @@ step('program', async () => {
           ex('lock', 'One monthly deposit', `You deposit ${money(o.monthly)} into a dedicated, FDIC-insured account in your name. You control it and can see it any time.`),
           ex('chat', `${B.name} negotiates`, 'Our team contacts your creditors to negotiate reduced settlements. We never collect a fee until an account is settled and you approve it.'),
           ex('check', 'You approve every settlement', 'Each offer comes to you for sign-off before any money moves.'),
-          ex('info', 'Your credit along the way', 'Settling for less than you owe will likely lower your score for a while. For many people it starts to recover within a year or so after accounts are resolved, depending on their credit history. While you save, creditors may still contact you, report late payments or take legal action. Our legal partners can help negotiate with creditors on your enrolled accounts, and a specialist will guide you on what to do. Once an account is settled, it is resolved in full, including fees and interest.'),
+          ex('info', 'Your credit along the way', 'Settling for less than you owe will likely lower your score for a while, and creditors may still contact you. Before you sign, I will walk you through the four hard parts honestly, one at a time.'),
           ex('shield', 'Staying on track', `Programs take about ${o.term} months. Not everyone completes a program, most often because deposits become hard to keep up, and results are not guaranteed. That is why we size your deposit to your budget, and a specialist is there if things change.`)),
         h('label', { class: 'check' }, ack, h('span', null, `I understand this is a debt relief plan, not a loan. I have read and understand how the program works, including the effect on my credit and that results are not guaranteed. I understand I will review all program materials before I enroll.`))],
         btn: 'Enroll in this program', ready: () => ack.checked, get: () => (ack.checked ? {} : null), sample: async (wait) => { await wait(reduced() ? 0 : 1200); await wait.show(ack); ack.checked = true; await wait(reduced() ? 0 : 400); },
@@ -809,7 +825,26 @@ step('enroll', async () => {
   });
   if (!v) return; subDone('ssn');
   await working(['Verifying your Social Security number', 'Reviewing your information for approval', 'Setting up your dedicated account']);
-  await livSay([`You're approved, ${esc(firstName())}. Now your agreement.`]);
+  await livSay([`You're approved, ${esc(firstName())}.`]);
+});
+/* The honest part: the scary and counter-intuitive things, one at a time, just before signing (Adam, 2026-12-23). */
+step('enroll', async () => {
+  S.liv = true; const HP = honestPartMeaning(), R = { ...REALITY, items: HP.items, labels: HP.labels, cta: HP.acknowledge, ctaLast: HP.acknowledge }, fn = esc(firstName()), n = R.items.length, gen0 = S.gen;
+  await livSay([R.intro(fn)]);
+  for (let i = 0; i < n; i++) {
+    const it = R.items[i];
+    const v = await ask({
+      summary: () => 'Got it: ' + it.title.toLowerCase(),
+      build: () => ({ nodes: [h('div', { class: 'real', role: 'group', 'aria-label': it.title },
+        h('small', { class: 'real-n' }, `${i + 1} of ${n}`), h('h3', null, it.title),
+        ...['reality', 'why', 'better'].map((k) => h('div', { class: 'real-p real-' + k }, h('b', null, R.labels[k]), h('p', null, it[k]))))],
+        btn: i === n - 1 ? R.ctaLast : R.cta, get: () => ({}), sample: async (wait) => { await wait(reduced() ? 0 : 1800); } }),
+    });
+    if (!v) return;
+    if (i === 2 && S.auto && S.hitl !== 'off' && !S.handoffDone) { await startHandoff({ channel: S.hitl === 'call' ? 'call' : 'chat', script: true, about: 'the honest part, on your credit score', resume: `the honest part, with “${R.items[3].title}” (4 of 4) next` }); if (S.gen !== gen0) return; }
+  }
+  D().reality = { ack: R.items.map((x) => x.id) }; subDone('real');
+  await livSay([R.closing(fn)]);
 });
 step('enroll', async () => {
   S.liv = true; const o = D().offer;
@@ -842,21 +877,37 @@ step('enroll', async () => {
 });
 step('enroll', async () => {
   S.liv = true; const o = D().offer;
-  await livSay(['Nice! Almost there. Now connect the bank account your deposits will come from, and pick your first deposit date.']);
-  const dates = []; const d0 = new Date(); d0.setDate(d0.getDate() + 5); while (dates.length < 4) { d0.setDate(d0.getDate() + 1); if (d0.getDay() > 0 && d0.getDay() < 6 && !bankHoliday(d0)) dates.push(new Date(d0)); }
-  const fmt = (d) => d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  await livSay(['Nice! Almost there. Now connect the bank account your deposits will come from. Then tell me about your payday. We schedule every deposit for the first business day <b>after</b> you get paid, so the money is already there.']);
   const v = await ask({
     summary: (v) => v.bank + ' · first deposit ' + v.date,
     build: () => {
-      let bank = null, date = null;
+      let bank = null, freq = null, pay = null, plan = null;
       const linkBox = h('div', { class: 'linked', hidden: true });
       const connectBtn = h('button', { type: 'button', class: 'btn ghost', id: 'plaidBtn', onclick: async () => { const r = await plaidLink('enroll'); if (r) { bank = r; linkBox.hidden = false; connectBtn.hidden = true; linkBox.replaceChildren(bankMark(r.replace(/ (Checking|Savings) .+$/, '')), h('span', { class: 'lk' }, h('b', null, r), h('small', null, 'Linked')), h('button', { type: 'button', class: 'lnk', onclick: () => { connectBtn.click(); } }, 'Change')); card_sync(); } } }, h('span', { class: 'ico', html: icon('lock', 16) }), 'Connect your bank');
       const card_sync = () => { const c = connectBtn.closest('.card'); if (c && c._sync) c._sync(); };
-      const db = dates.map((d) => h('button', { type: 'button', class: 'opt', onclick: (e) => { date = fmt(d); db.forEach((x) => x.classList.remove('on')); e.currentTarget.classList.add('on'); } }, fmt(d)));
-      return { nodes: [h('div', null, h('div', { class: 'flabel' }, 'Your bank'), connectBtn, linkBox), h('div', null, h('div', { class: 'flabel' }, 'First deposit date'), h('div', { class: 'choice' }, db), h('div', { class: 'hint' }, 'Weekends and bank holidays are skipped.')),
+      const today = new Date(), isoMin = PD.iso(today), isoMax = PD.iso(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 45));
+      const msg = h('div', { class: 'hint', role: 'status', 'aria-live': 'polite' });
+      const expl = h('div', { class: 'mint', hidden: true });
+      const dateIn = h('input', { type: 'date', class: 'inp', id: 'payNext', min: isoMin, max: isoMax, 'aria-describedby': 'payMsg' }); msg.id = 'payMsg';
+      const upd = () => {
+        const d = PD.parseIso(dateIn.value), bad = dateIn.value ? PD.checkPayday(d, today) : null; plan = null; expl.hidden = true; msg.textContent = '';
+        if (bad) msg.textContent = bad === 'past' ? 'Pick your next payday, today or later.' : bad === 'far' ? 'Pick a payday within the next 45 days. If yours is later, choose the one before it.' : 'Enter a valid date.';
+        else if (d && freq) {
+          const s = PD.monthlyDrafts({ nextPayday: d, freq, count: 3, today }), first = s[0];
+          plan = { freq, payday: PD.iso(d), first: PD.iso(first.draft), date: PD.fmtLong(first.draft) };
+          expl.hidden = false; expl.replaceChildren(h('span', { class: 'ico', html: icon('check', 18) }), h('span', null, h('b', null, 'First deposit: ' + PD.fmtLong(first.draft)), h('br'), `The first business day after your payday (${PD.fmtLong(first.payday)}). After that, the business day after your payday each month: ${s.slice(1).map((x) => PD.fmtShort(x.draft)).join(' · ')}.`));
+        }
+        card_sync();
+      };
+      const fb = PD.FREQS.map((f) => h('button', { type: 'button', class: 'opt', onclick: (e) => { freq = f.id; fb.forEach((x) => x.classList.remove('on')); e.currentTarget.classList.add('on'); upd(); } }, f.label));
+      dateIn.addEventListener('input', upd); dateIn.addEventListener('change', upd);
+      return { nodes: [h('div', null, h('div', { class: 'flabel' }, 'Your bank'), connectBtn, linkBox),
+        h('div', null, h('div', { class: 'flabel' }, 'How often are you paid?'), h('div', { class: 'choice' }, fb)),
+        h('div', null, h('label', { class: 'flabel', for: 'payNext' }, 'When is your next payday?'), dateIn, msg, h('div', { class: 'hint' }, 'Weekends and bank holidays are skipped. A payday on a weekend or holiday counts as the business day before.')),
+        expl,
         h('div', { class: 'mint secure' }, h('span', { class: 'ico', html: icon('lock', 18) }), `Your deposit: ${money(o.monthly)} a month.`)],
-        btn: 'Confirm deposit plan', ready: () => !!(bank && date), get: () => (bank && date ? { bank, date } : null),
-        sample: async (wait) => { await wait(reduced() ? 0 : 500); await wait.show(connectBtn); connectBtn.click(); await plaidAuto(wait); await wait(reduced() ? 0 : 500); await wait.show(db[0]); db[0].click(); } };
+        btn: 'Confirm deposit plan', ready: () => !!(bank && plan), get: () => (bank && plan ? Object.assign({ bank }, plan) : null),
+        sample: async (wait) => { await wait(reduced() ? 0 : 500); await wait.show(connectBtn); connectBtn.click(); await plaidAuto(wait); await wait(reduced() ? 0 : 500); await wait.show(fb[1]); fb[1].click(); const fri = new Date(today); fri.setDate(fri.getDate() + ((5 - fri.getDay() + 7) % 7 || 7) + 7); await wait.show(dateIn, 120); dateIn.value = PD.iso(fri); upd(); } };
     },
   });
   if (!v) return; D().plan = v; subDone('bank');
@@ -867,7 +918,7 @@ step('enroll', async () => {
   banner("You're enrolled");
   await livSay([
     `<strong style="font-size:1.25em;letter-spacing:-.02em">You’re enrolled, ${esc(firstName())}!</strong>`,
-    `Welcome to ${B.id === 'fdr' ? 'Freedom Debt Relief' : 'Achieve’s debt relief program'}. Your first deposit of <b>${money(o.monthly)}</b> is scheduled for <b>${esc(p.date)}</b>.`,
+    `Welcome to ${B.id === 'fdr' ? 'Freedom Debt Relief' : 'Achieve’s debt relief program'}. Your first deposit of <b>${money(o.monthly)}</b> is scheduled for <b>${esc(p.date)}</b>, the first business day after your payday. Every deposit after that follows the same rule, so it lands right after you get paid.`,
     'Before then, we’ll set up your account and introduce you to your team. Tell us right away if you receive any legal papers.'
   ]);
   const t = turnEl('');
@@ -887,14 +938,6 @@ step('enroll', async () => {
 });
 
 /* ---------- bank holidays and the Plaid-style link (mock) ---------- */
-function bankHoliday(d) {
-  const y = d.getFullYear(), nth = (m, wd, n) => { const f = new Date(y, m, 1); return new Date(y, m, 1 + ((wd - f.getDay() + 7) % 7) + (n - 1) * 7); };
-  const last = (m, wd) => { const l = new Date(y, m + 1, 0); return new Date(y, m, l.getDate() - ((l.getDay() - wd + 7) % 7)); };
-  const obs = (m, day) => { const x = new Date(y, m, day); if (x.getDay() === 6) x.setDate(day - 1); if (x.getDay() === 0) x.setDate(day + 1); return x; };
-  const hs = [obs(0, 1), nth(0, 1, 3), nth(1, 1, 3), last(4, 1), obs(5, 19), obs(6, 4), nth(8, 1, 1), nth(9, 1, 2), obs(10, 11), nth(10, 4, 4), obs(11, 25)];
-  if (new Date(y + 1, 0, 1).getDay() === 6 && d.getMonth() === 11 && d.getDate() === 31) return true;
-  return hs.some((x) => x.getMonth() === d.getMonth() && x.getDate() === d.getDate());
-}
 const BASE = '/' + B.id + '/', ACCT = BASE + 'account/';
 const onAcct = () => /\/account\/?$/.test(location.pathname);
 function dashHandoff() {
@@ -912,8 +955,21 @@ async function run(from) {
     const f = flow[i]; const si = stageIdx(f.stage);
     if (si !== S.stage && si > S.stage) { S.stage = si; }
     renderRoad();
-    const r = await f.fn();
+    let r;
+    try { r = await f.fn(); }
+    catch (err) {
+      /* One step failing must never strand someone: say so plainly, keep their answers, and let them move on (auto-play moves on by itself). */
+      console.error('dex step failed', f.stage, err);
+      if (g !== S.gen) return;
+      S.fails = (S.fails || 0) + 1;
+      try { window.DEX_LAST_ERROR = String((err && err.stack) || err); } catch (e) { /* ignore */ }
+      await livSay([S.fails > 2 ? 'I am sorry, something is not working on my side. Please reload this page; your answers on this device are kept.' : 'Sorry, something went wrong on my side. Your answers are saved. Let us keep going.']).catch(() => {});
+      if (S.fails <= 2) { await ask({ summary: () => 'Continue', build: () => ({ nodes: [], btn: 'Continue', get: () => ({}), sample: async (wait) => { await wait(reduced() ? 0 : 1200); } }) }).catch(() => {}); }
+      else return;
+      r = undefined;
+    }
     if (g !== S.gen) return;
+    S.fails = 0;
     if (r === 'stop') return;
     const next = flow[i + 1];
     if (next && next.stage !== f.stage && !S.stageDone.includes(f.stage)) { S.stageDone.push(f.stage); S.stage = stageIdx(next.stage); if (f.stage === 'start') banner('Stage 1 complete'); if (f.stage === 'verify') banner('You are verified'); renderRoad(); }
@@ -923,7 +979,7 @@ let booting = false;
 function reset(stage, noRun) {
   closeHub();
   if (!booting && onAcct()) history.pushState({}, '', BASE);
-  S.gen++; S.stageDone = []; S.subDone = []; S.stage = 0; S.liv = false; S.data = {}; lastPct = 0;
+  S.gen++; S.human = false; S.humanBack = null; S.handoffDone = false; S.hitl = 'chat'; document.body.dataset.human = 'off'; { const hb = $('#hBar'); if (hb) hb.hidden = true; } document.querySelector('.hcall')?.remove(); S.stageDone = []; S.subDone = []; S.stage = 0; S.liv = false; S.data = {}; lastPct = 0;
   $$('.turn, .msg, .stage-banner', stream).forEach((e) => e.remove());
   stream.scrollTop = 0;
   let from = 0;
@@ -956,7 +1012,9 @@ const KB = [
 const SUGG = window.DEX.product ? ['How does this work?', 'What happens to my information?', 'How do goals work?'] : ['Is this a loan?', 'What does it cost?', 'How long will it take?', 'How will this affect my credit?', 'What if I can’t keep up?', 'Where does my money sit?'];
 // Keep the same questions in the desktop popover and the mobile bottom sheet.
 const sugg = $('#sugg');
-const trigger=h('button',{type:'button',id:'questionsToggle','aria-controls':'sugg','aria-expanded':'false'},'Questions',h('span',{class:'ico',html:icon('chevD',15)}));
+const qLabel=()=>document.body.dataset.lang==='es'?'Preguntas sugeridas':'Suggested questions';
+const trigger=h('button',{type:'button',id:'questionsToggle','aria-controls':'sugg','aria-expanded':'false','aria-label':qLabel(),title:qLabel()},h('span',{class:'qm','aria-hidden':'true'},'?'));
+new MutationObserver(()=>{const l=qLabel();trigger.setAttribute('aria-label',l);trigger.title=l}).observe(document.body,{attributes:true,attributeFilter:['data-lang']});
 const picker=h('div',{class:'question-picker'},trigger,sugg);
 $('.dock-row').prepend(picker);
 function toggleQuestions(open){
@@ -981,8 +1039,10 @@ document.head.append(h('style',null,`
 @media(min-width:900px) and (max-width:1320px){.dex .dock{padding-bottom:62px}}
 .dex .sample-writing{border-color:var(--ind);box-shadow:0 0 0 3px var(--ind-a)}
 .dex .question-picker{position:relative;flex:none}
-.dex #questionsToggle{display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:0 12px;border:0;border-radius:24px;font:650 14px var(--font);background:var(--ind-t);color:var(--ind);cursor:pointer}
-.dex #questionsToggle[aria-expanded=true] .ico{transform:rotate(180deg)}
+.dex #questionsToggle{display:grid;place-items:center;width:46px;height:46px;min-width:46px;min-height:46px;padding:0;border:0;border-radius:50%;font:800 20px/1 var(--font);background:var(--ind-t);color:var(--ind);cursor:pointer}
+.dex #questionsToggle:hover{background:var(--ind-m)}
+.dex #questionsToggle:focus-visible{outline:3px solid var(--ind);outline-offset:3px}
+.dex #questionsToggle[aria-expanded=true]{background:var(--ind);color:#fff}
 .dex #sugg[hidden]{display:none}
 .dex #sugg:not([hidden]){position:absolute;z-index:20;bottom:calc(100% + 12px);left:0;display:grid;gap:0;margin:0;padding:7px;width:300px;max-height:55dvh;overflow:auto;background:white;border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 36px #17274422}
 .dex #sugg button{border:0;border-radius:10px;color:var(--ink);padding:12px 13px;text-align:left;font:550 14px var(--font)}
@@ -994,11 +1054,15 @@ mobileHelp(sugg);
 async function ask2(text) {
   const t = (text || '').trim(); if (!t) return; $('#askInput').value = ''; openLiv();
   userSay(t);
-  import('./voice/helpline.js?v=voice15').then((m) => { if (m.DISTRESS_RE.test(t)) m.showHelpline(); });
+  const covered = () => !!(document.querySelector('.hb') || document.querySelector('dialog[data-vo="layer"][open]')); // stream is hidden: mirror typed turns into the layer history
+  const kept = covered() && window.DEX.voiceTurn ? window.DEX.voiceTurn('user', t) : null; // false: sensitive, so its reply is not mirrored either
+  import('./voice/helpline.js?v=voice55').then((m) => { if (m.DISTRESS_RE.test(t)) m.showHelpline(); });
+  if (S.human) { humanChat(t); return; } // a person is on: this message goes to them, not to Liv
+  if (HUMAN.ask.test(t) && !window.DEX.product) { startHandoff({ channel: 'chat' }); return; } // an explicit ask is honored at once
   const hit = KB.find(([re]) => re.test(t));
   const ans = window.DEX.product ? (/goal|peak/i.test(t)?'Choose a first goal and two more to follow. You can update them from My climb.':/credit|information|privacy/i.test(t)?'You can review the details before you continue.':'Follow the questions in Your path. You can pause, review your terms and choose whether to continue.') : hit ? hit[1]() : `Good question. I can help with the basics, such as cost, timeline, credit impact, and where your money sits. A person can answer anything else. Use “Talk to a person” and they can pick up from here.`;
+  if (kept !== false && covered() && window.DEX.voiceTurn) window.DEX.voiceTurn('liv', String(ans).split('<').join(' <').replace(/ <[^>]*>/g, ' ').trim());
   await livSay(esc(ans), h('div', { style: { marginTop: '8px' } }, h('button', { class: 'lnk', type: 'button', onclick: () => { const c = $$('.card', stream).pop(); (c || stream.lastElementChild).scrollIntoView({ block: 'center', behavior: smooth() }); } }, 'Back to your step'))); follow();
-  if (/(talk|speak|chat|connect|transfer)\s+(to|with|me to)\s+(a |an |some )?(real |live )?(person|human|agent|someone|representative|consultant|specialist)|real person|live person|human being/i.test(t)) openHuman(); // an explicit ask is honored at once
 }
 $('#askForm').addEventListener('submit', (e) => { e.preventDefault(); userPause(); ask2($('#askInput').value); });
 
@@ -1006,14 +1070,138 @@ $('#askForm').addEventListener('submit', (e) => { e.preventDefault(); userPause(
 function openHuman(opts) {
   const d = B.dc; const loan = opts && opts.loan === true;
   $('#humanBox').innerHTML = `<h3>Talk to a person</h3><p class="sub in" style="margin:0 0 4px">${loan ? `Hoping for a loan? A specialist can explain your options, including whether a loan or a debt relief plan fits you better, and can point you to lending if that is the better fit. Nothing is decided on this call.` : `A specialist can pick up right where you left off. Your progress stays saved.`}</p>
+    ${window.DEX.product ? '' : `<button class="btn" type="button" id="humanChat">Chat with a person now</button><button class="btn line" type="button" id="humanCall" style="margin-top:10px">Talk to a person by phone</button><p class="help" style="text-align:center;margin:10px 0 2px">Prototype: the person is simulated.</p>`}
     <a class="btn tel-big" href="tel:${d.href}">Call ${d.phone}</a>
     ${d.hours ? '<b style="font-size:14px">Hours of operation</b>' + d.hours.map(([a, b]) => `<div class="hr"><span>${a}</span><b>${b}</b></div>`).join('') : ''}
     <button class="btn line" type="button" id="humanClose" style="margin-top:16px">Back to my enrollment</button>`;
   $('#humanModal').hidden = false; $('#humanClose').addEventListener('click', () => { $('#humanModal').hidden = true; });
+  const hc = $('#humanChat'), hk = $('#humanCall');
+  if (hc) hc.addEventListener('click', () => { $('#humanModal').hidden = true; startHandoff({ channel: 'chat' }); });
+  if (hk) hk.addEventListener('click', () => { $('#humanModal').hidden = true; startHandoff({ channel: 'call' }); });
 }
+
+/* ---------- human hand-off (Human in the loop, simulated) ----------
+   Rules and wording live in core/human.js. Flow: Liv passes control (and the context), a person joins with a clearly different look,
+   then hands back; Liv recaps and the journey resumes at the exact step. In auto-play one believable worry happens in the honest part. */
+const HP_ = HUMAN.persona;
+function handCtx(about) {
+  const cur = STAGES[Math.min(S.stage, STAGES.length - 1)], sub = cur.subs.find(([id]) => !S.subDone.includes(id));
+  const o2 = D().offer;
+  return { first: firstName(), where: about || (sub ? sub[1].toLowerCase() : cur.label.toLowerCase()), plan: o2 ? `${money(o2.monthly)} a month for ${o2.term} months` : '' };
+}
+const hAvatar = () => h('span', { class: 'mav hav', 'aria-hidden': 'true' }, HP_.initial);
+function handBanner(text, kind) {
+  const b = h('div', Object.assign({ class: 'stage-banner hand-banner ' + (kind || '') }, kind === 'joined' || kind === 'ai' ? { role: 'status' } : {}), h('span', { class: 'ico', html: icon(kind === 'ai' ? 'check' : 'phone', 18, 2.6) }), text);
+  stream.insertBefore(b, tail); requestAnimationFrame(() => b.classList.add('in')); follow(); return b;
+}
+async function humanSay(text) {
+  const g = S.gen;
+  const m = h('div', { class: 'msg bot human' }, hAvatar(), h('div', { class: 'mb' }, h('span', { class: 'hname' }, HP_.name), h('span', { class: 'dots' }, h('i'), h('i'), h('i'))));
+  stream.insertBefore(m, tail); requestAnimationFrame(() => m.classList.add('in')); follow();
+  await sleep(reduced() ? 0 : 1100 + Math.min(900, text.length * 5));
+  if (g !== S.gen) return m;
+  const mb = m.querySelector('.mb'); mb.querySelector('.dots')?.remove(); mb.append(h('p', null, text)); follow();
+  await sleep(reduced() ? 0 : 500 + Math.min(1200, text.length * 6));
+  return m;
+}
+function setHumanUI(on) {
+  document.body.dataset.human = on ? 'on' : 'off';
+  $('#hBar').hidden = !on; $('#hBarT').textContent = HUMAN.ui.bar(HP_); $('#hBarAv').textContent = on ? HP_.initial : ''; { const l = $('#hBarL'); l.replaceChildren(h('img', { src: '/dex/voice/assets/person.svg', alt: '', width: 16, height: 16 }), personLabel()); }
+  $('#hBarBack').onclick = () => S.humanBack && S.humanBack();
+  $('#askInput').placeholder = on ? HUMAN.ui.placeholder(HP_) : 'Ask a question...';
+  const note = document.querySelector('.aiNote'); if (note) note.textContent = on ? HUMAN.ui.note : 'AI can make mistakes. Check important info.';
+}
+function humanChat(t) { // a typed message while the person is on (manual)
+  S.humanTopics = [...new Set([...(S.humanTopics || []), ...humanTopics(t).map((x) => x.label)])];
+  S.humanTurns = (S.humanTurns || 0) + 1; const n = S.humanTurns;
+  const reply = n > 2 && !humanTopics(t).length ? HUMAN.nudge : humanReply(t);
+  humanSay(reply).then(() => { if (n === 2 && S.human) humanSay(HUMAN.nudge); });
+}
+async function typeAsk(text, g) { // auto-play types the worry into the real chat field, then sends it
+  const inp = $('#askInput'); inp.value = ''; inp.classList.add('sample-writing');
+  try { for (const ch of text) { if (g !== S.gen || !S.auto) return false; inp.value += ch; await sleep(reduced() ? 0 : 34); } await sleep(reduced() ? 0 : 450); } finally { inp.classList.remove('sample-writing'); }
+  inp.value = ''; return g === S.gen && S.auto;
+}
+function callSheet() {
+  const el = h('div', { class: 'hcall', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Call with a person' });
+  el.innerHTML = `<div class="hcall-in"><div class="hcall-av" aria-hidden="true"><span>${HP_.initial}</span><i></i><i></i></div>
+    <h3 id="hcName">${esc(B.name)} specialist</h3><p class="hcall-st" id="hcSt" role="status">Calling…</p>
+    <div class="hcall-wave" aria-hidden="true">${'<b></b>'.repeat(9)}</div>
+    <div class="hcall-cap" id="hcCap" aria-live="polite"></div>
+    <button class="btn hcall-end" id="hcEnd" type="button">${HUMAN.ui.callEnd}</button><p class="help" style="text-align:center;margin:0">Prototype: the person is simulated.</p></div>`;
+  document.body.append(el); requestAnimationFrame(() => el.classList.add('in')); return el;
+}
+async function callPerson(g, o) {
+  const el = callSheet(), st = $('#hcSt', el), cap = $('#hcCap', el); let ended = false, secs = 0, tick = 0;
+  const done = new Promise((r) => { $('#hcEnd', el).onclick = () => { ended = true; r(); }; });
+  S.humanBack = () => { ended = true; };
+  const wait = async (ms) => { const t0 = performance.now(); while (performance.now() - t0 < ms && !ended && g === S.gen) await sleep(60); };
+  await wait(reduced() ? 300 : 2300);
+  if (!ended) {
+    el.classList.add('live'); $('#hcName', el).textContent = HP_.name + ' · ' + HP_.role; st.textContent = '00:00 · ' + HUMAN.label;
+    tick = setInterval(() => { secs++; st.textContent = String(Math.floor(secs / 60)).padStart(2, '0') + ':' + String(secs % 60).padStart(2, '0') + ' · ' + HUMAN.label; }, 1000);
+    const lines = HUMAN.script.call;
+    for (const ln of lines) {
+      if (ended || g !== S.gen) break;
+      if (!S.auto && !o.script) { /* manual: same short call, the person can hang up at any point */ }
+      cap.replaceChildren(h('span', { class: ln.person ? 'who p' : 'who y' }, ln.person ? HP_.name : 'You'), ' ' + (ln.person || ln.you));
+      el.classList.toggle('speaking-p', !!ln.person);
+      await wait(reduced() ? 400 : 1800 + (ln.person || ln.you).length * 38);
+    }
+    clearInterval(tick);
+    if (!ended) await wait(500);
+  }
+  clearInterval(tick); el.classList.remove('in'); await sleep(reduced() ? 0 : 300); el.remove(); void done;
+}
+async function startHandoff(o = {}) {
+  if (S.human) return; S.human = true; S.humanTurns = 0; S.humanTopics = o.topics ? [...o.topics] : [];
+  const g = S.gen, channel = o.channel || 'chat', c = handCtx(o.about); openLiv(); S.liv = true;
+  try {
+    await livSay(HUMAN.aiHandsOff(esc(c.first), esc(c.where), channel));
+    if (g !== S.gen) return;
+    const cb = handBanner(channel === 'call' ? HUMAN.ui.connectingCall : HUMAN.ui.connectingChat, 'conn'); await sleep(reduced() ? 0 : 1700);
+    if (channel === 'call') {
+      window.DEX.voiceEnd && window.DEX.voiceEnd();
+      await callPerson(g, o); if (g !== S.gen) return;
+      handBanner('Call ended', 'call');
+      S.humanTopics = [...new Set([...S.humanTopics, ...(o.script === false ? [] : [HUMAN.topics[0].label])])];
+    } else {
+      cb.remove(); setHumanUI(true); handBanner(HUMAN.ui.joined(HP_), 'joined');
+      const back = new Promise((r) => { S.humanBack = r; });
+      await humanSay(HUMAN.hello(HP_, c)); if (g !== S.gen) return;
+      if (o.script) {
+        for (const ln of HUMAN.script.chat) {
+          if (!S.auto || g !== S.gen) break;
+          if (!await typeAsk(ln.you, g)) break;
+          userSay(ln.you); S.humanTopics = [...new Set([...S.humanTopics, ...humanTopics(ln.you).map((x) => x.label)])];
+          await humanSay(ln.person); if (g !== S.gen) return;
+        }
+        if (S.auto && g === S.gen) { await sleep(reduced() ? 0 : 600); S.humanBack(); }
+      }
+      await back; if (g !== S.gen) return;
+      await humanSay(HUMAN.handbackLine); if (g !== S.gen) return;
+      setHumanUI(false);
+    }
+    handBanner(HUMAN.ui.backWithAi, 'ai'); await sleep(reduced() ? 0 : 500);
+    const again = h('div', { style: { marginTop: '8px' } }, h('button', { class: 'lnk', type: 'button', onclick: () => { const cc = $$('.card', stream).pop(); (cc || stream.lastElementChild).scrollIntoView({ block: 'center', behavior: smooth() }); } }, 'Back to your step'));
+    await livSay(HUMAN.recap({ ...c, first: esc(c.first), where: esc(o.resume || c.where) }, S.humanTopics), again);
+  } finally { if (g === S.gen) { S.human = false; S.humanBack = null; S.handoffDone = true; setHumanUI(false); } else { document.body.dataset.human = 'off'; } }
+}
+window.DEX.handoff = (channel) => startHandoff({ channel: channel || 'call' });
 /* Progressive disclosure: the human link appears the moment Liv is opened (focus, first message, or voice), never as a persistent CTA. */
 function openLiv() { if (document.body.dataset.liv === 'open') return; document.body.dataset.liv = 'open'; const l = $('#humanLink'); if (l) l.hidden = false; }
 window.DEX.openLiv = openLiv;
+/* Voice turns join the page conversation (R-028). Returns false when the stream is covered (hub or layer open) so voice can use its own log. */
+window.DEX.addTurn = (who, text) => {
+  if (document.querySelector('.hb') || document.querySelector('dialog[data-vo="layer"][open]')) return false;
+  const prev = tail.previousElementSibling; // the tail is a tall spacer, so "at the bottom" means the last message is in view
+  const atBottom = !prev || prev.getBoundingClientRect().bottom <= stream.getBoundingClientRect().bottom + 80;
+  const m = h('div', { class: 'msg ' + (who === 'user' ? 'user' : 'bot') }, who === 'user' ? null : avatar(), h('div', { class: 'mb' }, text));
+  stream.insertBefore(m, tail); requestAnimationFrame(() => m.classList.add('in'));
+  if (atBottom) requestAnimationFrame(() => m.scrollIntoView({ block: 'end', behavior: smooth() }));
+  return true;
+};
+window.DEX.humanInfo = () => B.dc || null; // phone, href and hours for the in-card consultant view (helpline)
 $('#humanLink').addEventListener('click', () => openHuman());
 $('#askInput').addEventListener('focus', openLiv);
 $('#askForm').addEventListener('submit', openLiv);
@@ -1162,6 +1350,8 @@ function buildDev() {
   } else {
     m.append(h('p', { style: { marginTop: '6px' } }, 'Jump to a stage'));
     STAGES.forEach((s, i) => m.append(h('button', { type: 'button', onclick: () => { m.hidden = true; reset(s.id === 'start' ? null : s.id); } }, (i + 1) + '. ' + s.label)));
+    m.append(h('p', { style: { marginTop: '6px' } }, 'Jump to a moment'));
+    [['Talk to a person: chat', 'chat'], ['Talk to a person: phone', 'call']].forEach(([label, ch]) => m.append(h('button', { type: 'button', onclick: () => { m.hidden = true; setAuto(true); reset('enroll'); S.hitl = ch; } }, label)));
   }
   m.append(h('button', { type: 'button', onclick: () => { m.hidden = true; if(window.DEX.product)location.assign('/achieve1/');else reset(null); } }, 'Start over'));
   syncDev();
@@ -1212,7 +1402,7 @@ addEventListener('popstate', () => { if (onAcct()) { if (!hubOpen()) { booting =
 (function loadVoice() {
   try {
     if (new URLSearchParams(location.search).get('voice') === 'off') return;
-    const V = '?v=voice15', base = new URL('./voice/', import.meta.url).href;
+    const V = '?v=voice55', base = new URL('./voice/', import.meta.url).href;
     const css = (href) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.append(l); };
     css(base + 'voice-base.css' + V);
     css(base + 'voice-ui.css' + V);

@@ -44,6 +44,13 @@ Five steps (FDR /how-it-works/): free debt evaluation; one monthly deposit into 
 - **First settlement timing — CONFLICT:** FDR /faq/ says typically months 4 to 6; /facts/ says many receive a first settlement within 3 months of the first full deposit; /scam/ says over 60% within the first 3 months. Liv should say "often within the first few months, it varies with your deposit and balances."
 - **Program length — CONFLICT (minor):** "on average 24 to 48 months" (FDR /faq/, /scam/, ACH) and "34 months on average" (FDR /facts/). Liv uses "typically two to four years."
 
+- **Deposit timing (prototype rule, Adam 2026-12-23):** Each deposit is scheduled for the first business day after the person's payday, so the money is already there. The person gives pay frequency and next payday; if the first deposit would be under 3 business days away it moves to the next payday. Late pay: they can move money from savings or shift that one deposit up to two business days (prototype assumption).
+- **"The honest part" (before signing):** Liv walks four hard truths one at a time: you stop paying creditors (money goes to your own account, which is the leverage); collectors will probably call; your credit will drop and, for many people, recovers in a year or two once accounts are resolved; a creditor could sue, and legal assistance works with the creditor alongside the team. Friend tone, never legal disclosure.
+
+- **Order of numbers (Adam, 2026-12-23):** always give the program's figures first (deposit, months, total with fees), then minimum payments second and labeled "without the program". Never lead with or stress the minimum-payment years or total, because it reads as if the program takes that long or costs that much. Close with the person's own estimated savings, computed (not hard-coded): "That means with debt relief, you would be out of debt about X years sooner and pay about Y less, based on estimates." Omit it if there is no real saving.
+
+- **A loan later, through the program (Adam with Carlyn, 2026-12-23; PLACEHOLDER, unconfirmed):** For people who wanted a consolidation loan: it is only open to people who start debt relief first, and their on-time deposits are their track record that they can handle a loan. After several on-time deposits they may qualify for a loan that settles the remaining debts sooner, leaving one payment to us. Say "may qualify" only. Timing, eligibility, rate, term and which brand offers it are open. Never changes the recommendation or savings figures.
+
 ## 4. Cost (Primary)
 
 - **Fee:** 15% to 25% of enrolled debt, depending on state and amount. Set at enrollment and never increases. Charged only after a settlement is authorized and the first payment is made. No upfront fees. FDR /faq/, /scam/.

@@ -1,0 +1,7 @@
+/* Style recipe for generated custom mountains. Source: ChatGPT R-041 (docs/dex/mountains-design/R-041-style-recipe.md), reconstructed template for the approved look.
+   The painting is 1536x1024 (3:2); the app keeps rows 15% to 65% as the 3:1 hero banner, so the framing below is in full-canvas percentages. */
+export const STYLE_VERSION = 'r041-1';
+export const paintPrompt = (m) => `Paint a wide panoramic illustration of ${m.name}${m.region ? ', ' + m.region : ''}${m.country ? ', ' + m.country : ''}, seen from a viewpoint that faces the usual climbing route. Preserve the distinctive skyline, geology and snow line of this real mountain from the reference photo; do not invent a different peak.
+Style: soft atmospheric illustration, broad readable planes, even daylight, warm upper-left highlights and cool blue shadows, mist in the foothills. Keep each mountain's own geology and colors (do not make everything uniformly snow covered). Sky is a smooth pale blue.
+Composition: compose for a wide banner spanning the full width from 15% to 65% down the canvas. Put the true summit at 51% across and 23% down the full canvas. Keep a continuous visible slope from the lower left (21% across, 55% down) up to the summit. Leave quiet sky at the upper left within the banner and pale haze at the right for a distant peak. Light from the upper left. Keep the area outside the banner expendable.
+Strict rules: no flags, no competing peak, no people, no lettering, no logos, no watermarks, no buildings, no trails or lines or markers drawn on the mountain, no frame or border.`;

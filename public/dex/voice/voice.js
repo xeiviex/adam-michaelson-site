@@ -1,12 +1,14 @@
 /* Liv voice client. Phase 1-2 skeleton: mic control, pre-permission sheet, WebRTC to OpenAI Realtime,
    live indicator, captions, speaker toggle, tool bridge to the flow adapter.
    Contract: body[data-voice], [data-vo="..."] hooks (see docs/dex/UNIFIED-PROTOTYPE-SPEC.md section 3.5). */
-import * as F from './flow-adapter.js';
+import * as F0 from './flow-adapter.js';
 import * as L from './layer.js';
-import * as H from './helpline.js?v=voice15';
-import * as M from './milestone.js?v=voice15';
+import * as H from './helpline.js?v=voice55';
+import * as M from './milestone.js?v=voice55';
 import * as K from './confirm.js';
 
+let F = F0; // the flow adapter can be swapped (the iMessage prototype brings its own)
+export function useAdapter(a) { F = a; }
 const B = document.body;
 const BASE = new URL('./', import.meta.url).href;
 const FLAG = 'liv.voice.seen';
@@ -22,10 +24,10 @@ const el = (tag, attrs = {}, ...kids) => {
 const brand = () => (window.DEX && window.DEX.brand) || 'achieve1';
 const lang = () => B.dataset.lang || ((navigator.language || 'en').slice(0, 2) === 'es' ? 'es' : 'en');
 
-let COPY = { indicator: { listening: 'Listening', thinking: 'Thinking', speaking: 'Liv is speaking', muted: 'Mic muted', connecting: 'Connecting' }, speaker: { on: 'Spoken replies on', off: 'Spoken replies off' }, mic: { start: 'Talk to Liv', stop: 'Stop voice' }, preprompt: { title: 'Talk to Liv', body: 'Your browser will ask for microphone access so that Liv can work with you vocally. She\'ll have you type any sensitive data. You can mute or stop through the on-screen controls. Hit Continue if you\'re ready.', allow: 'Continue', notnow: 'Not now' }, denied: { title: 'Your microphone is off', body: 'You can still type to Liv. To talk, allow microphone access for this site in your browser settings, then tap the mic again.' }, error: { title: 'Voice is unavailable', reconnecting: 'Reconnecting\u2026', fallback: 'You can keep typing to Liv right where you left off. To try voice again, tap the mic.' }, dismiss: 'Got it', layer: { back: 'Back', nodata: 'No data' }, confirm: { go: 'Confirm with Face ID', cancel: 'Cancel', save: 'Save order', voice_hint: 'Say \u201cyes\u201d or tap below to save.', retry: 'Try again', canceled: 'Canceled. No money moved.', prototype_note: 'Prototype: no real money moves.' }, faceid: { title: 'Face ID', waiting: 'Look at your device to confirm.', failed: 'Face ID couldn\u2019t verify you. Nothing has changed.', retry: 'Try Face ID again', success_title: 'Identity verified', success_body: 'Face ID confirmed your identity.', failed_title: 'Face ID' } };
+let COPY = { indicator: { listening: 'Listening', thinking: 'Thinking', speaking: 'Liv is speaking', muted: 'Mic muted', connecting: 'Connecting' }, speaker: { on: 'Spoken replies on', off: 'Spoken replies off' }, mic: { start: 'Talk to Liv', stop: 'Stop voice' }, preprompt: { title: 'Talk to Liv', body: 'Your browser will ask for microphone access so that Liv can work with you vocally. She\'ll have you type any sensitive data. You can mute or stop through the on-screen controls. Hit Continue if you\'re ready.', allow: 'Continue', notnow: 'Not now' }, denied: { title: 'Your microphone is off', body: 'You can still type to Liv. To talk, allow microphone access for this site in your browser settings, then tap the mic again.' }, error: { title: 'Voice is unavailable', reconnecting: 'Reconnecting\u2026', fallback: 'You can keep typing to Liv right where you left off. To try voice again, tap the mic.', blocked: 'Something on your network, browser or device is blocking voice, such as a security setting or a work or school restriction. Our service is up and running. You can keep typing to Liv right where you left off, or try voice again from another network or device.' }, dismiss: 'Got it', layer: { back: 'Back', nodata: 'No data' }, confirm: { go: 'Confirm with Face ID', cancel: 'Cancel', save: 'Save order', voice_hint: 'Say \u201cyes\u201d or tap below to save.', retry: 'Try again', canceled: 'Canceled. No money moved.', prototype_note: 'Prototype: no real money moves.' }, faceid: { title: 'Face ID', waiting: 'Look at your device to confirm.', failed: 'Face ID couldn\u2019t verify you. Nothing has changed.', retry: 'Try Face ID again', success_title: 'Identity verified', success_body: 'Face ID confirmed your identity.', failed_title: 'Face ID' } };
 async function loadCopy() {
   const l = lang(); B.dataset.lang = l; B.dataset.brand = brand();
-  try { const r = await fetch(BASE + 'copy.' + l + '.json?v=voice15'); if (r.ok) COPY = await r.json(); } catch (_) {}
+  try { const r = await fetch(BASE + 'copy.' + l + '.json?v=voice55'); if (r.ok) COPY = await r.json(); } catch (_) {}
   labels();
 }
 function labels() {
@@ -37,7 +39,7 @@ function labels() {
     const sm = $('.vo-id small'); if (sm) sm.textContent = Hh.ai_assistant;
     if (cap) cap.setAttribute('aria-label', Hh.captions);
     const qt = $('#questionsToggle'); if (qt && qt.firstChild && qt.firstChild.nodeType === 3) qt.firstChild.nodeValue = Hh.questions;
-    const ai = $('#askInput'); if (ai) { ai.placeholder = Hh.ask_placeholder; ai.setAttribute('aria-label', Hh.ask_label); }
+    const ai = $('#askInput'); if (ai) { ai.placeholder = Hh.ask_placeholder; ai.setAttribute('aria-label', Hh.ask_label); fitAsk(ai, Hh); }
     const sb = $('#sendBtn'); if (sb) sb.setAttribute('aria-label', Hh.send);
   }
 }
@@ -49,6 +51,12 @@ function announce(s) {
 }
 
 /* ---------- UI ---------- */
+/* Compact placeholder when the field is narrow (320px phones) so the Spanish text never clips; the full accessible label stays. */
+function fitAsk(ai, Hh) {
+  if (ai.__fit) { ai.__fit(); return; }
+  const fit = () => { const es = document.body.dataset.lang === 'es'; ai.placeholder = ai.clientWidth && ai.clientWidth < 230 ? (es ? 'Pregunta a Liv…' : 'Ask Liv…') : Hh.ask_placeholder; };
+  ai.__fit = fit; addEventListener('resize', fit); new ResizeObserver(fit).observe(ai); fit();
+}
 function mount() {
   if ($('[data-vo="mic"]')) return;
   const row = $('.dock-row'), dockIn = $('.dock-in');
@@ -77,15 +85,28 @@ function sheet(kind) {
   closeSheet();
   const c = COPY[kind];
   const title = kind === 'error' ? c.title : c.title;
-  const body = kind === 'error' ? c.fallback : c.body;
-  const s = el('div', { class: 'vo-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': title, 'data-vo': kind });
+  const body = kind === 'error' ? (failWhy === 'blocked' && c.blocked ? c.blocked : c.fallback) : c.body;
+  /* A modal <dialog> so it stacks above any Liv drawer already open in the top layer (a plain fixed div would sit behind it). */
+  const s = el('dialog', { class: 'vo-sheet', 'aria-label': title, 'data-vo': kind });
   const box = el('div', { class: 'vo-sheet-in', 'data-vo': 'sheet' }, el('h3', { 'data-vo': 'sheet-title', text: title }), el('p', { 'data-vo': 'sheet-body', text: body }));
   const single = kind !== 'preprompt';
   const go = el('button', { type: 'button', class: 'btn vo-go', 'data-vo': 'sheet-primary', text: single ? COPY.dismiss : c.allow });
   box.append(go);
   let cancel = null;
   if (!single) { cancel = el('button', { type: 'button', class: 'lnk vo-cancel', 'data-vo': 'sheet-secondary', text: c.notnow }); box.append(cancel); }
-  s.append(box); document.body.append(s); go.focus();
+  s.append(box); document.body.append(s);
+  if (typeof s.showModal === 'function') { try { s.showModal(); } catch (e) { s.setAttribute('open', ''); } } else s.setAttribute('open', '');
+  go.focus();
+  /* Whatever opens a modal after this sheet (the Liv drawer, a layer), the sheet is raised back above it. */
+  sheetWatch = new MutationObserver((muts) => {
+    for (const m of muts) for (const n of m.addedNodes) {
+      if (n !== s && n.nodeType === 1 && (n.matches('dialog') || n.querySelector('dialog')) && s.isConnected) {
+        queueMicrotask(() => { if (!s.isConnected) return; const f = document.activeElement; try { s.close(); s.showModal(); } catch (e) { /* keep as is */ } if (f && s.contains(f)) f.focus({ preventScroll: true }); else go.focus({ preventScroll: true }); });
+        return;
+      }
+    }
+  });
+  sheetWatch.observe(document.body, { childList: true });
   const focusables = () => Array.from(s.querySelectorAll('button'));
   return new Promise((res) => {
     go.onclick = () => { closeSheet(); res(!single); };
@@ -96,7 +117,8 @@ function sheet(kind) {
     });
   });
 }
-function closeSheet() { const had = document.querySelector('.vo-sheet'); document.querySelectorAll('.vo-sheet').forEach((n) => n.remove()); const m = $('[data-vo="mic"]'); if (had && m) m.focus({ preventScroll: true }); }
+let sheetWatch = null;
+function closeSheet() { if (sheetWatch) { sheetWatch.disconnect(); sheetWatch = null; } const had = document.querySelector('.vo-sheet'); document.querySelectorAll('.vo-sheet').forEach((n) => n.remove()); const m = $('[data-vo="mic"]'); if (had && m && !document.querySelector('dialog[open]:modal')) m.focus({ preventScroll: true }); }
 
 /* Captions only ever show English or Spanish (Latin script). Anything else is a mis-heard transcript and is not displayed. */
 const latin = (t) => !/[^\u0000-\u024F\u2000-\u206F\u20AC]/.test(String(t || ''));
@@ -108,6 +130,38 @@ function caption(text, final, who = 'liv') {
   if (who === 'user') capLiv.textContent = '';
   clearTimeout(capTimer); if (final && who === 'liv') capTimer = setTimeout(() => { capUser.textContent = ''; capLiv.textContent = ''; }, 8000);
   cap.scrollTop = cap.scrollHeight;
+}
+
+/* ---------- conversation history (R-028) ----------
+   Live partials stay in the caption area. A finished, safe turn moves once into the conversation: the page stream when it is visible,
+   otherwise a log above the dock inside the open layer. Kept for the whole page session (silence, Stop voice); never persisted. */
+const HIST = [];
+function histNode(who, s) { const n = el('div', { class: 'vo-turn', 'data-who': who }); n.textContent = s; return n; }
+function histLog() {
+  const dock = $('.dock'); if (!dock || !dock.parentNode) return null;
+  let log = document.querySelector('[data-vo="history"]');
+  if (log && log.nextElementSibling !== dock && log.parentNode !== dock.parentNode) { log.remove(); log = null; }
+  if (!log) {
+    log = el('div', { 'data-vo': 'history', class: 'vo-history', role: 'log', 'aria-live': 'off', 'aria-label': (COPY.host && COPY.host.conversation) || 'Conversation', tabindex: '0' });
+    HIST.forEach((t) => log.append(histNode(t.who, t.s)));
+    dock.parentNode.insertBefore(log, dock);
+    log.scrollTop = log.scrollHeight;
+  }
+  return log;
+}
+function commit(who, text) {
+  const node = who === 'user' ? capUser : capLiv; if (node) node.textContent = '';
+  if (!latin(text)) return false;
+  const r = F.redact(text); if (r.hit) return false; // sensitive turns never enter history
+  const s = r.text.trim(); if (!s) return false;
+  HIST.push({ who, s });
+  if (window.DEX && window.DEX.addTurn && window.DEX.addTurn(who, s)) return true;
+  const had = !!document.querySelector('[data-vo="history"]');
+  const log = histLog(); if (!log) return true;
+  if (!had) return true; // a new log is built from HIST, which already holds this turn
+  const atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 40;
+  log.append(histNode(who, s)); if (atBottom) log.scrollTop = log.scrollHeight;
+  return true;
 }
 
 /* ---------- controls ---------- */
@@ -133,7 +187,10 @@ function toggleSpeaker() {
 function pauseAuto() { const b = $('#devPlay'); if (b && /pause/i.test(b.getAttribute('aria-label') || '')) b.click(); }
 
 /* ---------- connection ---------- */
+/* Why voice failed: 'blocked' = something on the person's side (network, browser or device policy), 'service' = our side. */
+let failWhy = 'service';
 async function start() {
+  failWhy = 'service';
   pauseAuto();
   setState('connecting');
   $('.vo-dock').hidden = false; $('[data-vo="mic"]').setAttribute('aria-pressed', 'true');
@@ -148,9 +205,9 @@ async function start() {
 async function connect() {
   let sess;
   try {
-    const r = await fetch('/api/liv/session', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ brand: brand(), lang: lang(), context: F.contextSummary() }) });
+    const r = await fetch('/api/liv/session', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ brand: brand(), lang: lang(), mode: (window.DEX && window.DEX.voiceMode) || 'enroll', context: (window.DEX && window.DEX.voiceContext) ? window.DEX.voiceContext() : F.contextSummary() }) });
     sess = await r.json(); if (!r.ok || !sess.value) throw new Error(sess.error || 'session');
-  } catch (e) { return drop(); }
+  } catch (e) { if (e instanceof TypeError) failWhy = 'blocked'; return drop(); }
   try {
     const mine = (pc = new RTCPeerConnection());
     if (!audioEl) { audioEl = el('audio'); audioEl.autoplay = true; audioEl.muted = !speakerOn; document.body.append(audioEl); }
@@ -165,13 +222,13 @@ async function connect() {
       // first connection: Liv speaks first. After a reconnect she picks up quietly with the current screen.
       send({ type: 'response.create' }); void again;
     };
-    pc.onconnectionstatechange = () => { if (pc === mine && ['failed', 'disconnected', 'closed'].includes(pc.connectionState) && state !== 'off') drop(); };
+    pc.onconnectionstatechange = () => { if (pc === mine && ['failed', 'disconnected', 'closed'].includes(pc.connectionState) && state !== 'off') { if (!hadLive) failWhy = 'blocked'; drop(); } };
     const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
     const r = await fetch('https://api.openai.com/v1/realtime/calls', { method: 'POST', body: offer.sdp, headers: { Authorization: 'Bearer ' + sess.value, 'Content-Type': 'application/sdp' } });
-    if (!r.ok) throw new Error('sdp');
+    if (!r.ok) { failWhy = r.status >= 500 || r.status === 401 || r.status === 429 ? 'service' : 'blocked'; throw new Error('sdp'); }
     await pc.setRemoteDescription({ type: 'answer', sdp: await r.text() });
     if (!cutoff) cutoff = setTimeout(() => { caption('Voice time is up for now. You can start again anytime.', true); stop(); }, (sess.maxSeconds || 900) * 1000);
-  } catch (e) { drop(); }
+  } catch (e) { if (e instanceof TypeError || (e && /RTCPeerConnection|not defined|NotSupported|Security/i.test(String(e.name) + String(e.message)))) failWhy = 'blocked'; drop(); }
 }
 /* One quiet reconnect attempt that keeps the conversation on screen; then the text fallback. */
 async function drop() {
@@ -247,14 +304,14 @@ function onEvent(e) {
       if (F.redact(t).hit) { // a person spoke sensitive digits: remove the turn from the model's memory
         send({ type: 'conversation.item.delete', item_id: e.item_id });
         caption('Please type that one. I will wait.', true, 'user');
-      } else { caption(t, true, 'user'); if (K.pendingKind() === 'goal' && /^\s*(yes|yeah|yep|sure|save( it)?|confirm|do it|s[ií]|claro|guardar?)[.! ]*$/i.test(t)) K.spokenConfirm(); else if (END_RE.test(t) && t.length < 80) endVoice(); }
+      } else { commit('user', t); if (K.pendingKind() === 'goal' && /^\s*(yes|yeah|yep|sure|save( it)?|confirm|do it|s[ií]|claro|guardar?)[.! ]*$/i.test(t)) K.spokenConfirm(); else if (END_RE.test(t) && t.length < 80) endVoice(); }
       break;
     }
     case 'response.created': aiText = ''; setState('thinking'); break;
     case 'output_audio_buffer.started': setState('speaking'); break;
     case 'output_audio_buffer.stopped': case 'output_audio_buffer.cleared': if (pendingEnd) { clearTimeout(endTimer); setTimeout(() => { pendingEnd = false; stop(); }, 400); } break;
     case 'response.output_audio_transcript.delta': aiText += e.delta || ''; setState('speaking'); caption(aiText, false); break;
-    case 'response.output_audio_transcript.done': caption(e.transcript || aiText, true); break;
+    case 'response.output_audio_transcript.done': commit('liv', e.transcript || aiText); break;
     case 'response.done': if (state === 'speaking' || state === 'thinking') setState('listening'); handleCalls(e.response && e.response.output); break;
     case 'error': if (!/cancel|buffer/i.test((e.error && e.error.message) || '')) { /* surface only hard failures */ if (e.error && e.error.type === 'server_error') fail(); } break;
   }
@@ -267,19 +324,22 @@ const TOOLS = {
   choose_option: (a) => F.chooseOption(a.label),
   request_typed_input: (a) => F.requestTypedInput(a.id),
   submit_step: () => F.submitStep(),
-  handoff_human: () => { const b = $('#humanLink'); if (b) b.click(); return { ok: true }; },
+  handoff_human: () => { if (window.DEX && window.DEX.handoff) { window.DEX.handoff('call'); setTimeout(() => endVoice(false), 4500); return { ok: true, note: 'A person is being connected by phone now. Say one short sentence that you are connecting them, then stop talking.' }; } const b = $('#humanLink'); if (b) b.click(); return { ok: true }; },
   show_helpline: () => { H.showHelpline(COPY); return { ok: true, note: 'The 988 card is showing. Stay with the person, warmly and briefly. Do not continue the application or celebrate.' }; },
   celebrate: async (a) => { const r = await M.celebrate({ event: String(a.event || ''), headline: a.headline, message: a.message, copy: COPY }); return r; },
   show_layer: (a) => L.openLayer({ title: String(a.title || ''), summary: a.summary, rows: (a.rows || []).map((r) => ({ label: String(r.label), value: r.value == null ? null : String(r.value), n: typeof r.number === 'number' ? r.number : null })), kind: a.chart === 'bars' ? 'bars' : 'list', content: a.content || (a.chart === 'bars' ? 'spending' : 'info'), total: a.total && a.total.value ? { label: String(a.total.label || ''), value: String(a.total.value) } : null, note: a.note, backLabel: (COPY.layer && COPY.layer.back) || 'Back', noData: (COPY.layer && COPY.layer.nodata) || 'No data' }),
   propose_action: (a) => {
     if (K.hasPending()) return { ok: false, error: 'a_proposal_is_already_open' };
     const kind = ['transfer', 'offer', 'goal'].includes(a.kind) ? a.kind : null; if (!kind) return { ok: false, error: 'unknown_kind' };
-    K.propose({ kind, title: String(a.title || ''), amount: a.amount ? String(a.amount) : '', rows: (a.rows || []).map((r) => ({ label: String(r.label), value: r.value == null ? null : String(r.value) })), notice: a.notice, copy: COPY, onDone: (status) => {
-      send({ type: 'conversation.item.create', item: { type: 'message', role: 'system', content: [{ type: 'input_text', text: status === 'simulated' ? 'This device cannot verify identity, so the person ran a clearly simulated walkthrough. Nothing was approved or verified and no money moved. Say so plainly.' : status === 'confirmed' ? (kind === 'goal' ? 'The person confirmed the new goal order. It is saved.' : 'The person passed Face ID. Verification alone does not mean it posted. Say it is ready to submit, and do not claim any money moved (this is a prototype).') : 'The person canceled. Nothing changed. ' + (COPY.confirm && COPY.confirm.canceled || '') }] } });
+    K.propose({ kind, moved: a.moved, title: String(a.title || ''), amount: a.amount ? String(a.amount) : '', rows: (a.rows || []).map((r) => ({ label: String(r.label), value: r.value == null ? null : String(r.value) })), notice: a.notice, copy: COPY, onDone: (status) => {
+      let applied = null; if (kind === 'goal' && status === 'confirmed' && window.DEX.goalOrder) applied = window.DEX.goalOrder.apply((a.rows || []).map((r) => String(r.label))); // the order changes only after the explicit confirmation
+      send({ type: 'conversation.item.create', item: { type: 'message', role: 'system', content: [{ type: 'input_text', text: status === 'simulated' ? 'This device cannot verify identity, so the person ran a clearly simulated walkthrough. Nothing was approved or verified and no money moved. Say so plainly.' : status === 'confirmed' ? (kind === 'goal' ? (applied && !applied.ok ? 'The person confirmed, but the order could not be applied because the goal names did not match. Say so and ask which goal to move.' : 'The person confirmed the new goal order. It is saved.') : 'The person passed Face ID. Verification alone does not mean it posted. Say it is ready to submit, and do not claim any money moved (this is a prototype).') : 'The person canceled. Nothing changed. ' + (COPY.confirm && COPY.confirm.canceled || '') }] } });
       send({ type: 'response.create' });
     } });
     return { ok: true, shown: true, note: 'The person must tap to confirm. Money moves and settlements need Face ID. You cannot approve for them. Wait for their decision.' };
   },
+  list_mountains: () => (window.DEX && window.DEX.mountains ? window.DEX.mountains.list() : { ok: false, error: 'not_available_here' }),
+  set_mountain: (a) => (window.DEX && window.DEX.mountains ? window.DEX.mountains.set(a.mountain, a.slot) : { ok: false, error: 'not_available_here' }),
   close_layer: () => L.closeLayer(),
   end_voice: () => ({ ok: true, note: 'A short goodbye is handled for you.' }),
   set_language: (a) => { const l = a.lang === 'es' ? 'es' : 'en'; B.dataset.lang = l; send({ type: 'session.update', session: { type: 'realtime', audio: { input: { transcription: { model: 'gpt-4o-mini-transcribe', language: l } } } } }); loadCopy(); return { ok: true }; },
@@ -297,5 +357,9 @@ async function handleCalls(output) {
   send({ type: 'response.create' });
 }
 export async function initVoice() { await loadCopy(); mount(); labels(); }
+/* Used by the account hub, which has no enrollment dock: it creates one, then asks for the voice UI to mount there. */
+export { commit as commitTurn };
+window.DEX = window.DEX || {}; window.DEX.voiceEnd = () => { try { endVoice(false); } catch (_) {} }; window.DEX.voiceTurn = commit; // typed turns made while a layer or the hub covers the stream
+export async function mountVoice() { await loadCopy(); mount(); labels(); }
 window.DEX = window.DEX || {}; window.DEX.milestone = (event, headline, message) => M.celebrate({ event, headline, message, copy: COPY });
 initVoice();

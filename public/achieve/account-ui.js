@@ -3,6 +3,7 @@
 import { h, ico } from './firsttake/shared/dom.js';
 import { money } from './firsttake/shared/flow.js';
 import * as A from './account.js';
+import * as PD from '../dex/payday.js?v=rel1223b';
 
 export function createAccount(api) {
   const { state } = api;
@@ -22,7 +23,7 @@ export function createAccount(api) {
   /* ---- overview ---- */
   function overview() {
     const c = ctx(), tx = A.transactions(state, c), bal = A.balance(tx), pend = A.pending(tx), acts = A.activity(state, c).slice(0, 4), urgent = A.reports(state, c).filter((r) => r.urgent);
-    const dr = (state.e && state.e.draft) || {}, nextDay = dr.day || 15, nd = new Date(); if (nd.getDate() >= nextDay) nd.setMonth(nd.getMonth() + 1); nd.setDate(nextDay);
+    const dr = (state.e && state.e.draft) || {}, nd = (dr.payday && (PD.draftSchedule({ nextPayday: PD.parseIso(dr.payday), freq: dr.freq || 'monthly', count: 1, today: new Date(), leadBusinessDays: 0 })[0] || {}).draft) || (() => { const x = new Date(); x.setMonth(x.getMonth() + 1); x.setDate(dr.day || 15); return x; })();
     const ded = A.hasDedicated(state), planned = (state.stageDone || []).includes('consult');
     const el = h('div', { class: 'av-grid' });
     if (urgent.length) el.append(h('div', { class: 'reassure urgent av-wide' }, A.URGENT_TEXT));
@@ -56,7 +57,7 @@ export function createAccount(api) {
     const shown = tx.filter(kindsOf[filter.tx] || kindsOf.all);
     return h('div', { class: 'av-grid two' },
       card('Dedicated account', h('div', { class: 'av-bal' }, money(bal), h('small', null, pend ? ' + ' + money(Math.abs(pend)) + ' pending' : ' balance')), row('Account', '••3318 · FDIC-insured'), row('In the name of', ((state.applicant && state.applicant.first) || '') + ' ' + ((state.applicant && state.applicant.last) || ''))),
-      card('Linked bank', row('Bank', bankLabel), row('Monthly deposit', money(c.deposit) + (dr.freq ? ', ' + dr.freq : '')), row('Draft day', dr.day ? 'The ' + dr.day + 'th' : 'The 15th'), h('p', { class: 'help' }, 'To change your bank or your draft date, call your specialist at (833) 435-2021.')),
+      card('Linked bank', row('Bank', bankLabel), row('Monthly deposit', money(c.deposit) + (dr.freq ? ', ' + dr.freq : '')), row('Draft day', 'The business day after each payday'), h('p', { class: 'help' }, 'To change your bank or your draft date, call your specialist at (833) 435-2021.')),
       h('section', { class: 'av-card av-wide' }, h('h3', null, 'Make a transfer'), kinds, fromTo, h('div', { class: 'field' }, h('label', null, 'Amount'), amt), err, note, send),
       h('section', { class: 'av-card av-wide' }, h('h3', null, 'Transactions'), chips([['all', 'All'], ['deposit', 'Deposits'], ['payment', 'Payments'], ['fee', 'Fees and withdrawals']], filter.tx, (id) => { filter.tx = id; paint(); }),
         shown.length ? h('div', { class: 'txn-list av-tx' }, shown.map((t) => h('div', { class: 'txn' }, h('span', null, h('b', null, t.desc), h('em', null, A.when(t.ts) + ' · ' + t.status)), h('b', { class: t.amt > 0 ? 'pos' : 'neg' }, (t.amt > 0 ? '+' : '-') + money(Math.abs(t.amt)))))) : h('p', { class: 'help' }, 'No transactions yet.'),

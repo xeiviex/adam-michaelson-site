@@ -22,12 +22,13 @@
   },
   "denied": {
     "title": "El micrófono está apagado",
-    "body": "Puedes seguir escribiéndole a Liv. Para hablar, permite que este sitio use el micrófono en la configuración del navegador y vuelve a tocar el micrófono."
+    "body": "Puedes seguir escribiéndole a Liv. Para hablar, permite que este sitio use el micrófono en la configuración del navegador y vuelve a tocar el micrófono. En un dispositivo de trabajo o escuela, una configuración de seguridad podría estar bloqueándolo."
   },
   "error": {
     "reconnecting": "Reconectando…",
     "fallback": "Puedes seguir escribiéndole a Liv donde te quedaste. Para volver a intentar hablar, toca el micrófono.",
-    "title": "La voz no está disponible"
+    "title": "La voz no está disponible",
+    "blocked": "Algo en tu red, navegador o dispositivo está bloqueando la voz, como una configuración de seguridad o una restricción de trabajo o escuela. Nuestro servicio está funcionando. Puedes seguir escribiéndole a Liv donde te quedaste, o volver a intentar hablar desde otra red u otro dispositivo."
   },
   "dismiss": "Entendido",
   "layer": {
@@ -41,7 +42,8 @@
     "save": "Guardar orden",
     "voice_hint": "Di “sí” o toca el botón para guardar.",
     "retry": "Reintentar",
-    "canceled": "Cancelado. No se movió dinero."
+    "canceled": "Cancelado. No se movió dinero.",
+    "save_order": "Guardar orden"
   },
   "faceid": {
     "title": "Face ID",
@@ -127,7 +129,13 @@
     "call": "Llamar al 988",
     "text": "Enviar SMS al 988",
     "consultant": "Hablar con un asesor",
-    "paused": "Tu solicitud está en pausa."
+    "paused": "Tu solicitud está en pausa.",
+    "consultant_title": "Hablar con un asesor",
+    "consultant_body": "Un asesor puede ayudarte con tu solicitud o cuenta. Si estás en crisis, vuelve a la línea 988.",
+    "consultant_call": "Llamar al {phone}",
+    "consultant_hours": "Horario de atención",
+    "back": "Volver a la línea 988",
+    "close": "Cerrar"
   },
   "sensitive": {
     "hint": "Escribe este dato sin decirlo en voz alta."
@@ -141,7 +149,8 @@
     "questions": "Preguntas",
     "ask_placeholder": "Haz una pregunta...",
     "ask_label": "Haz una pregunta",
-    "send": "Enviar"
+    "send": "Enviar",
+    "conversation": "Conversación"
   },
   "summit": {
     "skip": "Omitir animación",

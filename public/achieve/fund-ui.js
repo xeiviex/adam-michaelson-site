@@ -100,7 +100,7 @@ export function messagesCard(applicant, m, depositLabel, onDone) {
 /* ---- recurring transfers and an extra deposit ---- */
 export function boostCard(m, draft, bank, hooks, onDone) {
   let extra = 0;
-  const lbl = ({ monthly: 'a month', biweekly: 'every two weeks', twice: 'twice a month' })[draft.freq] || 'a month';
+  const lbl = ({ monthly: 'a month', biweekly: 'every two weeks', twice: 'twice a month', weekly: 'every week' })[draft.freq] || 'a month';
   const next = draft.first ? new Date(draft.first).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : 'soon';
   const out = h('div', { class: 'boost-out', role: 'status' });
   const range = h('input', { type: 'range', min: 0, max: 5000, step: 100, value: 0, 'aria-label': 'Extra deposit' });

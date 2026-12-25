@@ -2,6 +2,7 @@
 import { h, sleep, reduced, ico } from './firsttake/shared/dom.js';
 import { chooser, cont } from './qualify-ui.js';
 import * as C from './consult.js';
+import { comparisonMeaning, OPTIONS, PARTNER, LOAN_PATH } from '../dex/core/index.js?v=rel1223b';
 
 import { pace } from './speed.js';
 const pause = (ms) => sleep(reduced() ? 0 : pace(ms));
@@ -150,4 +151,29 @@ export function planCard(selected, deposit, onDone) {
     h('div', { class: 'qgroup' }, h('div', { class: 'qlab' }, 'Your path'), miles), go);
   paint();
   return { el, async auto(alive) { await pause(3800); if (alive()) go.click(); } };
+}
+
+/* ---- your options, side by side: a light question, then a recommendation only if the numbers support it (Adam, 2026-12-23) ---- */
+export function compareCard(total, accounts, saved, onDone) {
+  const BILLS = [['cant', 'I cannot always pay all of my bills'], ['behind', 'I am behind on some of them'], ['stretch', 'I am keeping up, but it is a stretch']];
+  let bills = saved.bills || null;
+  const body = h('div', { class: 'tl-list nomt', 'aria-live': 'polite' });
+  const go = cont('Continue with this plan', () => onDone({ bills }));
+  const note = (o) => h('div', { class: 'help', style: { margin: '8px 0', padding: '10px 12px', background: '#f4f6fb', borderRadius: '10px' } }, h('b', null, o.name + '. '), PARTNER.body(o.name), ' ', PARTNER.note, ' ');
+  function paintResult() {
+    const Cm = comparisonMeaning(total, { bills, accounts }), R = Cm.recommendation;
+    const slot = h('div');
+    const alts = OPTIONS(total).filter((o) => o.cta).map((o) => h('button', { type: 'button', class: 'chip', onclick: () => { const n = note(o); n.append(h('button', { type: 'button', class: 'chip', onclick: () => slot.replaceChildren() }, PARTNER.back)); slot.replaceChildren(n); } }, o.cta.label));
+    body.replaceChildren(
+      ...(R ? [h('small', { class: 'help' }, 'My recommendation'), h('h3', { style: { margin: '2px 0 8px' } }, R.headline), h('ul', { style: { margin: '0 0 12px', paddingLeft: '18px' } }, R.reasons.map((x) => h('li', { style: { marginBottom: '6px' } }, x)))] : []),
+      h('h4', { style: { margin: '8px 0' } }, R ? 'The tradeoffs, side by side' : 'Your options, side by side'),
+      ...Cm.rows.map((r) => h('div', { style: { margin: '0 0 12px' } }, h('b', null, r.label), ...OPTIONS(total).map((o) => h('p', { style: { margin: '2px 0', fontWeight: r.win.includes(o.id) ? '700' : '400' } }, (r.win.includes(o.id) ? '\u2605 ' : '') + o.name + ': ' + r.cells[o.id])))),
+      h('p', { class: 'help' }, Cm.honest), h('p', { style: { margin: '8px 0 2px' } }, h('b', null, LOAN_PATH.title)), h('p', { style: { margin: '0 0 4px' } }, LOAN_PATH.body), h('p', { class: 'help' }, LOAN_PATH.placeholder), h('div', { class: 'help' }, 'Prefer a different path?'), h('div', null, alts), slot, h('p', { class: 'help' }, Cm.legal));
+    body.after(go); go.hidden = false;
+  }
+  const chips = BILLS.map(([k, t]) => h('button', { type: 'button', class: 'chip', onclick: () => { bills = k; paintResult(); } }, t));
+  body.append(h('p', null, 'One quick thing first: how are your bills going right now?'), h('div', { class: 'chips' }, chips));
+  go.hidden = true;
+  const el = h('div', { class: 'card' }, body, go);
+  return { el, async auto(alive) { await pause(1200); if (!alive()) return; chips[0].click(); await pause(2500); if (alive()) go.click(); } };
 }

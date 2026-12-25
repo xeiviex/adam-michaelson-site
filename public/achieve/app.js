@@ -343,6 +343,7 @@ const CMETA = {
   debts: { q: 'Here is what we found on your credit report', sub: 'Check that these are right. Add anything we missed.' },
   goals: { q: 'What would make this a win for you?', sub: 'A few questions a specialist would ask on a call.' },
   talk: { q: 'Tell us in your own words', sub: 'This is where you say what the forms cannot.' },
+  compare: { q: 'Your options, side by side', sub: 'Why a debt relief plan may or may not be the right fit for you.' },
   expect: { q: 'Before we go further: what to expect', sub: 'The honest version. We would rather you know now.' },
   plan: { q: 'Here is your plan', sub: 'Move the deposit to see how it changes the timeline.' },
 };
@@ -353,6 +354,7 @@ function cSummary(id) {
   if (id === 'debts') { const d = selectedDebts(); return d.length + ' debts, ' + money0(d.reduce((t, x) => t + x.balance, 0)); }
   if (id === 'goals') return (c.goals || []).map((g) => C.GOALS.find((x) => x.id === g).label).join(' · ');
   if (id === 'talk') return c.talk ? (c.talk.length > 70 ? c.talk.slice(0, 67) + '...' : c.talk) : 'Nothing more to add';
+  if (id === 'compare') return 'Reviewed my options';
   if (id === 'expect') return 'I understand what to expect';
   if (id === 'plan') return money0(deposit()) + ' a month';
   return '';
@@ -369,6 +371,7 @@ const askC = (id) => runTurn(id, CMETA[id], (t) => {
   if (id === 'debts') return CU.debtsCard(state.c, done);
   if (id === 'goals') return CU.goalsCard(state.c, done);
   if (id === 'talk') return CU.talkCard(state.c, done);
+  if (id === 'compare') return CU.compareCard(selectedDebts().reduce((t, x) => t + x.balance, 0), selectedDebts().length, state.c, done);
   if (id === 'expect') return CU.expectCard(C.plan(selectedDebts(), deposit()).months, done);
   return CU.planCard(selectedDebts(), deposit(), done);
 });
@@ -389,6 +392,7 @@ async function finishC(id, patch, turn) {
 
 /* ---------- stage 4: enroll ---------- */
 const EMETA = {
+  real: { q: 'Before you sign: the honest part', sub: 'Four things that feel backwards, one at a time.' },
   review: { q: 'Your agreement, in plain English', sub: 'Open any section to read the details.' },
   consent: { q: 'A few things we need you to agree to', sub: 'Each one is its own choice.' },
   sign: { q: 'Sign your agreement', sub: 'Type your name and adopt it as your signature.' },
@@ -398,11 +402,12 @@ const EMETA = {
 const planNow = () => C.plan(selectedDebts(), deposit());
 function eSummary(id) {
   const e = state.e;
+  if (id === 'real') return 'Got it: all four';
   if (id === 'review') return 'I reviewed my agreement';
   if (id === 'consent') return 'I agreed to all ' + E.CONSENTS.length;
   if (id === 'sign') return 'Signed: ' + (e.signedName || '');
   if (id === 'account') return 'Dedicated account ••' + ((e.account || {}).last4 || '');
-  if (id === 'draft') { const d = e.draft || {}; return money0(d.amount) + ' ' + ({ monthly: 'a month', biweekly: 'every 2 weeks', twice: 'twice a month' }[d.freq] || '') + (d.auto ? ', automatic' : ', manual'); }
+  if (id === 'draft') { const d = e.draft || {}; return money0(d.amount) + ' ' + ({ monthly: 'a month', biweekly: 'every 2 weeks', twice: 'twice a month', weekly: 'every week' }[d.freq] || '') + (d.auto ? ', automatic' : ', manual'); }
   return '';
 }
 async function startEnroll() {
@@ -413,6 +418,7 @@ async function startEnroll() {
 const proceedE = () => { const n = E.nextEStep(state.edone); if (n) askE(n); };
 const askE = (id) => runTurn(id, EMETA[id], (t) => {
   const done = (patch) => finishE(id, patch, t);
+  if (id === 'real') return EU.realCard(state.applicant, done);
   if (id === 'review') return EU.reviewCard(Object.assign(planNow(), { debt: planNow().total_debt }), done);
   if (id === 'consent') return EU.consentCard(state.e, done);
   if (id === 'sign') return EU.signCard(state.applicant, done);
@@ -437,7 +443,7 @@ const completeEnroll = (quiet) => {
   const d = state.e.draft || {};
   const first = d.first ? E.fmtDate(new Date(d.first)) : 'soon';
   return stageDone('enroll', { quiet, fx: 'seal', line: "You're enrolled, " + (state.applicant.first || 'there') + '!',
-    body: 'Your agreement is signed and your dedicated account is open. Your first deposit is set for ' + first + '. Next you sign in and make it.', onNext: startDeposit });
+    body: 'Your agreement is signed and your dedicated account is open. Your first deposit is set for ' + first + ', the first business day after your payday. Every deposit after that follows the same rule. Next you sign in and make it.', onNext: startDeposit });
 };
 
 /* ---------- stage 5: first deposit ---------- */
@@ -706,7 +712,7 @@ $('#doSkip').addEventListener('click', (e) => choose(e.currentTarget, () => {
   else if (state.stageDone.includes('build')) { state.s = { offer: { debtId: firstDebtNow().id, amount: S.offerFor(firstDebtNow()).amount, fee: S.offerFor(firstDebtNow()).fee, saved: S.offerFor(firstDebtNow()).saved, status: 'approved', pct: S.offerFor(firstDebtNow()).pct } }; state.sdone = ['advocate', 'activity', 'offer']; }
   else if (state.stageDone.includes('deposit')) { state.b = {}; state.bdone = ['fund', 'messages']; }
   else if (state.stageDone.includes('enroll')) { state.d = { login: true, deposit: { cleared: true, amount: deposit(), date: 'Today', bank: bankNow().name + ' ••' + bankNow().last4 } }; state.ddone = ['login', 'deposit']; }
-  else if (state.stageDone.includes('consult')) { Object.assign(state.e, { consents: E.CONSENTS.map((c) => c.id), signedName: E.PERSONA_E.sign, bank: E.PERSONA_E.bank, account: { last4: '3318' } }); state.edone = ['review', 'consent', 'sign', 'account']; }
+  else if (state.stageDone.includes('consult')) { Object.assign(state.e, { consents: E.CONSENTS.map((c) => c.id), signedName: E.PERSONA_E.sign, bank: E.PERSONA_E.bank, account: { last4: '3318' } }); state.edone = ['real', 'review', 'consent', 'sign', 'account']; }
   else if (state.stageDone.includes('qualify')) { Object.assign(state.c, JSON.parse(JSON.stringify(C.PERSONA_C))); state.c.custom = []; state.cdone = C.C_STEPS.filter((x) => x !== 'plan'); }
   else { state.q = JSON.parse(JSON.stringify(Q.PERSONA_Q)); state.qdone = Q.qSteps(state.q).filter((x) => x !== 'result'); state.stageDone.includes('lead') || state.stageDone.push('lead'); }
   save(); devMenu.hidden = true; location.reload();
