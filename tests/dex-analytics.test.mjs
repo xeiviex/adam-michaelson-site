@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sanitizeParams, validateTesterId, init, track, setStep, _lifecycle, _resetForTest } from '../public/dex/analytics.js';
+import { sanitizeParams, validateTesterId, init, track, setStep, CLARITY_ENABLED, _lifecycle, _resetForTest } from '../public/dex/analytics.js';
 
 test('validateTesterId enforces ^[a-z0-9_-]{1,24}$ and falls back to anonymous', () => {
   assert.equal(validateTesterId('brad'), 'brad');
@@ -86,4 +86,8 @@ test('pagehide emits step_duration and drop_off once, and not twice on repeat', 
   _lifecycle.onPageHide();
   assert.equal(captured.filter((c) => c.name === 'drop_off').length, 1);
   assert.equal(captured.filter((c) => c.name === 'step_duration').length, 1);
+});
+
+test('session replay stays off until masking is verified', () => {
+  assert.equal(CLARITY_ENABLED, false);
 });
