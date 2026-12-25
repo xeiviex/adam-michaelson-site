@@ -1,4 +1,4 @@
-// Public identifiers (no credentials). Replace placeholders with live IDs once provisioned.
+// Public identifiers (no credentials).
 export const GA4_MEASUREMENT_ID = 'G-1TRY7CFCFG';
 export const CLARITY_PROJECT_ID = 'zw79mz26w9';
 
@@ -60,6 +60,7 @@ let state = {
   stepActiveMs: 0,
   stepIdleMs: 0,
   stepFlushed: false,
+  dropped: false,
   sink: null,
 };
 
@@ -189,16 +190,18 @@ export function setStep(stepId, stage) {
   state.stepIdleMs = 0;
   state.stepFlushed = false;
   emit('step_view', { step_id: stepId, ...(stage ? { stage } : {}) });
+  clarityTag('step', stepId);
 }
 
 export function setLivMode(mode) {
   if (mode === 'text' || mode === 'voice' || mode === 'none') {
     state.livMode = mode;
+    clarityTag('liv_mode', mode);
   }
 }
 
-function flushOnExit() {
-  if (state.disabled || state.stepFlushed) return;
+function flushStep(useBeacon) {
+  if (state.disabled || !state.initialized || state.stepFlushed) return;
   const now = Date.now();
   accountElapsed(now);
   state.stepFlushed = true;
@@ -210,8 +213,33 @@ function flushOnExit() {
       active_ms: state.stepActiveMs,
       idle_ms: state.stepIdleMs,
     },
-    true
+    useBeacon
   );
+}
+
+// A hidden tab is not a drop-off: close out the step timing, then resume cleanly on return.
+function onHidden() {
+  flushStep(true);
+}
+
+function onVisible() {
+  if (state.disabled || !state.initialized) return;
+  const now = Date.now();
+  state.stepStartMs = now;
+  state.lastActivityMs = now;
+  state.stepActiveMs = 0;
+  state.stepIdleMs = 0;
+  state.stepFlushed = false;
+  state.dropped = false;
+}
+
+// drop_off fires only when the page is really going away.
+function onPageHide() {
+  if (state.disabled || !state.initialized) return;
+  flushStep(true);
+  if (state.dropped) return;
+  state.dropped = true;
+  const now = Date.now();
   emit(
     'drop_off',
     {
@@ -222,6 +250,14 @@ function flushOnExit() {
     },
     true
   );
+}
+
+function clarityTag(key, value) {
+  try {
+    if (!state.disabled && typeof window !== 'undefined' && typeof window.clarity === 'function') {
+      window.clarity('set', key, value);
+    }
+  } catch {}
 }
 
 function loadVendorsAfterPaint() {
@@ -257,6 +293,8 @@ function loadVendorsAfterPaint() {
         window.clarity('set', 'tester', state.testerId);
         window.clarity('set', 'brand', state.brand);
         window.clarity('set', 'env', state.env);
+        window.clarity('set', 'step', state.step);
+        window.clarity('set', 'liv_mode', state.livMode);
       }
     } catch {}
   };
@@ -286,14 +324,14 @@ function attachDelegatedListeners() {
   document.addEventListener('focusin', (e) => {
     const el = e.target;
     if (!el || !['INPUT', 'SELECT', 'TEXTAREA'].includes(el.tagName)) return;
-    const fieldId = el.getAttribute('data-track') || el.name || el.id;
+    const fieldId = el.getAttribute?.('data-track');
     if (fieldId) track('field_focus', { field_id: fieldId, field_type: el.type || el.tagName.toLowerCase() });
   });
 
   document.addEventListener('change', (e) => {
     const el = e.target;
     if (!el || !['INPUT', 'SELECT', 'TEXTAREA'].includes(el.tagName)) return;
-    const fieldId = el.getAttribute('data-track') || el.name || el.id;
+    const fieldId = el.getAttribute?.('data-track');
     if (fieldId) track('field_change', { field_id: fieldId, field_type: el.type || el.tagName.toLowerCase() });
   });
 
@@ -302,16 +340,20 @@ function attachDelegatedListeners() {
     (e) => {
       const el = e.target;
       if (!el) return;
-      const fieldId = el.getAttribute('data-track') || el.name || el.id;
+      const fieldId = el.getAttribute?.('data-track');
       if (fieldId) track('field_error', { field_id: fieldId, field_type: el.type || 'unknown', error_type: 'validation' });
     },
     true
   );
 
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') flushOnExit();
+    if (document.visibilityState === 'hidden') onHidden();
+    else onVisible();
   });
-  window.addEventListener('pagehide', flushOnExit);
+  window.addEventListener('pagehide', onPageHide);
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) onVisible();
+  });
 }
 
 export function init(opts = {}) {
@@ -336,6 +378,16 @@ export function init(opts = {}) {
     loadVendorsAfterPaint();
     emit('page_view', { page_path: typeof location !== 'undefined' ? location.pathname : '/' });
   }
+}
+
+// Test hooks: lifecycle handlers and a re-init that works under node:test.
+export const _lifecycle = { onHidden, onVisible, onPageHide };
+export function _resetForTest(opts) {
+  state.initialized = false;
+  state.step = 'entry';
+  state.livMode = 'none';
+  state.dropped = false;
+  init(opts);
 }
 
 if (typeof window !== 'undefined') {

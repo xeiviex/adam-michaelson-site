@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sanitizeParams, validateTesterId, init, track } from '../public/dex/analytics.js';
+import { sanitizeParams, validateTesterId, init, track, setStep, _lifecycle, _resetForTest } from '../public/dex/analytics.js';
 
 test('validateTesterId enforces ^[a-z0-9_-]{1,24}$ and falls back to anonymous', () => {
   assert.equal(validateTesterId('brad'), 'brad');
@@ -55,4 +55,35 @@ test('track never forwards fake field values or transcript strings to the sink',
   assert.equal(captured[0].params.field_id, 'income');
   assert.equal(captured[0].params.value, undefined);
   assert.equal(captured[0].params.transcript, undefined);
+});
+
+function fresh() {
+  const captured = [];
+  _resetForTest({ brand: 'fdr', testerId: 'brad', env: 'preview', device: 'mobile', language: 'en', sink: (name, params) => captured.push({ name, params }) });
+  return captured;
+}
+
+test('hide then show: a later setStep still emits exactly one step_duration, and hide is not a drop_off', () => {
+  const captured = fresh();
+  setStep('a');
+  captured.length = 0;
+  _lifecycle.onHidden();
+  assert.deepEqual(captured.map((c) => c.name), ['step_duration']);
+  _lifecycle.onVisible();
+  captured.length = 0;
+  setStep('b');
+  const durations = captured.filter((c) => c.name === 'step_duration');
+  assert.equal(durations.length, 1);
+  assert.equal(durations[0].params.step_id, 'a');
+  assert.equal(captured.some((c) => c.name === 'drop_off'), false);
+});
+
+test('pagehide emits step_duration and drop_off once, and not twice on repeat', () => {
+  const captured = fresh();
+  setStep('a');
+  captured.length = 0;
+  _lifecycle.onPageHide();
+  _lifecycle.onPageHide();
+  assert.equal(captured.filter((c) => c.name === 'drop_off').length, 1);
+  assert.equal(captured.filter((c) => c.name === 'step_duration').length, 1);
 });
