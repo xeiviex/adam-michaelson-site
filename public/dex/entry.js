@@ -20,20 +20,21 @@ else document.documentElement.classList.remove('demo-opening');
 async function introduce(){
   const control=document.querySelector('.dev');
   if(!control)return;
+  const ES=(q.get('lang')||navigator.language||'en').slice(0,2)==='es';
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const overlay=document.createElement('dialog');
   overlay.className='demo-curtain';
   overlay.setAttribute('aria-labelledby','demo-title');
   overlay.setAttribute('aria-describedby','demo-explanation');
   overlay.innerHTML=`<style>
-  dialog.demo-curtain{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:16px;box-sizing:border-box;border:0;background:none;overflow:hidden;color:#14243c;font-family:var(--font,Figtree,sans-serif);overscroll-behavior:contain}
-  .demo-curtain[open]{display:grid;place-items:center}
+  dialog.demo-curtain{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:16px;box-sizing:border-box;border:0;background:none;overflow:auto;color:#14243c;font-family:var(--font,Figtree,sans-serif);overscroll-behavior:contain}
+  .demo-curtain[open]{display:grid;place-items:center;align-content:safe center}
   .demo-curtain::backdrop{background:transparent}
   .demo-shade{position:absolute;inset:0;background:#000;pointer-events:none}
-  .demo-light{position:relative;width:min(410px,100%);box-sizing:border-box;padding:30px 28px 19px;background:#fff;border-radius:24px;box-shadow:0 24px 72px #06193455;text-align:center;opacity:0}
+  .demo-light{position:relative;width:min(410px,100%);max-height:none;box-sizing:border-box;padding:30px 28px 19px;background:#fff;border-radius:24px;box-shadow:0 24px 72px #06193455;text-align:center;opacity:0}
   .demo-light h2{margin:16px 0 9px;font:750 clamp(21px,4vw,24px)/1.18 var(--font,Figtree,sans-serif);letter-spacing:-.035em;color:#14243c;text-wrap:balance}
-  .demo-light p{position:relative;margin:0 auto;max-width:330px;font-size:16px;line-height:1.48;color:#4b5b72;text-wrap:balance}
-  .demo-light .typed{position:absolute;inset:0}
+  .demo-light p{display:grid;margin:0 auto;max-width:330px;font-size:16px;line-height:1.48;color:#4b5b72;text-wrap:balance}
+  .demo-light .typed,.demo-light .reserve{grid-area:1/1;min-width:0;overflow-wrap:anywhere}
   .demo-light .reserve{visibility:hidden}
   .demo-light button{margin:13px 0 0;border:0;background:none;color:var(--ind);font:inherit;font-size:14px;font-weight:700;min-height:42px;cursor:pointer;padding:0 14px}
   .demo-light button:hover{text-decoration:underline}
@@ -41,14 +42,16 @@ async function introduce(){
   @media(max-height:450px){.demo-light{padding:12px 16px}.demo-emblem{display:none}.demo-light h2{margin-top:4px}.demo-light button{margin-top:4px}}
   </style><div class="demo-shade"></div><section class="demo-light">
   <span class="demo-emblem"><svg width="23" height="23" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5Q7 3 8.5 3.8L20 11Q21.5 12 20 13L8.5 20.2Q7 21 7 19.5Z"/></svg></span>
-  <h2 id="demo-title" tabindex="-1" autofocus style="outline:none">This prototype is set to auto-play.</h2>
+  <h2 id="demo-title" tabindex="-1" autofocus style="outline:none">${ES?'Este prototipo se reproduce automáticamente.':'This prototype is set to auto-play.'}</h2>
   <p id="demo-explanation"><span class="reserve"></span><span class="typed" aria-hidden="true"></span></p>
-  <button type="button">Start now</button></section>`;
+  <button type="button">${ES?'Empezar ahora':'Start now'}</button></section>`;
   const panel=overlay.querySelector('section'),shade=overlay.querySelector('.demo-shade');
   const typed=overlay.querySelector('.typed'),reserve=overlay.querySelector('.reserve');
   function locationText(){
     const r=control.getBoundingClientRect();
-    return 'You can pause, play, or jump to a spot with the control in the '+(r.y>innerHeight/2?'lower':'upper')+' '+(r.x+r.width/2>innerWidth/2?'right':'left')+' of the screen.';
+    const lo=r.y>innerHeight/2,ri=r.x+r.width/2>innerWidth/2;
+    if(ES)return 'Puedes pausar, reproducir o saltar a un punto con el control de la parte '+(lo?'inferior':'superior')+' '+(ri?'derecha':'izquierda')+' de la pantalla.';
+    return 'You can pause, play, or jump to a spot with the control in the '+(lo?'lower':'upper')+' '+(ri?'right':'left')+' of the screen.';
   }
   let text=locationText();
   reserve.textContent=text;
@@ -114,9 +117,9 @@ const face=document.fonts.load('700 16px Figtree').then(f=>f.length>0,()=>false)
 const ready=Promise.race([face,new Promise(resolve=>setTimeout(()=>resolve(false),750))]);
 if(!await ready)document.documentElement.style.setProperty('--font','system-ui, sans-serif');
 try{
-  if(dashboard) (await import('./paths.js?v=rel1225a')).account(saved);
-  else if(account || q.has('stage') || q.has('amount') || q.get('path')==='debt' || (q.has('auto')&&!q.has('path'))) await import('./dex.js?v=rel1225a');
-  else if(achieve && ['borrow','invest'].includes(q.get('path'))) (await import('./paths.js?v=rel1225a')).start(q.get('path'));
+  if(dashboard) (await import('./paths.js?v=rel1225b')).account(saved);
+  else if(account || q.has('stage') || q.has('amount') || q.get('path')==='debt' || (q.has('auto')&&!q.has('path'))) await import('./dex.js?v=rel1225b');
+  else if(achieve && ['borrow','invest'].includes(q.get('path'))) (await import('./paths.js?v=rel1225b')).start(q.get('path'));
   else await import('./front.js?v=intro1');
   if(showIntro)await introduce();
 }finally{

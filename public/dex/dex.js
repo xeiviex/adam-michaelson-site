@@ -1,6 +1,6 @@
 import './track-tags.js?v=an1';
 import {preview} from './preview.js?v=20261219v';
-import {mobileHelp} from './mobile.js?v=rel1225a';
+import {mobileHelp} from './mobile.js?v=rel1225b';
 import {playback} from './playback.js?v=20261219s';
 import { plaidLink, plaidAuto } from './connect.js?v=20261219v';
 import { bankMark } from './banks.js?v=20261219n';
@@ -8,12 +8,12 @@ import { bankMark } from './banks.js?v=20261219n';
    The flow is a consolidation of the current FDR enrollment (LX intake, then the AI assistant, then enrollment), with its
    duplicate steps merged and its dead ends fixed. Everything here is sample data and stays in the browser. */
 import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc } from './dom.js';
-import * as PD from './payday.js?v=rel1225a';
-import { REALITY } from './reality.js?v=rel1225a';
-import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics, personLabel } from './core/index.js?v=rel1225a';
-import * as M from './model.js?v=rel1225a';
+import * as PD from './payday.js?v=rel1225b';
+import { REALITY } from './reality.js?v=rel1225b';
+import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics, personLabel } from './core/index.js?v=rel1225b';
+import * as M from './model.js?v=rel1225b';
 import { BRANDS } from './brands.js';
-import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1225a';
+import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1225b';
 const TK = (e, p) => { try { window.DexAnalytics && window.DexAnalytics.track(e, p); } catch (_) {} };
 
 const B = BRANDS[window.DEX && window.DEX.brand] || BRANDS.achieve1;
@@ -843,8 +843,9 @@ step('enroll', async () => {
         btn: i === n - 1 ? R.ctaLast : R.cta, get: () => ({}), sample: async (wait) => { await wait(reduced() ? 0 : 1800); } }),
     });
     if (!v) return;
-    if (i === 2 && S.auto && S.hitl !== 'off' && !S.handoffDone) { await startHandoff({ channel: S.hitl === 'call' ? 'call' : 'chat', script: true, about: 'the honest part, on your credit score', resume: `the honest part, with “${R.items[3].title}” (4 of 4) next` }); if (S.gen !== gen0) return; }
   }
+  /* All four cards come first; the person from the team joins only after the last one (Grok QA, 2026-12-24). */
+  if (S.auto && S.hitl !== 'off' && !S.handoffDone) { await startHandoff({ channel: S.hitl === 'call' ? 'call' : 'chat', script: true, about: 'the honest part, on your credit score', resume: 'signing your agreement' }); if (S.gen !== gen0) return; }
   D().reality = { ack: R.items.map((x) => x.id) }; subDone('real');
   await livSay([R.closing(fn)]);
 });
@@ -1059,7 +1060,7 @@ async function ask2(text) {
   userSay(t);
   const covered = () => !!(document.querySelector('.hb') || document.querySelector('dialog[data-vo="layer"][open]')); // stream is hidden: mirror typed turns into the layer history
   const kept = covered() && window.DEX.voiceTurn ? window.DEX.voiceTurn('user', t) : null; // false: sensitive, so its reply is not mirrored either
-  import('./voice/helpline.js?v=voice56').then((m) => { if (m.DISTRESS_RE.test(t)) m.showHelpline(); });
+  import('./voice/helpline.js?v=voice57').then((m) => { if (m.DISTRESS_RE.test(t)) m.showHelpline(); });
   if (S.human) { humanChat(t); return; } // a person is on: this message goes to them, not to Liv
   if (HUMAN.ask.test(t) && !window.DEX.product) { startHandoff({ channel: 'chat' }); return; } // an explicit ask is honored at once
   const hit = KB.find(([re]) => re.test(t));
@@ -1341,7 +1342,7 @@ export async function productAccount(product,goals,manual){
 }
 
 function buildDev() {
-  const m = $('#devMenu'); m.innerHTML = '<p>Prototype controls · No live transactions. Use test information only.</p>';
+  const m = $('#devMenu'); m.innerHTML = '<p><span>Prototype controls</span> · <span>No live transactions. Use test information only.</span></p>';
   m.append(h('button', { class: 'sw', id: 'devAuto', type: 'button', onclick: () => setAuto(!S.auto) }, ''));
   if (hubOpen()) {
     m.append(h('p', { style: { marginTop: '6px' } }, 'Jump to an account step'));
@@ -1405,7 +1406,7 @@ addEventListener('popstate', () => { if (onAcct()) { if (!hubOpen()) { booting =
 (function loadVoice() {
   try {
     if (new URLSearchParams(location.search).get('voice') === 'off') return;
-    const V = '?v=voice56', base = new URL('./voice/', import.meta.url).href;
+    const V = '?v=voice57', base = new URL('./voice/', import.meta.url).href;
     const css = (href) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.append(l); };
     css(base + 'voice-base.css' + V);
     css(base + 'voice-ui.css' + V);

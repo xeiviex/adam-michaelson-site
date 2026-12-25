@@ -160,14 +160,14 @@ nav button.primary{background:#14243c;color:#fff;border-color:#14243c}
 <g id="faceDone"><circle cx="36" cy="36" r="29"/><path d="M21 36l10 10 20-21" stroke-width="4"/></g></svg>
 <b id="faceStatus" role="status"></b><small id="facePurpose"></small><button id="faceCancel" type="button">Cancel</button></div></div></main><div id=tools class=dev><button id=play aria-label="Toggle auto-play"></button><button id=menu aria-label="Prototype controls"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5"><path d="M1 5h14M1 11h14"/><circle cx="5" cy="5" r="2" fill="white"/><circle cx="11" cy="11" r="2" fill="white"/></svg>Prototype</button></div>
 <script type=module>
-import * as PD from '/dex/payday.js?v=rel1225a'
+import * as PD from '/dex/payday.js?v=rel1225b'
 import { init as initAnalytics } from '/dex/analytics.js'
 import '/dex/track-tags.js?v=an1'
 initAnalytics({ brand: new URLSearchParams(location.search).get('brand')==='fdr'?'fdr':'achieve1' })
 const TK=(e,p)=>{try{window.DexAnalytics&&window.DexAnalytics.track(e,p)}catch(_){}}
-import { comparisonMeaning, programMeaning, honestPartMeaning, HUMAN, humanTopics, humanReply, personLabel, STAGES as CORE_STAGES, PARTNER, LOAN_PATH } from '/dex/core/index.js?v=rel1225a'
-import { REALITY } from '/dex/reality.js?v=rel1225a'
-import { money, num, SETTLE_RATE, minPath, loanTotal, recTerm, program, termOptions, ballpark, budget } from '/dex/model.js?v=rel1225a'
+import { comparisonMeaning, programMeaning, honestPartMeaning, HUMAN, humanTopics, humanReply, personLabel, STAGES as CORE_STAGES, PARTNER, LOAN_PATH } from '/dex/core/index.js?v=rel1225b'
+import { REALITY } from '/dex/reality.js?v=rel1225b'
+import { money, num, SETTLE_RATE, minPath, loanTotal, recTerm, program, termOptions, ballpark, budget } from '/dex/model.js?v=rel1225b'
 
 const products={
  home:['Home financing','Mortgage, home equity line or refinance','home',['Purchase mortgage','HELOC','Mortgage refinance']],
@@ -855,7 +855,7 @@ function respond(input,selected,signed=false){
  busy=true;bubble(signed?(k==='vault'?'Opened the secure Vault page':k==='settle'?'Settlement approved':k==='sign'?'Agreement signed':v==='Sign and apply'?'Application signed':'Account agreement signed'):selected?'Include '+selected.map(c=>c[0]).join(', ')+' · '+money(s.total):raw,true);sync()
  const dots=bubble('');dots.id='typing';dots.style.display='flex';dots.innerHTML='<i></i><i></i><i></i>'
  if(ask&&next===k){const fallback=prefix,key=++askSeq;replyTimer=setTimeout(async()=>{const r=await askLiv(ask);if(key!==askSeq||!dots.isConnected)return;dots.remove();if(r){bubble(r);show(next,'')}else show(next,fallback)},500/speed);return}
- replyTimer=setTimeout(()=>{dots.remove();if(k==='real3'&&auto&&!s.handoffDone&&hitl!=='off'){startHandoff(hitl,{script:true,about:'the honest part, on your credit score',resumeAt:'the honest part, with “'+honestPartMeaning().items[3].title+'” (4 of 4) next',resume:()=>show(next,prefix)});return}show(next,prefix)},800/speed)
+ replyTimer=setTimeout(()=>{dots.remove();if(k==='real4'&&auto&&!s.handoffDone&&hitl!=='off'){startHandoff(hitl,{script:true,about:'the honest part, on your credit score',resumeAt:'signing your agreement',resume:()=>show(next,prefix)});return}show(next,prefix)},800/speed)
 }
 
 /* ---------- human hand-off (Human in the loop, simulated). Rules and wording: /dex/core/human.js ---------- */
