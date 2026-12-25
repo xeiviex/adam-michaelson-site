@@ -705,3 +705,22 @@ body[data-human=on] #humanLink{display:none}
 .review-answers > summary::after { content: '\25BE'; }
 .review-answers[open] > summary::after { content: '\25B4'; }
 .review-answers > .turn, .review-answers > .msg, .review-answers > .stage-banner { padding: 0 16px; }
+
+/* Menu under a top Prototype row (phones): opens downward from directly below the controls row, aligned to its trigger, replacing any bottom-sheet placement. The bottom-left desktop menu is untouched and still opens upward. */
+@media (max-width: 899px) {
+  html body .dev .dev-menu { position: absolute !important; inset: calc(100% + 4px) 6px auto auto !important; bottom: auto !important; left: auto !important; width: min(320px, calc(100vw - 12px)) !important; max-width: calc(100vw - 12px) !important; max-height: calc(100dvh - 84px) !important; overflow-y: auto !important; overscroll-behavior: contain; transform-origin: top right; animation: devmenu-in .2s ease-out both; }
+  html body .dev .dev-menu.closing { animation: devmenu-out .2s ease-in both; }
+}
+@keyframes devmenu-in { from { opacity: 0; transform: translateY(-10px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes devmenu-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-10px) scale(.98); } }
+@media (prefers-reduced-motion: reduce) { html body .dev .dev-menu, html body .dev .dev-menu.closing { animation: none !important; } }
+
+/* Public home pages on phones: the same controls row above the site header (it used to sit as a small pill inside the header). */
+@media (max-width: 899px) {
+  html body .dev.home-demo { inset: 0 0 auto 0 !important; width: auto; padding-top: env(safe-area-inset-top); height: calc(52px + env(safe-area-inset-top)); }
+  html body .dev.home-demo .dev-lbl span:not(.ico) { position: static; width: auto; height: auto; clip-path: none; overflow: visible; }
+  html body.public-site .mast { top: 52px; }
+  html body.public-site:has(.home-demo):not(:has(.xp)) .mast .bound { padding-right: 12px; }
+}
+@media (max-width: 899px) { html body .dev.home-demo .dev-main { background: #26375a; color: #fff; border-color: #3a4d75; } }
+@media (max-width: 899px) { html body .dev { inset: 0 0 auto 0 !important; width: auto; } }

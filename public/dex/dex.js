@@ -1,20 +1,21 @@
 import './track-tags.js?v=an1';
 import { cursorTo, cursorRing, cursorMove } from './cursor.js?v=an4';
+import { speedGroup, menuMotion } from './devmenu.js?v=an5';
 import {preview} from './preview.js?v=20261219v';
-import {mobileHelp} from './mobile.js?v=rel1225g';
+import {mobileHelp} from './mobile.js?v=rel1225l';
 import {playback} from './playback.js?v=20261219s';
 import { plaidLink, plaidAuto } from './connect.js?v=20261219v';
 import { bankMark } from './banks.js?v=20261219n';
 /* Digital enrollment prototype ("DEX"). One engine, two brands: /achieve1 and /fdr set window.DEX and load this file.
    The flow is a consolidation of the current FDR enrollment (LX intake, then the AI assistant, then enrollment), with its
    duplicate steps merged and its dead ends fixed. Everything here is sample data and stays in the browser. */
-import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc, speed, setSpeed } from './dom.js';
-import * as PD from './payday.js?v=rel1225g';
-import { REALITY } from './reality.js?v=rel1225g';
-import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics, personLabel } from './core/index.js?v=rel1225g';
-import * as M from './model.js?v=rel1225g';
+import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc } from './dom.js';
+import * as PD from './payday.js?v=rel1225l';
+import { REALITY } from './reality.js?v=rel1225l';
+import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics, personLabel } from './core/index.js?v=rel1225l';
+import * as M from './model.js?v=rel1225l';
 import { BRANDS } from './brands.js';
-import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1225g';
+import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1225l';
 const TK = (e, p) => { try { window.DexAnalytics && window.DexAnalytics.track(e, p); } catch (_) {} };
 
 const B = BRANDS[window.DEX && window.DEX.brand] || BRANDS.achieve1;
@@ -1356,8 +1357,7 @@ export async function productAccount(product,goals,manual){
 function buildDev() {
   const m = $('#devMenu'); m.innerHTML = '<p><span>Prototype controls</span> · <span>No live transactions. Use test information only.</span></p>';
   m.append(h('button', { class: 'sw', id: 'devAuto', type: 'button', onclick: () => setAuto(!S.auto) }, ''));
-  { const cur = speed(); const spd = (v, label) => h('button', { type: 'button', class: cur === v ? 'on' : '', 'aria-pressed': String(cur === v), onclick: () => { setSpeed(v); buildDev(); } }, label);
-    m.append(h('p', { style: { marginTop: '6px' } }, 'Speed'), h('div', { class: 'spd', role: 'group', 'aria-label': 'Speed' }, spd('normal', 'Normal'), spd('fast', 'Fast')), h('p', { class: 'spd-note' }, cur === 'fast' ? 'Fast plays at the original speed.' : 'Normal gives more time to read.')); }
+  m.append(...speedGroup(buildDev));
   if (hubOpen()) {
     m.append(h('p', { style: { marginTop: '6px' } }, 'Jump to an account step'));
     hubScenes().forEach(([label, on], i) => m.append(h('button', { type: 'button', class: on ? 'on' : '', onclick: () => { m.hidden = true; setScen(i); } }, label)));
@@ -1374,6 +1374,7 @@ function buildDev() {
   m.append(h('button', { type: 'button', onclick: () => { m.hidden = true; if(window.DEX.product)location.assign('/achieve1/');else reset(null); } }, 'Start over'));
   syncDev();
 }
+menuMotion($('#devMenu'));
 buildDev();
 $('#devBtn').addEventListener('click', () => { const m = $('#devMenu'); if (m.hidden) buildDev(); m.hidden = !m.hidden; $('#devBtn').setAttribute('aria-expanded', String(!m.hidden)); });
 document.addEventListener('pointerdown',e=>{
