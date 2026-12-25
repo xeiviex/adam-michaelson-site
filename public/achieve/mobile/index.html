@@ -160,14 +160,14 @@ nav button.primary{background:#14243c;color:#fff;border-color:#14243c}
 <g id="faceDone"><circle cx="36" cy="36" r="29"/><path d="M21 36l10 10 20-21" stroke-width="4"/></g></svg>
 <b id="faceStatus" role="status"></b><small id="facePurpose"></small><button id="faceCancel" type="button">Cancel</button></div></div></main><div id=tools class=dev><button id=play aria-label="Toggle auto-play"></button><button id=menu aria-label="Prototype controls"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5"><path d="M1 5h14M1 11h14"/><circle cx="5" cy="5" r="2" fill="white"/><circle cx="11" cy="11" r="2" fill="white"/></svg>Prototype</button></div>
 <script type=module>
-import * as PD from '/dex/payday.js?v=rel1225c'
+import * as PD from '/dex/payday.js?v=rel1225d'
 import { init as initAnalytics } from '/dex/analytics.js'
 import '/dex/track-tags.js?v=an1'
 initAnalytics({ brand: new URLSearchParams(location.search).get('brand')==='fdr'?'fdr':'achieve1' })
 const TK=(e,p)=>{try{window.DexAnalytics&&window.DexAnalytics.track(e,p)}catch(_){}}
-import { comparisonMeaning, programMeaning, honestPartMeaning, HUMAN, humanTopics, humanReply, personLabel, STAGES as CORE_STAGES, PARTNER, LOAN_PATH } from '/dex/core/index.js?v=rel1225c'
-import { REALITY } from '/dex/reality.js?v=rel1225c'
-import { money, num, SETTLE_RATE, minPath, loanTotal, recTerm, program, termOptions, ballpark, budget } from '/dex/model.js?v=rel1225c'
+import { comparisonMeaning, programMeaning, honestPartMeaning, HUMAN, humanTopics, humanReply, personLabel, STAGES as CORE_STAGES, PARTNER, LOAN_PATH } from '/dex/core/index.js?v=rel1225d'
+import { REALITY } from '/dex/reality.js?v=rel1225d'
+import { money, num, SETTLE_RATE, minPath, loanTotal, recTerm, program, termOptions, ballpark, budget } from '/dex/model.js?v=rel1225d'
 
 const products={
  home:['Home financing','Mortgage, home equity line or refinance','home',['Purchase mortgage','HELOC','Mortgage refinance']],
