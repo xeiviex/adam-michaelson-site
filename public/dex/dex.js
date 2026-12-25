@@ -1,7 +1,7 @@
 import './track-tags.js?v=an1';
-import { cursorTo, cursorRing } from './cursor.js?v=an3';
+import { cursorTo, cursorRing, cursorMove } from './cursor.js?v=an4';
 import {preview} from './preview.js?v=20261219v';
-import {mobileHelp} from './mobile.js?v=rel1225f';
+import {mobileHelp} from './mobile.js?v=rel1225g';
 import {playback} from './playback.js?v=20261219s';
 import { plaidLink, plaidAuto } from './connect.js?v=20261219v';
 import { bankMark } from './banks.js?v=20261219n';
@@ -9,12 +9,12 @@ import { bankMark } from './banks.js?v=20261219n';
    The flow is a consolidation of the current FDR enrollment (LX intake, then the AI assistant, then enrollment), with its
    duplicate steps merged and its dead ends fixed. Everything here is sample data and stays in the browser. */
 import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc, speed, setSpeed } from './dom.js';
-import * as PD from './payday.js?v=rel1225f';
-import { REALITY } from './reality.js?v=rel1225f';
-import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics, personLabel } from './core/index.js?v=rel1225f';
-import * as M from './model.js?v=rel1225f';
+import * as PD from './payday.js?v=rel1225g';
+import { REALITY } from './reality.js?v=rel1225g';
+import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics, personLabel } from './core/index.js?v=rel1225g';
+import * as M from './model.js?v=rel1225g';
 import { BRANDS } from './brands.js';
-import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1225f';
+import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1225g';
 const TK = (e, p) => { try { window.DexAnalytics && window.DexAnalytics.track(e, p); } catch (_) {} };
 
 const B = BRANDS[window.DEX && window.DEX.brand] || BRANDS.achieve1;
@@ -270,6 +270,7 @@ async function autoRun(card, btn, built, g) {
         if(live())userPause();
         throw stopped;
       }
+      if(el.matches&&!el.matches('button,a,[role=button]')){await cursorMove(el,live);if(!live())throw stopped}
     };
     try { await built.sample(wait); } catch(error) { if(error===stopped)return; throw error; }
     if(!live())return;

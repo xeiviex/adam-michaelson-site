@@ -43,3 +43,16 @@ export function cursorRing() {
   const ring = document.createElement('i'); ring.className = 'dex-ring'; ring.style.left = x + 'px'; ring.style.top = y + 'px';
   document.body.append(ring); setTimeout(() => ring.remove(), 600);
 }
+/* Typing steps: glide to the active field before its first character and rest at the field's right end, clear of the text and caret. No hold, no ring. */
+export async function cursorMove(el, live = () => true) {
+  if (!desktop() || reduced() || !el || !el.isConnected || document.hidden) return;
+  const f = el.matches('input,textarea,select') ? el : (el.querySelector('input,textarea,select') || el);
+  const r = f.getBoundingClientRect(); if (!r.width) return;
+  const tx = Math.round(r.right - Math.min(18, r.width * 0.1)), ty = Math.round(r.top + Math.min(r.height / 2, 24));
+  if (Math.hypot(tx - x, ty - y) < 6) { if (node) node.classList.add('on'); return; }
+  wire(); const c = make(), ms = travel(tx, ty);
+  c.classList.add('on');
+  const a = c.animate([{ transform: `translate(${x}px,${y}px)` }, { transform: `translate(${tx}px,${ty}px)` }], { duration: ms, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+  await a.finished.catch(() => {}); x = tx; y = ty; c.style.transform = `translate(${x}px,${y}px)`; a.cancel();
+  if (!live()) hideCursor();
+}

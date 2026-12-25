@@ -2,7 +2,7 @@
    for them, and where another option genuinely wins. Pure data from the person's own numbers; no DOM. Illustrative figures, not offers.
    Each option has an id and a null `cta` so a "go down another path" button (for example a partner) can be added later without a redesign;
    that button is an open question pending validation at Achieve and is deliberately not built. */
-import { minPath, loanTotal, program, recTerm, money } from './model.js?v=rel1225f';
+import { minPath, loanTotal, program, recTerm, money } from './model.js?v=rel1225g';
 
 /* Partner paths (Adam, 2026-12-23: "Dennis says we have partners and it's a thing"). Which partner covers which option is unknown, so the partner is a
    neutral placeholder: no names, terms or rates. The button is secondary to continuing, and people can come straight back to where they were. */
