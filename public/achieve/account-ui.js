@@ -3,7 +3,7 @@
 import { h, ico } from './firsttake/shared/dom.js';
 import { money } from './firsttake/shared/flow.js';
 import * as A from './account.js';
-import * as PD from '../dex/payday.js?v=rel1225t';
+import * as PD from '../dex/payday.js?v=rel1225u';
 
 export function createAccount(api) {
   const { state } = api;

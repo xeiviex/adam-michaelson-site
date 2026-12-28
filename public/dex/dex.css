@@ -724,3 +724,8 @@ body[data-human=on] #humanLink{display:none}
 }
 @media (max-width: 899px) { html body .dev.home-demo .dev-main { background: #26375a; color: #fff; border-color: #3a4d75; } }
 @media (max-width: 899px) { html body .dev { inset: 0 0 auto 0 !important; width: auto; } }
+
+/* first-deposit variant: the success check is drawn once over 240ms; static for reduced motion */
+.dep-chk path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: depchk 240ms ease-out forwards; }
+@keyframes depchk { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .dep-chk path { animation: none; stroke-dashoffset: 0; } }

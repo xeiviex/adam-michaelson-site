@@ -1,21 +1,21 @@
-import './track-tags.js?v=rel1225t';
-import { cursorTo, cursorRing, cursorMove } from './cursor.js?v=rel1225t';
-import { speedGroup, menuMotion } from './devmenu.js?v=rel1225t';
-import {preview} from './preview.js?v=rel1225t';
-import {mobileHelp} from './mobile.js?v=rel1225t';
-import {playback} from './playback.js?v=rel1225t';
-import { plaidLink, plaidAuto } from './connect.js?v=rel1225t';
-import { bankMark } from './banks.js?v=rel1225t';
+import './track-tags.js?v=rel1225u';
+import { cursorTo, cursorRing, cursorMove } from './cursor.js?v=rel1225u';
+import { speedGroup, menuMotion } from './devmenu.js?v=rel1225u';
+import {preview} from './preview.js?v=rel1225u';
+import {mobileHelp} from './mobile.js?v=rel1225u';
+import {playback} from './playback.js?v=rel1225u';
+import { plaidLink, plaidAuto } from './connect.js?v=rel1225u';
+import { bankMark } from './banks.js?v=rel1225u';
 /* Digital enrollment prototype ("DEX"). One engine, two brands: /achieve1 and /fdr set window.DEX and load this file.
    The flow is a consolidation of the current FDR enrollment (LX intake, then the AI assistant, then enrollment), with its
    duplicate steps merged and its dead ends fixed. Everything here is sample data and stays in the browser. */
-import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc } from './dom.js?v=rel1225t';
-import * as PD from './payday.js?v=rel1225t';
-import { REALITY } from './reality.js?v=rel1225t';
-import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics, personLabel } from './core/index.js?v=rel1225t';
-import * as M from './model.js?v=rel1225t';
+import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc } from './dom.js?v=rel1225u';
+import * as PD from './payday.js?v=rel1225u';
+import { REALITY } from './reality.js?v=rel1225u';
+import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics, personLabel } from './core/index.js?v=rel1225u';
+import * as M from './model.js?v=rel1225u';
 import { BRANDS } from './brands.js';
-import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1225t';
+import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1225u';
 const TK = (e, p) => { try { window.DexAnalytics && window.DexAnalytics.track(e, p); } catch (_) {} };
 
 const B = BRANDS[window.DEX && window.DEX.brand] || BRANDS.achieve1;
@@ -935,11 +935,12 @@ step('enroll', async () => {
     const f = await ask({
       summary: (x) => money(x.now) + ' deposited today',
       build: () => {
-        let amt = NOW, paid = false, pending = false, busy = false;
+        let amt = NOW, paid = false, pending = false, failed = false, busy = false, tries = 0;
         const out = h('div', { class: 'mint', hidden: true, role: 'status', 'aria-live': 'polite' });
         const WARM = ['Done. That first deposit is in, and your plan is already moving.', 'Got it. Your account is open for business.', 'That is in. You have started, and that is the hardest part.'];
         const sync = () => { const c = go.closest('.card'); if (c && c._sync) c._sync(); };
-        const show = (ic, a, b) => { out.hidden = false; out.replaceChildren(h('span', { class: 'ico', html: icon(ic, 18) }), h('span', null, h('b', null, a), h('br'), b)); };
+        const CHK = '<svg class="dep-chk" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" pathLength="1"/></svg>';
+        const show = (ic, a, b) => { out.hidden = false; out.replaceChildren(h('span', { class: 'ico', html: ic === 'check' ? CHK : icon(ic, 18) }), h('span', null, h('b', null, a), h('br'), b)); };
         const go = h('button', { type: 'button', class: 'btn ghost', 'data-vo': 'first-deposit-now', onclick: async () => {
           if (busy || paid) return; busy = true; go.disabled = true;
           // a transfer needs Face ID; speech or a tap alone never authorizes it
@@ -948,7 +949,9 @@ step('enroll', async () => {
           try { const K = await import('./voice/confirm.js?v=voice59'); ok = C ? await K.verify(C, go) : 'simulated'; } catch (_) { ok = 'simulated'; }
           if (!ok) { busy = false; go.disabled = false; return; }
           const sim = params.get('depositsim');
-          if (sim === 'fail' && !go._retried) { go._retried = true; go.textContent = 'Try again'; show('lock', 'Your deposit didn’t go through.', 'Your regular payday deposit is still scheduled. Nothing was taken from your bank.'); busy = false; go.disabled = false; return; }
+          tries++;
+          if (sim === 'failall' || (sim === 'fail' && tries === 1)) { failed = true; chips.forEach((c) => { c.disabled = true; }); go.textContent = 'Try again with Face ID'; if (!out.hidden && out.dataset.k === 'fail') { out.removeAttribute('role'); out.removeAttribute('aria-live'); } else { out.dataset.k = 'fail'; } show('lock', `Your ${money(amt)} deposit didn’t go through.`, `Your ${money(o.monthly)} deposit is still scheduled for ${v.date}.`); busy = false; go.disabled = false; sync(); return; }
+          failed = false;
           if (sim === 'pending') { pending = true; show('lock', 'We’re checking your deposit.', 'You can continue. We’ll let you know when it lands.'); }
           else { paid = true; show('check', money(amt) + ' received (simulated)', WARM[Math.floor(Math.random() * WARM.length)] + ' It is in your dedicated account. No real money moves in this prototype.'); }
           go.hidden = true; chips.forEach((c) => { c.disabled = true; }); busy = false; sync();
@@ -959,11 +962,11 @@ step('enroll', async () => {
           h('div', null, h('div', { class: 'flabel' }, 'How much would you like to start with?'), h('div', { class: 'choice' }, chips), h('div', { class: 'hint' }, 'The sooner your account reaches critical mass, the sooner we can start your first settlement. Any amount helps, and more gets you there faster.')),
           h('div', { class: 'frow' }, h('span', null, 'From'), h('b', null, v.bank)), h('div', { class: 'frow' }, h('span', null, 'To'), h('b', null, 'Your dedicated account, in your name')),
           go, out, h('div', { class: 'hint' }, 'Prototype only: no real money moves.')],
-          btn: 'Continue', ready: () => paid || pending, get: () => (paid || pending ? { now: amt, pending } : null),
-          sample: async (wait) => { await wait(reduced() ? 0 : 500); await wait.show(go); go.click(); for (let i = 0; i < 120 && !(paid || pending); i++) { await wait(150); const sb = document.querySelector('[data-vo="faceid"] [data-vo="sheet-primary"]'); if (sb) { await wait(reduced() ? 0 : 600); sb.click(); await wait(300); } else if (go._retried && !go.disabled && !go.hidden && !document.querySelector('[data-vo="faceid"]')) { await wait(reduced() ? 0 : 1200); go.click(); } } await wait(reduced() ? 0 : 400); } };
+          btn: 'Continue enrollment', ready: () => paid || pending || failed, get: () => (paid || pending ? { now: amt, pending } : failed ? { now: 0 } : null),
+          sample: async (wait) => { await wait(reduced() ? 0 : 500); await wait.show(go); go.click(); for (let i = 0; i < 120 && !(paid || pending || failed); i++) { await wait(150); const sb = document.querySelector('[data-vo="faceid"] [data-vo="sheet-primary"]'); if (sb) { await wait(reduced() ? 0 : 600); sb.click(); await wait(300); }  } await wait(reduced() ? 0 : 400); } };
       },
     });
-    if (!f) return; D().plan.now = f.now; D().plan.nowPending = !!f.pending;
+    if (!f) return; D().plan.now = f.now; D().plan.nowPending = !!f.pending; D().plan.nowDate = PD.fmtLong(new Date());
   }
   subDone('bank');
 });
@@ -981,7 +984,7 @@ step('enroll', async () => {
   t.append(h('div', { class: 'card in enrollment-complete' },
     h('div', { class: 'summit-view', 'aria-hidden': 'true' }),
     h('div', { class: 'sec-title' }, 'What happens next'),
-    h('div', { class: 'tl', style: { marginTop: '18px' } }, ...[['check', 'Today', p.now ? `Your agreement is signed, your account is being opened, and your first deposit of ${money(p.now)} ${p.nowPending ? 'is being checked' : 'is in'}.` : 'Your agreement is signed and your account is being opened.'], ['chat', 'Within a day', 'A specialist reaches out to welcome you and answer anything on your mind.'], ['card', p.date, `Your first deposit of ${money(o.monthly)}.`], ['star', 'Then', 'Settlements begin, each one sent to you to approve before any money moves.'], ['sparkle', `About ${o.term} months`, 'Your enrolled debts are resolved and you are on your way to debt free. Timing depends on your creditors.']].map(([ic, t, d], i) => h('div', { class: 'tl-i' + (i === 0 ? ' now' : ''), style: { '--d': (i * 0.35) + 's' } }, h('span', { class: 'tl-dot' }, h('span', { class: 'ico', html: icon(ic, 15, 2) })), h('div', { class: 'tl-b' }, h('b', null, t), h('span', null, d))))),
+    h('div', { class: 'tl', style: { marginTop: '18px' } }, ...[['check', 'Today', 'Your agreement is signed and your account is being opened.'], ['chat', 'Within a day', 'A specialist reaches out to welcome you and answer anything on your mind.'], ...(p.now ? [['check', p.nowDate, `First deposit in · ${money(p.now)}${p.nowPending ? ' · Deposit pending' : ''}`], ['card', p.date, `Payday deposit · Scheduled · ${money(o.monthly)}`]] : [['card', p.date, `Your first deposit of ${money(o.monthly)}.`]]), ['star', 'Then', 'Settlements begin, each one sent to you to approve before any money moves.'], ['sparkle', `About ${o.term} months`, 'Your enrolled debts are resolved and you are on your way to debt free. Timing depends on your creditors.']].map(([ic, t, d], i) => h('div', { class: 'tl-i' + (i === 0 ? ' now' : ''), style: { '--d': (i * 0.35) + 's' } }, h('span', { class: 'tl-dot' }, h('span', { class: 'ico', html: icon(ic, 15, 2) })), h('div', { class: 'tl-b' }, h('b', null, t), h('span', null, d))))),
     h('button', { type: 'button', class: 'btn cta-big', id: 'dashBtn', onclick: dashHandoff }, 'Go to your account', h('span', { class: 'ico', html: icon('up', 20, 2.4) })),
     h('div', { class: 'soft', style: { marginTop: '16px' } }, h('b', null, 'Questions? '), `Call ${B.dc.phone}.`, hours)));
   const foot = h('div', { class: 'foot' }, h('div', { class: 'legal' }, L.footer.map((x) => h('p', null, x)))); t.append(foot);
