@@ -1,21 +1,21 @@
-import './track-tags.js?v=rel1225q';
-import { cursorTo, cursorRing, cursorMove } from './cursor.js?v=rel1225q';
-import { speedGroup, menuMotion } from './devmenu.js?v=rel1225q';
-import {preview} from './preview.js?v=rel1225q';
-import {mobileHelp} from './mobile.js?v=rel1225q';
-import {playback} from './playback.js?v=rel1225q';
-import { plaidLink, plaidAuto } from './connect.js?v=rel1225q';
-import { bankMark } from './banks.js?v=rel1225q';
+import './track-tags.js?v=rel1225r';
+import { cursorTo, cursorRing, cursorMove } from './cursor.js?v=rel1225r';
+import { speedGroup, menuMotion } from './devmenu.js?v=rel1225r';
+import {preview} from './preview.js?v=rel1225r';
+import {mobileHelp} from './mobile.js?v=rel1225r';
+import {playback} from './playback.js?v=rel1225r';
+import { plaidLink, plaidAuto } from './connect.js?v=rel1225r';
+import { bankMark } from './banks.js?v=rel1225r';
 /* Digital enrollment prototype ("DEX"). One engine, two brands: /achieve1 and /fdr set window.DEX and load this file.
    The flow is a consolidation of the current FDR enrollment (LX intake, then the AI assistant, then enrollment), with its
    duplicate steps merged and its dead ends fixed. Everything here is sample data and stays in the browser. */
-import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc } from './dom.js?v=rel1225q';
-import * as PD from './payday.js?v=rel1225q';
-import { REALITY } from './reality.js?v=rel1225q';
-import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics, personLabel } from './core/index.js?v=rel1225q';
-import * as M from './model.js?v=rel1225q';
+import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc } from './dom.js?v=rel1225r';
+import * as PD from './payday.js?v=rel1225r';
+import { REALITY } from './reality.js?v=rel1225r';
+import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics, personLabel } from './core/index.js?v=rel1225r';
+import * as M from './model.js?v=rel1225r';
 import { BRANDS } from './brands.js';
-import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1225q';
+import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1225r';
 const TK = (e, p) => { try { window.DexAnalytics && window.DexAnalytics.track(e, p); } catch (_) {} };
 
 const B = BRANDS[window.DEX && window.DEX.brand] || BRANDS.achieve1;
@@ -46,6 +46,8 @@ const KEY = 'dex-' + B.id;
 const S = { data: {}, stageDone: [], subDone: [], auto: true, stage: 0, liv: false, gen: 0 };
 const params = new URLSearchParams(location.search);
 if (params.get('auto') === '0') S.auto = false;
+/* Variant under test: ?deposit=now asks for a small first deposit during enrollment (default $1; ?amt=N, 1 to 100). The default flow is unchanged without it. */
+const NOW = params.get('deposit') === 'now' ? Math.min(100, Math.max(1, Math.round(Number(params.get('amt')) || 1))) : 0;
 
 /* ---------- page shell ---------- */
 document.body.className = 'dex';
@@ -926,7 +928,29 @@ step('enroll', async () => {
         sample: async (wait) => { await wait(reduced() ? 0 : 500); await wait.show(connectBtn); connectBtn.click(); await plaidAuto(wait); await wait(reduced() ? 0 : 500); await wait.show(fb[1]); fb[1].click(); const fri = new Date(today); fri.setDate(fri.getDate() + ((5 - fri.getDay() + 7) % 7 || 7) + 7); await wait.show(dateIn, 120); dateIn.value = PD.iso(fri); upd(); } };
     },
   });
-  if (!v) return; D().plan = v; subDone('bank');
+  if (!v) return; D().plan = v;
+  if (NOW) {
+    const mo = Math.round(o.monthly), opts = [...new Set([NOW, 25, 100, mo].filter((x) => x >= NOW && x <= mo && x <= 5000))].sort((x, y) => x - y).slice(0, 4);
+    await livSay([`One last thing, so your plan starts today and not later. Make a first deposit now. Even <b>${money(NOW)}</b> gets you started, and it goes into your own dedicated account and counts toward your program.`, 'If you can add more, it helps. The sooner your account reaches critical mass, the sooner we can start negotiating your first settlement. Your regular deposits still follow your payday.']);
+    const f = await ask({
+      summary: (x) => money(x.now) + ' deposited today',
+      build: () => {
+        let amt = NOW, paid = false;
+        const out = h('div', { class: 'mint', hidden: true, role: 'status', 'aria-live': 'polite' });
+        const go = h('button', { type: 'button', class: 'btn ghost', 'data-vo': 'first-deposit-now', onclick: () => { paid = true; go.hidden = true; chips.forEach((c) => { c.disabled = true; }); out.hidden = false; out.replaceChildren(h('span', { class: 'ico', html: icon('check', 18) }), h('span', null, h('b', null, money(amt) + ' received (simulated)'), h('br'), 'It is in your dedicated account. No real money moves in this prototype.')); const c = go.closest('.card'); if (c && c._sync) c._sync(); } }, 'Deposit ' + money(amt) + ' now');
+        const val = h('div', { class: 'v hl' }, money(amt));
+        const chips = opts.map((x) => h('button', { type: 'button', class: 'opt' + (x === amt ? ' on' : ''), 'data-vo': 'first-deposit-amt-' + x, onclick: () => { amt = x; chips.forEach((c, i) => c.classList.toggle('on', opts[i] === x)); val.textContent = money(x); go.textContent = 'Deposit ' + money(x) + ' now'; } }, money(x)));
+        return { nodes: [h('div', { class: 'fig main' }, h('div', { class: 'k' }, 'First deposit, today'), val),
+          h('div', null, h('div', { class: 'flabel' }, 'How much would you like to start with?'), h('div', { class: 'choice' }, chips), h('div', { class: 'hint' }, 'The sooner your account reaches critical mass, the sooner we can start your first settlement. Any amount helps, and more gets you there faster.')),
+          h('div', { class: 'frow' }, h('span', null, 'From'), h('b', null, v.bank)), h('div', { class: 'frow' }, h('span', null, 'To'), h('b', null, 'Your dedicated account, in your name')),
+          go, out, h('div', { class: 'hint' }, 'Prototype only: no real money moves.')],
+          btn: 'Continue', ready: () => paid, get: () => (paid ? { now: amt } : null),
+          sample: async (wait) => { await wait(reduced() ? 0 : 500); await wait.show(go); go.click(); await wait(reduced() ? 0 : 400); } };
+      },
+    });
+    if (!f) return; D().plan.now = f.now;
+  }
+  subDone('bank');
 });
 step('enroll', async () => {
   S.liv = true; const o = D().offer, p = D().plan;
@@ -934,7 +958,7 @@ step('enroll', async () => {
   banner("You're enrolled");
   await livSay([
     `<strong style="font-size:1.25em;letter-spacing:-.02em">You’re enrolled, ${esc(firstName())}!</strong>`,
-    `Welcome to ${B.id === 'fdr' ? 'Freedom Debt Relief' : 'Achieve’s debt relief program'}. Your first deposit of <b>${money(o.monthly)}</b> is scheduled for <b>${esc(p.date)}</b>, the first business day after your payday. Every deposit after that follows the same rule, so it lands right after you get paid.`,
+    `Welcome to ${B.id === 'fdr' ? 'Freedom Debt Relief' : 'Achieve’s debt relief program'}. ${p.now ? `Your first deposit of <b>${money(p.now)}</b> is in. Your first regular deposit of <b>${money(o.monthly)}</b>` : `Your first deposit of <b>${money(o.monthly)}</b>`} is scheduled for <b>${esc(p.date)}</b>, the first business day after your payday. Every deposit after that follows the same rule, so it lands right after you get paid.`,
     'Before then, we’ll set up your account and introduce you to your team. Tell us right away if you receive any legal papers.'
   ]);
   const t = turnEl('');
@@ -942,7 +966,7 @@ step('enroll', async () => {
   t.append(h('div', { class: 'card in enrollment-complete' },
     h('div', { class: 'summit-view', 'aria-hidden': 'true' }),
     h('div', { class: 'sec-title' }, 'What happens next'),
-    h('div', { class: 'tl', style: { marginTop: '18px' } }, ...[['check', 'Today', 'Your agreement is signed and your account is being opened.'], ['chat', 'Within a day', 'A specialist reaches out to welcome you and answer anything on your mind.'], ['card', p.date, `Your first deposit of ${money(o.monthly)}.`], ['star', 'Then', 'Settlements begin, each one sent to you to approve before any money moves.'], ['sparkle', `About ${o.term} months`, 'Your enrolled debts are resolved and you are on your way to debt free. Timing depends on your creditors.']].map(([ic, t, d], i) => h('div', { class: 'tl-i' + (i === 0 ? ' now' : ''), style: { '--d': (i * 0.35) + 's' } }, h('span', { class: 'tl-dot' }, h('span', { class: 'ico', html: icon(ic, 15, 2) })), h('div', { class: 'tl-b' }, h('b', null, t), h('span', null, d))))),
+    h('div', { class: 'tl', style: { marginTop: '18px' } }, ...[['check', 'Today', p.now ? `Your agreement is signed, your account is being opened, and your first deposit of ${money(p.now)} is in.` : 'Your agreement is signed and your account is being opened.'], ['chat', 'Within a day', 'A specialist reaches out to welcome you and answer anything on your mind.'], ['card', p.date, `Your first deposit of ${money(o.monthly)}.`], ['star', 'Then', 'Settlements begin, each one sent to you to approve before any money moves.'], ['sparkle', `About ${o.term} months`, 'Your enrolled debts are resolved and you are on your way to debt free. Timing depends on your creditors.']].map(([ic, t, d], i) => h('div', { class: 'tl-i' + (i === 0 ? ' now' : ''), style: { '--d': (i * 0.35) + 's' } }, h('span', { class: 'tl-dot' }, h('span', { class: 'ico', html: icon(ic, 15, 2) })), h('div', { class: 'tl-b' }, h('b', null, t), h('span', null, d))))),
     h('button', { type: 'button', class: 'btn cta-big', id: 'dashBtn', onclick: dashHandoff }, 'Go to your account', h('span', { class: 'ico', html: icon('up', 20, 2.4) })),
     h('div', { class: 'soft', style: { marginTop: '16px' } }, h('b', null, 'Questions? '), `Call ${B.dc.phone}.`, hours)));
   const foot = h('div', { class: 'foot' }, h('div', { class: 'legal' }, L.footer.map((x) => h('p', null, x)))); t.append(foot);
