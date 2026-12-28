@@ -958,3 +958,11 @@ input[type=range] { width: 100%; accent-color: var(--ind); height: 40px; margin:
   .hb-tabs .hb-tab { grid-row: 1; }
 }
 .hbw-gohome { margin: 12px auto 0; display: inline-flex; }
+
+/* next-peak label: screen-size overlay anchored to the flagpole tip (positioned by hub.js) */
+.mt-nextlbl { position: absolute; left: 0; top: 0; z-index: 3; visibility: hidden; width: max-content; max-width: min(260px, calc(100% - 24px)); text-align: center; pointer-events: none; color: #284a86; text-shadow: 0 0 3px rgba(255, 255, 255, .95), 0 0 6px rgba(255, 255, 255, .8); }
+.mt-nextlbl .k, .mt-nextlbl .g { display: block; overflow-wrap: anywhere; }
+.mt-nextlbl .k { font-size: 18px; font-weight: 800; line-height: 1.2; }
+.mt-nextlbl .g { font-size: 15px; font-weight: 700; line-height: 1.25; }
+.mt-nextlbl .lead { display: none; position: absolute; top: 100%; width: 1px; height: 8px; background: #284a86; opacity: .6; }
+.hbw-ph-card .mt-nextlbl { display: none; }

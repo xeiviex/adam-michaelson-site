@@ -1,20 +1,20 @@
-import * as PD from './payday.js?v=rel1225u';
+import * as PD from './payday.js?v=rel1225v';
 import {celebrate} from './celebrate.js?v=1';
-import {preview} from './preview.js?v=rel1225u';
-import { bankMark } from './banks.js?v=rel1225u';
-import { apply } from './applications.js?v=rel1225u';
+import {preview} from './preview.js?v=rel1225v';
+import { bankMark } from './banks.js?v=rel1225v';
+import { apply } from './applications.js?v=rel1225v';
 /* The account hub: where a client lands after enrolling. Shared by /achieve1 and /fdr (brand colors come from the page).
    It is a home for all their money, with the climb out of debt at the center. Everything here is sample data.
    Entry point: openHub(ctx). ctx = { B, data, plaidLink, firstName, onExit }.  Not called "dashboard" anywhere on purpose. */
-import { h, $, $$, sleep, isPaused, reduced, icon, esc, speed } from './dom.js?v=rel1225u';
-import { cursorTo, cursorRing, cursorPlan } from './cursor.js?v=rel1225u';
-const V = 'rel1225u';
+import { h, $, $$, sleep, isPaused, reduced, icon, esc, speed } from './dom.js?v=rel1225v';
+import { cursorTo, cursorRing, cursorPlan } from './cursor.js?v=rel1225v';
+const V = 'rel1225v';
 const LIV = new URL('./liv.webp', import.meta.url).href + '?v=' + V;
 const livImg = (cls) => h('img', { class: 'liv-img' + (cls ? ' ' + cls : ''), src: LIV, alt: '' });
-import * as M from './model.js?v=rel1225u';
+import * as M from './model.js?v=rel1225v';
 import * as MT from './mountains/mountains.js?v=mt7';
-import { goalsSection, activitySection, reorderByText, goalOrderList, applyGoalOrder, goalRanks } from './climb.js?v=rel1225u';
-import { journeyCard, journeySheet, checkinSheet, goalCard, myGoalsCard } from './journey.js?v=rel1225u';
+import { goalsSection, activitySection, reorderByText, goalOrderList, applyGoalOrder, goalRanks } from './climb.js?v=rel1225v';
+import { journeyCard, journeySheet, checkinSheet, goalCard, myGoalsCard } from './journey.js?v=rel1225v';
 
 /* ---------- icons (new ones local, the rest from dom.js) ---------- */
 const summitGreen = '#087753';
@@ -176,17 +176,49 @@ function mountain(c, o) {
           <circle class="pen" r="16" fill="#db1f32" stroke="white" stroke-width="6" visibility="hidden"/>
         </g>
       </g>
-      ${farOwn ? '' : `<g class="mt-k2r"><polyline class="mt-trail" points="${K2R}"/><circle class="mt-k2s" cx="1700" cy="395" r="9"/><g transform="translate(1832,256)"><path d="M0 0V-40" stroke="#2b2f3a" stroke-width="3" stroke-linecap="round"/><path class="mt-flag" style="fill:${summitGreen}" stroke="white" stroke-width="1.4" d="M1 -40C11 -48 23 -34 34 -42v20C23 -14 11 -28 1 -20Z"/></g></g></g>`}
-      ${o.next ? `<g class="mt-next" style="transform:${post ? 'translate(1841px,128px) scale(.7)' : ownArt ? 'translate(1700px,96px) scale(1)' : 'translate(1841px,214px) scale(1)'}"><text x="0" y="0" text-anchor="middle" class="k">${nextLabel}</text><text x="0" y="32" text-anchor="middle">${post ? 'Your next peak: ' : ''}${esc(H.goal)}</text></g>` : ''}
+      ${farOwn ? '' : `<g class="mt-k2r"><polyline class="mt-trail" points="${K2R}"/><circle class="mt-k2s" cx="1700" cy="395" r="9"/><g transform="translate(1832,256)"><path class="mt-pole" d="M0 0V-40" stroke="#2b2f3a" stroke-width="3" stroke-linecap="round"/><path class="mt-flag" style="fill:${summitGreen}" stroke="white" stroke-width="1.4" d="M1 -40C11 -48 23 -34 34 -42v20C23 -14 11 -28 1 -20Z"/></g></g></g>`}
+      ${o.next && farOwn ? `<g class="mt-next" style="transform:${post ? 'translate(1841px,128px) scale(.7)' : ownArt ? 'translate(1700px,96px) scale(1)' : 'translate(1841px,214px) scale(1)'}"><text x="0" y="0" text-anchor="middle" class="k">${nextLabel}</text><text x="0" y="32" text-anchor="middle">${post ? 'Your next peak: ' : ''}${esc(H.goal)}</text></g>` : ''}
     </g>
     <rect class="mt-fog" x="-400" y="-300" width="3200" height="1400" fill="url(#fog${o.id})"/>
   </svg>`;
   const wrap = h('div', { class: 'mt-wrap', html: svg });
+  /* The next-peak label is one unscaled HTML element in the hero overlay. Its anchor is the rendered K2 flagpole tip, read from the
+     screen every frame while the camera moves, so it stays on the peak at any width, crop or zoom (no separate easing). */
+  let nlbl = null;
+  if (o.next && !farOwn) {
+    const k = h('b', { class: 'k' }), g = h('span', { class: 'g' }); k.innerHTML = nextLabel; g.innerHTML = (post ? 'Your next peak: ' : '') + esc(H.goal);
+    const lead = h('i', { class: 'lead', 'aria-hidden': 'true' });
+    nlbl = h('div', { class: 'mt-nextlbl' }, k, g, lead); wrap.append(nlbl);
+  }
+  const placeLbl = () => {
+    if (!nlbl || !wrap.isConnected) return;
+    const pole = wrap.querySelector('.mt-pole'); if (!pole) return;
+    const wr = wrap.getBoundingClientRect(), pr = pole.getBoundingClientRect(); if (!wr.width || !pr.height) return;
+    const tx = pr.left + pr.width / 2 - wr.left, ty = pr.top - wr.top, M = 12, gap = 8, w = nlbl.offsetWidth, hh = nlbl.offsetHeight;
+    let left = tx, mode = 'above';
+    if (ty - gap - hh < M) mode = tx + 14 + w + M <= wr.width ? 'right' : 'left';   // no room above: beside the flag on the clearer side
+    const lead = nlbl.querySelector('.lead');
+    if (mode === 'above') { const half = w / 2; left = Math.min(Math.max(tx, M + half), wr.width - M - half); nlbl.style.transform = 'translate(-50%, calc(-100% - ' + gap + 'px))'; nlbl.style.left = left + 'px'; nlbl.style.top = ty + 'px'; }
+    else { nlbl.style.transform = mode === 'right' ? 'translate(14px, -50%)' : 'translate(calc(-100% - 14px), -50%)'; nlbl.style.left = tx + 'px'; nlbl.style.top = (ty + 20) + 'px'; }
+    const shift = Math.abs(left - tx);
+    lead.style.display = mode === 'above' && shift > 6 ? 'block' : 'none'; if (mode === 'above') lead.style.left = (w / 2 + (tx - left)) + 'px';
+    nlbl.style.visibility = 'visible';
+  };
+  if (nlbl) {
+    let raf = 0, until = 0;
+    const loop = () => { placeLbl(); if (performance.now() < until && wrap.isConnected) raf = requestAnimationFrame(loop); else raf = 0; };
+    wrap._follow = (ms) => { until = Math.max(until, performance.now() + ms); if (!raf) raf = requestAnimationFrame(loop); };
+    requestAnimationFrame(() => { wrap._follow(800); });
+    if (window.ResizeObserver) new ResizeObserver(() => placeLbl()).observe(wrap);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => placeLbl());
+    window.addEventListener('resize', placeLbl);
+  }
   const flight = () => {
     const sv = wrap.querySelector('svg'); if (!sv || !sv.isConnected) return;
     const rm = reduced(), t = (ms) => (rm ? 0 : ms);
     sv.classList.add('fly'); const w = sv.querySelector('.mt-world'), nx = sv.querySelector('.mt-next');
-    w.style.transform = fin; if (nx) { nx.style.transform = 'translate(1841px,128px) scale(.7)'; const tx = nx.querySelectorAll('text')[1]; setTimeout(() => { tx.textContent = 'Your next peak: ' + H.goal; }, t(2400)); }
+    w.style.transform = fin; if (wrap._follow) wrap._follow(t(4300) + 300); if (nlbl) { const g = nlbl.querySelector('.g'); setTimeout(() => { g.textContent = 'Your next peak: ' + H.goal; placeLbl(); }, t(2400)); }
+    if (nx) { nx.style.transform = 'translate(1841px,128px) scale(.7)'; const tx = nx.querySelectorAll('text')[1]; setTimeout(() => { tx.textContent = 'Your next peak: ' + H.goal; }, t(2400)); }
     setTimeout(() => sv.classList.add('post'), t(200));
   };
   if (fly) {
@@ -417,13 +449,13 @@ export async function openHub(c) {
   { const ql = new URLSearchParams(location.search).get('lang'); if (ql === 'es' || ql === 'en') document.body.dataset.lang = ql; } // QA path: ?lang=es shows the Spanish hub chrome
   ensureVoice(); // so the Summit and Liv voice are ready
   init(c); H.auto = c.product?c.auto:true; c.setAuto(H.auto);
-  if (!document.getElementById('hb-css')) document.head.append(h('link', { id: 'hb-css', rel: 'stylesheet', href: new URL('./hub.css?v=rel1225u', import.meta.url).href + '?v=rel1225u' }));
+  if (!document.getElementById('hb-css')) document.head.append(h('link', { id: 'hb-css', rel: 'stylesheet', href: new URL('./hub.css?v=rel1225v', import.meta.url).href + '?v=rel1225v' }));
   if (!document.getElementById('hb-mt-css')) document.head.append(h('link', { id: 'hb-mt-css', rel: 'stylesheet', href: new URL('./mountains/mountains.css', import.meta.url).href + '?v=mt2' }));
   await new Promise((r) => { const l = document.getElementById('hb-css'); if (l.sheet) r(); else { l.addEventListener('load', r); l.addEventListener('error', r); setTimeout(r, 1500); } });
   document.body.classList.add('modal-open');
   try { window.DexAnalytics && window.DexAnalytics.setStep('hub-open', 'hub'); } catch (_) {}
   root = h('div', { class: 'hb hb-intro', id: 'hb' }); document.body.append(root);
-  if (isEs()) { document.documentElement.lang = 'es'; import('./hub-es.js?v=rel1225u').then((m) => m.startEs(document.body, () => [H.goal, H.goal2 && H.goal2.name, ...(H.myGoals || []).map((x) => x.name), H.why && H.why.text, H.after && H.after.goal, H.first].filter(Boolean).map((x) => String(x).trim().toLowerCase()))); }
+  if (isEs()) { document.documentElement.lang = 'es'; import('./hub-es.js?v=rel1225v').then((m) => m.startEs(document.body, () => [H.goal, H.goal2 && H.goal2.name, ...(H.myGoals || []).map((x) => x.name), H.why && H.why.text, H.after && H.after.goal, H.first].filter(Boolean).map((x) => String(x).trim().toLowerCase()))); }
   root.addEventListener('pointerdown', (e) => { if (H.auto && e.isTrusted) setAuto(false); }, true);
   root.addEventListener('keydown', (e) => { if (H.auto && e.isTrusted && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) setAuto(false); }, true);
   if(c.product){
