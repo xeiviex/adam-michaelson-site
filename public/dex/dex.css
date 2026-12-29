@@ -729,3 +729,7 @@ body[data-human=on] #humanLink{display:none}
 .dep-chk path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: depchk 240ms ease-out forwards; }
 @keyframes depchk { to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) { .dep-chk path { animation: none; stroke-dashoffset: 0; } }
+
+/* change an earlier answer (temporary plain look until the studio design lands) */
+.ans-edit{display:inline-block;width:auto;min-height:0;height:auto;margin-left:10px;box-shadow:none;background:none;border:0;padding:2px 4px;font:inherit;font-size:13px;color:var(--ind,#25408F);text-decoration:underline;cursor:pointer;opacity:.85}
+.ans-edit:hover,.ans-edit:focus-visible{opacity:1}
