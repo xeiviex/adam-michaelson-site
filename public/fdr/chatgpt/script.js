@@ -229,7 +229,7 @@ function scenes() {
       ] },
       { t: 'tool', lines: ['Sending your details to the ' + BRAND.agent, 'Connecting to Experian', 'Reviewing your credit report'], done: 'Credit check complete. Your score is unchanged' },
       { t: 'bot', text: 'Now a quick identity check, so we know it is really you. Three questions from your credit file. Choose “None of the above” if nothing fits.' },
-      { t: 'form', title: 'Quick identity check', context: 'Verify you', submit: 'Verify me', fields: ID_QS.map(([q, opts], i) => ({ k: 'id' + i, type: 'chips', label: q, options: opts, auto: opts.length - 1 })) },
+      { t: 'form', noChange: true, title: 'Quick identity check', context: 'Verify you', submit: 'Verify me', fields: ID_QS.map(([q, opts], i) => ({ k: 'id' + i, type: 'chips', label: q, options: opts, auto: opts.length - 1 })) },
       { t: 'tool', lines: ['Matching your answers', 'Pulling your accounts from your credit report'], done: 'Identity verified. 4 accounts found' },
       { t: 'goto', scene: 'debts' },
     ],
@@ -306,7 +306,7 @@ function scenes() {
     /* ----- enroll ----- */
     enroll: [
       { t: 'bot', text: 'Last stretch. First I need to confirm your identity so underwriting can open your dedicated account. About five minutes in all.' },
-      { t: 'form', title: 'Confirm your identity', context: 'Secure form', submit: 'Confirm', doneText: 'Sent securely to ' + BRAND.name, fields: [
+      { t: 'form', noChange: true, title: 'Confirm your identity', context: 'Secure form', submit: 'Confirm', doneText: 'Sent securely to ' + BRAND.name, fields: [
         { k: 'ssn', type: 'text', secret: true, label: 'Social Security number', placeholder: '___-__-____', fmt: 'ssn', ok: (v) => v.replace(/\D/g, '').length === 9, auto: '999-00-1234', mode: 'numeric', noSave: true },
         { type: 'note', kind: 'mint', secure: true, text: 'This form is ' + BRAND.name + '’s. Your number goes straight to them, encrypted. It is not shared with ' + ASSISTANTS[0] + ' and is not kept in this conversation.' },
       ] },

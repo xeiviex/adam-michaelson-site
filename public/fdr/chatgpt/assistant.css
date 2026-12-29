@@ -674,3 +674,6 @@ html.embed .side { padding-bottom: 10px; }
 .hbar,.hand-banner,.hcall,.hcall .hcall-av i,.hcall .hcall-wave b{animation:none!important;transition:none!important}
 .hcall .hcall-wave b:nth-child(odd){height:16px}
 }
+
+.chg{margin:10px 0 0;border:0;background:none;color:var(--lt);font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:6px 2px;text-decoration:underline;text-underline-offset:2px}
+.chg:hover{color:var(--lt-d)}

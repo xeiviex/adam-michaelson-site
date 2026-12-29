@@ -46,9 +46,15 @@ function syncUrl() {
 /* ---------- state for one run ---------- */
 let scenes = getScenes();
 let S = null;
+/* Change an earlier answer (Adam, 2026-12-29). Every step that runs is recorded with the S.v keys it read (a Proxy logs them) and the values it saw.
+   Pressing Change on an answered card rewinds to that step and replays forward: later steps whose inputs are unchanged are skipped (their cards stay above,
+   nothing is lost), steps whose inputs changed are shown again, and replay stops being a replay at the first step that never ran, so the flow carries on
+   exactly where the person was. Changing nothing therefore returns them where they were. */
+let tracking = null, lastOut = null;
+const trackedV = () => new Proxy({}, { get(t, k, r) { if (tracking && typeof k === 'string') tracking.add(k); return Reflect.get(t, k, r); } });
 function freshState() {
   S = {
-    v: {}, sel: null, list: null, mainSel: null, lead: '', why: '',
+    v: trackedV(), rec: {}, replay: null, sel: null, list: null, mainSel: null, lead: '', why: '',
     log: [],                 /* the text turns so far, for the agent */
     started: false, offersShown: false, held: false, paused: false, left: null,
   };
@@ -364,13 +370,13 @@ function markOffer(id) {
 
 /* ---------- embedded cards ---------- */
 const LINGER = { figures: 2800, options: 4000, celebrate: 3000, app: 2600, receipt: 2400 };
-const cardCtx = () => { const my = run; return { val, get S() { return S; }, pick, pause: (ms) => sleep(ms, my) }; };
+const cardCtx = (key) => { const my = run; const rec = S.rec[key]; return { val, get S() { return S; }, pick, pause: (ms) => sleep(ms, my), prefill: rec && rec.out, change: () => rewind(key) }; };
 async function card(step) {
-  const r = CARDS[step.t](step, cardCtx());
+  const r = CARDS[step.t](step, cardCtx(at.name + ':' + at.i));
   const blk = add(h('div', { class: 'blk' }, r.el));
   if (step.t === 'offers') S.offersShown = true;
   if (step.t === 'celebrate') S.held = true;
-  if (r.wait) { Object.assign(S.v, await awaitUser({ kind: 'card', el: blk, auto: r.auto }, r.wait)); await sleep(650); }
+  if (r.wait) { const out = await awaitUser({ kind: 'card', el: blk, auto: r.auto }, r.wait); lastOut = out; Object.assign(S.v, out); await sleep(650); }
   else await linger(LINGER[step.t] || 1500);
 }
 
@@ -457,15 +463,48 @@ async function exec(step) {
     default: return void (await card(step));
   }
 }
-async function play(name) {
+const ALWAYS = new Set(['branch', 'goto']);
+const stale = (rec) => rec.forced || Object.entries(rec.seen).some(([k, j]) => JSON.stringify(S.v[k]) !== j);
+async function runStep(step, key) {
+  const reads = new Set();
+  S.cur = { startLen: col.children.length };   /* what this step adds, so a Change can set aside a step that never finished */
+  tracking = reads; lastOut = null;
+  const p = exec(step);
+  tracking = null;
+  const seen = {};
+  reads.forEach((k) => { seen[k] = JSON.stringify(S.v[k]); });
+  const to = await p;
+  S.rec[key] = { seen, out: lastOut, to, forced: false };
+  S.cur = null;
+  return to;
+}
+async function play(name, from = 0) {
   const my = run, list = scenes[name] || [];
-  for (let i = 0; i < list.length; i++) {
+  for (let i = from; i < list.length; i++) {
     at = { name, i };
+    const key = name + ':' + i, rec = S.rec[key], step = list[i];
+    if (S.replay && rec && !ALWAYS.has(step.t) && !stale(rec)) { alive(my); if (rec.to) return play(rec.to); continue; }
+    if (S.replay && !rec) S.replay = null;
     await drain();
-    const to = await exec(list[i]);
+    const to = await runStep(step, key);
     alive(my);
     if (to) return play(to);
   }
+}
+/* Press Change on an answered card: auto-play pauses so the person drives, the unanswered card at the frontier is set aside, and the flow replays from here. */
+function rewind(key) {
+  const rec = S.rec[key];
+  if (!rec) return;
+  const [name, idx] = [key.split(':')[0], Number(key.split(':')[1])];
+  if (cfg.auto) { setAuto(false); tip(true); }
+  clearRun(); hideModal();
+  if (S.cur) { while (col.children.length > S.cur.startLen) col.lastElementChild.remove(); S.cur = null; }
+  suggest.textContent = ''; setInput('');
+  rec.forced = true;
+  S.replay = { from: key };
+  const step = (scenes[name] || [])[idx] || {};
+  add(h('div', { class: 'divider', role: 'separator' }, h('span', null, 'Changing: ' + (val(step.title) || 'an earlier answer'))));
+  go(play(name, idx));
 }
 
 /* ---------- how it starts ---------- */
