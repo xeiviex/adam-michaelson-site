@@ -458,7 +458,8 @@ export async function openHub(c) {
   if (isEs()) { document.documentElement.lang = 'es'; import('./hub-es.js?v=fdrtest1').then((m) => m.startEs(document.body, () => [H.goal, H.goal2 && H.goal2.name, ...(H.myGoals || []).map((x) => x.name), H.why && H.why.text, H.after && H.after.goal, H.first].filter(Boolean).map((x) => String(x).trim().toLowerCase()))); }
   root.addEventListener('pointerdown', (e) => { if (H.auto && e.isTrusted) setAuto(false); }, true);
   root.addEventListener('keydown', (e) => { if (H.auto && e.isTrusted && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) setAuto(false); }, true);
-  if(c.product){
+  if (window.DEX.test && window.DEX.startTab) { const k = window.DEX.startTab; if (k !== 'help') H.tab = k; shell(); if (k === 'help') helpSheet(); }
+  else if(c.product){
     loadRelationship();shell();
     if(H.auto)runTour();
   }else await welcome();
@@ -826,6 +827,17 @@ function shell() {
 }
 const greeting = () => { const hr = new Date().getHours(), es = isEs(); return hr < 12 ? (es ? 'Buenos días' : 'Good morning') : hr < 18 ? (es ? 'Buenas tardes' : 'Good afternoon') : (es ? 'Buenas noches' : 'Good evening'); };
 function go(tab) { const detail=H.accountId;H.accountId=null; if (!detail && tab === H.tab) { scroller.scrollTo({ top: 0, behavior: 'smooth' }); return; } H.tab = tab; shell.paint(); render(); }
+/* /fdr/test: every account page has its own address (no reload). Pages: Home, My climb, Accounts, Notifications, Documents, Profile, Vault, Grow; Help opens as a sheet at .../help/. */
+const TAB_PATH = { home: '', climb: 'climb/', accounts: 'accounts/', notifs: 'notifications/', docs: 'documents/', profile: 'profile/', vault: 'vault/', grow: 'grow/' };
+const ACCT_BASE = '/fdr/test/account/';
+const tabOf = (p) => { const r = p.slice(ACCT_BASE.length); for (const k in TAB_PATH) if (TAB_PATH[k] === r) return k; return r === 'help/' ? 'help' : null; };
+function syncRoute() { if (!window.DEX.test || H.routing) return; const p = ACCT_BASE + (TAB_PATH[H.tab] ?? ''); if (location.pathname !== p) history.pushState({ acct: H.tab }, '', p); }
+export function hubRoute(path) {
+  if (!hubOpen()) return false; const k = tabOf(path); if (!k) return false;
+  H.routing = true;
+  try { if (k === 'help') { if (!sheets.length) helpSheet(); } else { closeSheets(); if (H.tab !== k || H.accountId) { H.accountId = null; H.tab = k; shell.paint && shell.paint(); render(); } } } finally { H.routing = false; }
+  return true;
+}
 function render(first) {
   if(ctx.product)persistProduct();
   const c = calc(); const fns = { home: vHome, climb: vClimb, accounts: vAccounts, grow: vGrow, notifs: vNotifs, docs: vDocs, profile: vProfile, vault: vVault };
@@ -833,6 +845,7 @@ function render(first) {
   const bell = $('#hbBell .hb-dot'); if (bell) bell.hidden = !unread();
   animateIn(el); requestAnimationFrame(sizeHits);
   shell.paint && shell.paint();
+  syncRoute();
 }
 function animateIn(el) {
   $$('[data-bar]', el).forEach((b) => { const w = b.dataset.bar; if (reduced()) { b.style.width = w; return; } b.style.width = '0'; requestAnimationFrame(() => requestAnimationFrame(() => { b.style.width = w; })); });
@@ -856,6 +869,8 @@ const unread = () => notifs().filter((n) => n.unreadAt && !H.read[n.id]).length;
 /* ---------- sheets ---------- */
 function sheet(title, body, o) {
   o = o || {};
+  const isHelp = window.DEX.test && title === 'Help and support';
+  if (isHelp && !H.routing && !location.pathname.endsWith('/account/help/')) history.pushState({ acct: 'help' }, '', ACCT_BASE + 'help/');
   const back = h('div', { class: 'hb-sh-back', onclick: () => close() });
   const x = h('button', { type: 'button', class: 'hb-sh-x', 'aria-label': o.closeLabel || 'Close', onclick: () => close() }, ic('x', 20, 2.2));
   const head = h('div', { class: 'hb-sh-h' }, h('i', { class: 'hb-grab' }), o.back ? h('button', { type: 'button', class: 'hb-sh-b', 'aria-label': 'Back', onclick: o.back }, ic('chevL', 20, 2.2)) : null, h('h3', null, title), x);
@@ -863,7 +878,7 @@ function sheet(title, body, o) {
   const box = h('div', { class: 'hb-sh' + (o.tall ? ' tall' : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': title }, head, bodyEl);
   const wrap = h('div', { class: 'hb-sheet' }, back, box); root.append(wrap);
   if(reduced())wrap.classList.add('on');else requestAnimationFrame(() => requestAnimationFrame(() => wrap.classList.add('on')));
-  function close() { wrap.classList.remove('on'); setTimeout(() => wrap.remove(), reduced() ? 0 : 280); const i = sheets.indexOf(api); if (i >= 0) sheets.splice(i, 1); o.onClose && o.onClose(); }
+  function close() { wrap.classList.remove('on'); setTimeout(() => wrap.remove(), reduced() ? 0 : 280); const i = sheets.indexOf(api); if (i >= 0) sheets.splice(i, 1); o.onClose && o.onClose(); if (isHelp && !H.routing && location.pathname.endsWith('/account/help/')) history.back(); }
   /* drag down to dismiss on touch */
   let y0 = null; head.addEventListener('touchstart', (e) => { y0 = e.touches[0].clientY; }, { passive: true });
   head.addEventListener('touchmove', (e) => { if (y0 == null) return; const dy = Math.max(0, e.touches[0].clientY - y0); box.style.transform = `translateY(${dy}px)`; box.style.transition = 'none'; }, { passive: true });
