@@ -30,13 +30,18 @@ export function setPaused(p) { if (p === paused) return; paused = p; try { dispa
 /* Speed (Prototype menu): Fast is today's pacing; Normal gives reading pauses about 10% more time. */
 export const speed = () => { try { return localStorage.getItem('dex.speed') === 'fast' ? 'fast' : 'normal'; } catch (_) { return 'normal'; } };
 export const setSpeed = (v) => { try { localStorage.setItem('dex.speed', v === 'fast' ? 'fast' : 'normal'); } catch (_) {} };
+/* Fast-forward: while on, waits and typing finish at once (used to replay steps after someone changes an earlier answer). */
+let EP = 0; export const bumpEpoch = () => { EP++; };
+let FF = false; export const setFF = (v) => { FF = !!v; }; export const isFF = () => FF;
 export const sleep = (ms) => new Promise((resolve) => {
+  if (FF) { resolve(); return; }
   if (ms >= 600 && speed() === 'normal') ms = ms * 1.1;
   const s = { left: ms, id: 0, t0: 0,
     run() { s.t0 = performance.now(); s.id = setTimeout(finish, s.left); },
     pause() { clearTimeout(s.id); s.left = Math.max(0, s.left - (performance.now() - s.t0)); },
     resume() { s.run(); } };
-  function finish() { sleepers.delete(s); resolve(); }
+  const ep = EP;
+  function finish() { sleepers.delete(s); if (ep !== EP) return; /* the step that was waiting here was rewound: it stays asleep */ resolve(); }
   sleepers.add(s); if (!paused) s.run();
 });
 export const after = (ms, fn) => sleep(ms).then(fn);
@@ -115,7 +120,7 @@ export function avatarImg(cls) {
 /* Type text into an element. Resolves when done. `token` lets a newer action cancel an older one. */
 export async function typeInto(el, text, o) {
   const opt = o || {};
-  if (reduced() || opt.instant) { el.textContent = text; return true; }
+  if (reduced() || opt.instant || FF) { el.textContent = text; return true; }
   el.textContent = '';
   el.classList.add('typing');
   const total = Math.min(1800, Math.max(350, text.length * (opt.speed || 15)));

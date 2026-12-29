@@ -1,4 +1,5 @@
-import { init as initAnalytics } from './analytics.js?v=fdrtest1';
+try { if (new URLSearchParams(location.search).has('edit')) sessionStorage.setItem('dexedit', '1'); } catch (_) {}
+import { init as initAnalytics } from './analytics.js?v=fdrtest2';
 initAnalytics();
 
 // A direct visit or reload starts a tour. Internal handoffs continue the current one.
@@ -120,10 +121,10 @@ const face=document.fonts.load('700 16px Figtree').then(f=>f.length>0,()=>false)
 const ready=Promise.race([face,new Promise(resolve=>setTimeout(()=>resolve(false),750))]);
 if(!await ready)document.documentElement.style.setProperty('--font','system-ui, sans-serif');
 try{
-  if(dashboard) (await import('./paths.js?v=fdrtest1')).account(saved);
-  else if(account || q.has('stage') || q.has('amount') || q.get('path')==='debt' || (q.has('auto')&&!q.has('path'))) await import('./dex.js?v=fdrtest1');
-  else if(achieve && ['borrow','invest'].includes(q.get('path'))) (await import('./paths.js?v=fdrtest1')).start(q.get('path'));
-  else await import('./front.js?v=fdrtest1');
+  if(dashboard) (await import('./paths.js?v=fdrtest2')).account(saved);
+  else if(account || q.has('stage') || q.has('amount') || q.get('path')==='debt' || (q.has('auto')&&!q.has('path'))) await import('./dex.js?v=fdrtest2');
+  else if(achieve && ['borrow','invest'].includes(q.get('path'))) (await import('./paths.js?v=fdrtest2')).start(q.get('path'));
+  else await import('./front.js?v=fdrtest2');
   if(showIntro)await introduce();
 }finally{
   document.documentElement.classList.remove('demo-opening');

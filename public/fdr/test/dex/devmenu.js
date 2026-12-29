@@ -1,5 +1,5 @@
 /* Shared bits of the Prototype menu (enrollment, account and the two public home pages). */
-import { speed, setSpeed } from './dom.js?v=fdrtest1';
+import { speed, setSpeed } from './dom.js?v=fdrtest2';
 
 /* Speed: a single-choice group with a visible check, just below Auto-play. Fast = today's pacing. */
 export function speedGroup(rebuild) {
