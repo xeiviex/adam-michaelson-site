@@ -1,19 +1,20 @@
-import * as PD from './payday.js?v=rel1223b';
+import * as PD from './payday.js?v=rel1225v';
 import {celebrate} from './celebrate.js?v=1';
-import {preview} from './preview.js?v=20261219v';
-import { bankMark } from './banks.js?v=20261219n';
-import { apply } from './applications.js?v=20261219n';
+import {preview} from './preview.js?v=rel1225v';
+import { bankMark } from './banks.js?v=rel1225v';
+import { apply } from './applications.js?v=rel1225v';
 /* The account hub: where a client lands after enrolling. Shared by /achieve1 and /fdr (brand colors come from the page).
    It is a home for all their money, with the climb out of debt at the center. Everything here is sample data.
    Entry point: openHub(ctx). ctx = { B, data, plaidLink, firstName, onExit }.  Not called "dashboard" anywhere on purpose. */
-import { h, $, $$, sleep, isPaused, reduced, icon, esc } from './dom.js';
-const V = 'rel1223b';
+import { h, $, $$, sleep, isPaused, reduced, icon, esc, speed } from './dom.js?v=rel1225v';
+import { cursorTo, cursorRing, cursorPlan } from './cursor.js?v=rel1225v';
+const V = 'rel1225v';
 const LIV = new URL('./liv.webp', import.meta.url).href + '?v=' + V;
 const livImg = (cls) => h('img', { class: 'liv-img' + (cls ? ' ' + cls : ''), src: LIV, alt: '' });
-import * as M from './model.js?v=rel1223b';
+import * as M from './model.js?v=rel1225v';
 import * as MT from './mountains/mountains.js?v=mt7';
-import { goalsSection, activitySection, reorderByText, goalOrderList, applyGoalOrder, goalRanks } from './climb.js?v=rel1223b';
-import { journeyCard, journeySheet, checkinSheet, goalCard, myGoalsCard } from './journey.js?v=j5';
+import { goalsSection, activitySection, reorderByText, goalOrderList, applyGoalOrder, goalRanks } from './climb.js?v=rel1225v';
+import { journeyCard, journeySheet, checkinSheet, goalCard, myGoalsCard } from './journey.js?v=rel1225v';
 
 /* ---------- icons (new ones local, the rest from dom.js) ---------- */
 const summitGreen = '#087753';
@@ -175,17 +176,49 @@ function mountain(c, o) {
           <circle class="pen" r="16" fill="#db1f32" stroke="white" stroke-width="6" visibility="hidden"/>
         </g>
       </g>
-      ${farOwn ? '' : `<g class="mt-k2r"><polyline class="mt-trail" points="${K2R}"/><circle class="mt-k2s" cx="1700" cy="395" r="9"/><g transform="translate(1832,256)"><path d="M0 0V-40" stroke="#2b2f3a" stroke-width="3" stroke-linecap="round"/><path class="mt-flag" style="fill:${summitGreen}" stroke="white" stroke-width="1.4" d="M1 -40C11 -48 23 -34 34 -42v20C23 -14 11 -28 1 -20Z"/></g></g></g>`}
-      ${o.next ? `<g class="mt-next" style="transform:${post ? 'translate(1841px,128px) scale(.7)' : ownArt ? 'translate(1700px,96px) scale(1)' : 'translate(1841px,214px) scale(1)'}"><text x="0" y="0" text-anchor="middle" class="k">${nextLabel}</text><text x="0" y="32" text-anchor="middle">${post ? 'Your next peak: ' : ''}${esc(H.goal)}</text></g>` : ''}
+      ${farOwn ? '' : `<g class="mt-k2r"><polyline class="mt-trail" points="${K2R}"/><circle class="mt-k2s" cx="1700" cy="395" r="9"/><g transform="translate(1832,256)"><path class="mt-pole" d="M0 0V-40" stroke="#2b2f3a" stroke-width="3" stroke-linecap="round"/><path class="mt-flag" style="fill:${summitGreen}" stroke="white" stroke-width="1.4" d="M1 -40C11 -48 23 -34 34 -42v20C23 -14 11 -28 1 -20Z"/></g></g></g>`}
+      ${o.next && farOwn ? `<g class="mt-next" style="transform:${post ? 'translate(1841px,128px) scale(.7)' : ownArt ? 'translate(1700px,96px) scale(1)' : 'translate(1841px,214px) scale(1)'}"><text x="0" y="0" text-anchor="middle" class="k">${nextLabel}</text><text x="0" y="32" text-anchor="middle">${post ? 'Your next peak: ' : ''}${esc(H.goal)}</text></g>` : ''}
     </g>
     <rect class="mt-fog" x="-400" y="-300" width="3200" height="1400" fill="url(#fog${o.id})"/>
   </svg>`;
   const wrap = h('div', { class: 'mt-wrap', html: svg });
+  /* The next-peak label is one unscaled HTML element in the hero overlay. Its anchor is the rendered K2 flagpole tip, read from the
+     screen every frame while the camera moves, so it stays on the peak at any width, crop or zoom (no separate easing). */
+  let nlbl = null;
+  if (o.next && !farOwn) {
+    const k = h('b', { class: 'k' }), g = h('span', { class: 'g' }); k.innerHTML = nextLabel; g.innerHTML = (post ? 'Your next peak: ' : '') + esc(H.goal);
+    const lead = h('i', { class: 'lead', 'aria-hidden': 'true' });
+    nlbl = h('div', { class: 'mt-nextlbl' }, k, g, lead); wrap.append(nlbl);
+  }
+  const placeLbl = () => {
+    if (!nlbl || !wrap.isConnected) return;
+    const pole = wrap.querySelector('.mt-pole'); if (!pole) return;
+    const wr = wrap.getBoundingClientRect(), pr = pole.getBoundingClientRect(); if (!wr.width || !pr.height) return;
+    const tx = pr.left + pr.width / 2 - wr.left, ty = pr.top - wr.top, M = 12, gap = 8, w = nlbl.offsetWidth, hh = nlbl.offsetHeight;
+    let left = tx, mode = 'above';
+    if (ty - gap - hh < M) mode = tx + 14 + w + M <= wr.width ? 'right' : 'left';   // no room above: beside the flag on the clearer side
+    const lead = nlbl.querySelector('.lead');
+    if (mode === 'above') { const half = w / 2; left = Math.min(Math.max(tx, M + half), wr.width - M - half); nlbl.style.transform = 'translate(-50%, calc(-100% - ' + gap + 'px))'; nlbl.style.left = left + 'px'; nlbl.style.top = ty + 'px'; }
+    else { nlbl.style.transform = mode === 'right' ? 'translate(14px, -50%)' : 'translate(calc(-100% - 14px), -50%)'; nlbl.style.left = tx + 'px'; nlbl.style.top = (ty + 20) + 'px'; }
+    const shift = Math.abs(left - tx);
+    lead.style.display = mode === 'above' && shift > 6 ? 'block' : 'none'; if (mode === 'above') lead.style.left = (w / 2 + (tx - left)) + 'px';
+    nlbl.style.visibility = 'visible';
+  };
+  if (nlbl) {
+    let raf = 0, until = 0;
+    const loop = () => { placeLbl(); if (performance.now() < until && wrap.isConnected) raf = requestAnimationFrame(loop); else raf = 0; };
+    wrap._follow = (ms) => { until = Math.max(until, performance.now() + ms); if (!raf) raf = requestAnimationFrame(loop); };
+    requestAnimationFrame(() => { wrap._follow(800); });
+    if (window.ResizeObserver) new ResizeObserver(() => placeLbl()).observe(wrap);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => placeLbl());
+    window.addEventListener('resize', placeLbl);
+  }
   const flight = () => {
     const sv = wrap.querySelector('svg'); if (!sv || !sv.isConnected) return;
     const rm = reduced(), t = (ms) => (rm ? 0 : ms);
     sv.classList.add('fly'); const w = sv.querySelector('.mt-world'), nx = sv.querySelector('.mt-next');
-    w.style.transform = fin; if (nx) { nx.style.transform = 'translate(1841px,128px) scale(.7)'; const tx = nx.querySelectorAll('text')[1]; setTimeout(() => { tx.textContent = 'Your next peak: ' + H.goal; }, t(2400)); }
+    w.style.transform = fin; if (wrap._follow) wrap._follow(t(4300) + 300); if (nlbl) { const g = nlbl.querySelector('.g'); setTimeout(() => { g.textContent = 'Your next peak: ' + H.goal; placeLbl(); }, t(2400)); }
+    if (nx) { nx.style.transform = 'translate(1841px,128px) scale(.7)'; const tx = nx.querySelectorAll('text')[1]; setTimeout(() => { tx.textContent = 'Your next peak: ' + H.goal; }, t(2400)); }
     setTimeout(() => sv.classList.add('post'), t(200));
   };
   if (fly) {
@@ -416,12 +449,13 @@ export async function openHub(c) {
   { const ql = new URLSearchParams(location.search).get('lang'); if (ql === 'es' || ql === 'en') document.body.dataset.lang = ql; } // QA path: ?lang=es shows the Spanish hub chrome
   ensureVoice(); // so the Summit and Liv voice are ready
   init(c); H.auto = c.product?c.auto:true; c.setAuto(H.auto);
-  if (!document.getElementById('hb-css')) document.head.append(h('link', { id: 'hb-css', rel: 'stylesheet', href: new URL('./hub.css', import.meta.url).href + '?v=rel1223b' }));
+  if (!document.getElementById('hb-css')) document.head.append(h('link', { id: 'hb-css', rel: 'stylesheet', href: new URL('./hub.css?v=rel1225v', import.meta.url).href + '?v=rel1225v' }));
   if (!document.getElementById('hb-mt-css')) document.head.append(h('link', { id: 'hb-mt-css', rel: 'stylesheet', href: new URL('./mountains/mountains.css', import.meta.url).href + '?v=mt2' }));
   await new Promise((r) => { const l = document.getElementById('hb-css'); if (l.sheet) r(); else { l.addEventListener('load', r); l.addEventListener('error', r); setTimeout(r, 1500); } });
   document.body.classList.add('modal-open');
+  try { window.DexAnalytics && window.DexAnalytics.setStep('hub-open', 'hub'); } catch (_) {}
   root = h('div', { class: 'hb hb-intro', id: 'hb' }); document.body.append(root);
-  if (isEs()) { document.documentElement.lang = 'es'; import('./hub-es.js?v=rel1223b').then((m) => m.startEs(document.body, () => [H.goal, H.goal2 && H.goal2.name, ...(H.myGoals || []).map((x) => x.name), H.why && H.why.text, H.after && H.after.goal, H.first].filter(Boolean).map((x) => String(x).trim().toLowerCase()))); }
+  if (isEs()) { document.documentElement.lang = 'es'; import('./hub-es.js?v=rel1225v').then((m) => m.startEs(document.body, () => [H.goal, H.goal2 && H.goal2.name, ...(H.myGoals || []).map((x) => x.name), H.why && H.why.text, H.after && H.after.goal, H.first].filter(Boolean).map((x) => String(x).trim().toLowerCase()))); }
   root.addEventListener('pointerdown', (e) => { if (H.auto && e.isTrusted) setAuto(false); }, true);
   root.addEventListener('keydown', (e) => { if (H.auto && e.isTrusted && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) setAuto(false); }, true);
   if(c.product){
@@ -439,7 +473,7 @@ async function welcome() {
   const ids = ['hello', 'app', 'climb', 'bank', 'notif'];
   const dots = h('div', { class: 'hbw-bars' }); let idx = 0;
   const body = h('div', { class: 'hbw-body' });
-  const skip = h('button', { type: 'button', class: 'hbw-skip', onclick: () => finish() }, 'Skip');
+  const skip = h('button', { type: 'button', class: 'hbw-skip', 'data-vo': 'go-home', onclick: () => finish() }, 'Go to Home');
   wrap.append(h('div', { class: 'hbw-top' }, brandLogo, skip), dots, body);
   const next = h('button', { type: 'button', class: 'btn cta-big hbw-next', id: 'hbNext' }, 'Continue');
   const foot = h('div', { class: 'hbw-foot' }, next); wrap.append(foot);
@@ -520,6 +554,7 @@ export const hubOpen = () => !!root && !!H;
 export const hubScenes = () => ctx.product?NAV.map(([id,label])=>[label,H.tab===id]):SCEN.map(([l], i) => [l, i === H.scen]);
 export function setScen(i) {
   if (!hubOpen() || !SCEN[i]) return;
+  try { window.DexAnalytics && window.DexAnalytics.setStep('hub-scene-' + i, 'hub'); } catch (_) {}
   setAuto(false);
   closeSheets();
   if(ctx.product){H.ph=i;go(productTabs[i]);return}
@@ -552,6 +587,13 @@ async function runTour() {
       if(!live())throw STOP;
     }
     if(!await preview(el,live)){if(live())ctx.setAuto(false);throw STOP}
+    /* Normal: at least 5 s between account actions, counting cursor travel and the 1 s settled hold. */
+    /* Normal: at least 5 s between activations. Cursor travel and its 1 s hold count inside that time. */
+    if(speed()==='normal'&&H.lastAct){const gap=5000-(Date.now()-H.lastAct)-cursorPlan(el);if(gap>0)await w(gap/1.28)}
+    await cursorTo(el,live);
+    if(!live())throw STOP;
+    H.lastAct=Date.now();
+    cursorRing();
     el.classList.add('hb-tap');
     try{await w(220);el.click()}finally{setTimeout(()=>el.classList.remove('hb-tap'),400)}
   };
@@ -604,7 +646,7 @@ async function runTour() {
       while ($('.hbw', root)) {
         const cur = $$('.hbw-bars i', root).findIndex((i) => i.classList.contains('cur')), id = ['hello', 'app', 'climb', 'bank', 'notif'][cur];
         await w(id === 'hello' ? 2600 : 2200);
-        if (id === 'app') await click('.hbw-store, #hbText', 1500);
+        if (id === 'app') { const nx = $('#hbNext', root); if (nx) nx.textContent = 'Continue'; }
         if (id === 'bank' && H.accts.length < 2) { await click('#hbAddBank', 300);
           const search=document.querySelector('.pl-list')?.parentElement.querySelector('input[type=search]');
           if(search&&H.bank==='Chase'){
@@ -627,7 +669,11 @@ async function runTour() {
     },
     async () => {
       await tab('climb',1400);
-      await click('.hb-grid .hb-liv',4700);
+      await click(matchMedia('(min-width:900px)').matches?'.hb-liv-side':'#hbLiv',1100);
+      await click('[data-vo="liv-text"]',900);
+      await type('#hbChatIn','When is my first settlement?');
+      $('#hbChatIn',root)?.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+      await w(4700);
       await closeSheet();
     },
     async () => {
@@ -662,7 +708,8 @@ async function runTour() {
     },
     async () => {
       if(H.demoTransfer)return;
-      await click(matchMedia('(min-width:900px)').matches?'.hb-sidemove':'#hbMove',950);
+      if(H.tab!=='accounts'||H.accountId)await tab('accounts',900);
+      await click(matchMedia('(min-width:900px)').matches?'.hb-sidemove':'[data-vo="add-resolution"]',950);
       await type('#mvAmt','250');
       await click('#mvGo',1500);
       await click('#mvConfirm',1600);
@@ -675,7 +722,12 @@ async function runTour() {
       await click('.hb-accel',2400);
       await click('.hb-sheet.on .btn',1500);
     },
-    async () => {await climbTo(H.debts.length)},
+    async () => {
+      await climbTo(H.debts.length);
+      /* The Summit waits for an explicit "See what's next"; auto-play activates it so the next peaks appear, on both layouts. */
+      let b=null;for(let i=0;i<80&&!b&&live();i++){b=document.querySelector('[data-vo="summit-continue"]');if(!b)await w(150)}
+      if(b){await w(1800);if(!live())throw STOP;b.classList.add('hb-tap');await w(220);b.click();await w(5200)}
+    },
     async () => {
       if(H.demoFund)return;
       if(H.records.some(r=>r.title===PRODUCTS.savings.t)){H.demoFund=H.accts.find(a=>a.type==='savings'&&a.own)?.id;return}
@@ -767,7 +819,7 @@ function shell() {
       h('button', { type: 'button', class: 'hb-av', id: 'hbAv', 'aria-label': 'Your account menu', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', onclick: toggleMenu }, (H.first[0] || 'J').toUpperCase())));
   scroller = h('main', { class: 'hb-scroll', id: 'hbScroll' }); view = h('div', { class: 'hb-wrap' }); scroller.append(view);
   tabbar = h('nav', { class: 'hb-tabs', 'aria-label': 'Main' });
-  const tabs = () => tabbar.replaceChildren(...[NAV[0], NAV[1], NAV[2], null].map((t) => t ? h('button', { type: 'button', class: 'hb-tab' + (H.tab === t[0] ? ' on' : ''), 'data-tab': t[0], onclick: () => go(t[0]) }, ic(t[2], 23), h('span', null, t[1])) : h('button', { type: 'button', class: 'hb-fab hb-liv-fab', 'aria-label': livT('fab'), id: 'hbLiv', 'data-vo': 'liv-start', onclick: () => livStart() }, livImg('fab'), h('span', { class: 'hb-fab-t' }, H.B.assistant))));
+  const tabs = () => tabbar.replaceChildren(...[NAV[0], NAV[1], NAV[2], null].map((t) => t ? h('button', { type: 'button', class: 'hb-tab' + (H.tab === t[0] ? ' on' : ''), 'data-tab': t[0], onclick: () => go(t[0]) }, ic(t[2], 23), h('span', null, t[1])) : h('button', { type: 'button', class: 'hb-fab hb-liv-fab', 'aria-label': livT('fab'), id: 'hbLiv', 'data-vo': 'liv-start', onclick: () => livStart() }, livImg('fab'), h('span', { class: 'hb-fab-t' }, (isEs() ? 'Pregúntale a ' : 'Ask ') + H.B.assistant))));
   shell.paint = () => { sideNav(); tabs(); };
   root.append(side, h('div', { class: 'hb-col' }, top, scroller, tabbar));
   shell.paint(); render(true);
@@ -1623,7 +1675,7 @@ function formSheet(title, fields, save) {
 }
 function vVault() {
   const wrap = h('div', { class: 'hb-grid' }, h('div', { class: 'hb-c1' }));
-  import('./voice/vault.js?v=voice55').then((m) => wrap.firstChild.append(m.vaultPage()));
+  import('./voice/vault.js?v=voice59').then((m) => wrap.firstChild.append(m.vaultPage()));
   return wrap;
 }
 /* Deposits run the first business day after payday (Dennis Harrison, 2026-12-23). */
@@ -1659,7 +1711,7 @@ function vProfile(c) {
   b.append(h('section', { class: 'hb-card' }, h('small', { class: 'hb-fine' }, 'Notifications'), h('div', { class: 'hb-setcard flat' }, sw(H.notif, 'push', 'Push notifications', 'Deposits, offers and your climb'), sw(H.notif, 'sms', 'Text messages', 'Time-sensitive alerts'), sw(H.notif, 'email', 'Email', 'Statements and updates'), sw(H.notif, 'budget', 'Weekly budget check-in', 'A short summary each week')), h('small', { class: 'hb-fine' }, 'Check-in call with your rep'), chips(H, 'checkin', ['Weekly', 'Every two weeks', 'Monthly', 'Only when needed'])));
   b.append(h('section', { class: 'hb-card' }, h('small', { class: 'hb-fine' }, 'Security'), h('div', { class: 'hb-setcard flat' }, sw(P, 'twofa', 'Two-step verification', 'A code by text when you sign in'), sw(P, 'face', 'Face ID or fingerprint', 'Sign in on your phone faster')), h('button', { type: 'button', class: 'btn ghost sm', onclick: () => formSheet('Change password', [['cur', 'Current password', '', 'password'], ['neu', 'New password', '', 'password']], () => {}) }, 'Change password')));
   b.append(h('section', { class: 'hb-card' }, h('small', { class: 'hb-fine' }, 'Preferences'), h('div', { class: 'hb-setcard flat' }, sw(P, 'paperless', 'Paperless statements', 'Get documents here instead of by mail'), sw(P, 'offers', 'Offers and tips', 'Optional product news')), h('div', { class: 'hb-set' }, h('b', null, 'Language'), h('span', { class: 'hb-muted' }, 'English'))));
-  b.append(h('section', { class: 'hb-card hb-list' }, rw('lock', 'Your private vault', 'Saved details, Face ID protected', () => go('vault')), rw('shield', 'Clear Liv’s notes', 'Choose what to forget', () => import('./voice/vault.js?v=voice55').then((m) => m.forgetMe()))));
+  b.append(h('section', { class: 'hb-card hb-list' }, rw('lock', 'Your private vault', 'Saved details, Face ID protected', () => go('vault')), rw('shield', 'Clear Liv’s notes', 'Choose what to forget', () => import('./voice/vault.js?v=voice59').then((m) => m.forgetMe()))));
   b.append(h('section', { class: 'hb-card hb-list' }, rw('file', 'Terms of use', 'How the program works', () => toast('Opening terms')), rw('shield', 'Privacy notice', 'How we use your information', () => toast('Opening privacy notice')), rw('phone', 'Communication consent', 'Review what you agreed to', () => toast('Opening consent')), rw('pause', 'Change or pause my program', 'Talk with a specialist', () => callSheet())));
   b.append(h('button', { type: 'button', class: 'btn ghost', id: 'hbLogout', onclick: () => { closeSheets(); closeHub(); } }, 'Log out'));
   page.append(a, b); return page;
@@ -1707,7 +1759,7 @@ function livStart() {
   setTimeout(() => { const f = s.el.querySelector('.hb-livopt'); (f || foc()[0]) && (f || foc()[0]).focus({ preventScroll: true }); }, reduced() ? 0 : 60);
 }
 /* Voice in the account: the Liv dock (mic, indicator, captions) moves into a contextual layer. Account mode tells Liv there is no form and no live account data. */
-const VQ = '?v=voice55';
+const VQ = '?v=voice59';
 function ensureVoice() {
   if (window.__voLoad !== undefined) return window.__voLoad;
   if (new URLSearchParams(location.search).get('voice') === 'off') return (window.__voLoad = Promise.resolve(null));

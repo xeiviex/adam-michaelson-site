@@ -1,6 +1,7 @@
 /* Contextual layer host (spec 5.4 / Group C). One native <dialog data-vo="layer">.
    Opening keeps the underlying task untouched: values, scroll and focused field are preserved and restored.
    The Liv dock is moved inside as the last row and moved back on close. Chart numbers always come from the caller (tool results), never from here. */
+const TK = (e, p) => { try { window.DexAnalytics && window.DexAnalytics.track(e, p); } catch (_) {} };
 let dlg = null, saved = null, dockHome = null, dockMarker = null;
 const NS = 'http://www.w3.org/2000/svg';
 const $ = (s, r = document) => r.querySelector(s);
@@ -12,6 +13,7 @@ export function isOpen() { return !!(dlg && dlg.open); }
 /* rows: [{label, value (string, shown as is), n (number or null)}], kind: 'bars' draws a bar chart from n; null n shows "No data", never zero. */
 export function openLayer({ title, summary, rows = [], kind = 'list', note, backLabel = 'Back', content = 'info', extra = null, total = null, noData = 'No data' }) {
   closeLayer(true);
+  TK('layer_open', { layer_id: String(kind || 'list') });
   const stream = $('#stream'), dock = $('.dock');
   saved = { scroll: stream ? stream.scrollTop : 0, focus: document.activeElement, dock };
   dlg = mk('dialog', { 'data-vo': 'layer', 'aria-labelledby': 'vo-layer-title' });
@@ -71,7 +73,7 @@ function restore() {
 }
 
 export function closeLayer(silent) {
-  if (dlg && dlg.open) { dlg.close(); return { ok: true }; }
+  if (dlg && dlg.open) { TK('layer_close', { layer_id: 'layer' }); dlg.close(); return { ok: true }; }
   if (dlg) restore();
   return { ok: !silent ? false : true, note: 'No layer was open.' };
 }

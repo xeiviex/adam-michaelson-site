@@ -26,8 +26,12 @@ export const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 /* A sleep that stops its clock while the page is paused (the viewer looked away) and picks up where it left off. */
 const sleepers = new Set(); let paused = false;
 export const isPaused = () => paused;
-export function setPaused(p) { if (p === paused) return; paused = p; sleepers.forEach((s) => (p ? s.pause() : s.resume())); }
+export function setPaused(p) { if (p === paused) return; paused = p; try { dispatchEvent(new CustomEvent('dex-pause', { detail: p })); } catch (_) {} sleepers.forEach((s) => (p ? s.pause() : s.resume())); }
+/* Speed (Prototype menu): Fast is today's pacing; Normal gives reading pauses about 10% more time. */
+export const speed = () => { try { return localStorage.getItem('dex.speed') === 'fast' ? 'fast' : 'normal'; } catch (_) { return 'normal'; } };
+export const setSpeed = (v) => { try { localStorage.setItem('dex.speed', v === 'fast' ? 'fast' : 'normal'); } catch (_) {} };
 export const sleep = (ms) => new Promise((resolve) => {
+  if (ms >= 600 && speed() === 'normal') ms = ms * 1.1;
   const s = { left: ms, id: 0, t0: 0,
     run() { s.t0 = performance.now(); s.id = setTimeout(finish, s.left); },
     pause() { clearTimeout(s.id); s.left = Math.max(0, s.left - (performance.now() - s.t0)); },

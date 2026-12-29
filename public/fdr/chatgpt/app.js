@@ -8,14 +8,14 @@
 
    URL: ?entry=user|agent  ?stage=shop|servicing  ?auto=0|1  ?embed=1  ?speed=<number>
         ?mock=1 swaps the live agent for canned replies (a test aid, see mockAsk below) */
-import { h, $, $$, icon, reduced, parseRich, GPT_MARK, LEAF } from './kit.js?v=rel1223e';
-import * as CARDS from './cards.js?v=rel1223e';
-import { getScenes, routeOpener, matchChoice, matchOpener, noteFor, factsFor, holdings, OPENERS, TITLES, HERO, PROTO_NOTE, SERVICING, MODALS, AGENT, NOTES, PERSON_CARD } from './script.js?v=rel1223e';
+import { h, $, $$, icon, reduced, parseRich, GPT_MARK, LEAF } from './kit.js?v=rel1223f';
+import * as CARDS from './cards.js?v=rel1223f';
+import { getScenes, routeOpener, matchChoice, matchOpener, noteFor, factsFor, holdings, OPENERS, TITLES, HERO, PROTO_NOTE, SERVICING, MODALS, AGENT, NOTES, PERSON_CARD } from './script.js?v=rel1223f';
 import { PERSON, BRAND, ASSISTANTS, M as M_ } from './data.js';
-import { HUMAN, humanTopics } from '../../dex/core/human.js?v=rel1223e';
-import { ask } from './shared/agent.js?v=rel1223e';
-import { away, watchAttention, attentionReset } from './shared/attention.js?v=rel1223e';
-import { fitKeyboard } from './shared/keyboard.js?v=rel1223e';
+import { HUMAN, humanTopics, personLabel } from '../../dex/core/human.js?v=rel1223f';
+import { ask } from './shared/agent.js?v=rel1223f';
+import { away, watchAttention, attentionReset } from './shared/attention.js?v=rel1223f';
+import { fitKeyboard } from './shared/keyboard.js?v=rel1223f';
 
 /* ---------- settings ---------- */
 const Q = new URLSearchParams(location.search);
@@ -383,13 +383,13 @@ const HP = HUMAN.persona, HOST = ASSISTANTS[0], first = PERSON.first;
 async function personSay(text) {
   const { m, t } = botOpen();
   m.classList.add('person');
-  m.prepend(h('div', { class: 'hname' }, h('span', { class: 'hav', 'aria-hidden': 'true' }, HP.initial), HP.name + ' · ' + HP.role, h('i', null, HUMAN.label)));
+  m.prepend(h('div', { class: 'hname' }, h('span', { class: 'hav', 'aria-hidden': 'true' }, HP.initial), HP.name));
   try { await sleep(900 + Math.min(900, text.length * 5)); } catch (e) { m.remove(); throw e; }
   await botFill(t, text);
   await linger(600);
 }
 const hostify = (t) => String(t).replace(/Liv\b/g, HOST).replace(/\bShe has\b/g, 'It has').replace(/\bshe has\b/g, 'it has').replace(/\bShe\b/g, 'It');
-const hDivider = (text, cls) => add(h('div', { class: 'divider hd ' + (cls || ''), role: 'separator' }, h('span', null, text)));
+const hDivider = (text, cls) => add(h('div', Object.assign({ class: 'divider hd ' + (cls || ''), role: 'separator' }, cls ? { 'aria-live': 'polite' } : {}), h('span', null, text)));
 async function callPerson() {
   const my = run;
   const el = h('div', { class: 'hcall', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Call with a person' });
@@ -418,6 +418,7 @@ async function humanSeg(channel, resumeAt) {
   S.handoffDone = true;
   const where = 'the honest part, on your credit score';
   const topics = [HUMAN.topics[0].label];
+  let hdr = null;
   await botSay('Of course, ' + first + '. I am passing this conversation to a person at ' + BRAND.name + (channel === 'call' ? ' by phone' : '') + '. They will see where we are (' + where + ') and what you have told me, so you will not repeat anything. I will be here when you are done.', null, 400);
   const c = toolChip(); add(c.el); c.set(channel === 'call' ? HUMAN.ui.connectingCall : HUMAN.ui.connectingChat);
   await linger(1700); c.end('Connected to a ' + BRAND.name + ' specialist'); await linger(500);
@@ -425,6 +426,8 @@ async function humanSeg(channel, resumeAt) {
     await callPerson();
     hDivider('Call ended');
   } else {
+    hdr = h('div', { class: 'hbar' }, h('span', { class: 'hbar-av', 'aria-hidden': 'true' }, HP.initial), h('span', { class: 'hbar-t' }, h('b', null, HP.name), h('small', null, h('img', { src: '/dex/voice/assets/person.svg', alt: '', width: 16, height: 16 }), personLabel())));
+    col.prepend(hdr);
     hDivider(HUMAN.ui.joined(HP), 'in');
     await personSay(hostify(HUMAN.hello(HP, { first, where, plan: '' })));
     for (const ln of HUMAN.script.chat) {
@@ -434,6 +437,7 @@ async function humanSeg(channel, resumeAt) {
     }
     await personSay(hostify(HUMAN.handbackLine));
   }
+  if (hdr) hdr.remove();
   hDivider('Back with ' + HOST + ', your assistant', 'out');
   await botSay(HUMAN.recap({ first, where: resumeAt || where, plan: '' }, topics).join('\n\n').replace(/<[^>]+>/g, '').replace("Dana's notes", 'Dana’s notes'), null, 500);
 }

@@ -1,5 +1,9 @@
 # DEX prototype change log
 
+## 2026-12-24: Final handoff design (R-043 v2, ChatGPT)
+- Person / Persona appears only in the persistent header (.hbar on web and ChatGPT version, phone header on the mock). Dana's name and initial stay on messages; the role tag is gone from bubbles and accessible names. One live announcement on join and return. Fragment merged into dex.css, assistant.css and the phone mock; person.svg added under dex/voice/assets.
+- /achieve/mobile hand-off: PR #526 merged without its code by mistake; landed here.
+
 ## 2026-12-23: Human hand-off in /fdr/chatgpt
 - No Liv here: the host assistant says it is passing the conversation to a person at Freedom Debt Relief, Dana joins in a clearly different message block (PERSON tag), then hands back and the host assistant recaps and the scene continues. Phone variant uses a call screen. Auto-play shows chat once after the credit item; Prototype menu has "Jump to a moment" for chat and phone. Look is a draft; ChatGPT designs the final.
 
@@ -50,6 +54,8 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 - Removed blue focus outline from disabled-looking buttons.
 
 ## After SPEC v1.0
+- 2026-12-25 Grok QA fixes: account auto-play uses "Add to resolution account" on phones and presses "See what's next" at the Summit; auto-play intro dialog grows with its text and scrolls on short screens; Spanish strings for the intro dialog and Prototype menu; demo order (Continue on Get the app, settlement question through Ask Liv, all four honest-part cards before the specialist joins; same on the phone mock).
+- 2026-12-25 Analytics wired in: setStep on flow, hub and phone-mock steps; Liv mode, voice start/stop, hangup, human handoff, layers, Face ID, vault, celebrations; data-track ids assigned automatically by dex/track-tags.js (never from visible text).
 - 2026-12-23 Original /achieve takes comparison and honest-part content from the shared core; full run passed. Two older step-order tests updated for the new compare and real steps (they had been failing since those steps were added).
 - 2026-12-23 Phone mock takes stage names, program savings, comparison/recommendation and honest-part items from the shared core. Full runs on both brands passed.
 - 2026-12-23 Web flow (/fdr, /achieve1) now takes its step order, program-message figures, comparison/recommendation and honest-part items from the shared core; Liv's knowledge comes from core/knowledge.js (old liv-kb.js kept unused, revert by switching the import in functions/_lib/liv-prompt.js). Full runs on both brands at four amounts passed.

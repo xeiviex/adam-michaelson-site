@@ -2,6 +2,7 @@
    Money moves and settlement approval need Face ID (WebAuthn user verification where the device has it; otherwise a labelled prototype stand-in).
    Speech and passcode never approve a transfer or settlement. A goal reorder can be confirmed by tap or by an explicit spoken yes.
    Verification alone never means the transaction posted. */
+const TK = (e, p) => { try { window.DexAnalytics && window.DexAnalytics.track(e, p); } catch (_) {} };
 import * as L from './layer.js';
 
 const mk = (tag, attrs = {}, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k === 'text') n.textContent = v; else n.setAttribute(k, v); } kids.forEach((k) => k && n.append(k)); return n; };
@@ -79,13 +80,13 @@ async function faceId(C, returnTo) {
     const actions = mk('div', { class: 'vo-fd-actions' });
     fd.append(title, body, actions);
     document.body.append(fd);
-    B.dataset.faceid = 'waiting';
+    B.dataset.faceid = 'waiting'; TK('faceid_prompt', { step_id: String((pending && pending.kind) || 'verify') });
     fd.showModal();
     // R-012: a visible Cancel while waiting (also on unsupported devices); Escape does the same. Stale completions are ignored.
     const cancelWait = mk('button', { type: 'button', 'data-vo': 'confirm-cancel', text: C.confirm.cancel });
     actions.append(cancelWait);
     const result = await Promise.race([platformVerify(), new Promise((r) => { cancelWait.onclick = () => r('canceled'); fd.addEventListener('cancel', (e) => { e.preventDefault(); r('canceled'); }, { once: true }); })]);
-    let outcome = result;
+    let outcome = result; TK('faceid_result', { outcome: String(result) });
     if (result === 'unsupported') {
       // R-011: never report verified identity from a timer. Say so, and offer an explicitly simulated walkthrough.
       B.dataset.faceid = 'failed'; title.textContent = C.faceid.unavailable_title; body.textContent = C.faceid.unavailable_body;

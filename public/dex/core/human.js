@@ -10,14 +10,15 @@
 export const HUMAN = {
   persona: { name: 'Dana', role: 'Debt specialist', initial: 'D' },
   label: 'Person',
+  labelEs: 'Persona',
   states: ['ai', 'requested', 'connecting', 'person', 'handback', 'ai'],
   channels: ['chat', 'call'],
   ui: {
     connectingChat: 'Connecting you to a person…',
     connectingCall: 'Calling a specialist…',
-    joined: (p) => `${p.name} joined · ${p.role} · a real person`,
+    joined: (p) => `${p.name} joined the conversation`,
     backWithAi: 'Back with Liv, your AI assistant',
-    bar: (p) => `${p.name} · ${p.role}`,
+    bar: (p) => p.name,
     backButton: 'Hand back to Liv',
     placeholder: (p) => `Message ${p.name}…`,
     note: 'You are talking with a person. In this prototype the conversation is simulated.',
@@ -72,3 +73,6 @@ export const HUMAN = {
 };
 export const humanTopics = (text) => HUMAN.topics.filter((t) => t.re.test(text));
 export const humanReply = (text) => { const t = humanTopics(text)[0]; return t ? t.reply : HUMAN.fallback; };
+
+/* The only place the word Person / Persona appears in a texting surface: the persistent header (R-043 v2, Adam 2026-12-23). */
+export const personLabel = () => (typeof document !== 'undefined' && (document.body?.dataset.lang === 'es' || document.documentElement.lang === 'es') ? HUMAN.labelEs : HUMAN.label);

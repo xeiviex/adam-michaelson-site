@@ -1,18 +1,22 @@
-import {preview} from './preview.js?v=20261219v';
-import {mobileHelp} from './mobile.js?v=rel1223b';
-import {playback} from './playback.js?v=20261219s';
-import { plaidLink, plaidAuto } from './connect.js?v=20261219v';
-import { bankMark } from './banks.js?v=20261219n';
+import './track-tags.js?v=rel1225v';
+import { cursorTo, cursorRing, cursorMove } from './cursor.js?v=rel1225v';
+import { speedGroup, menuMotion } from './devmenu.js?v=rel1225v';
+import {preview} from './preview.js?v=rel1225v';
+import {mobileHelp} from './mobile.js?v=rel1225v';
+import {playback} from './playback.js?v=rel1225v';
+import { plaidLink, plaidAuto } from './connect.js?v=rel1225v';
+import { bankMark } from './banks.js?v=rel1225v';
 /* Digital enrollment prototype ("DEX"). One engine, two brands: /achieve1 and /fdr set window.DEX and load this file.
    The flow is a consolidation of the current FDR enrollment (LX intake, then the AI assistant, then enrollment), with its
    duplicate steps merged and its dead ends fixed. Everything here is sample data and stays in the browser. */
-import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc } from './dom.js';
-import * as PD from './payday.js?v=rel1223b';
-import { REALITY } from './reality.js?v=rel1223b';
-import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics } from './core/index.js?v=rel1223b';
-import * as M from './model.js?v=rel1223b';
+import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc } from './dom.js?v=rel1225v';
+import * as PD from './payday.js?v=rel1225v';
+import { REALITY } from './reality.js?v=rel1225v';
+import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics, personLabel } from './core/index.js?v=rel1225v';
+import * as M from './model.js?v=rel1225v';
 import { BRANDS } from './brands.js';
-import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1223b';
+import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1225v';
+const TK = (e, p) => { try { window.DexAnalytics && window.DexAnalytics.track(e, p); } catch (_) {} };
 
 const B = BRANDS[window.DEX && window.DEX.brand] || BRANDS.achieve1;
 const L = B.legal;
@@ -42,6 +46,8 @@ const KEY = 'dex-' + B.id;
 const S = { data: {}, stageDone: [], subDone: [], auto: true, stage: 0, liv: false, gen: 0 };
 const params = new URLSearchParams(location.search);
 if (params.get('auto') === '0') S.auto = false;
+/* Variant under test: ?deposit=now asks for a small first deposit during enrollment (default $1; ?amt=N, 1 to 100). The default flow is unchanged without it. */
+const NOW = params.get('deposit') === 'now' ? Math.min(100, Math.max(1, Math.round(Number(params.get('amt')) || 1))) : 0;
 
 /* ---------- page shell ---------- */
 document.body.className = 'dex';
@@ -58,13 +64,13 @@ document.body.innerHTML = `
 </button>
 <div class="shell">
   <main class="col" aria-label="Your enrollment">
+    <div class="hbar" id="hBar" hidden><span class="hbar-av" id="hBarAv" aria-hidden="true"></span><span class="hbar-t"><b id="hBarT"></b><small id="hBarL"></small></span><button class="hbar-b" id="hBarBack" type="button">${HUMAN.ui.backButton}</button></div>
     <div class="stream" id="stream" tabindex="0"><div class="tail" id="tail"></div></div>
     <div class="dock"><div class="dock-in">
       <div class="sugg-row" id="sugg"></div>
       <div class="dock-row">
         <form class="ask" id="askForm" autocomplete="off"><input id="askInput" type="text" maxlength="400" placeholder="Ask a question..." aria-label="Ask a question"><button type="submit" aria-label="Send" id="sendBtn"></button></form>
       </div>
-      <div class="hbar" id="hBar" hidden><span class="hbar-av" aria-hidden="true"></span><span class="hbar-t"><b id="hBarT"></b><small>${HUMAN.label}</small></span><button class="hbar-b" id="hBarBack" type="button">${HUMAN.ui.backButton}</button></div>
       <button class="lnk vo-human" id="humanLink" data-vo="human" type="button" hidden>Talk to a person</button>
       <p class="aiNote">AI can make mistakes. Check important info.</p>
     </div></div>
@@ -267,6 +273,7 @@ async function autoRun(card, btn, built, g) {
         if(live())userPause();
         throw stopped;
       }
+      if(el.matches&&!el.matches('button,a,[role=button]')){await cursorMove(el,live);if(!live())throw stopped}
     };
     try { await built.sample(wait); } catch(error) { if(error===stopped)return; throw error; }
     if(!live())return;
@@ -276,7 +283,7 @@ async function autoRun(card, btn, built, g) {
   stopFollow();
   if(btn&&!await preview(btn,live)){if(live())userPause();return}
   if(!live())return;
-  if(btn){tapFx(btn);await sleep(reduced()?0:410);if(!live())return}
+  if(btn){await cursorTo(btn,live);if(!live())return;cursorRing();tapFx(btn);await sleep(reduced()?0:410);if(!live())return}
   (btn || { click: built.submit }).click();
 }
 
@@ -457,8 +464,18 @@ step('start', async () => {
   });
   if (!v) return; Object.assign(D(), v); subDone('contact');
 });
+/* Preview (ChatGPT first look): at the estimate, earlier answers fold into one "Review your answers" control. The same nodes are moved, so edits and history stay intact. */
+function collapseAnswers() {
+  if ($('.review-answers', stream)) return;
+  const earlier = $$('.turn, .msg, .stage-banner', stream);
+  if (!earlier.length) return;
+  const d = h('details', { class: 'review-answers' }, h('summary', null, 'Review your answers'));
+  stream.insertBefore(d, earlier[0]);
+  earlier.forEach((n) => d.append(n));
+}
 step('start', async () => {
   /* the first look: the estimate the current flow promises and never shows */
+  collapseAnswers();
   const bp = M.ballpark(D().debt);
   await ask({
     q: `Here's a first look, ${firstName()}.`, lead: false, sub: `A rough range for about ${money(D().debt)} of debt, before we check anything. We'll sharpen it in the next few steps.`,
@@ -841,8 +858,9 @@ step('enroll', async () => {
         btn: i === n - 1 ? R.ctaLast : R.cta, get: () => ({}), sample: async (wait) => { await wait(reduced() ? 0 : 1800); } }),
     });
     if (!v) return;
-    if (i === 2 && S.auto && S.hitl !== 'off' && !S.handoffDone) { await startHandoff({ channel: S.hitl === 'call' ? 'call' : 'chat', script: true, about: 'the honest part, on your credit score', resume: `the honest part, with “${R.items[3].title}” (4 of 4) next` }); if (S.gen !== gen0) return; }
   }
+  /* All four cards come first; the person from the team joins only after the last one (Grok QA, 2026-12-24). */
+  if (S.auto && S.hitl !== 'off' && !S.handoffDone) { await startHandoff({ channel: S.hitl === 'call' ? 'call' : 'chat', script: true, about: 'the honest part, on your credit score', resume: 'signing your agreement' }); if (S.gen !== gen0) return; }
   D().reality = { ack: R.items.map((x) => x.id) }; subDone('real');
   await livSay([R.closing(fn)]);
 });
@@ -910,7 +928,47 @@ step('enroll', async () => {
         sample: async (wait) => { await wait(reduced() ? 0 : 500); await wait.show(connectBtn); connectBtn.click(); await plaidAuto(wait); await wait(reduced() ? 0 : 500); await wait.show(fb[1]); fb[1].click(); const fri = new Date(today); fri.setDate(fri.getDate() + ((5 - fri.getDay() + 7) % 7 || 7) + 7); await wait.show(dateIn, 120); dateIn.value = PD.iso(fri); upd(); } };
     },
   });
-  if (!v) return; D().plan = v; subDone('bank');
+  if (!v) return; D().plan = v;
+  if (NOW) {
+    const mo = Math.round(o.monthly), opts = [...new Set([NOW, 25, 100, mo].filter((x) => x >= NOW && x <= mo && x <= 5000))].sort((x, y) => x - y).slice(0, 4);
+    await livSay([`One last thing, so your plan starts today and not later. Make a first deposit now. Even <b>${money(NOW)}</b> gets you started, and it goes into your own dedicated account and counts toward your program.`, 'If you can add more, it helps. The sooner your account reaches critical mass, the sooner we can start negotiating your first settlement. Your regular deposits still follow your payday.']);
+    const f = await ask({
+      summary: (x) => money(x.now) + ' deposited today',
+      build: () => {
+        let amt = NOW, paid = false, pending = false, failed = false, busy = false, tries = 0;
+        const out = h('div', { class: 'mint', hidden: true, role: 'status', 'aria-live': 'polite' });
+        const WARM = ['Done. That first deposit is in, and your plan is already moving.', 'Got it. Your account is open for business.', 'That is in. You have started, and that is the hardest part.'];
+        const sync = () => { const c = go.closest('.card'); if (c && c._sync) c._sync(); };
+        const CHK = '<svg class="dep-chk" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" pathLength="1"/></svg>';
+        const show = (ic, a, b) => { out.hidden = false; out.replaceChildren(h('span', { class: 'ico', html: ic === 'check' ? CHK : icon(ic, 18) }), h('span', null, h('b', null, a), h('br'), b)); };
+        const go = h('button', { type: 'button', class: 'btn ghost', 'data-vo': 'first-deposit-now', onclick: async () => {
+          if (busy || paid) return; busy = true; go.disabled = true;
+          // a transfer needs Face ID; speech or a tap alone never authorizes it
+          let C = window.__fdCopy; if (!C) { try { C = await (await fetch('/dex/voice/copy.en.json')).json(); } catch (_) { C = null; } window.__fdCopy = C; }
+          let ok = false;
+          try { const K = await import('./voice/confirm.js?v=voice59'); ok = C ? await K.verify(C, go) : 'simulated'; } catch (_) { ok = 'simulated'; }
+          if (!ok) { busy = false; go.disabled = false; return; }
+          const sim = params.get('depositsim');
+          tries++;
+          if (sim === 'failall' || (sim === 'fail' && tries === 1)) { failed = true; chips.forEach((c) => { c.disabled = true; }); go.textContent = 'Try again with Face ID'; if (!out.hidden && out.dataset.k === 'fail') { out.removeAttribute('role'); out.removeAttribute('aria-live'); } else { out.dataset.k = 'fail'; } show('lock', `Your ${money(amt)} deposit didn’t go through.`, `Your ${money(o.monthly)} deposit is still scheduled for ${v.date}.`); busy = false; go.disabled = false; sync(); return; }
+          failed = false;
+          if (sim === 'pending') { pending = true; show('lock', 'We’re checking your deposit.', 'You can continue. We’ll let you know when it lands.'); }
+          else { paid = true; show('check', money(amt) + ' received (simulated)', WARM[Math.floor(Math.random() * WARM.length)] + ' It is in your dedicated account. No real money moves in this prototype.'); }
+          go.hidden = true; chips.forEach((c) => { c.disabled = true; }); busy = false; sync();
+        } }, 'Deposit ' + money(amt) + ' now');
+        const val = h('div', { class: 'v hl' }, money(amt));
+        const chips = opts.map((x) => h('button', { type: 'button', class: 'opt' + (x === amt ? ' on' : ''), 'data-vo': 'first-deposit-amt-' + x, onclick: () => { amt = x; chips.forEach((c, i) => c.classList.toggle('on', opts[i] === x)); val.textContent = money(x); go.textContent = 'Deposit ' + money(x) + ' now'; } }, money(x)));
+        return { nodes: [h('div', { class: 'fig main' }, h('div', { class: 'k' }, 'First deposit, today'), val),
+          h('div', null, h('div', { class: 'flabel' }, 'How much would you like to start with?'), h('div', { class: 'choice' }, chips), h('div', { class: 'hint' }, 'The sooner your account reaches critical mass, the sooner we can start your first settlement. Any amount helps, and more gets you there faster.')),
+          h('div', { class: 'frow' }, h('span', null, 'From'), h('b', null, v.bank)), h('div', { class: 'frow' }, h('span', null, 'To'), h('b', null, 'Your dedicated account, in your name')),
+          go, out, h('div', { class: 'hint' }, 'Prototype only: no real money moves.')],
+          btn: 'Continue enrollment', ready: () => paid || pending || failed, get: () => (paid || pending ? { now: amt, pending } : failed ? { now: 0 } : null),
+          sample: async (wait) => { await wait(reduced() ? 0 : 500); await wait.show(go); go.click(); for (let i = 0; i < 120 && !(paid || pending || failed); i++) { await wait(150); const sb = document.querySelector('[data-vo="faceid"] [data-vo="sheet-primary"]'); if (sb) { await wait(reduced() ? 0 : 600); sb.click(); await wait(300); }  } await wait(reduced() ? 0 : 400); } };
+      },
+    });
+    if (!f) return; D().plan.now = f.now; D().plan.nowPending = !!f.pending; D().plan.nowDate = PD.fmtLong(new Date());
+  }
+  subDone('bank');
 });
 step('enroll', async () => {
   S.liv = true; const o = D().offer, p = D().plan;
@@ -918,7 +976,7 @@ step('enroll', async () => {
   banner("You're enrolled");
   await livSay([
     `<strong style="font-size:1.25em;letter-spacing:-.02em">You’re enrolled, ${esc(firstName())}!</strong>`,
-    `Welcome to ${B.id === 'fdr' ? 'Freedom Debt Relief' : 'Achieve’s debt relief program'}. Your first deposit of <b>${money(o.monthly)}</b> is scheduled for <b>${esc(p.date)}</b>, the first business day after your payday. Every deposit after that follows the same rule, so it lands right after you get paid.`,
+    `Welcome to ${B.id === 'fdr' ? 'Freedom Debt Relief' : 'Achieve’s debt relief program'}. ${p.now ? `Your first deposit of <b>${money(p.now)}</b> ${p.nowPending ? 'is being checked' : 'is in'}. Your first regular deposit of <b>${money(o.monthly)}</b>` : `Your first deposit of <b>${money(o.monthly)}</b>`} is scheduled for <b>${esc(p.date)}</b>, the first business day after your payday. Every deposit after that follows the same rule, so it lands right after you get paid.`,
     'Before then, we’ll set up your account and introduce you to your team. Tell us right away if you receive any legal papers.'
   ]);
   const t = turnEl('');
@@ -926,7 +984,7 @@ step('enroll', async () => {
   t.append(h('div', { class: 'card in enrollment-complete' },
     h('div', { class: 'summit-view', 'aria-hidden': 'true' }),
     h('div', { class: 'sec-title' }, 'What happens next'),
-    h('div', { class: 'tl', style: { marginTop: '18px' } }, ...[['check', 'Today', 'Your agreement is signed and your account is being opened.'], ['chat', 'Within a day', 'A specialist reaches out to welcome you and answer anything on your mind.'], ['card', p.date, `Your first deposit of ${money(o.monthly)}.`], ['star', 'Then', 'Settlements begin, each one sent to you to approve before any money moves.'], ['sparkle', `About ${o.term} months`, 'Your enrolled debts are resolved and you are on your way to debt free. Timing depends on your creditors.']].map(([ic, t, d], i) => h('div', { class: 'tl-i' + (i === 0 ? ' now' : ''), style: { '--d': (i * 0.35) + 's' } }, h('span', { class: 'tl-dot' }, h('span', { class: 'ico', html: icon(ic, 15, 2) })), h('div', { class: 'tl-b' }, h('b', null, t), h('span', null, d))))),
+    h('div', { class: 'tl', style: { marginTop: '18px' } }, ...[['check', 'Today', 'Your agreement is signed and your account is being opened.'], ['chat', 'Within a day', 'A specialist reaches out to welcome you and answer anything on your mind.'], ...(p.now ? [['check', p.nowDate, `First deposit in · ${money(p.now)}${p.nowPending ? ' · Deposit pending' : ''}`], ['card', p.date, `Payday deposit · Scheduled · ${money(o.monthly)}`]] : [['card', p.date, `Your first deposit of ${money(o.monthly)}.`]]), ['star', 'Then', 'Settlements begin, each one sent to you to approve before any money moves.'], ['sparkle', `About ${o.term} months`, 'Your enrolled debts are resolved and you are on your way to debt free. Timing depends on your creditors.']].map(([ic, t, d], i) => h('div', { class: 'tl-i' + (i === 0 ? ' now' : ''), style: { '--d': (i * 0.35) + 's' } }, h('span', { class: 'tl-dot' }, h('span', { class: 'ico', html: icon(ic, 15, 2) })), h('div', { class: 'tl-b' }, h('b', null, t), h('span', null, d))))),
     h('button', { type: 'button', class: 'btn cta-big', id: 'dashBtn', onclick: dashHandoff }, 'Go to your account', h('span', { class: 'ico', html: icon('up', 20, 2.4) })),
     h('div', { class: 'soft', style: { marginTop: '16px' } }, h('b', null, 'Questions? '), `Call ${B.dc.phone}.`, hours)));
   const foot = h('div', { class: 'foot' }, h('div', { class: 'legal' }, L.footer.map((x) => h('p', null, x)))); t.append(foot);
@@ -955,6 +1013,7 @@ async function run(from) {
     const f = flow[i]; const si = stageIdx(f.stage);
     if (si !== S.stage && si > S.stage) { S.stage = si; }
     renderRoad();
+    try { window.DexAnalytics && window.DexAnalytics.setStep(f.stage + '-' + i, f.stage); } catch (_) {}
     let r;
     try { r = await f.fn(); }
     catch (err) {
@@ -1056,7 +1115,7 @@ async function ask2(text) {
   userSay(t);
   const covered = () => !!(document.querySelector('.hb') || document.querySelector('dialog[data-vo="layer"][open]')); // stream is hidden: mirror typed turns into the layer history
   const kept = covered() && window.DEX.voiceTurn ? window.DEX.voiceTurn('user', t) : null; // false: sensitive, so its reply is not mirrored either
-  import('./voice/helpline.js?v=voice55').then((m) => { if (m.DISTRESS_RE.test(t)) m.showHelpline(); });
+  import('./voice/helpline.js?v=voice59').then((m) => { if (m.DISTRESS_RE.test(t)) m.showHelpline(); });
   if (S.human) { humanChat(t); return; } // a person is on: this message goes to them, not to Liv
   if (HUMAN.ask.test(t) && !window.DEX.product) { startHandoff({ channel: 'chat' }); return; } // an explicit ask is honored at once
   const hit = KB.find(([re]) => re.test(t));
@@ -1091,12 +1150,12 @@ function handCtx(about) {
 }
 const hAvatar = () => h('span', { class: 'mav hav', 'aria-hidden': 'true' }, HP_.initial);
 function handBanner(text, kind) {
-  const b = h('div', { class: 'stage-banner hand-banner ' + (kind || '') }, h('span', { class: 'ico', html: icon(kind === 'ai' ? 'check' : 'phone', 18, 2.6) }), text);
+  const b = h('div', Object.assign({ class: 'stage-banner hand-banner ' + (kind || '') }, kind === 'joined' || kind === 'ai' ? { role: 'status' } : {}), h('span', { class: 'ico', html: icon(kind === 'ai' ? 'check' : 'phone', 18, 2.6) }), text);
   stream.insertBefore(b, tail); requestAnimationFrame(() => b.classList.add('in')); follow(); return b;
 }
 async function humanSay(text) {
   const g = S.gen;
-  const m = h('div', { class: 'msg bot human' }, hAvatar(), h('div', { class: 'mb' }, h('span', { class: 'hname' }, HP_.name, h('i', null, HUMAN.label)), h('span', { class: 'dots' }, h('i'), h('i'), h('i'))));
+  const m = h('div', { class: 'msg bot human' }, hAvatar(), h('div', { class: 'mb' }, h('span', { class: 'hname' }, HP_.name), h('span', { class: 'dots' }, h('i'), h('i'), h('i'))));
   stream.insertBefore(m, tail); requestAnimationFrame(() => m.classList.add('in')); follow();
   await sleep(reduced() ? 0 : 1100 + Math.min(900, text.length * 5));
   if (g !== S.gen) return m;
@@ -1106,7 +1165,7 @@ async function humanSay(text) {
 }
 function setHumanUI(on) {
   document.body.dataset.human = on ? 'on' : 'off';
-  $('#hBar').hidden = !on; $('#hBarT').textContent = HUMAN.ui.bar(HP_);
+  $('#hBar').hidden = !on; $('#hBarT').textContent = HUMAN.ui.bar(HP_); $('#hBarAv').textContent = on ? HP_.initial : ''; { const l = $('#hBarL'); l.replaceChildren(h('img', { src: '/dex/voice/assets/person.svg', alt: '', width: 16, height: 16 }), personLabel()); }
   $('#hBarBack').onclick = () => S.humanBack && S.humanBack();
   $('#askInput').placeholder = on ? HUMAN.ui.placeholder(HP_) : 'Ask a question...';
   const note = document.querySelector('.aiNote'); if (note) note.textContent = on ? HUMAN.ui.note : 'AI can make mistakes. Check important info.';
@@ -1155,7 +1214,7 @@ async function callPerson(g, o) {
 }
 async function startHandoff(o = {}) {
   if (S.human) return; S.human = true; S.humanTurns = 0; S.humanTopics = o.topics ? [...o.topics] : [];
-  const g = S.gen, channel = o.channel || 'chat', c = handCtx(o.about); openLiv(); S.liv = true;
+  const g = S.gen, channel = o.channel || 'chat', c = handCtx(o.about); openLiv(); S.liv = true; TK('liv_human_handoff', { step_id: (S.stage != null && STAGES[S.stage] ? STAGES[S.stage].id : 'unknown') });
   try {
     await livSay(HUMAN.aiHandsOff(esc(c.first), esc(c.where), channel));
     if (g !== S.gen) return;
@@ -1189,7 +1248,7 @@ async function startHandoff(o = {}) {
 }
 window.DEX.handoff = (channel) => startHandoff({ channel: channel || 'call' });
 /* Progressive disclosure: the human link appears the moment Liv is opened (focus, first message, or voice), never as a persistent CTA. */
-function openLiv() { if (document.body.dataset.liv === 'open') return; document.body.dataset.liv = 'open'; const l = $('#humanLink'); if (l) l.hidden = false; }
+function openLiv() { if (document.body.dataset.liv === 'open') return; document.body.dataset.liv = 'open'; TK('liv_chat_start', { trigger: 'open' }); try { if (document.body.dataset.voice === undefined || document.body.dataset.voice === 'off') window.DexAnalytics.setLivMode('text'); } catch (_) {} const l = $('#humanLink'); if (l) l.hidden = false; }
 window.DEX.openLiv = openLiv;
 /* Voice turns join the page conversation (R-028). Returns false when the stream is covered (hub or layer open) so voice can use its own log. */
 window.DEX.addTurn = (who, text) => {
@@ -1338,8 +1397,9 @@ export async function productAccount(product,goals,manual){
 }
 
 function buildDev() {
-  const m = $('#devMenu'); m.innerHTML = '<p>Prototype controls · No live transactions. Use test information only.</p>';
+  const m = $('#devMenu'); m.innerHTML = '<p><span>Prototype controls</span> · <span>No live transactions. Use test information only.</span></p>';
   m.append(h('button', { class: 'sw', id: 'devAuto', type: 'button', onclick: () => setAuto(!S.auto) }, ''));
+  m.append(...speedGroup(buildDev));
   if (hubOpen()) {
     m.append(h('p', { style: { marginTop: '6px' } }, 'Jump to an account step'));
     hubScenes().forEach(([label, on], i) => m.append(h('button', { type: 'button', class: on ? 'on' : '', onclick: () => { m.hidden = true; setScen(i); } }, label)));
@@ -1356,6 +1416,7 @@ function buildDev() {
   m.append(h('button', { type: 'button', onclick: () => { m.hidden = true; if(window.DEX.product)location.assign('/achieve1/');else reset(null); } }, 'Start over'));
   syncDev();
 }
+menuMotion($('#devMenu'));
 buildDev();
 $('#devBtn').addEventListener('click', () => { const m = $('#devMenu'); if (m.hidden) buildDev(); m.hidden = !m.hidden; $('#devBtn').setAttribute('aria-expanded', String(!m.hidden)); });
 document.addEventListener('pointerdown',e=>{
@@ -1402,7 +1463,7 @@ addEventListener('popstate', () => { if (onAcct()) { if (!hubOpen()) { booting =
 (function loadVoice() {
   try {
     if (new URLSearchParams(location.search).get('voice') === 'off') return;
-    const V = '?v=voice55', base = new URL('./voice/', import.meta.url).href;
+    const V = '?v=voice59', base = new URL('./voice/', import.meta.url).href;
     const css = (href) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.append(l); };
     css(base + 'voice-base.css' + V);
     css(base + 'voice-ui.css' + V);

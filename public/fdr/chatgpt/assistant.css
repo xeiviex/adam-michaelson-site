@@ -641,3 +641,36 @@ html.embed .side { padding-bottom: 10px; }
 .hcall-end { width: 100%; padding: 13px; border-radius: 99px; background: #d2242a; color: #fff; font-weight: 600; border: 0; cursor: pointer; } .hcall small { color: #c8d3e6; }
 @media (prefers-reduced-motion: reduce) { .hcall-wave b, .hcall-av i { animation: none; } }
 .msg.person .acts { display: none; }
+
+.hbar{display:flex;align-items:center;margin:0 0 8px}.hbar-t{display:grid;font-weight:700}.hbar-t small img{margin-right:6px}.hbar-av:empty{display:none}
+/* R-043 additive design export. Append after existing styles. Do not replace the full sheet. */
+.hbar{position:sticky;top:0;z-index:2;background:#143756;color:white;padding:12px 16px;flex-wrap:wrap;gap:10px;border-radius:18px 18px 0 0}
+.hbar .hbar-t{font-size:17px;flex:1 1 140px;overflow-wrap:anywhere}
+.hbar .hbar-t small{justify-self:start;display:inline-flex;align-items:center;background:#d6f4ec;color:#08504d;padding:4px 9px;border-radius:7px;font-size:13px;letter-spacing:normal;text-transform:none}
+.hbar .hbar-b{background:transparent;color:white;min-height:44px;min-width:44px;font-size:15px;text-decoration:underline;text-underline-offset:4px;padding:6px}
+.hbar .hbar-b:hover{background:#234465}
+.hbar-b:focus-visible,.hcall-end:focus-visible{outline:3px solid #a0efde;outline-offset:3px}
+.msg.human .mb,.b.hum{background:#143756;color:white;border-radius:5px 18px 18px;padding:13px 16px;overflow-wrap:anywhere}
+.msg.human .hname,.b.hum .who{font-size:15px;color:#fff;letter-spacing:normal}
+.msg.human .hname i,.b.hum .who i,.msg.person .hname i{display:none}
+.msg.person .hname{font-weight:700;font-size:15px}
+.mav.hav,.msg.person .hav,.hbar .hbar-av:not(:empty){background:#d6f4ec;color:#08504d;border-radius:30%;box-shadow:none;display:grid;place-items:center}
+.hbar .hbar-av:not(:empty){width:44px;height:44px;font-size:22px;font-weight:700}
+.hand-banner,.sysl.joined,.divider.hd{font-size:14px;line-height:1.45;text-align:center;font-weight:600}
+.hand-banner{color:#455975;background:white}
+.hcall{background:#112f50;overflow:auto}
+.hcall .hcall-av span,.hcall .hcall-av i{border-radius:30%}
+.hcall .hcall-av span{background:#d6f4ec;color:#08504d}
+.hcall .hcall-cap{background:#234465;text-align:start;color:white;font-size:17px;line-height:1.45}
+.hcall .hcall-cap .who{color:#a0efde;font-size:14px;letter-spacing:normal;text-transform:none}
+.hcall.speaking-p .hcall-wave b{background:#99e9d8}
+.hcall .hcall-end{min-height:52px;background:white;color:var(--ind,#25408f)}
+.hcall.live .hcall-end{background:#d2242a;color:white}
+@media(prefers-reduced-motion:no-preference){
+.hbar:not([hidden]),.hand-banner{animation:r043-enter 160ms ease-out}
+@keyframes r043-enter{from{opacity:0}to{opacity:1}}
+}
+@media(prefers-reduced-motion:reduce){
+.hbar,.hand-banner,.hcall,.hcall .hcall-av i,.hcall .hcall-wave b{animation:none!important;transition:none!important}
+.hcall .hcall-wave b:nth-child(odd){height:16px}
+}

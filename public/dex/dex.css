@@ -610,7 +610,6 @@ img + .sec-title, .goal-scene + .sec-title { margin-top: 20px; }
 @keyframes hpulse{50%{opacity:.35}}
 .hbar{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:8px 10px 8px 12px;border-radius:14px;background:#14243c;color:#fff}
 .hbar[hidden]{display:none}
-.hbar-av{width:8px;height:8px;border-radius:50%;background:#5de08a;box-shadow:0 0 0 4px #5de08a33}
 .hbar-t{flex:1;min-width:0;display:grid;font-size:14px;font-weight:700;line-height:1.25}
 .hbar-t small{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#c8d3e6}
 .hbar-b{border:0;border-radius:99px;padding:9px 14px;min-height:40px;font:700 13px var(--font);background:#fff;color:#14243c;cursor:pointer}
@@ -639,5 +638,94 @@ body[data-human=on] #askForm{outline:2px solid #14243c;outline-offset:2px;border
 .hcall-cap .who{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#c8d3e6;margin-bottom:2px}
 .hcall-end{background:#d2242a!important;color:#fff!important;width:100%}
 @media (prefers-reduced-motion:reduce){.hcall-wave b,.hcall-av i,.hand-banner.conn .ico{animation:none}}
-.hbar{margin:12px 0 8px}
 body[data-human=on] #humanLink{display:none}
+
+.col>.hbar{margin:0}
+.hbar-av:empty{display:none}
+/* R-043 v2 design export (ChatGPT), merged after the draft rules above. */
+.hbar{position:sticky;top:0;z-index:2;background:#143756;color:white;padding:12px 16px;flex-wrap:wrap;gap:10px;border-radius:18px 18px 0 0}
+.hbar .hbar-t{font-size:17px;flex:1 1 140px;overflow-wrap:anywhere}
+.hbar .hbar-t small{justify-self:start;display:inline-flex;align-items:center;background:#d6f4ec;color:#08504d;padding:4px 9px;border-radius:7px;font-size:13px;letter-spacing:normal;text-transform:none}
+.hbar .hbar-b{background:transparent;color:white;min-height:44px;min-width:44px;font-size:15px;text-decoration:underline;text-underline-offset:4px;padding:6px}
+.hbar .hbar-b:hover{background:#234465}
+.hbar-b:focus-visible,.hcall-end:focus-visible{outline:3px solid #a0efde;outline-offset:3px}
+.msg.human .mb,.b.hum{background:#143756;color:white;border-radius:5px 18px 18px;padding:13px 16px;overflow-wrap:anywhere}
+.msg.human .hname,.b.hum .who{font-size:15px;color:#fff;letter-spacing:normal}
+.msg.human .hname i,.b.hum .who i,.msg.person .hname i{display:none}
+.msg.person .hname{font-weight:700;font-size:15px}
+.mav.hav,.msg.person .hav,.hbar .hbar-av:not(:empty){background:#d6f4ec;color:#08504d;border-radius:30%;box-shadow:none;display:grid;place-items:center}
+.hbar .hbar-av:not(:empty){width:44px;height:44px;font-size:22px;font-weight:700}
+.hand-banner,.sysl.joined,.divider.hd{font-size:14px;line-height:1.45;text-align:center;font-weight:600}
+.hand-banner{color:#455975;background:white}
+.hcall{background:#112f50;overflow:auto}
+.hcall .hcall-av span,.hcall .hcall-av i{border-radius:30%}
+.hcall .hcall-av span{background:#d6f4ec;color:#08504d}
+.hcall .hcall-cap{background:#234465;text-align:start;color:white;font-size:17px;line-height:1.45}
+.hcall .hcall-cap .who{color:#a0efde;font-size:14px;letter-spacing:normal;text-transform:none}
+.hcall.speaking-p .hcall-wave b{background:#99e9d8}
+.hcall .hcall-end{min-height:52px;background:white;color:var(--ind,#25408f)}
+.hcall.live .hcall-end{background:#d2242a;color:white}
+@media(prefers-reduced-motion:no-preference){
+.hbar:not([hidden]),.hand-banner{animation:r043-enter 160ms ease-out}
+@keyframes r043-enter{from{opacity:0}to{opacity:1}}
+}
+@media(prefers-reduced-motion:reduce){
+.hbar,.hand-banner,.hcall,.hcall .hcall-av i,.hcall .hcall-wave b{animation:none!important;transition:none!important}
+.hcall .hcall-wave b:nth-child(odd){height:16px}
+}
+
+/* Preview (ChatGPT first look, 2026-12-24): on phones, pause and Menu sit in a slim row above the page header. */
+@media (max-width: 899px) {
+  body { padding-top: 52px; }
+  body .hb { top: 52px; }
+  .dev { position: fixed; top: 0; left: 0; right: 0; bottom: auto; height: 52px; z-index: 60; background: #14243c; padding: 0 10px 0 14px; gap: 0; }
+  .dev::before { content: 'Prototype · Auto-play'; color: #fff; font-size: 13px; font-weight: 600; margin-right: auto; }
+  html[lang="es"] .dev::before { content: 'Prototipo · Automático'; }
+  .dev-main { height: 44px; min-width: 44px; background: #26375a; color: #fff; border-color: #3a4d75; }
+  .dev-lbl span:not(.ico) { display: inline; font-size: 0; }
+  .dev-lbl span:not(.ico)::after { content: 'Menu'; font-size: 13px; }
+  html[lang="es"] .dev-lbl span:not(.ico)::after { content: 'Menú'; }
+  .dev-menu { top: 56px; right: 6px; left: auto; width: min(320px, calc(100vw - 12px)); }
+}
+/* Speed (single choice with a visible check) */
+.dev-menu .spd { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px; background: var(--tint); border-radius: 10px; }
+.dev-menu .spd button { text-align: center; background: transparent; font-weight: 600; }
+.dev-menu .spd button.on { background: #fff; color: var(--ind); box-shadow: 0 1px 3px #0002; }
+.dev-menu .spd button.on::before { content: '✓ '; }
+.dev-menu .spd-note { margin: 0; }
+/* Desktop auto-play cursor: one soft pointer and a single click ring; never takes input */
+.dex-cursor { position: fixed; left: 0; top: 0; width: 22px; height: 22px; z-index: 2147483000; pointer-events: none; opacity: 0; transition: opacity .2s; will-change: transform; filter: drop-shadow(0 1px 2px #0005); }
+.dex-cursor.on { opacity: 1; }
+.dex-cursor svg { display: block; }
+.dex-ring { position: fixed; z-index: 2147482999; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; border: 2px solid var(--ind, #3c4fe0); pointer-events: none; animation: dexring .55s ease-out forwards; }
+@keyframes dexring { from { transform: scale(.4); opacity: .9; } to { transform: scale(2.6); opacity: 0; } }
+
+.review-answers { margin: 0 auto 24px; max-width: 560px; border: 1px solid var(--line-d); border-radius: 14px; background: #fff; }
+.review-answers > summary { cursor: pointer; padding: 14px 16px; min-height: 44px; font-weight: 700; color: var(--ind); list-style: none; display: flex; align-items: center; justify-content: space-between; }
+.review-answers > summary::after { content: '\25BE'; }
+.review-answers[open] > summary::after { content: '\25B4'; }
+.review-answers > .turn, .review-answers > .msg, .review-answers > .stage-banner { padding: 0 16px; }
+
+/* Menu under a top Prototype row (phones): opens downward from directly below the controls row, aligned to its trigger, replacing any bottom-sheet placement. The bottom-left desktop menu is untouched and still opens upward. */
+@media (max-width: 899px) {
+  html body .dev .dev-menu { position: absolute !important; inset: calc(100% + 4px) 6px auto auto !important; bottom: auto !important; left: auto !important; width: min(320px, calc(100vw - 12px)) !important; max-width: calc(100vw - 12px) !important; max-height: calc(100dvh - 84px) !important; overflow-y: auto !important; overscroll-behavior: contain; transform-origin: top right; animation: devmenu-in .2s ease-out both; }
+  html body .dev .dev-menu.closing { animation: devmenu-out .2s ease-in both; }
+}
+@keyframes devmenu-in { from { opacity: 0; transform: translateY(-10px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes devmenu-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-10px) scale(.98); } }
+@media (prefers-reduced-motion: reduce) { html body .dev .dev-menu, html body .dev .dev-menu.closing { animation: none !important; } }
+
+/* Public home pages on phones: the same controls row above the site header (it used to sit as a small pill inside the header). */
+@media (max-width: 899px) {
+  html body .dev.home-demo { inset: 0 0 auto 0 !important; width: auto; padding-top: env(safe-area-inset-top); height: calc(52px + env(safe-area-inset-top)); }
+  html body .dev.home-demo .dev-lbl span:not(.ico) { position: static; width: auto; height: auto; clip-path: none; overflow: visible; }
+  html body.public-site .mast { top: 52px; }
+  html body.public-site:has(.home-demo):not(:has(.xp)) .mast .bound { padding-right: 12px; }
+}
+@media (max-width: 899px) { html body .dev.home-demo .dev-main { background: #26375a; color: #fff; border-color: #3a4d75; } }
+@media (max-width: 899px) { html body .dev { inset: 0 0 auto 0 !important; width: auto; } }
+
+/* first-deposit variant: the success check is drawn once over 240ms; static for reduced motion */
+.dep-chk path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: depchk 240ms ease-out forwards; }
+@keyframes depchk { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .dep-chk path { animation: none; stroke-dashoffset: 0; } }

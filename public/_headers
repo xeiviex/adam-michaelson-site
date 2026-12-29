@@ -1,0 +1,10 @@
+# The prototype modules are small and change often. Always revalidate, so a stale copy of one file can never outlive a deploy
+# (a cached old dom.js next to a new devmenu.js blanked the pages once).
+/dex/*
+  Cache-Control: no-cache
+/achieve/*
+  Cache-Control: no-cache
+/fdr/*
+  Cache-Control: no-cache
+/achieve1/*
+  Cache-Control: no-cache

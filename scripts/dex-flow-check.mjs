@@ -5,12 +5,12 @@
 const [base, path, amount, pw] = process.argv.slice(2);
 const { chromium } = (await import(pw || 'playwright')).default || (await import(pw || 'playwright'));
 const b = await chromium.launch();
-const pg = await b.newPage({ viewport: { width: 1100, height: 900 } });
+const pg = await b.newPage({ viewport: { width: +(process.env.VW||1100), height: +(process.env.VH||900) } });
 const errs = [];
 pg.on('pageerror', (e) => errs.push('pageerror: ' + e.message));
 pg.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push('console: ' + m.text().slice(0, 200)); });
 await pg.route('**/api/**', (r) => r.abort());
-await pg.goto(`${base}${path}?amount=${amount}&auto=1`);
+await pg.goto(`${base}${path}${path.includes("?") ? "&" : "?"}amount=${amount}&auto=1`);
 let last = '', still = 0, result = 'TIMEOUT';
 for (let i = 0; i < 560; i++) {
   await pg.waitForTimeout(1000);

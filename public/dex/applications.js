@@ -1,6 +1,6 @@
 // Session-only simulations. No external submissions, identity data collection or credit pulls.
-import { num, budget } from './model.js?v=rel1223b';
-import { h } from './dom.js';
+import { num, budget } from './model.js?v=rel1225v';
+import { h } from './dom.js?v=rel1225v';
 
 const note = text => h('p', { class: 'ap-note' }, text);
 const button = (text, onclick) => h('button', { class: 'btn', type: 'button', onclick }, text);

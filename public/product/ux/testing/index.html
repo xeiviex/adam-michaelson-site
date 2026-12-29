@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Usability and perception testing | Adam Michaelson</title>
+<meta name="description" content="How I test designs: usability testing with atomic tasks, plus perception testing, and a free tracker template.">
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Inter:wght@300;400;500;600&family=Montserrat:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/product/product.css?v=9b">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site-bar.css?v=2">
+</head>
+<body>
+<header class="sbar"><div class="in">
+  <a class="nm" href="/">Adam Michaelson</a>
+  <nav class="trail" aria-label="Breadcrumb"><a href="/product/">Product</a><a href="/product/ux/">Design</a></nav>
+</div></header>
+<div class="wrap">
+  <article class="page">
+    <span class="eyebrow rv"><a href="/product/ux/">What makes a great designer?</a></span>
+    <h1 class="rv">Usability and perception testing</h1>
+    <p class="sub rv">Is the design actually sound, and does it feel sound?</p>
+    <p class="lede rv">I test every design two ways. Usability testing measures, task by task, how easy the design is to use. Perception testing measures what people believe about the experience. We believe in a design that is both aesthetically sound, including in the perceptions of the people using it, and actually sound, as quantitatively demonstrated by the usability portion of the test.</p>
+
+    <section class="block links-block">
+      <div class="tiles">
+        <a href="https://docs.google.com/spreadsheets/d/1uQZ_KwrUWOo_ZZdbzTS7hhKIN0qOsqPhXzGygKGBSVc/copy" target="_blank" rel="noopener"><b>Get the tracker template</b><span>A Google Sheet with the same layout and calculations I use. Opens a prompt to make your own copy.</span></a>
+      </div>
+    </section>
+
+    <section class="block" id="why">
+      <h2>Why I do both</h2>
+      <p>A design can be easy to use and still feel cheap, confusing or untrustworthy. It can also look beautiful and still make people stumble. Testing only one of those tells you half the story.</p>
+      <p>The reason to measure perception on purpose comes from the <a href="https://www.nngroup.com/articles/aesthetic-usability-effect/" target="_blank" rel="noopener">aesthetic-usability effect</a>: people tend to perceive attractive designs as easier to use, and they forgive more of their small problems. I'd rather use that effect deliberately and positively than leave it to chance. If the design is built to evoke the right sentiments (easy, trustworthy, powerful, beautiful, whatever matters for this product), people start out on our side and give the product the benefit of the doubt.</p>
+      <p>But the goodwill has to be earned. That's why the usability half exists. It shows, with numbers, whether the design is actually sound, and it keeps a pleasant surface from hiding real problems. Perception tells me how the design feels. Usability tells me whether it works.</p>
+    </section>
+
+    <section class="block" id="groups">
+      <h2>Three groups of testers</h2>
+      <p>My preferred method is to recruit three separate groups:</p>
+      <ol>
+        <li><strong>Usability only.</strong> They do the tasks, and I don't ask any perception questions.</li>
+        <li><strong>Perception only.</strong> I show or demo the product, then ask what they think of it against the principles. They don't do any usability tasks.</li>
+        <li><strong>Both.</strong> They do the tasks and answer the perception questions. Comparing this group with the perception-only group shows whether perception differs between people who only see the experience and people who actually use it.</li>
+      </ol>
+      <p>I like at least 5 participants in each group, and ideally 10.</p>
+      <p>I know the well-known guidance, from <a href="https://www.nngroup.com/articles/why-you-only-need-to-test-with-5-users/" target="_blank" rel="noopener">Jakob Nielsen's research</a>, that five users uncover most usability problems, and there are respected academic studies in that vein. In my experience, across 20+ years, I keep seeing variation until I get to 10. That's when the patterns get solid. Laura Faulkner's 2003 study, <a href="https://pubmed.ncbi.nlm.nih.gov/14587545/" target="_blank" rel="noopener">"Beyond the five-user assumption"</a>, supports that. With 60 users, some random sets of five found 99% of the problems and others only 55%. With ten, the worst set still found 80%. So five is my minimum, and ten is what I aim for.</p>
+    </section>
+
+    <section class="block" id="usability">
+      <h2>Usability testing</h2>
+      <p>This is a traditional usability test: a participant works through specific tasks on a prototype while I watch.</p>
+
+      <h3>Who I test</h3>
+      <p>I make sure to find people who fit the persona exactly. Ideally they actually have to do the tasks they're given in their real life, so they bring real expectations and real stakes.</p>
+
+      <h3>How I break up the flow</h3>
+      <p>I split the entire flow into atomic tasks, grouped under the main areas of the product. Small tasks let me measure how fast and how easily each one gets done. They also let me isolate the real problem areas and just as importantly recognize where we have no problems at all.</p>
+
+      <h3>How I open each session</h3>
+      <p>For a moderated test, I start by explaining what we're doing and why. In my own words, it goes like this:</p>
+      <ul>
+        <li><strong>You'll see a prototype of a new app.</strong></li>
+        <li><strong>You're not being tested. The app's design is.</strong> You can't be wrong.</li>
+        <li><strong>Our goal is to see how self-evident and intuitive the design is.</strong> If you get stuck, that's a problem with the design, not with you.</li>
+        <li><strong>Here's the situation.</strong> I tell them their role, their goal, and anything that sets them up for a start, without explaining how anything works.</li>
+        <li><strong>Please think out loud.</strong> It's important to know what you're thinking at every step, because that shows us what the design is conveying and how it's perceived. It might feel weird to talk this much, but it's helpful. As you see things, say what you think they are, what they're supposed to do, how you think they work, what you think will happen, whether it did what you expected, how it makes you feel, and so on.</li>
+        <li><strong>I won't help.</strong> You might ask for help, and I won't offer it. I'll say things like "what do you think?" or "Hmm, so you're confused about X." It will probably get annoying, but it's so that we don't bias or train you, and so that we learn what you're expecting.</li>
+        <li><strong>Every bit of friction is useful.</strong> All of your feedback, and every bit of friction you feel, is what helps us improve the design. Thank you!</li>
+      </ul>
+      <p>In an unmoderated test, for example on usertesting.com, a few of those points drop out, since there's no moderator to hold back help from. The setup, the think-out-loud request and the "you can't be wrong" reassurance all still apply.</p>
+
+      <h3>How I score it</h3>
+      <p>Each task is marked Pass, Fail or Skipped, with notes on what happened. Skipped matters: it means the participant never got to the task, so it doesn't count for or against the design. Pass rates are calculated per task, then rolled up by area.</p>
+    </section>
+
+    <section class="block" id="perception">
+      <h2>Perception testing (brand validation)</h2>
+      <p>For every product or brand, I define a small set of key principles or sentiments an observer should have when they experience it. They come from one of a few places: a quick set I put together from my own research, deeper research from the product team, or the brand guide from marketing.</p>
+      <p>Then I ask each participant to rate the experience from 1 to 10 on each dimension. For example: how easy is this? How much do you trust it? How well does it help you do your job? How powerful is it? How beautiful is it? I often follow each rating with "why did you rate it that way?" so I can calibrate the numbers later. A 7 from one person can mean a 9 from another, and the reasons tell me which.</p>
+      <p>I also capture first impressions before any task: what they think each area is for, how they feel about what they see, whether they think it's helpful, whether they have concerns, and how they'd get started. Those first reactions show what the design conveys before anyone has learned how to use it.</p>
+    </section>
+
+    <section class="block" id="tracker">
+      <h2>The tracker</h2>
+      <p>I keep everything in one spreadsheet, built from two tabs you can see in the template.</p>
+      <ul>
+        <li><strong>Results.</strong> One row per participant, with their details, which group they're in, and a link to the recording. Columns run left to right through initial perception, the usability tasks (grouped by main area, each with a pass, fail or skipped mark and a notes column), and the brand validation ratings with their reasons. There's also room to compare up to three versions of a design. Leave blank whatever a participant's group doesn't do. Blanks are ignored in the scores.</li>
+        <li><strong>Summary.</strong> Sums everything up automatically: a pass rate for every task and area, the share of positive first reactions, and the average rating for each brand dimension. The first column set is for version one of the design, the second is for version two, and the third is for version three, so you can see whether a redesign (or a competing design) moved the numbers. It also counts participants per group against the 5-to-10 target, and compares perception ratings between the perception-only and both groups.</li>
+      </ul>
+      <p>The template has the same formatting and calculations as my own tracker, with placeholder names for tasks, areas and dimensions. Replace them with yours. The prompts to read to participants are in the notes on the header cells in the Results tab.</p>
+      <div class="btn-row"><a class="btn" href="https://docs.google.com/spreadsheets/d/1uQZ_KwrUWOo_ZZdbzTS7hhKIN0qOsqPhXzGygKGBSVc/copy" target="_blank" rel="noopener">Make your own copy</a><a class="btn" href="https://docs.google.com/spreadsheets/d/1uQZ_KwrUWOo_ZZdbzTS7hhKIN0qOsqPhXzGygKGBSVc/edit" target="_blank" rel="noopener">View the template</a></div>
+    </section>
+  </article>
+
+  <footer>
+    <span>Eagle Mountain, Utah · open to remote</span>
+    <span><a href="mailto:hello@adam-michaelson.com">hello@adam-michaelson.com</a> · <a href="https://www.linkedin.com/in/adammichaelson" target="_blank" rel="noopener">LinkedIn</a></span>
+  </footer>
+</div>
+<script src="/product/product.js?v=1" defer></script>
+</body>
+</html>
