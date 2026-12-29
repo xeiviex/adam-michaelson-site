@@ -26,6 +26,8 @@ function lock(el, btn, text) {
   el.classList.add('locked');
   $$('button, input', el).forEach((b) => { b.disabled = true; });
   if (btn) btn.replaceWith(doneLine(text));
+  /* A Change control on answered cards: it rewinds to this step and replays forward (app.js, rewind). */
+  if (el.__chg && !$('.chg', el)) $('.ltc-b', el).append(h('button', { type: 'button', class: 'chg', onclick: el.__chg }, 'Change'));
 }
 
 /* ---------- pre-filled application review ---------- */
@@ -60,7 +62,7 @@ const FMT = {
 };
 const noteEl = (f, ctx) => h('div', { class: 'nt ' + (f.kind || 'soft') }, f.secure && ico('lock', 15, 2), h('span', null, rich(String(ctx.val(f.text)))));
 export function form(step, ctx) {
-  const values = {}, need = new Set(), autos = [], valid = {};
+  const values = {}, need = new Set(), autos = [], valid = {}, pf = ctx.prefill || {};
   let go, btn, liveEl;
   const wait = new Promise((r) => { go = r; });
   const okAll = () => [...need].every((k) => values[k] != null && values[k] !== '' && values[k] !== false && (!valid[k] || valid[k](values[k])));
@@ -72,21 +74,23 @@ export function form(step, ctx) {
     const label = ctx.val(f.label), id = 'f' + Math.random().toString(36).slice(2, 8);
     let body;
     if (f.type === 'slider') {
-      values[f.k] = f.value;
-      const out = h('output', { class: 'sl-v', for: id }, fmtVal(f, f.value));
-      const inp = h('input', { type: 'range', id, min: f.min, max: f.max, step: f.step, value: f.value, 'aria-label': label });
+      const v0 = pf[f.k] != null ? pf[f.k] : f.value;
+      values[f.k] = v0;
+      const out = h('output', { class: 'sl-v', for: id }, fmtVal(f, v0));
+      const inp = h('input', { type: 'range', id, min: f.min, max: f.max, step: f.step, value: v0, 'aria-label': label });
       const plus = f.max === 100000 ? '+' : '';
       const paint = () => { inp.style.setProperty('--p', ((inp.value - f.min) / (f.max - f.min)) * 100 + '%'); out.textContent = fmtVal(f, inp.value) + (Number(inp.value) >= f.max ? plus : ''); values[f.k] = Number(inp.value); refresh(); };
       inp.addEventListener('input', paint); paint();
       body = h('div', { class: 'sl' }, out, inp, h('div', { class: 'sl-r' }, h('span', null, fmtVal(f, f.min)), h('span', null, fmtVal(f, f.max) + plus)));
-      autos.push(async (A) => { await A.slide(inp, f.auto); });
+      if (pf[f.k] == null) autos.push(async (A) => { await A.slide(inp, f.auto); });
     } else if (f.type === 'chips') {
       need.add(f.k);
       const opts = ctx.val(f.options);
       const wrap = h('div', { class: 'chips', role: 'radiogroup', 'aria-label': label });
       opts.forEach((o) => { const b = h('button', { type: 'button', class: 'chip', role: 'radio', 'aria-checked': 'false', onclick: () => { $$('.chip', wrap).forEach((x) => x.setAttribute('aria-checked', String(x === b))); set(f.k)(o); } }, o); wrap.append(b); });
       body = wrap;
-      if (f.preset != null) { const pi = typeof f.preset === 'number' ? f.preset : opts.indexOf(f.preset); if (pi >= 0 && wrap.children[pi]) { wrap.children[pi].setAttribute('aria-checked', 'true'); values[f.k] = opts[pi]; } }
+      const pre = pf[f.k] != null ? pf[f.k] : f.preset;
+      if (pre != null) { const pi = typeof pre === 'number' ? pre : opts.indexOf(pre); if (pi >= 0 && wrap.children[pi]) { wrap.children[pi].setAttribute('aria-checked', 'true'); values[f.k] = opts[pi]; } }
       else autos.push(async (A) => { await A.tap(wrap.children[f.auto || 0]); });
     } else if (f.type === 'account') {
       need.add(f.k);
@@ -96,22 +100,24 @@ export function form(step, ctx) {
       values[f.k] = false;
       if (!f.optional) need.add(f.k);
       const cb = h('input', { type: 'checkbox', id });
+      if (pf[f.k] === true) { cb.checked = true; values[f.k] = true; }
       cb.addEventListener('change', () => set(f.k)(cb.checked));
       const row = h('label', { class: 'agree sm', for: id }, cb, h('span', { class: 'cbx', html: check(12) }), h('span', null, ctx.val(f.text)));
-      autos.push(async (A) => { if (f.auto && !cb.checked) await A.tap(row); });
+      if (pf[f.k] == null) autos.push(async (A) => { if (f.auto && !cb.checked) await A.tap(row); });
       return h('div', { class: 'fld', style: '--d:' + fi }, row);
     } else if (f.type === 'text') {
       const fmt = f.fmt && FMT[f.fmt];
       if (f.ok) valid[f.k] = f.ok;
-      if (!f.value) need.add(f.k);
-      values[f.k] = f.value || '';
+      const t0 = pf[f.k] != null ? pf[f.k] : f.value;
+      if (!t0) need.add(f.k);
+      values[f.k] = t0 || '';
       const inp = f.area
         ? h('textarea', { id, rows: 3, placeholder: f.placeholder || '', autocomplete: 'off' })
-        : h('input', { type: f.secret ? 'password' : 'text', id, value: f.value || '', placeholder: f.placeholder || '', autocomplete: 'off', inputmode: f.mode || 'text' });
+        : h('input', { type: f.secret ? 'password' : 'text', id, value: t0 || '', placeholder: f.placeholder || '', autocomplete: 'off', inputmode: f.mode || 'text' });
       inp.addEventListener('input', () => { if (fmt) { const v = fmt(inp.value); if (v !== inp.value) inp.value = v; } set(f.k)(inp.value.trim()); });
       body = h('div', { class: 'txt' + (f.area ? ' area' : '') }, inp);
       if (f.hint) body.append(h('small', { class: 'hint' }, f.hint));
-      if (f.auto) autos.push(async (A) => { await A.type(inp, f.auto); });
+      if (f.auto && pf[f.k] == null) autos.push(async (A) => { await A.type(inp, f.auto); });
     }
     return h('div', { class: 'fld', style: '--d:' + fi }, f.type === 'slider' || f.type === 'text' ? h('label', { class: 'fl', for: id }, label) : h('div', { class: 'fl' }, label), body, f.type === 'chips' && f.hint && h('small', { class: 'hint' }, f.hint));
   });
@@ -119,6 +125,7 @@ export function form(step, ctx) {
   btn = h('button', { type: 'submit', class: 'btn' }, step.submit);
   const formEl = h('form', { class: 'fm', autocomplete: 'off', onsubmit: (e) => { e.preventDefault(); if (btn.disabled) return; lock(el, btn, step.doneText || 'Sent to the ' + BRAND.agent); const out = { ...values }; step.fields.forEach((f) => { if (f.secret) delete out[f.k]; }); go(out); } }, fields, liveEl, btn);
   const el = shell(step, ctx, 'formc', h('h3', null, ctx.val(step.title)), formEl);
+  if (!step.noChange) el.__chg = ctx.change;
   refresh();
   return { el, wait, auto: async (A) => { await A.pause(900); for (const a of autos) { await a(A); await A.pause(450); } await A.pause(350); await A.tap(btn); } };
 }
@@ -234,7 +241,7 @@ export function figures(step, ctx) {
 export function debts(step, ctx) {
   let go;
   const wait = new Promise((r) => { go = r; });
-  const rows = step.list.map((d) => ({ ...d }));
+  const rows = (ctx.prefill && ctx.prefill.debtRows ? ctx.prefill.debtRows : step.list).map((d) => ({ ...d }));
   const list = h('ul', { class: 'dbt' });
   const totalEl = h('b');
   const totalOf2 = () => rows.reduce((n, r) => n + M.num(r.amt), 0);
@@ -258,6 +265,7 @@ export function debts(step, ctx) {
     h('p', { class: 'dbt-s' }, 'You told me about ' + money(step.stated) + '. The accounts below are on your credit report.'),
     list, h('div', { class: 'dbt-add' }, h('span', { class: 'fl' }, 'Missing one?'), nm, am, add),
     h('div', { class: 'dbt-t' }, h('span', null, 'Total'), totalEl), btn);
+  el.__chg = ctx.change;
   draw(); paint();
   return { el, wait, auto: async (A) => { await A.pause(2600); await A.tap(btn); } };
 }
@@ -268,7 +276,7 @@ export function program(step, ctx) {
   const wait = new Promise((r) => { go = r; });
   const v = ctx.S.v, debt = v.total, mp = M.minPath(debt);
   const left = M.budget({ income: v.income, other: v.other, housing: v.housing, misc: v.living, otherdebt: v.otherdebt }).left;
-  let term = M.recTerm(debt);
+  let term = ctx.prefill && M.termOptions(debt).includes(ctx.prefill.term) ? ctx.prefill.term : M.recTerm(debt);
   const top = h('div'), cmp = h('div');
   const opts = M.termOptions(debt);
   const seg = h('div', { class: 'tseg', role: 'group', 'aria-label': 'Program length' }, opts.map((t) => h('button', { type: 'button', class: 'sgb' + (t === term ? ' on' : ''), 'data-t': t, 'aria-pressed': String(t === term), onclick: () => { term = t; $$('.sgb', seg).forEach((x) => { const on = Number(x.dataset.t) === t; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); }); paint(); } },
@@ -290,6 +298,7 @@ export function program(step, ctx) {
     h('details', { class: 'dtl' }, h('summary', null, 'How we calculate your total'), h('p', null, 'Your estimated total is the enrolled balance of ' + money(debt) + ' reduced by the settlement savings we have typically achieved, plus our fee, which is included. It is paid in equal monthly deposits over the program length. You pay no interest to us, and no fee is collected until a debt is settled and you approve it. Actual results vary.')),
     h('div', { class: 'legal' }, h('p', null, '1. Minimum payments across your accounts today. 2. Time to pay off if you only make minimum payments. 3. Total of all payments, including interest. Program estimates include fees.'), LEGAL.estimate.map((t) => h('p', null, t))),
     btn);
+  el.__chg = ctx.change;
   paint();
   return { el, wait, auto: async (A) => { await A.pause(2800); await A.tap(btn); } };
 }
