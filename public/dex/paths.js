@@ -1,10 +1,10 @@
-import {bankMark} from './banks.js?v=rel1225v';
+import {bankMark} from './banks.js?v=rel1225w';
 import {celebrate} from './celebrate.js?v=1';
-import {ico,money} from './common.js?v=rel1225v';
-import {esc,sleep,reduced} from './dom.js?v=rel1225v';
-import {plaidLink} from './connect.js?v=rel1225v';
+import {ico,money} from './common.js?v=rel1225w';
+import {esc,sleep,reduced} from './dom.js?v=rel1225w';
+import {plaidLink} from './connect.js?v=rel1225w';
 window.DEX.product=true;
-const {productQuestion,productReset,productAccount}=await import('./dex.js?v=rel1225v');
+const {productQuestion,productReset,productAccount}=await import('./dex.js?v=rel1225w');
 const products={
  home:['Home financing','Mortgage, home equity line or refinance','home',['Purchase mortgage','HELOC','Mortgage refinance']],
  auto:['Auto loan','Buy a new or used car','bag'],
