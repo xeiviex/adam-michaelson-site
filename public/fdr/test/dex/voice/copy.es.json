@@ -1,0 +1,161 @@
+{
+  "indicator": {
+    "listening": "Escuchando",
+    "thinking": "Pensando",
+    "speaking": "Liv está hablando",
+    "muted": "Micrófono silenciado",
+    "connecting": "Conectando"
+  },
+  "speaker": {
+    "on": "Respuestas de voz activadas",
+    "off": "Respuestas de voz desactivadas"
+  },
+  "mic": {
+    "start": "Hablar con Liv",
+    "stop": "Detener la voz"
+  },
+  "preprompt": {
+    "title": "Hablar con Liv",
+    "body": "Tu navegador pedirá acceso al micrófono para que puedas hablar con Liv. Ella te pedirá que escribas los datos sensibles. Usa los controles en pantalla para silenciar el micrófono o detener la voz. Cuando quieras empezar, toca Continuar.",
+    "allow": "Continuar",
+    "notnow": "Ahora no"
+  },
+  "denied": {
+    "title": "El micrófono está apagado",
+    "body": "Puedes seguir escribiéndole a Liv. Para hablar, permite que este sitio use el micrófono en la configuración del navegador y vuelve a tocar el micrófono. En un dispositivo de trabajo o escuela, una configuración de seguridad podría estar bloqueándolo."
+  },
+  "error": {
+    "reconnecting": "Reconectando…",
+    "fallback": "Puedes seguir escribiéndole a Liv donde te quedaste. Para volver a intentar hablar, toca el micrófono.",
+    "title": "La voz no está disponible",
+    "blocked": "Algo en tu red, navegador o dispositivo está bloqueando la voz, como una configuración de seguridad o una restricción de trabajo o escuela. Nuestro servicio está funcionando. Puedes seguir escribiéndole a Liv donde te quedaste, o volver a intentar hablar desde otra red u otro dispositivo."
+  },
+  "dismiss": "Entendido",
+  "layer": {
+    "back": "Volver",
+    "nodata": "Sin datos"
+  },
+  "confirm": {
+    "go": "Confirmar con Face ID",
+    "cancel": "Cancelar",
+    "prototype_note": "Prototipo: no se mueve dinero real.",
+    "save": "Guardar orden",
+    "voice_hint": "Di “sí” o toca el botón para guardar.",
+    "retry": "Reintentar",
+    "canceled": "Cancelado. No se movió dinero.",
+    "save_order": "Guardar orden"
+  },
+  "faceid": {
+    "title": "Face ID",
+    "waiting": "Mira tu dispositivo para confirmar.",
+    "failed": "Face ID no pudo verificar tu identidad. No se hizo ningún cambio.",
+    "fallback": "Usa el código de tu dispositivo para abrir tu bóveda.",
+    "retry": "Vuelve a usar Face ID",
+    "success_title": "Identidad verificada",
+    "success_body": "Face ID confirmó tu identidad.",
+    "failed_title": "No pudimos verificar tu identidad",
+    "unavailable_title": "Verificación del dispositivo no disponible",
+    "unavailable_body": "Este dispositivo no puede confirmar tu identidad, así que no se aprobó nada. En este prototipo puedes hacer un recorrido simulado.",
+    "simulate": "Hacer recorrido simulado"
+  },
+  "vault": {
+    "title": "Abre tu bóveda",
+    "save_prompt": "¿Quieres guardar este dato en tu bóveda para la próxima vez?",
+    "fill_prompt": "Completar desde mi bóveda",
+    "empty": "Guarda datos en este dispositivo para completar formularios más rápido.",
+    "headline": "Tu bóveda privada",
+    "support": "Tu información, cifrada y protegida. Disponible cuando la necesites.",
+    "privacy": "Tú decides qué se guarda, cuándo se usa y quién tiene acceso. Liv puede ayudarte a usar tu información sin ver tus datos confidenciales.",
+    "details_link": "Cómo funciona tu bóveda",
+    "details_title": "Solo en este dispositivo",
+    "details_body": "Este navegador guarda tu bóveda cifrada en este dispositivo. No aparecerá en otros dispositivos. Si borras los datos del navegador, tu bóveda y las notas de Liv se eliminarán para siempre. No podrás recuperarlas.",
+    "add": "Agregar el primer dato",
+    "lock_now": "Bloquear ahora",
+    "category": "Categoría",
+    "label": "Nombre del dato",
+    "value": "Valor del dato",
+    "save_item": "Guardar en la bóveda",
+    "reveal": "Mostrar",
+    "hide": "Ocultar",
+    "delete": "Eliminar",
+    "activity": "Actividad",
+    "no_activity": "Aún no hay actividad.",
+    "categories": {
+      "identity": "Identidad",
+      "contact": "Contacto y dirección",
+      "banks": "Bancos y tarjetas",
+      "income": "Ingresos y empleo",
+      "ids": "Identificaciones y documentos",
+      "other": "Otros"
+    },
+    "events": {
+      "unlocked": "Bóveda desbloqueada",
+      "locked": "Bóveda bloqueada",
+      "auto_locked": "Bóveda bloqueada automáticamente",
+      "item_added": "Dato agregado",
+      "item_deleted": "Dato eliminado",
+      "revealed": "Dato mostrado"
+    },
+    "label_visible": "Nombre",
+    "value_visible": "Valor"
+  },
+  "forget": {
+    "title": "¿Borrar las notas de Liv?",
+    "body": "Liv solo usa sus notas para personalizar la ayuda que te ofrece. Tu bóveda se conserva a menos que elijas borrarla también. Si borras los datos del navegador, se eliminan ambas cosas. Esta acción es irreversible.",
+    "confirm": "Borrar notas",
+    "include_vault": "Borrar también mi bóveda",
+    "confirm_both": "Borrar notas y bóveda",
+    "done": "Se borraron las notas de Liv.",
+    "pending": "Eliminando…",
+    "failed": "No pudimos terminar de borrar tus datos. Cierra las demás pestañas donde uses Liv y vuelve a intentarlo.",
+    "retry": "Reintentar",
+    "done_both": "Listo. Se eliminaron las notas de Liv y tu bóveda."
+  },
+  "celebrate": {
+    "small": {
+      "label": "Avance"
+    },
+    "medium": {
+      "label": "Etapa completada"
+    },
+    "big": {
+      "label": "Meta alcanzada"
+    },
+    "continue": "Continuar"
+  },
+  "helpline": {
+    "title": "Línea 988 de Prevención del Suicidio y Crisis",
+    "body": "En EE. UU., llama al 988 y presiona 2 o envía AYUDA al 988. El apoyo es gratuito y confidencial las 24 horas. Si estás en peligro inmediato, llama al 911.",
+    "call": "Llamar al 988",
+    "text": "Enviar SMS al 988",
+    "consultant": "Hablar con un asesor",
+    "paused": "Tu solicitud está en pausa.",
+    "consultant_title": "Hablar con un asesor",
+    "consultant_body": "Un asesor puede ayudarte con tu solicitud o cuenta. Si estás en crisis, vuelve a la línea 988.",
+    "consultant_call": "Llamar al {phone}",
+    "consultant_hours": "Horario de atención",
+    "back": "Volver a la línea 988",
+    "close": "Cerrar"
+  },
+  "sensitive": {
+    "hint": "Escribe este dato sin decirlo en voz alta."
+  },
+  "human": {
+    "link": "Hablar con una persona"
+  },
+  "host": {
+    "ai_assistant": "Asistente de IA",
+    "captions": "Subtítulos",
+    "questions": "Preguntas",
+    "ask_placeholder": "Haz una pregunta...",
+    "ask_label": "Haz una pregunta",
+    "send": "Enviar",
+    "conversation": "Conversación"
+  },
+  "summit": {
+    "skip": "Omitir animación",
+    "continue": "Ver lo que sigue",
+    "headline_1": "¡Ya no tienes",
+    "headline_2": "deudas!"
+  }
+}

@@ -1,0 +1,139 @@
+/* R-039 / R-040 · Load after hub.css. Scope the host sheet by its picker content. */
+button[data-vo="mountain-picker"] {
+  min-height:44px; min-width:44px; padding:0 16px; gap:8px;
+  background:white; color:var(--ind); border:1px solid var(--line);
+  font:700 14px/1.25 var(--font); box-shadow:0 3px 12px #0001;
+}
+button[data-vo="mountain-picker"] svg { width:19px; height:19px }
+[role="dialog"][data-vo="mountain-picker"] {
+  --edge:24px; width:min(1040px,94vw); height:min(806px,92dvh); max-height:94%;
+  color:var(--ink); font-family:var(--font); border-radius:24px;
+}
+[role="dialog"][data-vo="mountain-picker"] > :first-child {
+  justify-content:flex-start; padding:22px 66px 18px var(--edge);
+}
+[role="dialog"][data-vo="mountain-picker"] h3 {
+  font:750 26px/1.2 var(--font); letter-spacing:-.035em; text-align:left; margin:0;
+}
+[role="dialog"][data-vo="mountain-picker"] > :last-child {
+  padding:4px var(--edge) max(var(--edge),env(safe-area-inset-bottom)); min-height:0;
+}
+[role="dialog"] div:has(> [data-vo="mountain-preview"]) {
+  height:100%; display:grid; gap:14px 22px; grid-template-columns:minmax(0,1.6fr) minmax(290px,1fr);
+  grid-template-rows:auto auto minmax(0,1fr);
+}
+[role="dialog"] [role="radiogroup"]:has(> [data-vo="mountain-slot-tab"]) {
+  grid-column:1/-1; display:grid; grid-template-columns:1fr 1fr; gap:8px;
+}
+[role="dialog"] button[data-vo="mountain-slot-tab"] {
+  padding:11px 14px; background:var(--tint); color:var(--ink); min-width:0;
+  font:700 15px/1.25 var(--font); border:1px solid transparent; min-height:54px;
+}
+[role="dialog"] [data-vo="mountain-slot-tab"] small { margin-top:3px; font-size:14px; color:var(--mut) }
+[role="dialog"] button[data-vo="mountain-slot-tab"][aria-checked="true"] {
+  color:var(--ind); background:var(--ind-t); border-color:var(--ind); box-shadow:inset 0 0 0 1px var(--ind);
+}
+[role="dialog"] [data-vo="mountain-slot-tab"][aria-checked="true"] small { color:var(--ind-d) }
+[role="dialog"] div:has(> [data-vo="mountain-search"]) {
+  grid-column:1/-1; display:grid; grid-template-columns:minmax(0,1fr); gap:10px;
+}
+[role="dialog"] [data-vo="mountain-search"] {
+  min-width:0; width:100%; min-height:46px; padding:8px 12px; color:var(--ink);
+  border:1px solid var(--line-d); border-radius:12px; background:white; font:500 16px/1.25 var(--font);
+}
+[role="dialog"] [data-vo="mountain-search"]::placeholder { color:var(--mut); opacity:1 }
+[role="dialog"][data-vo="mountain-picker"] [role="list"] {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-content:start; grid-auto-rows:max-content;
+  gap:14px; overflow:auto; overscroll-behavior:contain; padding:6px; margin:-6px; scroll-padding:8px;
+}
+[role="dialog"] [data-vo="mountain-card"] {
+  position:relative; min-width:0; min-height:44px; padding:0 0 14px; gap:3px;
+  border:1px solid var(--line); border-radius:16px; overflow:hidden; color:var(--ink);
+  background:white; font:500 14px/1.35 var(--font); box-shadow:0 2px 6px #00000006;
+}
+[role="dialog"] [data-vo="mountain-card"] :is(img,span[aria-hidden]) {
+  display:grid; width:100%; aspect-ratio:8/3; border-radius:0; margin:0 0 7px; object-fit:cover;
+  background:linear-gradient(135deg,var(--ind-t),var(--tint)); color:var(--mut);
+}
+[role="dialog"] [data-vo="mountain-card"] :is(b,small,em,i) { margin:0 14px; overflow-wrap:anywhere }
+[role="dialog"] [data-vo="mountain-card"] b { font-size:18px; line-height:1.2; letter-spacing:-.025em }
+[role="dialog"] [data-vo="mountain-card"] :is(small,em,i) { font:500 14px/1.35 var(--font); color:var(--mut) }
+[role="dialog"] [data-vo="mountain-card"] i { font-weight:700; color:var(--ink) }
+[role="dialog"] [data-vo="mountain-card"][aria-pressed="true"] {
+  background:var(--ind-t); border-color:var(--ind); box-shadow:0 0 0 1px var(--ind);
+}
+[role="dialog"] [data-vo="mountain-card"][aria-pressed="true"] :is(b,small,em) { color:var(--ind-d) }
+[role="dialog"] [data-vo="mountain-card"].cur::after {
+  content:"✓"; position:absolute; top:9px; right:9px; border-radius:50%; width:26px; height:26px;
+  display:grid; place-items:center; background:white; color:var(--ind); font-weight:800; box-shadow:0 1px 5px #0002;
+}
+[role="dialog"] [data-vo="mountain-preview"] {
+  min-width:0; padding:20px; border-radius:18px; overflow:auto; background:var(--tint);
+  font:500 15px/1.45 var(--font); scroll-padding-block:8px 86px;
+}
+[role="dialog"] [data-vo="mountain-preview"] h4 { font-size:23px; line-height:1.16; letter-spacing:-.03em; margin:0 }
+[role="dialog"] [data-vo="mountain-preview"] p { margin:8px 0 12px }
+[role="dialog"] [data-vo="mountain-preview"] p:only-child { margin:0 }
+[role="dialog"] [data-vo="mountain-preview"] > svg { display:block; width:100%; border-radius:12px; margin-bottom:16px }
+[role="dialog"] [data-vo="mountain-preview"] ol { columns:1; padding:0; margin:12px 0; list-style:none }
+[role="dialog"] [data-vo="mountain-waypoint"] { display:flex; align-items:baseline; gap:8px; padding:6px 0; border-bottom:1px solid var(--line) }
+[role="dialog"] [data-vo="mountain-waypoint"] small { margin-left:auto; font:500 14px/1.3 var(--font); white-space:nowrap; color:var(--mut) }
+[role="dialog"] [data-vo="mountain-preview"] > div:last-child {
+  position:sticky; bottom:-20px; display:flex; flex-wrap:wrap; padding:12px 0; gap:10px;
+  background:var(--tint); border-top:1px solid var(--line); margin:8px 0 -12px;
+}
+[role="dialog"] [data-vo="mountain-preview"] button { min-height:44px; min-width:44px; width:auto; margin:0; font:700 15px/1.25 var(--font); padding:10px 12px }
+[role="dialog"] [data-vo="mountain-preview"] button:first-child { flex:1; border-radius:99px; background:var(--ind); color:white }
+[role="dialog"] [data-vo="mountain-preview"] button:disabled { background:var(--line); color:var(--mut); opacity:1 }
+[role="dialog"] [data-vo="mountain-preview"] button:last-child { background:transparent; color:var(--ind) }
+button[data-vo="mountain-picker"]:focus-visible,
+[role="dialog"][data-vo="mountain-picker"] :is(button,input):focus-visible {
+  outline:3px solid var(--ind); outline-offset:3px; box-shadow:0 0 0 3px white;
+}
+@media (hover:hover) {
+  [role="dialog"] [data-vo="mountain-card"]:hover, button[data-vo="mountain-picker"]:hover { border-color:var(--ind) }
+}
+@media (max-width:850px), (max-height:500px) {
+  [role="dialog"][data-vo="mountain-picker"] {
+    --edge:16px; inset:0; width:100%; height:100%; max-height:100%; border-radius:0;
+    padding-top:env(safe-area-inset-top);
+  }
+  [role="dialog"][aria-modal="true"][data-vo="mountain-picker"] { transform:none }
+  [role="dialog"][data-vo="mountain-picker"] h3 { font-size:21px }
+  [role="dialog"][data-vo="mountain-picker"] > :first-child i { display:none }
+  [role="dialog"] div:has(> [data-vo="mountain-preview"]) { display:flex; flex-direction:column; gap:12px; height:auto }
+  [role="dialog"] [data-vo="mountain-search"] { grid-column:1/-1 }
+  [role="dialog"] [data-vo="mountain-slot-tab"] { padding:9px; font-size:14px }
+  [role="dialog"][data-vo="mountain-picker"] [role="list"] { gap:10px; overflow:visible }
+  [role="dialog"] [data-vo="mountain-card"] :is(b,small,em,i) { margin-inline:10px }
+  [role="dialog"] [data-vo="mountain-card"] b { font-size:16px }
+  [role="dialog"] [data-vo="mountain-card"] :is(small,em,i) { font-size:13px }
+  [role="dialog"] [role="radiogroup"]:has(> [data-vo="mountain-slot-tab"]) { order:-2 }
+  [role="dialog"] [data-vo="mountain-preview"] { overflow:visible; padding:14px; order:-1 }
+  [role="dialog"] [data-vo="mountain-preview"]:has(>p:only-child) { order:0 }
+  [role="dialog"] [data-vo="mountain-preview"] > div:last-child { position:static; margin:8px 0 0; padding-bottom:0 }
+}
+@media (max-width:360px) {
+  [role="dialog"] div:has(> [data-vo="mountain-search"]),[role="dialog"][data-vo="mountain-picker"] [role="list"] { grid-template-columns:1fr }
+}
+@media (prefers-reduced-motion:reduce) {
+  [role="dialog"][data-vo="mountain-picker"],[role="dialog"][data-vo="mountain-picker"] *,button[data-vo="mountain-picker"] { transition:none; animation:none; scroll-behavior:auto }
+}
+@media (forced-colors:active) {
+  [role="dialog"] :is([data-vo="mountain-card"][aria-pressed="true"],[data-vo="mountain-slot-tab"][aria-checked="true"]) { border:3px solid Highlight }
+}
+[role="dialog"] [data-vo="mountain-slot-tab"] small { overflow-wrap:anywhere }
+[role="dialog"] [data-vo="mountain-slot-tab"]:only-child { grid-column:1/-1 }
+[role="dialog"] [data-vo="mountain-card"][aria-disabled="true"] { opacity:1; background:var(--tint); color:var(--mut); cursor:not-allowed }
+[role="dialog"] [data-vo="mountain-swap"] { color:var(--ink); background:white; padding:14px; border-radius:12px; border:1px solid var(--ind-m) }
+[role="dialog"] [data-vo="mountain-swap"] p { margin:0 0 6px; font-weight:750 }
+[role="dialog"] [data-vo="mountain-swap"] ul { list-style:none; padding:0; margin:0; overflow-wrap:anywhere }
+[role="dialog"] [data-vo="mountain-swap"] li+li { margin-top:4px }
+[role="dialog"] [data-vo="mountain-card"] { width:100%; height:100% }
+@media(max-width:899px) {
+ button[type="button"][data-vo="mountain-picker"] { position:static; margin:0; max-width:100%; white-space:normal; padding:0 12px; font-size:14px }
+}
+@media(min-width:900px) {
+ button[type="button"][data-vo="mountain-picker"] { position:absolute; right:24px; bottom:16px; margin:0 }
+}
+button[type="button"][data-vo="mountain-picker"] { display:inline-flex; align-items:center; justify-content:center; border-radius:99px }
