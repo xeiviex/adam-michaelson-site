@@ -676,7 +676,7 @@ function init(k='start',product){
  if(reading)dismissPdf(true)
  if(linking)closeBank(false)
  log.querySelectorAll('.pdfCard').forEach(el=>URL.revokeObjectURL(el.href))
- document.documentElement.style.setProperty('--ind',fdr?'#25408f':'#3300ff');clearTimeout(replyTimer);busy=false;history=[];panel.hidden=true;field.value=''
+ edStop();edLocked=false;document.documentElement.style.setProperty('--ind',fdr?'#25408f':'#3300ff');clearTimeout(replyTimer);busy=false;history=[];panel.hidden=true;field.value=''
  state={cards:structuredClone(cards),total:38800,debt:25000,income:5000,expenses:3000,goal:'Buy a home',location:'Utah',goals:[],bank:'Chase',source:'Checking ••4821',balances:{Checking:4200,Savings:1200},entries:['Paycheck +$2,500','Groceries −$85'],progress:0,index:0,action:'Move money',product,enrolled:k==='manage'}
  log.innerHTML='<small>iMessage<br>Today '+new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+'</small>'
  show(k)
@@ -695,6 +695,7 @@ function show(k,prefix='',repeat=false){
  choices.replaceChildren()
  renderOptions(k,node);addAux(k)
  choices.scrollLeft=0;scrollEnd();sync()
+ if(EDIT){if(k==='manage'&&!edLocked){edLocked=true;edStop();log.querySelectorAll('[data-edit=answer]').forEach(b=>b.remove())}else if(edArmed||edFF)edReplay()}
 }
 /* Messaging-realistic helpers. A thread has no custom composer buttons, so suggested questions are quick-reply chips
    and live voice is a "Talk to Liv live" link (in production: a call or web link opened from the thread). */
@@ -784,6 +785,16 @@ async function askLiv(text){
   return String((await r.json()).reply||'').trim()
  }catch(e){return ''}
 }
+/* Change an earlier answer (?edit=1 until the design lands): rewind to that question, then replay the later answers by themselves until something they react to has changed */
+const EDIT=q.has('edit');let edQueue=[],edArmed=false,edFF=false,edSpeed=1,edLocked=false
+const qSig=a=>([...log.querySelectorAll('.b:not(.me)')].pop()?.textContent||'')+'|'+JSON.stringify(a.options)
+function edStop(){edQueue=[];edArmed=false;if(edFF){speed=edSpeed;edFF=false}}
+function addChange(ub,rec){const b=document.createElement('button');b.type='button';b.textContent='Change';b.setAttribute('data-edit','answer');b.setAttribute('aria-label','Change this answer');b.style.cssText='display:block;margin:2px 0 0 auto;font-size:12px;text-decoration:underline;opacity:.85;color:inherit;min-height:0;padding:0 2px';b.onclick=e=>{e.stopPropagation();editAt(rec)};ub.append(b)}
+function editAt(rec){const i=history.indexOf(rec);if(i<0||edLocked||human||linking||signing)return;pause();panel.hidden=true;clearTimeout(replyTimer);edStop();document.getElementById('typing')?.remove();busy=false
+ edQueue=history.slice(i+1).filter(r=>r.qsig!==undefined);state=structuredClone(rec.s);while(log.children.length>rec.count){if(log.lastChild.className==='pdfCard')URL.revokeObjectURL(log.lastChild.href);log.lastChild.remove()};history.length=i;show(rec.k,'',true)}
+function edReplay(){if(!edArmed)return;if(!edQueue.length){edStop();return}const r=edQueue[0];
+ if(r.signed||r.k!==current||['bank','sign','review','settle','vault','handoff','manage'].includes(current)||qSig(scene(current,state))!==r.qsig){edStop();return}
+ edQueue.shift();if(!edFF){edSpeed=speed;edFF=true;speed=1000};setTimeout(()=>{if(busy||current!==r.k){edStop();return}respond(r.in,r.sel)},0)}
 function respond(input,selected,signed=false){
  if(human&&human.channel==='chat'){const t=input.trim();if(t){field.value='';bubble(t,true);humanTyped(t)}return}
  if(busy||linking||!input.trim())return
@@ -791,7 +802,7 @@ function respond(input,selected,signed=false){
  if(current==='bank'&&/^(yes|connect|continue|open|plaid|connect with plaid)$/i.test(input.trim())){openBank();return}
  clearTimeout(timer);field.value='';choices.replaceChildren();panel.hidden=true
  const s=state,k=current,a=scene(k,s),raw=input.trim(),low=raw.toLowerCase()
- history.push({k,s:structuredClone(s),count:log.children.length})
+ history.push({k,s:structuredClone(s),count:log.children.length});const qsig=EDIT?qSig(a):undefined;if(EDIT&&edQueue.length)edArmed=true
  if(selected){s.cards=selected;s.total=selected.reduce((a,c)=>a+c[1],0)}
  let v=a.options.find(x=>x.toLowerCase()===low),next,prefix=''
  if(typed(k)&&!v&&!/^(cancel|stop|start over|restart|talk to someone|main menu)$/i.test(raw)&&!raw.includes('?')&&!/\b(?:get|apply for|open|switch to) (?:an? )?(?:personal |auto |checking |savings )?(?:loan|account)\b/i.test(raw))v=raw
@@ -852,7 +863,8 @@ function respond(input,selected,signed=false){
  if(k==='program'&&program(s.total,s.term).monthly>s.income-s.expenses){next='budget';prefix='That deposit would exceed your budget. Let’s revisit it.\n\n'}
  }
  if(prefix&&next===k)pause()
- busy=true;bubble(signed?(k==='vault'?'Opened the secure Vault page':k==='settle'?'Settlement approved':k==='sign'?'Agreement signed':v==='Sign and apply'?'Application signed':'Account agreement signed'):selected?'Include '+selected.map(c=>c[0]).join(', ')+' · '+money(s.total):raw,true);sync()
+ busy=true;const ub=bubble(signed?(k==='vault'?'Opened the secure Vault page':k==='settle'?'Settlement approved':k==='sign'?'Agreement signed':v==='Sign and apply'?'Application signed':'Account agreement signed'):selected?'Include '+selected.map(c=>c[0]).join(', ')+' · '+money(s.total):raw,true);sync()
+ if(EDIT){const rec=history[history.length-1];if(rec){rec.in=input;rec.sel=selected;rec.signed=signed;rec.qsig=qsig;if(!signed&&!edLocked)addChange(ub,rec)}}
  const dots=bubble('');dots.id='typing';dots.style.display='flex';dots.innerHTML='<i></i><i></i><i></i>'
  if(ask&&next===k){const fallback=prefix,key=++askSeq;replyTimer=setTimeout(async()=>{const r=await askLiv(ask);if(key!==askSeq||!dots.isConnected)return;dots.remove();if(r){bubble(r);show(next,'')}else show(next,fallback)},500/speed);return}
  replyTimer=setTimeout(()=>{dots.remove();if(k==='real4'&&auto&&!s.handoffDone&&hitl!=='off'){startHandoff(hitl,{script:true,about:'the honest part, on your credit score',resumeAt:'signing your agreement',resume:()=>show(next,prefix)});return}show(next,prefix)},800/speed)
@@ -961,7 +973,7 @@ function pause(){if(!auto)return;body.querySelector('.preview')?.classList.remov
 function toggle(){panel.hidden=true;if(auto)return pause();auto=true;field.blur();field.value='';
  resumeTask=current==='manage'&&!state.touring
  if(reading||linking||busy||current==='debts')sync();else show(current,'',true);notice('Resuming auto-play')}
-function undo(){pause();panel.hidden=true;let last=history.pop();if(!last)return;clearTimeout(replyTimer);state=last.s;while(log.children.length>last.count){if(log.lastChild.className==='pdfCard')URL.revokeObjectURL(log.lastChild.href);log.lastChild.remove()};show(last.k,'',true)}
+function undo(){edStop();pause();panel.hidden=true;let last=history.pop();if(!last)return;clearTimeout(replyTimer);state=last.s;while(log.children.length>last.count){if(log.lastChild.className==='pdfCard')URL.revokeObjectURL(log.lastChild.href);log.lastChild.remove()};show(last.k,'',true)}
 function controls(dev){
  if(!panel.hidden){panel.hidden=true;sync();return}
  clearTimeout(timer);panel.className=dev?"devMenu":"";panel.hidden=false;panel.innerHTML='<small>'+(dev?'Prototype controls':'Liv · '+(fdr?'Freedom Debt Relief':'Achieve'))+'</small>'
