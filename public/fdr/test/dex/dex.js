@@ -1,21 +1,21 @@
-import './track-tags.js?v=fdrtest1';
-import { cursorTo, cursorRing, cursorMove } from './cursor.js?v=fdrtest1';
-import { speedGroup, menuMotion } from './devmenu.js?v=fdrtest1';
-import {preview} from './preview.js?v=fdrtest1';
-import {mobileHelp} from './mobile.js?v=fdrtest1';
-import {playback} from './playback.js?v=fdrtest1';
-import { plaidLink, plaidAuto } from './connect.js?v=fdrtest1';
-import { bankMark } from './banks.js?v=fdrtest1';
+import './track-tags.js?v=fdrtest2';
+import { cursorTo, cursorRing, cursorMove } from './cursor.js?v=fdrtest2';
+import { speedGroup, menuMotion } from './devmenu.js?v=fdrtest2';
+import {preview} from './preview.js?v=fdrtest2';
+import {mobileHelp} from './mobile.js?v=fdrtest2';
+import {playback} from './playback.js?v=fdrtest2';
+import { plaidLink, plaidAuto } from './connect.js?v=fdrtest2';
+import { bankMark } from './banks.js?v=fdrtest2';
 /* Digital enrollment prototype ("DEX"). One engine, two brands: /achieve1 and /fdr set window.DEX and load this file.
    The flow is a consolidation of the current FDR enrollment (LX intake, then the AI assistant, then enrollment), with its
    duplicate steps merged and its dead ends fixed. Everything here is sample data and stays in the browser. */
-import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc } from './dom.js?v=fdrtest1';
-import * as PD from './payday.js?v=fdrtest1';
-import { REALITY } from './reality.js?v=fdrtest1';
-import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics, personLabel } from './core/index.js?v=fdrtest1';
-import * as M from './model.js?v=fdrtest1';
+import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc, setFF, bumpEpoch, isFF } from './dom.js?v=fdrtest2';
+import * as PD from './payday.js?v=fdrtest2';
+import { REALITY } from './reality.js?v=fdrtest2';
+import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics, personLabel } from './core/index.js?v=fdrtest2';
+import * as M from './model.js?v=fdrtest2';
 import { BRANDS } from './brands.js';
-import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen, hubRoute } from './hub.js?v=fdrtest1';
+import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen, hubRoute } from './hub.js?v=fdrtest2';
 const TK = (e, p) => { try { window.DexAnalytics && window.DexAnalytics.track(e, p); } catch (_) {} };
 
 const B = BRANDS[window.DEX && window.DEX.brand] || BRANDS.achieve1;
@@ -63,7 +63,7 @@ const saveTest = () => { if (!T) return; try { const o = {}; T_KEEP.forEach((k) 
 /* One address per enrollment step. The address follows progress, never scrolling. Value: [index in the flow, first sub-step of that flow step]. */
 const ROUTES = { 'debt-amount': [0, 'debt'], state: [1, 'state'], contact: [2, 'contact'], estimate: [3, 'first'], 'about-you': [4, 'about'], identity: [5, 'id'], accounts: [6, 'review'], situation: [7, 'hardship'], bills: [8, 'why'], options: [8, 'why'], motivation: [8, 'why'], 'after-debt': [8, 'why'], budget: [9, 'budget'], 'budget-summary': [9, 'budget'], plan: [10, 'offer'], expectations: [11, 'expect'], commitment: [11, 'expect'], 'confirm-identity': [12, 'ssn'], 'honest-part': [13, 'real'], agreement: [14, 'sign'], 'bank-and-payday': [15, 'bank'], enrolled: [16, 'welcome'] };
 let curRoute = null;
-function setRoute(r) { if (!T) return; saveTest(); curRoute = r; const p = '/fdr/test/' + r + '/'; if (location.pathname !== p) history.pushState({ r }, '', p); }
+function setRoute(r) { if (!T) return; saveTest(); curRoute = r; const p = '/fdr/test/' + r + '/'; if (location.pathname !== p) history[isFF() ? 'replaceState' : 'pushState']({ r }, '', p); }
 const routeOf = () => location.pathname.replace(/^\/fdr\/test\//, '').replace(/\/$/, '');
 const loadTest = () => { try { return JSON.parse(sessionStorage.getItem(TKEY) || 'null'); } catch (_) { return null; } };
 const S = { data: {}, stageDone: [], subDone: [], auto: true, stage: 0, liv: false, gen: 0 };
@@ -176,6 +176,41 @@ function follow(){
  followFrame=requestAnimationFrame(step);
 }
 
+/* ---------- change an earlier answer ----------
+   Every answered step is kept in EDIT.log (what it asked, what was answered, the field values). "Change" rewinds the stream to the start of that step and
+   replays forward: earlier asks fill themselves in, the edited step reopens with the old answer in place, and later steps fill themselves in again and move on
+   by themselves, stopping only where what the step shows has changed (a new number, a new agreement) so the person decides again. With no change, the replay
+   ends exactly where they were. */
+const EDIT = { on: false, locked: false, log: new Map(), marks: new Map(), snaps: new Map(), fi: 0, n: 0, replay: false, target: null, seen: false };
+try { EDIT.on = !window.DEX.product && (!!window.DEX.edit || new URLSearchParams(location.search).has('edit') || sessionStorage.getItem('dexedit') === '1'); } catch (_) {}
+const sigOf = (spec, built) => [spec.q || '', spec.sub || '', ...[].concat(built.nodes || []).map((n) => (n && n.textContent != null ? n.textContent : String(n == null ? '' : n)))].join('|').replace(/\s+/g, ' ').trim();
+const isOn = (b) => b.classList.contains('on') || b.classList.contains('sel') || b.getAttribute('aria-pressed') === 'true' || b.getAttribute('aria-checked') === 'true';
+const snapCard = (card) => ({
+  f: $$('input,select,textarea', card).map((e) => (e.type === 'checkbox' || e.type === 'radio' ? { c: e.checked } : { v: e.value })),
+  o: $$('.opt,.chip', card).map(isOn),
+});
+function restoreSnap(card, s) {
+  if (!s) return;
+  $$('input,select,textarea', card).forEach((e, i) => { const x = s.f[i]; if (!x || e.type === 'hidden') return;
+    if ('c' in x) { if (e.checked !== x.c) e.click(); } else if (e.value !== x.v) { e.value = x.v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); } });
+  $$('.opt,.chip', card).forEach((b, i) => { if (s.o[i] && !isOn(b)) b.click(); });
+}
+function editFrom(key) {
+  const rec = EDIT.log.get(key); if (!EDIT.on || EDIT.locked || S.auto || !rec) return false;
+  const fi = Number(key.split(':')[0]), sc = EDIT.snaps.get(fi), mark = EDIT.marks.get(fi);
+  try { S.cur && S.cur.card && S.cur.card._cancel && S.cur.card._cancel(); } catch (_) {}
+  S.gen++; S.cur = null; bumpEpoch();
+  const rv = $('.review-answers', stream); if (rv) { Array.from(rv.children).filter((n) => n.tagName !== 'SUMMARY').forEach((n) => stream.insertBefore(n, rv)); rv.remove(); }
+  let go = !mark;
+  for (const el of Array.from(stream.children)) { if (el === tail) continue; if (el === mark) { go = true; continue; } if (go && el.matches('.turn,.msg,.stage-banner,.hand-banner')) el.remove(); }
+  if (sc) { S.stage = sc.stage; S.stageDone = sc.done.slice(); S.subDone = sc.subs.slice(); S.liv = sc.liv; renderRoad(); }
+  EDIT.replay = true; EDIT.target = key; EDIT.seen = false; setFF(true); run(fi);
+  return true;
+}
+window.DEX_editFrom = editFrom; window.DEX_EDIT = EDIT;
+window.DEX_editRoute = (route) => { for (const [k, r] of EDIT.log) if (r.route === route) return editFrom(k); return false; };
+const editBtn = (key) => h('button', { class: 'ans-edit', type: 'button', 'data-edit': 'answer', 'aria-label': 'Change this answer', onclick: () => editFrom(key) }, 'Change');
+
 /* ---------- conversation primitives ---------- */
 const turnEl = (cls) => { const t = h('section', { class: 'turn ' + (cls || '') }); stream.insertBefore(t, tail); return t; };
 const LIV = new URL('./liv.webp', import.meta.url).href + '?v=20261219n';
@@ -217,9 +252,19 @@ const banner = (text) => { const b = h('div', { class: 'stage-banner' }, h('span
 
 /* ask(): the assistant's question, a card, wait for it to be submitted, fold it into an answer bubble.
    spec: { q, sub, lead, build(api) -> { nodes, get(), sample(), btn, secondary }, summary(values) } */
+/* a superseded ask never returns, so the step that called it cannot carry on into the next ask */
+const stale = () => (EDIT.on ? new Promise(() => {}) : null);
 async function ask(spec) {
   const g = S.gen;
-  if(window.DEX.intro){await window.DEX.intro;if(g!==S.gen)return null}
+  if(window.DEX.intro){await window.DEX.intro;if (g !== S.gen) return stale()}
+  const key = EDIT.fi + ':' + (EDIT.n++); const rec = EDIT.log.get(key); let mode = 'live';
+  if (EDIT.on && EDIT.replay) {
+    if (!rec) { if (EDIT.seen) EDIT.replay = false; mode = 'live'; }
+    else if (key === EDIT.target) mode = 'edit';
+    else if (!EDIT.seen) mode = 'fast';
+    else { let sig = ''; try { sig = sigOf(spec, spec.build({ turn: h('div') })); } catch (_) {} mode = sig && sig === rec.sig ? 'fast' : 'stop'; }
+    setFF(mode === 'fast');
+  }
   if (T && spec.route) setRoute(spec.route);
   let t = null, qEl = null;
   if (spec.q) {
@@ -227,14 +272,14 @@ async function ask(spec) {
     else {
       t = turnEl(spec.lead ? 'lead' : ''); qEl = h('div', { class: 'q' }, h('span', { class: 'qt' })); t.append(qEl);
       follow(); await typeInto(qEl.firstChild, spec.q, { cancelled: cancelled(g) });
-      if (g !== S.gen) return null;
+      if (g !== S.gen) return stale();
       if (spec.sub) { const s = h('p', { class: 'sub' }, spec.sub); t.append(s); requestAnimationFrame(() => s.classList.add('in')); await sleep(reduced() ? 0 : 250); }
     }
   }
-  if (g !== S.gen) return null;
+  if (g !== S.gen) return stale();
   if (!t) { t = turnEl(''); if(spec.q && S.liv)t.style.marginTop="0"; }
   if (T && spec.route) t.dataset.route = spec.route;
-  const built = spec.build({ turn: t });
+  const built = spec.build({ turn: t }); const sig = EDIT.on ? sigOf(spec, built) : '';
   const card = h('div', { class: 'card' }, built.nodes);
   if(built.playbackFields){
     card.playbackFields=built.playbackFields;
@@ -248,6 +293,7 @@ async function ask(spec) {
   if (built.after) card.append(h('div', { class: 'after' }, built.after));
   if (built.secondary) card.append(built.secondary);
   t.append(card);
+  if (rec && (mode === 'edit' || mode === 'stop')) { restoreSnap(card, rec.snap); if (mode === 'stop') t.dataset.changed = '1'; }
   /* a gated button looks disabled until its requirement is met (it still answers a click with a nudge) */
   if (btn && built.ready) {
     const sync = () => { const ok = !!built.ready(); btn.classList.toggle('is-off', !ok); btn.setAttribute('aria-disabled', String(!ok)); };
@@ -255,8 +301,8 @@ async function ask(spec) {
   }
   requestAnimationFrame(() => card.classList.add('in'));
   if(!window.DEX.product)await sleep(reduced() ? 0 : 200); if(!spec.q)follow();
-  if(g!==S.gen)return null;
-  const result = await new Promise((resolve) => {
+  if (g !== S.gen) return stale();
+  const result = mode === 'fast' ? rec.result : await new Promise((resolve) => {
     const go = () => { if(card.inert)return; const v = built.get ? built.get() : {}; if (v === null) { card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); return; } resolve(v); };
     if (btn) btn.addEventListener('click', go);
     built.submit = go; card._submit = go; card._sample = built.sample; card._cancel = () => resolve(null);
@@ -264,18 +310,19 @@ async function ask(spec) {
     S.cur = { card, btn, built, g };
     autoRun(card, btn, built, g);
   });
-  if (g !== S.gen || result === null) return null;
+  if (g !== S.gen || result === null) return stale();
   S.cur=null;if(window.DEX.product)card.inert=true;
+  if (EDIT.on && mode !== 'fast') { EDIT.log.set(key, { sig, result, snap: snapCard(card), route: spec.route }); if (mode === 'edit') { EDIT.seen = true; setFF(true); } }
   const text = spec.summary ? spec.summary(result) : '';
   /* the step shows as completed first, then folds into the answer in place (the same element keeps scrolling up, nothing is removed and re-added) */
   if(built.beforeFold)await built.beforeFold();
-  if(g!==S.gen)return null;
-  card.classList.add('done-ok'); await sleep(reduced() ? 0 : 420); if (g !== S.gen) return null;
+  if (g !== S.gen) return stale();
+  card.classList.add('done-ok'); await sleep(reduced() ? 0 : 420); if (g !== S.gen) return stale();
   card.style.maxHeight = card.scrollHeight + 'px'; void card.offsetWidth; card.classList.add('out');
   t.classList.add('answered');
   if (text) {
-    if (S.liv) { t.classList.add('folded'); const um = h('div', { class: 'msg user' }, h('div', { class: 'mb' }, text)); t.append(um); requestAnimationFrame(() => um.classList.add('in')); follow(); }
-    else { const a = h('div', { class: 'ans' }, h('div', { class: 'bubble' }, text)); t.append(a); requestAnimationFrame(() => a.classList.add('in')); }
+    if (S.liv) { t.classList.add('folded'); const um = h('div', { class: 'msg user' }, h('div', { class: 'mb' }, text)); t.append(um); requestAnimationFrame(() => um.classList.add('in')); follow(); if (EDIT.on && !EDIT.locked) um.querySelector('.mb').append(editBtn(key)); }
+    else { const a = h('div', { class: 'ans' }, h('div', { class: 'bubble' }, text)); if (EDIT.on && !EDIT.locked) a.append(editBtn(key)); t.append(a); requestAnimationFrame(() => a.classList.add('in')); }
   } else if (S.liv) { /* silent card */ }
   await sleep(reduced() ? 0 : 520);
   card.remove();
@@ -1026,7 +1073,7 @@ step('enroll', async () => {
 const BASE = '/fdr/test/', ACCT = BASE + 'account/';
 const onAcct = () => /\/account(\/|$)/.test(location.pathname);
 function dashHandoff() {
-  S.cur=null;
+  S.cur=null; EDIT.locked = true; setFF(false); $$('.ans-edit', stream).forEach((b) => b.remove());
   if(B.id==='achieve1') { try { sessionStorage.removeItem('achieve-demo'); } catch {} }
   saveTest();
   if (!onAcct()) history.pushState({ acct: 1 }, '', ACCT);
@@ -1038,6 +1085,7 @@ async function run(from) {
   const g = ++S.gen;
   for (let i = from; i < flow.length; i++) {
     if (g !== S.gen) return;
+    EDIT.fi = i; EDIT.n = 0; EDIT.marks.set(i, tail.previousElementSibling); EDIT.snaps.set(i, { stage: S.stage, done: S.stageDone.slice(), subs: S.subDone.slice(), liv: S.liv });
     const f = flow[i]; const si = stageIdx(f.stage);
     if (si !== S.stage && si > S.stage) { S.stage = si; }
     renderRoad();
@@ -1066,6 +1114,7 @@ let booting = false;
 function reset(stage, noRun) {
   closeHub();
   if (!booting && onAcct()) history.pushState({}, '', BASE);
+  EDIT.log.clear(); EDIT.replay = false; EDIT.locked = false; EDIT.n = 0; setFF(false);
   S.gen++; S.human = false; S.humanBack = null; S.handoffDone = false; S.hitl = 'chat'; document.body.dataset.human = 'off'; { const hb = $('#hBar'); if (hb) hb.hidden = true; } document.querySelector('.hcall')?.remove(); S.stageDone = []; S.subDone = []; S.stage = 0; S.liv = false; S.data = {}; lastPct = 0;
   $$('.turn, .msg, .stage-banner', stream).forEach((e) => e.remove());
   stream.scrollTop = 0;
@@ -1520,6 +1569,7 @@ function tPop() {
   if (hubOpen()) closeHub();
   const slug = routeOf();
   if (!slug) { location.replace('/fdr/test/'); return; }
+  if (EDIT.on && window.DEX_editRoute && window.DEX_editRoute(slug)) return; /* Back to an earlier step = change that answer */
   const el = document.querySelector('[data-route="' + slug + '"]');
   if (el) { el.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' }); curRoute = slug; }
   else if (curRoute) history.replaceState({ r: curRoute }, '', '/fdr/test/' + curRoute + '/');
