@@ -15,7 +15,7 @@ import { REALITY } from './reality.js?v=fdrtest1';
 import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics, personLabel } from './core/index.js?v=fdrtest1';
 import * as M from './model.js?v=fdrtest1';
 import { BRANDS } from './brands.js';
-import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=fdrtest1';
+import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen, hubRoute } from './hub.js?v=fdrtest1';
 const TK = (e, p) => { try { window.DexAnalytics && window.DexAnalytics.track(e, p); } catch (_) {} };
 
 const B = BRANDS[window.DEX && window.DEX.brand] || BRANDS.achieve1;
@@ -60,6 +60,11 @@ function foundFor(total) {
 const foundList = () => { if (!T) return FOUND; if (!S.data._found) S.data._found = foundFor(S.data.debt); return S.data._found; };
 const T_KEEP = ['debt', 'state', 'first', 'last', 'phone', 'email', 'addr', 'city', 'zip', 'goal', 'why', 'after', 'commit', 'hardship', 'bills', 'b', 'term', 'offer', 'plan', 'debts', 'total', 'income', 'employ', '_found'];
 const saveTest = () => { if (!T) return; try { const o = {}; T_KEEP.forEach((k) => { if (S.data[k] !== undefined) o[k] = S.data[k]; }); sessionStorage.setItem(TKEY, JSON.stringify(o)); } catch (_) {} };
+/* One address per enrollment step. The address follows progress, never scrolling. Value: [index in the flow, first sub-step of that flow step]. */
+const ROUTES = { 'debt-amount': [0, 'debt'], state: [1, 'state'], contact: [2, 'contact'], estimate: [3, 'first'], 'about-you': [4, 'about'], identity: [5, 'id'], accounts: [6, 'review'], situation: [7, 'hardship'], bills: [8, 'why'], options: [8, 'why'], motivation: [8, 'why'], 'after-debt': [8, 'why'], budget: [9, 'budget'], 'budget-summary': [9, 'budget'], plan: [10, 'offer'], expectations: [11, 'expect'], commitment: [11, 'expect'], 'confirm-identity': [12, 'ssn'], 'honest-part': [13, 'real'], agreement: [14, 'sign'], 'bank-and-payday': [15, 'bank'], enrolled: [16, 'welcome'] };
+let curRoute = null;
+function setRoute(r) { if (!T) return; saveTest(); curRoute = r; const p = '/fdr/test/' + r + '/'; if (location.pathname !== p) history.pushState({ r }, '', p); }
+const routeOf = () => location.pathname.replace(/^\/fdr\/test\//, '').replace(/\/$/, '');
 const loadTest = () => { try { return JSON.parse(sessionStorage.getItem(TKEY) || 'null'); } catch (_) { return null; } };
 const S = { data: {}, stageDone: [], subDone: [], auto: true, stage: 0, liv: false, gen: 0 };
 const params = new URLSearchParams(location.search);
@@ -215,6 +220,7 @@ const banner = (text) => { const b = h('div', { class: 'stage-banner' }, h('span
 async function ask(spec) {
   const g = S.gen;
   if(window.DEX.intro){await window.DEX.intro;if(g!==S.gen)return null}
+  if (T && spec.route) setRoute(spec.route);
   let t = null, qEl = null;
   if (spec.q) {
     if (S.liv) { await livSay(spec.q); }
@@ -227,6 +233,7 @@ async function ask(spec) {
   }
   if (g !== S.gen) return null;
   if (!t) { t = turnEl(''); if(spec.q && S.liv)t.style.marginTop="0"; }
+  if (T && spec.route) t.dataset.route = spec.route;
   const built = spec.build({ turn: t });
   const card = h('div', { class: 'card' }, built.nodes);
   if(built.playbackFields){
@@ -396,7 +403,7 @@ const longQ = (o) => ({
 async function freeform(kind, o) {
   let nudged = false;
   for (;;) {
-    const v = await ask(longQ(o)); if (!v) return null;
+    const v = await ask({ ...longQ(o), route: o.route }); if (!v) return null;
     const c = classify(kind, v.text);
     if (c.thin && !c.escape && !nudged) { nudged = true; await livSay([`Could you say a little more, ${esc(firstName())}? Even a sentence or two helps me understand.`]); continue; }
     return { text: v.text, ...c };
@@ -412,7 +419,7 @@ const debtTotal = () => (D().debts ? D().debts.reduce((a, d) => a + M.num(d.amt)
 
 /* ---- Stage 1: get started ---- */
 step('start', async () => {
-  await ask({
+  await ask({ route: 'debt-amount',
     q: 'About how much unsecured debt do you have?',
     sub: 'Add up credit cards, personal loans, store cards and medical bills. Leave out your mortgage and car loan. A rough number is fine.',
     summary: (v) => money(v.debt),
@@ -432,7 +439,7 @@ step('start', async () => {
   subDone('debt');
 });
 step('start', async () => {
-  const v = await ask({
+  const v = await ask({ route: 'state',
     q: 'Where do you live?', sub: 'Programs and consumer rules vary by state.', summary: (v) => v.state,
     build: () => { const f = stateSelect('state', 'State');
       return { nodes: [f.wrap], btn: 'Continue', ready: () => !!f.inp.value, get: () => { if (!f.inp.value) { f.bad('Please choose your state'); return null; } return { state: f.inp.value }; }, sample: (wait) => typeSample(wait, f, SAMPLE.state) }; },
@@ -442,7 +449,7 @@ step('start', async () => {
   subDone('state');
 });
 step('start', async () => {
-  const v = await ask({
+  const v = await ask({ route: 'contact',
     q: 'Your basic info', sub: 'Checking your options will not affect your credit score.', summary: (v) => v.first + ' ' + v.last + ' · ' + v.phone,
     build: () => {
       const f1 = fld('first', 'First name', { ac: 'given-name' }), f2 = fld('last', 'Last name', { ac: 'family-name' });
@@ -496,7 +503,7 @@ step('start', async () => {
   /* the first look: the estimate the current flow promises and never shows */
   collapseAnswers();
   const bp = M.ballpark(D().debt);
-  await ask({
+  await ask({ route: 'estimate',
     q: `Here's a first look, ${firstName()}.`, lead: false, sub: `A rough range for about ${money(D().debt)} of debt, before we check anything. We'll sharpen it in the next few steps.`,
     build: () => ({
       nodes: [h('div', { class: 'fig main' }, h('div', { class: 'k' }, 'Estimated monthly deposit'), h('div', { class: 'v hl' }, money(bp.monthly[0]) + ' to ' + money(bp.monthly[1]), h('small', null, ' /month'))),
@@ -523,7 +530,7 @@ async function stopCard(kind) {
 
 /* ---- Stage 2: verify you ---- */
 step('verify', async () => {
-  const v = await ask({
+  const v = await ask({ route: 'about-you',
     q: 'Next, a few details so we can find your accounts', sub: 'We use these to look up your debts from a soft credit check, which does not affect your score.',
     summary: (v) => v.addr + ', ' + v.city + ' ' + D().state + ' ' + v.zip,
     build: () => {
@@ -549,7 +556,7 @@ step('verify', async () => {
     ['Which of these lenders holds an account in your name?', ['Summit Credit Union', 'Lakeshore Bank', 'Prairie Federal', 'Redwood Financial', 'None of the above']],
     ['Which of these cars have you owned or leased?', ['2009 Honda Civic', '2014 Ford Escape', '2017 Toyota Tacoma', '2020 Kia Soul', 'None of the above']],
   ];
-  const v = await ask({
+  const v = await ask({ route: 'identity',
     q: 'Quick identity check', sub: 'We confirm it is really you before going any further. This keeps your information safe.',
     summary: (v) => (v.device ? 'Verified through your device' : v.skipped ? 'Verify me later' : 'Identity questions answered'),
     build: () => {
@@ -637,7 +644,7 @@ async function working(lines) {
 /* ---- Stage 3: your debts ---- */
 step('debts', async () => {
   S.liv = false;
-  const v = await ask({
+  const v = await ask({ route: 'accounts',
     q: 'Here is what we found. Does this look right?', sub: `You told us about ${money(D().debt)}. Your credit report shows the accounts below. Change any balance, remove one that is not yours, or add one we missed.`,
     summary: (v) => v.debts.length + ' debts · ' + money(v.total),
     build: () => {
@@ -673,7 +680,7 @@ step('debts', async () => {
   await livSay([`Debt relief is built for people going through a real financial hardship, so I want to understand yours. In your own words, what happened that made this situation hard to keep up with? Take your time. Whatever you write stays between us and your specialist.`]);
   let hv = null;
   for (;;) {
-    hv = await freeform('hardship', { label: 'What happened', ph: 'Tell me what happened…', sample: 'About a year ago I got sick and was out of work for months. The medical bills piled up, and I put everyday things on my cards just to get by. I have been trying to catch up ever since.' });
+    hv = await freeform('hardship', { route: 'situation', label: 'What happened', ph: 'Tell me what happened…', sample: 'About a year ago I got sick and was out of work for months. The medical bills piled up, and I put everyday things on my cards just to get by. I have been trying to catch up ever since.' });
     if (!hv) return;
     if (!hv.escape) break;
     await livSay([`I hear you, and I appreciate you being straight with me. Debt relief is designed for people whose finances have been hit by something specific, like a lost job, an illness or a major change at home. If nothing like that has happened, this may not be the right fit, and I would rather tell you now.`, `If something did happen, even something you feel is small, I would like to hear it. Or I can connect you with a specialist to talk it through.`]);
@@ -690,11 +697,11 @@ step('debts', async () => {
     await livSay([`Good news: based on what you've shared, your situation and these debts look like a fit for a debt relief plan. Final approval comes later, after one more identity check.`,
       `Here is what that means. Instead of paying every creditor every month, you make <b>one monthly deposit</b> into an account you own. Our team negotiates with your creditors to settle each debt for <b>significantly less than the full balance</b>, and you approve every settlement before it is paid. The aim is to resolve what you owe for less, and sooner, than you would on your own.`]);
     { const BILLS = [['cant', 'I cannot always pay all of my bills'], ['behind', 'I am behind on some of them'], ['stretch', 'I am keeping up, but it is a stretch']];
-      const bv = await ask({ q: ['One quick thing before I show you your options: how are your bills going right now?'], summary: (v) => (BILLS.find((x) => x[0] === v.bills) || [])[1] || 'Answered',
+      const bv = await ask({ route: 'bills', q: ['One quick thing before I show you your options: how are your bills going right now?'], summary: (v) => (BILLS.find((x) => x[0] === v.bills) || [])[1] || 'Answered',
         build: () => { let pick = null; const cs = BILLS.map(([k, t]) => h('button', { type: 'button', class: 'chip', onclick: (ev) => { pick = k; cs.forEach((c) => c.classList.remove('on')); ev.currentTarget.classList.add('on'); } }, t));
           return { nodes: [h('div', { class: 'chips', role: 'group', 'aria-label': 'How your bills are going' }, cs)], btn: 'Continue', get: () => pick ? { bills: pick } : null, sample: async (wait) => { await wait.show(cs[0]); cs[0].click(); } }; } });
       if (!bv) return; D().bills = bv.bills; }
-    await ask({
+    await ask({ route: 'options',
       summary: () => 'Let’s explore',
       build: () => {
         const total = debtTotal(), lo = M.loanTotal(total), pl = M.program(total, M.recTerm(total)), mx = Math.max(mp0.total, lo.total, pl.total);
@@ -730,11 +737,11 @@ step('debts', async () => {
         btn: 'Let’s explore', get: () => ({}), sample: async (wait) => { await wait(reduced() ? 0 : 1200); } }; },
     }); }
   await livSay([`Before we look at numbers, I want to ask you something that matters more than the numbers.`, `Picture the day this is behind you. <b>What will getting out of debt do for you?</b> How will it change how you feel, and what will it make possible?`]);
-  const wy = await freeform('why', { label: 'Why this matters', ph: 'Getting out of debt will mean…', sample: 'It will mean I can finally breathe. I would stop lying awake at night worrying about the next payment, and I would feel like I am back in control of my own life.' });
+  const wy = await freeform('why', { route: 'motivation', label: 'Why this matters', ph: 'Getting out of debt will mean…', sample: 'It will mean I can finally breathe. I would stop lying awake at night worrying about the next payment, and I would feel like I am back in control of my own life.' });
   if (!wy) return; D().why = { text: wy.text, theme: wy.cat }; subDone('why');
   await livSay([`${wy.line} <i>"${esc(quote1(wy.text))}"</i> Hold on to that, ${esc(firstName())}. I will remind you of it along the way.`]);
   await livSay([`Now the fun part. <b>When you are free of this debt, what is the first thing you will do?</b> A vacation, a home, helping your kids with college, saving for retirement, starting a business. Dream a little.`]);
-  const af = await freeform('after', { label: 'After debt', ph: 'The first thing I will do is…', sample: 'The first thing I want to do is start saving for a down payment on a home for my family. We have rented for years and I want my kids to have a place that is ours.' });
+  const af = await freeform('after', { route: 'after-debt', label: 'After debt', ph: 'The first thing I will do is…', sample: 'The first thing I want to do is start saving for a down payment on a home for my family. We have rented for years and I want my kids to have a place that is ours.' });
   if (!af) return; D().after = { text: af.text, goal: af.cat }; D().goal = af.cat; subDone('after');
   const mp = M.minPath(debtTotal());
   await livSay([`${af.line} <i>"${esc(quote1(af.text))}"</i> That is what this is for, not just the balances.`, `Right now about ${money(mp.monthly)} a month goes toward minimum payments, and most of that is interest. Next I need a quick look at your budget so any program fits your life. It takes about two minutes.`]);
@@ -745,7 +752,7 @@ step('debts', async () => {
 /* ---- Stage 4: budget ---- */
 step('budget', async () => {
   S.liv = true;
-  const v = await ask({
+  const v = await ask({ route: 'budget',
     q: ['Let’s look at your monthly budget.', 'I ask so your plan fits what you can really afford each month. A deposit you can’t keep up with is the most common reason people don’t finish, so we size yours to what’s left after your living costs.', 'Estimates are fine, and you can change them later.'],
     summary: (v) => 'Take-home ' + money(M.num(v.income) + M.num(v.other)) + ' · expenses ' + money(M.budget(v).living),
     build: () => {
@@ -772,7 +779,7 @@ step('budget', async () => {
   if (!v) return; D().b = v; subDone('budget');
   const b = M.budget(v);
   await livSay([`Your take-home pay is <b>${money(b.income)}</b> and your monthly living expenses come to <b>${money(b.living)}</b>. That leaves about <b>${money(b.left)}</b> each month before any debt payments.`]);
-  const ok = await ask({ build: () => ({ nodes: [h('div', { class: 'fig' }, h('div', { class: 'k' }, 'Your budget summary'), h('div', { class: 'v' }, money(b.left), h('small', null, ' /month left')),
+  const ok = await ask({ route: 'budget-summary', build: () => ({ nodes: [h('div', { class: 'fig' }, h('div', { class: 'k' }, 'Your budget summary'), h('div', { class: 'v' }, money(b.left), h('small', null, ' /month left')),
       h('div', { class: 'figrows', style: { marginTop: '12px' } }, h('div', { class: 'frow' }, h('span', null, 'Monthly income'), h('b', null, money(b.income))), h('div', { class: 'frow' }, h('span', null, 'Monthly living expenses'), h('b', null, '-' + money(b.living))), h('div', { class: 'frow' }, h('span', null, 'Left over'), h('b', { style: { color: 'var(--ok)' } }, money(b.left)))))],
     btn: 'Looks right, show me my program', get: () => ({}), sample: async (wait) => { await wait(reduced() ? 0 : 700); }, secondary: null }), summary: () => 'Looks right' });
   if (!ok) return; subDone('bsum');
@@ -788,7 +795,7 @@ step('program', async () => {
   let p = mk();
   const PM = programMeaning(debt, D().term), pf = PM.first, ps = PM.second, sv = PM.saving; // figures and rules come from the core; the wording below is Liv's
   await livSay([`Here is your personalized program, ${esc(firstName())}.`, `With this program, you would make one deposit of about <b>${money(pf.monthly)}</b> a month for about <b>${pf.months} months</b>, and the estimated total is about <b>${money(pf.total)}</b>, fees included.`, `For comparison, without the program, minimum payments would run about ${money(ps.monthly)} a month for roughly ${ps.years}${ps.yearsCapped ? '+' : ''} years, and the total cost climbs to about ${money(ps.total)}. This program is built around your numbers to cut that payment, stop the interest, and ${esc((D().goal || '').toLowerCase().includes('home') ? 'get you in a position to buy a home' : 'get you debt free sooner')}.${sv ? ` That means with debt relief, you would be out of debt about <b>${sv.years} ${sv.years === 1 ? 'year' : 'years'}</b> sooner and pay about <b>${money(sv.dollars)}</b> less, based on estimates.` : ''}`]);
-  const v = await ask({
+  const v = await ask({ route: 'plan',
     summary: (v) => money(M.program(debt, v.term).monthly) + '/month for ' + v.term + ' months',
     build: () => {
       const top = h('div'), cmp = h('div'); const opts = M.termOptions(debt);
@@ -813,7 +820,7 @@ step('program', async () => {
 step('program', async () => {
   S.liv = true; const o = D().offer;
   await livSay([`Here's how it works, and what I'd want to know in your shoes.`]);
-  const v = await ask({
+  const v = await ask({ route: 'expectations',
     summary: () => 'I understand and want to continue',
     build: () => {
       const ack = h('input', { type: 'checkbox', id: 'ack' });
@@ -835,7 +842,7 @@ step('program', async () => {
   if (!cm) return; D().commit = { text: cm.text, kind: cm.cat };
   await livSay([`${cm.line} <i>"${esc(quote1(cm.text))}"</i> That is a real commitment.`]);
   const scene = new Map([['Buy a home','home'],['Travel','trip'],['Retirement','retire'],['A new car','car'],['Start a business','career']]).get(D().goal);
-  const seal = await ask({
+  const seal = await ask({ route: 'commitment',
     summary: () => 'I am committed',
     build: () => ({ nodes: [...(scene ? [h('img', { class: 'goal-scene', alt: '', src: new URL('./peaks/' + scene + '.jpg', import.meta.url).href })] : []), h('div', { class: 'sec-title' }, 'Your commitment'),
       h('div', { class: 'cmt' }, [['Why', D().why && D().why.text], ['What comes after', D().after && D().after.text], ['What I will give up', cm.text]].map(([k, t]) => h('div', { class: 'cmt-i' }, h('small', null, k), h('p', null, '“' + (t || '') + '”')))),
@@ -850,7 +857,7 @@ const ex = (ic, t, s) => h('div', null, h('span', { class: 'ico', html: icon(ic,
 step('enroll', async () => {
   S.liv = true;
   await livSay([`Last stretch. First I need to confirm your identity so underwriting can open your dedicated account. It takes about 5 minutes in all.`]);
-  const v = await ask({
+  const v = await ask({ route: 'confirm-identity',
     summary: () => 'Identity confirmed',
     build: () => {
       const f = fld('ssn', 'Social Security number', { type: 'password', mode: 'numeric', max: 11, ph: '___-__-____', ac: 'off', fmt: (s) => { const d = s.replace(/\D/g, '').slice(0, 9); return d.length > 5 ? d.slice(0, 3) + '-' + d.slice(3, 5) + '-' + d.slice(5) : d.length > 3 ? d.slice(0, 3) + '-' + d.slice(3) : d; } });
@@ -869,7 +876,7 @@ step('enroll', async () => {
   await livSay([R.intro(fn)]);
   for (let i = 0; i < n; i++) {
     const it = R.items[i];
-    const v = await ask({
+    const v = await ask({ route: 'honest-part',
       summary: () => 'Got it: ' + it.title.toLowerCase(),
       build: () => ({ nodes: [h('div', { class: 'real', role: 'group', 'aria-label': it.title },
         h('small', { class: 'real-n' }, `${i + 1} of ${n}`), h('h3', null, it.title),
@@ -885,7 +892,7 @@ step('enroll', async () => {
 });
 step('enroll', async () => {
   S.liv = true; const o = D().offer;
-  const v = await ask({
+  const v = await ask({ route: 'agreement',
     summary: (v) => 'Signed: ' + v.sig,
     build: () => {
       const sec = (t, body) => h('details', { class: 'details' }, h('summary', null, t), h('div', null, body));
@@ -915,7 +922,7 @@ step('enroll', async () => {
 step('enroll', async () => {
   S.liv = true; const o = D().offer;
   await livSay(['Nice! Almost there. Now connect the bank account your deposits will come from. Then tell me about your payday. We schedule every deposit for the first business day <b>after</b> you get paid, so the money is already there.']);
-  const v = await ask({
+  const v = await ask({ route: 'bank-and-payday',
     summary: (v) => v.bank + ' · first deposit ' + v.date,
     build: () => {
       let bank = null, freq = null, pay = null, plan = null;
@@ -991,6 +998,7 @@ step('enroll', async () => {
 });
 step('enroll', async () => {
   S.liv = true; const o = D().offer, p = D().plan;
+  if (T) { setRoute('enrolled'); }
   subDone('welcome'); S.stageDone.push('enroll'); S.stage = STAGES.length; renderRoad();
   banner("You're enrolled");
   await livSay([
@@ -998,7 +1006,7 @@ step('enroll', async () => {
     `Welcome to ${B.id === 'fdr' ? 'Freedom Debt Relief' : 'Achieve’s debt relief program'}. ${p.now ? `Your first deposit of <b>${money(p.now)}</b> ${p.nowPending ? 'is being checked' : 'is in'}. Your first regular deposit of <b>${money(o.monthly)}</b>` : `Your first deposit of <b>${money(o.monthly)}</b>`} is scheduled for <b>${esc(p.date)}</b>, the first business day after your payday. Every deposit after that follows the same rule, so it lands right after you get paid.`,
     'Before then, we’ll set up your account and introduce you to your team. Tell us right away if you receive any legal papers.'
   ]);
-  const t = turnEl('');
+  const t = turnEl(''); if (T) t.dataset.route = 'enrolled';
   const hours = B.dc.hours ? h('div', { style: { marginTop: '8px' } }, B.dc.hours.map(([d, hrs]) => h('div', { class: 'hr', style: { display: 'flex', justifyContent: 'space-between', fontSize: '13.5px', color: 'var(--mut)', padding: '2px 0' } }, d, h('b', { style: { color: 'var(--ink)' } }, hrs)))) : null;
   t.append(h('div', { class: 'card in enrollment-complete' },
     h('div', { class: 'summit-view', 'aria-hidden': 'true' }),
@@ -1016,7 +1024,7 @@ step('enroll', async () => {
 
 /* ---------- bank holidays and the Plaid-style link (mock) ---------- */
 const BASE = '/fdr/test/', ACCT = BASE + 'account/';
-const onAcct = () => /\/account\/?$/.test(location.pathname);
+const onAcct = () => /\/account(\/|$)/.test(location.pathname);
 function dashHandoff() {
   S.cur=null;
   if(B.id==='achieve1') { try { sessionStorage.removeItem('achieve-demo'); } catch {} }
@@ -1467,15 +1475,66 @@ function tapFx(el, x, y) {
 }
 document.addEventListener('click', (e) => { const t = e.target.closest && e.target.closest(TAPPABLE); if (t && !t.disabled) tapFx(t, e.clientX, e.clientY); }, true);
 
+/* ---------- /fdr/test: starting points, refresh and the Back and Forward buttons ---------- */
+/* A ready-made account with neutral sample details, for the account-only study (/fdr/test/account-start/). */
+function sampleAccount() {
+  const debts = [['Capital One', 9200], ['Discover', 7100], ['Citi', 5400], ['Synchrony', 2800]].map(([name, amt]) => ({ name, kind: 'Credit card', amt, found: true }));
+  const total = debts.reduce((a, x) => a + x.amt, 0), today = new Date(), pd = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 10);
+  const freq = PD.FREQS[1].id, first = PD.monthlyDrafts({ nextPayday: pd, freq, count: 3, today })[0];
+  const offer = M.program(total, M.recTerm(total));
+  return { first: 'Sam', last: 'Carter', phone: '(614) 555-0100', email: 'sam.carter@example.com', addr: '100 Main Street', city: 'Columbus', state: 'OH', zip: '43215', debt: total, total, debts, _found: debts,
+    goal: 'A fresh start', why: { text: 'I want to stop dreading the mail every day.', theme: 'Peace of mind' }, after: { text: 'Take a weekend trip with my family.', goal: 'A fresh start' },
+    hardship: { text: 'My hours were cut at work last year and the balances grew.', cat: 'Job loss or lower income', reason: 'Job loss or lower income' }, bills: 'stretch',
+    b: { employ: 'Full-time', income: '5200', other: '0', housing: '1500', transport: '350', food: '400', utilities: '220', misc: '0', otherdebt: '0' }, term: offer.term, offer,
+    plan: { bank: 'Sample Bank Checking ••1234', freq, payday: PD.iso(pd), first: PD.iso(first.draft), date: PD.fmtLong(first.draft) } };
+}
+const ACCT_TABS = { '': null, 'climb/': 'climb', 'accounts/': 'accounts', 'notifications/': 'notifs', 'documents/': 'docs', 'profile/': 'profile', 'vault/': 'vault', 'grow/': 'grow', 'help/': 'help' };
+function tOpenAccount(data) {
+  const rest = location.pathname.replace(/^\/fdr\/test\/account\/?/, ''), k = ACCT_TABS[rest] || null;
+  const nav = performance.getEntriesByType('navigation')[0]?.type;
+  if (k || nav === 'reload' || hubWas) window.DEX.startTab = k || 'home';
+  booting = true; reset('enroll', true); if (data) Object.assign(S.data, data); booting = false; dashHandoff();
+}
+let hubWas = false;
+function tResume(fi, sub, sv) {
+  Object.assign(S.data, sv);
+  const stageId = flow[fi].stage, idx = stageIdx(stageId);
+  S.stageDone = []; S.subDone = [];
+  for (let i = 0; i < idx; i++) S.stageDone.push(STAGES[i].id);
+  for (const id of STAGES.flatMap((s) => s.subs.map(([x]) => x))) { if (id === sub) break; S.subDone.push(id); }
+  S.stage = idx; S.liv = idx >= 2 && stageId !== 'debts';
+  renderRoad(); run(fi);
+}
+function tBoot() {
+  const slug = routeOf(); window.addEventListener('pagehide', saveTest);
+  if (onAcct()) { const sv = loadTest(); if (!sv || !sv.offer || !sv.plan) location.replace('/fdr/test/'); else tOpenAccount(sv); return; }
+  if (slug === 'account-start') { try { sessionStorage.removeItem(TKEY); } catch (_) {} const d = sampleAccount(); S.data = Object.assign(S.data, d); history.replaceState({}, '', '/fdr/test/account/'); tOpenAccount(d); return; }
+  if (ROUTES[slug] && ROUTES[slug][0] > 0) { const sv = loadTest(); if (!sv) { location.replace('/fdr/test/'); return; } tResume(ROUTES[slug][0], ROUTES[slug][1], sv); return; }
+  if (params.has('amount') && +params.get('amount') >= B.minDebt && +params.get('amount') <= 100000) { try { sessionStorage.removeItem(TKEY); } catch (_) {} S.data.debt = Number(params.get('amount')); subDone('debt'); run(1); return; }
+  try { sessionStorage.removeItem(TKEY); } catch (_) {}
+  renderRoad(); run(0);
+}
+function tPop() {
+  const path = location.pathname;
+  if (onAcct()) { if (hubOpen()) hubRoute(path); else { const sv = loadTest(); if (sv && sv.offer && sv.plan) { hubWas = true; tOpenAccount(sv); } else location.replace('/fdr/test/'); } return; }
+  if (hubOpen()) closeHub();
+  const slug = routeOf();
+  if (!slug) { location.replace('/fdr/test/'); return; }
+  const el = document.querySelector('[data-route="' + slug + '"]');
+  if (el) { el.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' }); curRoute = slug; }
+  else if (curRoute) history.replaceState({ r: curRoute }, '', '/fdr/test/' + curRoute + '/');
+}
+
 /* go */
 if(!window.DEX.product){
 const startStage = T ? null : params.get('stage');
-if (onAcct()) { if (T) { const sv = loadTest(); if (!sv || !sv.offer || !sv.plan) { location.replace(BASE); } else { booting = true; reset('enroll', true); Object.assign(S.data, sv); booting = false; dashHandoff(); } } else { booting = true; reset('enroll', true); booting = false; dashHandoff(); } }
+if (T) { tBoot(); }
+else if (onAcct()) { if (T) { const sv = loadTest(); if (!sv || !sv.offer || !sv.plan) { location.replace(BASE); } else { booting = true; reset('enroll', true); Object.assign(S.data, sv); booting = false; dashHandoff(); } } else { booting = true; reset('enroll', true); booting = false; dashHandoff(); } }
 else if (params.has('amount') && +params.get('amount') >= B.minDebt && +params.get('amount') <= 100000) {
   S.data.debt = Number(params.get('amount')); subDone('debt'); run(1);
 }
 else if (startStage && stageIdx(startStage) > 0) reset(startStage); else { if (T) { try { sessionStorage.removeItem(TKEY); } catch (_) {} } renderRoad(); run(0); }
-addEventListener('popstate', () => { if (onAcct()) { if (!hubOpen()) { booting = true; if (!S.data.debts) reset('enroll', true); booting = false; dashHandoff(); } } else if (hubOpen()) closeHub(); });
+addEventListener('popstate', () => { if (T) return tPop(); if (onAcct()) { if (!hubOpen()) { booting = true; if (!S.data.debts) reset('enroll', true); booting = false; dashHandoff(); } } else if (hubOpen()) closeHub(); });
 
 }
 

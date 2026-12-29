@@ -3,7 +3,7 @@ initAnalytics();
 
 // A direct visit or reload starts a tour. Internal handoffs continue the current one.
 const q=new URLSearchParams(location.search);
-const account=location.pathname.endsWith('/account/');
+const account=/^\/fdr\/test\/[^/]+/.test(location.pathname);
 const achieve=window.DEX.brand==='achieve1';
 let saved;
 try { if(achieve) saved=JSON.parse(sessionStorage.getItem('achieve-demo')); } catch {}
