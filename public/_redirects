@@ -52,3 +52,5 @@
 /product/usability-testing/ /product/ux/testing/#usability 301
 /product/perception-testing /product/ux/testing/#perception 301
 /product/perception-testing/ /product/ux/testing/#perception 301
+/product/dev-alpha-beta-ga /product/envprogression/ 301
+/product/dev-alpha-beta-ga/ /product/envprogression/ 301
