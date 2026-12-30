@@ -395,7 +395,7 @@ function savedNotice(was, edited) {
   try { n.querySelector('[data-edit=notice]').focus({ preventScroll: true }); } catch { /* ignore */ }
 }
 async function card(step) {
-  const r = CARDS[step.t](step, cardCtx(at.name + ':' + at.i));
+  const r = CARDS[step.t]({ ...step, stated: val(step.stated) }, cardCtx(at.name + ':' + at.i));
   const blk = add(h('div', { class: 'blk' }, r.el));
   if (step.t === 'offers') S.offersShown = true;
   if (step.t === 'celebrate') S.held = true;

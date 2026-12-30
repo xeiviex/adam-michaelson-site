@@ -237,8 +237,8 @@ function scenes() {
 
     /* ----- your debts ----- */
     debts: [
-      { t: 'bot', text: 'Thank you, ' + first + '. You told me about ' + money(DEBT_STATED) + '. Your credit report shows the four accounts below. Change any balance, remove one that is not yours, or add one we missed.' },
-      { t: 'debts', context: 'Your debts', title: 'Here is what we found', list: FOUND, cta: 'These look right', stated: DEBT_STATED },
+      { t: 'bot', text: (S) => 'Thank you, ' + first + '. You told me about ' + money(S.v.debt || DEBT_STATED) + '. Your credit report shows the four accounts below. Change any balance, remove one that is not yours, or add one we missed.' },
+      { t: 'debts', context: 'Your debts', title: 'Here is what we found', list: FOUND, cta: 'These look right', stated: (S) => S.v.debt || DEBT_STATED },
       { t: 'bot', text: (S) => 'Thanks. **' + money(S.v.total) + '** across **' + S.v.count + ' accounts** is the number I will use from here on, so you won’t be asked to confirm it again.\n\nDebt relief is built for people whose finances were hit by something real. Nothing you share here is judged, and your specialist will see it too, so you won’t have to repeat yourself.' },
       { t: 'form', title: 'A bit about your situation', context: 'Your debts', submit: 'Continue', fields: [
         { k: 'hardship', type: 'chips', label: 'What made this hard to keep up with?', options: HARDSHIPS, auto: 0 },
@@ -478,7 +478,7 @@ export const AGENT = {
 export function holdings(S) {
   const list = (S.v.debtRows || FOUND);
   const rows = list.map((d) => ({ name: d.name, kind: d.kind + (S.held ? ' · enrolled' : ' · on your credit report'), big: money(d.amt), sub: S.held ? 'in your program' : 'balance' }));
-  return { t: 'holdings', context: 'Your debts', rows, foot: (S.v.debtRows ? 'About ' : 'You told me about ' + money(DEBT_STATED) + '. ') + 'Your credit report shows ' + money(totalOf(list)) + ' across ' + list.length + ' accounts.' };
+  return { t: 'holdings', context: 'Your debts', rows, foot: (S.v.debtRows ? 'About ' : 'You told me about ' + money(S.v.debt || DEBT_STATED) + '. ') + 'Your credit report shows ' + money(totalOf(list)) + ' across ' + list.length + ' accounts.' };
 }
 
 /* Context for the agent: where the person is, what is on screen and what the script does next. */
