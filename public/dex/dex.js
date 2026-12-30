@@ -1,23 +1,23 @@
-import './track-tags.js?v=rel1230r';
-import { cursorTo, cursorRing, cursorMove } from './cursor.js?v=rel1230r';
-import { speedGroup, menuMotion } from './devmenu.js?v=rel1230r';
-import {preview} from './preview.js?v=rel1230r';
-import {mobileHelp} from './mobile.js?v=rel1230r';
-import {playback} from './playback.js?v=rel1230r';
-import { plaidLink, plaidAuto } from './connect.js?v=rel1230r';
-import { bankMark } from './banks.js?v=rel1230r';
+import './track-tags.js?v=rel1230s';
+import { cursorTo, cursorRing, cursorMove } from './cursor.js?v=rel1230s';
+import { speedGroup, menuMotion } from './devmenu.js?v=rel1230s';
+import {preview} from './preview.js?v=rel1230s';
+import {mobileHelp} from './mobile.js?v=rel1230s';
+import {playback} from './playback.js?v=rel1230s';
+import { plaidLink, plaidAuto } from './connect.js?v=rel1230s';
+import { bankMark } from './banks.js?v=rel1230s';
 /* Digital enrollment prototype ("DEX"). One engine, two brands: /achieve1 and /fdr set window.DEX and load this file.
    The flow is a consolidation of the current FDR enrollment (LX intake, then the AI assistant, then enrollment), with its
    duplicate steps merged and its dead ends fixed. Everything here is sample data and stays in the browser. */
-import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc, setFF, bumpEpoch } from './dom.js?v=rel1230r';
-import * as PD from './payday.js?v=rel1230r';
-import { REALITY } from './reality.js?v=rel1230r';
-import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics, personLabel } from './core/index.js?v=rel1230r';
-import * as M from './model.js?v=rel1230r';
-import * as FEES from './fees.js?v=rel1230r';
+import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc, setFF, bumpEpoch } from './dom.js?v=rel1230s';
+import * as PD from './payday.js?v=rel1230s';
+import { REALITY } from './reality.js?v=rel1230s';
+import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics, personLabel } from './core/index.js?v=rel1230s';
+import * as M from './model.js?v=rel1230s';
+import * as FEES from './fees.js?v=rel1230s';
 import { BRANDS } from './brands.js';
-import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1230r';
-import { esOn, startEs } from './es-enroll.js?v=rel1230r';
+import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1230s';
+import { esOn, startEs } from './es-enroll.js?v=rel1230s';
 const TK = (e, p) => { try { window.DexAnalytics && window.DexAnalytics.track(e, p); } catch (_) {} };
 
 const B = BRANDS[window.DEX && window.DEX.brand] || BRANDS.achieve1;
@@ -169,7 +169,7 @@ function follow(){
    ends exactly where they were. */
 const EDIT = { on: false, locked: false, log: new Map(), marks: new Map(), snaps: new Map(), fi: 0, n: 0, replay: false, target: null, seen: false };
 try { const qs = new URLSearchParams(location.search); EDIT.on = !window.DEX.product && qs.get('edit') !== '0' && window.DEX.edit !== false; } catch (_) {}
-if (EDIT.on) { try { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./answer-edit.css', import.meta.url).href + '?v=rel1230r'; document.head.append(l); } catch (_) {} }
+if (EDIT.on) { try { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./answer-edit.css', import.meta.url).href + '?v=rel1230s'; document.head.append(l); } catch (_) {} }
 /* strings: design studio copy.en.json / copy.es.json (Change-an-answer-v1) */
 const EDS = {
   en: { change: 'Change', changeLabel: (f) => 'Change answer: ' + f, later: 'Later steps will update when you save.', save: 'Save changes', cancel: 'Cancel', saved: 'Answer saved', updatedEstimate: 'Your updated estimate', monthlyDeposit: 'Estimated monthly deposit', delta: (f, a, b) => `${f} changed from ${a} to ${b}.`, beforeSign: 'If your plan changes, you’ll need to sign again.', beforePay: 'If your payment details change, you’ll need to confirm your payments again.', beforeBoth: 'If your plan changes, you’ll need to sign again and confirm your payments.', sign: 'You’ll need to sign again.', pay: 'You’ll need to confirm your payments again.', both: 'You’ll need to sign again and confirm your payments.', noPayment: 'Saving this answer didn’t authorize a payment.', discard: 'Discard changes?', keep: 'Keep editing', discardAction: 'Discard changes' },
@@ -941,7 +941,7 @@ step('program', async () => {
     summary: () => FEES.t('fee.ok', {}, fc),
     build: () => {
       const s = FEES.snapshot(debt, o);
-      const fn = FEES.feeNodes(s, { ...fc, onAsk: () => ask2(FEES.t('fee.question', {}, fc)), onPerson: () => { userPause(); startHandoff({ channel: 'chat', about: 'the step on how ' + B.short + ' gets paid', resume: 'how ' + B.short + ' gets paid' }); } });
+      const fn = FEES.feeNodes(s, { ...fc, onAsk: () => ask2(FEES.t('fee.question', {}, fc)), onPerson: () => { userPause(); startHandoff({ channel: 'chat', about: 'the step on how ' + (B.short || B.name) + ' gets paid', resume: 'how ' + (B.short || B.name) + ' gets paid' }); } });
       setTimeout(() => { try { if (fn.title) fn.title.focus({ preventScroll: true }); } catch (_) {} }, 120);
       return { nodes: fn.nodes, btn: s && s.ok ? FEES.t('fee.ok', {}, fc) : null, get: () => (s && s.ok ? {} : null), sample: async (wait) => { await wait(reduced() ? 0 : 4500); } };
     },

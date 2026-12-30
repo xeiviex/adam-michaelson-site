@@ -1,4 +1,4 @@
-import { tr } from './es-enroll.js?v=rel1230r';
+import { tr } from './es-enroll.js?v=rel1230s';
 /* Tiny DOM helpers and icons shared by the three Achieve contexts. */
 
 export function h(tag, attrs, ...kids) {
