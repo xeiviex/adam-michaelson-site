@@ -1,6 +1,6 @@
 // Session-only simulations. No external submissions, identity data collection or credit pulls.
-import { num, budget } from './model.js?v=fdrtest15';
-import { h } from './dom.js?v=fdrtest15';
+import { num, budget } from './model.js?v=fdrtest17';
+import { h } from './dom.js?v=fdrtest17';
 
 const note = text => h('p', { class: 'ap-note' }, text);
 const button = (text, onclick) => h('button', { class: 'btn', type: 'button', onclick }, text);
