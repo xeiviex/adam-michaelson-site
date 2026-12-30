@@ -677,3 +677,8 @@ html.embed .side { padding-bottom: 10px; }
 
 .chg{margin:10px 0 0;border:0;background:none;color:var(--lt);font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:6px 2px;text-decoration:underline;text-underline-offset:2px}
 .chg:hover{color:var(--lt-d)}
+
+.edit-actions{margin-top:8px}.edit-hint{margin:6px 0 0;font-size:12.5px;color:#666}
+.edit-resign{margin:8px 0 0;font-size:13px;color:#444}
+.edit-delta{margin:4px 0 6px;font-weight:600;color:var(--lt-d)}
+[data-edit=notice]:focus-visible,.chg:focus-visible{outline:2px solid var(--lt);outline-offset:2px}

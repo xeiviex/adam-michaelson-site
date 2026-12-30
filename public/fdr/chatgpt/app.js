@@ -10,8 +10,10 @@
         ?mock=1 swaps the live agent for canned replies (a test aid, see mockAsk below) */
 import { h, $, $$, icon, reduced, parseRich, GPT_MARK, LEAF } from './kit.js?v=rel1223f';
 import * as CARDS from './cards.js?v=rel1223f';
+const EDS = CARDS.EDS, money = M_money;
 import { getScenes, routeOpener, matchChoice, matchOpener, noteFor, factsFor, holdings, OPENERS, TITLES, HERO, PROTO_NOTE, SERVICING, MODALS, AGENT, NOTES, PERSON_CARD } from './script.js?v=rel1223f';
 import { PERSON, BRAND, ASSISTANTS, M as M_ } from './data.js';
+import { money as M_money } from '../../dex/model.js?v=rel1223f';
 import { HUMAN, humanTopics, personLabel } from '../../dex/core/human.js?v=rel1223f';
 import { ask } from './shared/agent.js?v=rel1223f';
 import { away, watchAttention, attentionReset } from './shared/attention.js?v=rel1223f';
@@ -370,13 +372,40 @@ function markOffer(id) {
 
 /* ---------- embedded cards ---------- */
 const LINGER = { figures: 2800, options: 4000, celebrate: 3000, app: 2600, receipt: 2400 };
-const cardCtx = (key) => { const my = run; const rec = S.rec[key]; return { val, get S() { return S; }, pick, pause: (ms) => sleep(ms, my), prefill: rec && rec.out, change: () => rewind(key) }; };
+/* Which later steps would ask again: signing (the agreement) and confirming payments (bank and payday). */
+const laterAsks = (key) => {
+  const ks = Object.keys(S.rec), later = ks.slice(ks.indexOf(key) + 1), out = { sign: [], pay: [] };
+  later.forEach((k) => { const [n, i] = k.split(':'); const st = (scenes[n] || [])[Number(i)] || {}; if (st.t === 'contract') out.sign.push(k); else if (st.t === 'checklist' || /paid/i.test(String(val(st.title) || ''))) out.pay.push(k); });
+  return out;
+};
+const cardCtx = (key) => {
+  const my = run, rec = S.rec[key], edit = !!(S.replay && S.replay.edit && S.replay.from === key && rec && rec.forced);
+  const la = edit ? laterAsks(key) : null;
+  return { val, get S() { return S; }, pick, pause: (ms) => sleep(ms, my), prefill: rec && rec.out, change: () => rewind(key), edit, editInfo: la && { sign: la.sign.length > 0, pay: la.pay.length > 0 } };
+};
+const monthlyNow = () => { const t = S.v.total; if (!t) return null; const term = M_.termOptions(t).includes(S.v.term) ? S.v.term : M_.recTerm(t); return M_.program(t, term).monthly; };
+/* After Save: one quiet notice, with the estimate before and after if it moved and what will be asked again. */
+function savedNotice(was, edited) {
+  const now = monthlyNow(), moved = was != null && now != null && was !== now;
+  const sign = laterAsks(edited).sign.some((k) => stale(S.rec[k])), pay = laterAsks(edited).pay.some((k) => stale(S.rec[k]));
+  const f = EDS.monthly, kids = [h('b', null, EDS.saved)];
+  if (moved) kids.push(h('div', { class: 'edit-delta', 'aria-label': EDS.delta(f, money(was), money(now)) }, h('span', { 'aria-hidden': 'true' }, f + ': ' + money(was) + ' → ' + money(now))));
+  if (sign || pay) kids.push(h('p', { 'data-edit': 'resign', class: 'edit-resign' }, (sign && pay ? EDS.both : sign ? EDS.sign : EDS.pay) + ' ' + EDS.noPayment));
+  const n = add(h('div', { class: 'blk' }, h('div', { class: 'nt mint', 'data-edit': 'notice', role: 'status', tabindex: '-1' }, h('span', null, kids))));
+  try { n.querySelector('[data-edit=notice]').focus({ preventScroll: true }); } catch { /* ignore */ }
+}
 async function card(step) {
   const r = CARDS[step.t](step, cardCtx(at.name + ':' + at.i));
   const blk = add(h('div', { class: 'blk' }, r.el));
   if (step.t === 'offers') S.offersShown = true;
   if (step.t === 'celebrate') S.held = true;
-  if (r.wait) { const out = await awaitUser({ kind: 'card', el: blk, auto: r.auto }, r.wait); lastOut = out; Object.assign(S.v, out); await sleep(650); }
+  if (r.wait) {
+    const key = at.name + ':' + at.i, was = S.replay && S.replay.edit && S.replay.from === key ? S.replay.was : undefined, prior = S.rec[key] && S.rec[key].out;
+    const out = await awaitUser({ kind: 'card', el: blk, auto: r.auto }, r.wait);
+    lastOut = out; Object.assign(S.v, out);
+    if (was !== undefined && JSON.stringify(out) !== JSON.stringify(prior)) savedNotice(was, key);
+    await sleep(650);
+  }
   else await linger(LINGER[step.t] || 1500);
 }
 
@@ -501,7 +530,7 @@ function rewind(key) {
   if (S.cur) { while (col.children.length > S.cur.startLen) col.lastElementChild.remove(); S.cur = null; }
   suggest.textContent = ''; setInput('');
   rec.forced = true;
-  S.replay = { from: key };
+  S.replay = { from: key, edit: true, was: monthlyNow() };
   const step = (scenes[name] || [])[idx] || {};
   add(h('div', { class: 'divider', role: 'separator' }, h('span', null, 'Changing: ' + (val(step.title) || 'an earlier answer'))));
   go(play(name, idx));

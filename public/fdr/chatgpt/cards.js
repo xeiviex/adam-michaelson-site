@@ -21,13 +21,26 @@ function shell(step, ctx, cls, ...body) {
 const logo = (o) => (lenderIcon(o.name)
   ? h('span', { class: 'lg' }, h('img', { src: lenderIcon(o.name), alt: '', loading: 'lazy' }))
   : h('span', { class: 'lg mono', style: 'color:#25408F' }, o.name[0]));
+/* Change-an-answer copy (design studio, Change-an-answer-v1). */
+export const EDS = { change: 'Change', changeLabel: (f) => 'Change answer: ' + f, later: 'Later steps will update when you save.', save: 'Save changes', cancel: 'Cancel',
+  beforeSign: 'If your plan changes, you’ll need to sign again.', beforePay: 'If your payment details change, you’ll need to confirm your payments again.', beforeBoth: 'If your plan changes, you’ll need to sign again and confirm your payments.',
+  saved: 'Answer saved', monthly: 'Estimated monthly deposit', delta: (f, a, b) => f + ' changed from ' + a + ' to ' + b + '.', sign: 'You’ll need to sign again.', pay: 'You’ll need to confirm your payments again.', both: 'You’ll need to sign again and confirm your payments.', noPayment: 'Saving this answer didn’t authorize a payment.' };
+/* Opened to change an earlier answer: Save changes and Cancel, what happens to later steps, and whether signing or payments will be asked again. */
+const editUi = (el, btn, ctx, cancel) => {
+  if (!ctx.edit) return;
+  if (btn) btn.textContent = EDS.save;
+  const i = ctx.editInfo || {}, body = $('.ltc-b', el);
+  if (i.sign || i.pay) body.append(h('p', { 'data-edit': 'resign', class: 'edit-resign' }, i.sign && i.pay ? EDS.beforeBoth : i.sign ? EDS.beforeSign : EDS.beforePay));
+  body.append(h('div', { class: 'edit-actions' }, h('button', { type: 'button', class: 'btn ghost sm', 'data-edit-cancel': '', onclick: cancel }, EDS.cancel)), h('p', { class: 'edit-hint' }, EDS.later));
+};
 const doneLine = (text) => h('div', { class: 'done-line' }, h('span', { class: 'dl-ic', html: check(12) }), text);
 function lock(el, btn, text) {
   el.classList.add('locked');
+  $$('.edit-actions, .edit-resign, .edit-hint', el).forEach((n) => n.remove());
   $$('button, input', el).forEach((b) => { b.disabled = true; });
   if (btn) btn.replaceWith(doneLine(text));
   /* A Change control on answered cards: it rewinds to this step and replays forward (app.js, rewind). */
-  if (el.__chg && !$('.chg', el)) $('.ltc-b', el).append(h('button', { type: 'button', class: 'chg', onclick: el.__chg }, 'Change'));
+  if (el.__chg && !$('.chg', el)) $('.ltc-b', el).append(h('button', { type: 'button', class: 'chg', 'data-edit': 'answer', 'aria-label': EDS.changeLabel(($('h3', el) || {}).textContent || ''), onclick: el.__chg }, EDS.change));
 }
 
 /* ---------- pre-filled application review ---------- */
@@ -123,9 +136,10 @@ export function form(step, ctx) {
   });
   if (step.live) liveEl = h('div', { class: 'live', role: 'status' }, h('span', null, step.live.label), h('b'));
   btn = h('button', { type: 'submit', class: 'btn' }, step.submit);
-  const formEl = h('form', { class: 'fm', autocomplete: 'off', onsubmit: (e) => { e.preventDefault(); if (btn.disabled) return; lock(el, btn, step.doneText || 'Sent to the ' + BRAND.agent); const out = { ...values }; step.fields.forEach((f) => { if (f.secret) delete out[f.k]; }); go(out); } }, fields, liveEl, btn);
+  const formEl = h('form', { class: 'fm', autocomplete: 'off', onsubmit: (e) => { e.preventDefault(); if (btn.disabled) return; lock(el, btn, ctx.edit ? 'Saved' : step.doneText || 'Sent to the ' + BRAND.agent); const out = { ...values }; step.fields.forEach((f) => { if (f.secret) delete out[f.k]; }); go(out); } }, fields, liveEl, btn);
   const el = shell(step, ctx, 'formc', h('h3', null, ctx.val(step.title)), formEl);
   if (!step.noChange) el.__chg = ctx.change;
+  editUi(el, btn, ctx, () => { lock(el, btn, 'No changes made'); go({ ...pf }); });
   refresh();
   return { el, wait, auto: async (A) => { await A.pause(900); for (const a of autos) { await a(A); await A.pause(450); } await A.pause(350); await A.tap(btn); } };
 }
@@ -260,12 +274,13 @@ export function debts(step, ctx) {
   const am = h('input', { class: 'dbt-in', placeholder: 'Balance', inputmode: 'numeric', 'aria-label': 'Balance' });
   am.addEventListener('input', () => { const n = M.num(am.value); am.value = n ? n.toLocaleString('en-US') : ''; });
   const add = h('button', { type: 'button', class: 'btn ghost sm', onclick: () => { if (!nm.value.trim() || !M.num(am.value)) return; rows.push({ name: nm.value.trim(), kind: 'Credit card', amt: M.num(am.value) }); nm.value = ''; am.value = ''; draw(); paint(); } }, 'Add');
-  const btn = h('button', { type: 'button', class: 'btn', onclick: () => { lock(el, btn, 'Confirmed'); $$('.dbt-in, .dbt-x', el).forEach((x) => { x.disabled = true; }); go({ total: totalOf2(), count: rows.length, debtRows: rows.map((r) => ({ ...r })) }); } }, step.cta);
+  const btn = h('button', { type: 'button', class: 'btn', onclick: () => { lock(el, btn, ctx.edit ? 'Saved' : 'Confirmed'); $$('.dbt-in, .dbt-x', el).forEach((x) => { x.disabled = true; }); go({ total: totalOf2(), count: rows.length, debtRows: rows.map((r) => ({ ...r })) }); } }, step.cta);
   const el = shell(step, ctx, 'debtc', h('h3', null, ctx.val(step.title)),
     h('p', { class: 'dbt-s' }, 'You told me about ' + money(step.stated) + '. The accounts below are on your credit report.'),
     list, h('div', { class: 'dbt-add' }, h('span', { class: 'fl' }, 'Missing one?'), nm, am, add),
     h('div', { class: 'dbt-t' }, h('span', null, 'Total'), totalEl), btn);
   el.__chg = ctx.change;
+  editUi(el, btn, ctx, () => { lock(el, btn, 'No changes made'); $$('.dbt-in, .dbt-x', el).forEach((x) => { x.disabled = true; }); go({ ...ctx.prefill }); });
   draw(); paint();
   return { el, wait, auto: async (A) => { await A.pause(2600); await A.tap(btn); } };
 }
@@ -293,12 +308,13 @@ export function program(step, ctx) {
         h('tr', null, h('th', null, 'Est. time to pay off debt', h('sup', null, '2')), h('td', null, mp.years + (mp.capped ? '+' : '') + ' yrs'), h('td', null, Math.round((p.term / 12) * 10) / 10 + ' yrs')),
         h('tr', null, h('th', null, 'Est. total cost of debt', h('sup', null, '3')), h('td', null, money(mp.total)), h('td', null, money(p.total))))));
   };
-  const btn = h('button', { type: 'button', class: 'btn', onclick: () => { lock(el, btn, M.program(debt, term).monthly ? 'Chosen: ' + term + ' months' : 'Chosen'); $$('.sgb', seg).forEach((x) => { x.disabled = true; }); go({ term }); } }, step.cta);
+  const btn = h('button', { type: 'button', class: 'btn', onclick: () => { lock(el, btn, ctx.edit ? 'Saved: ' + term + ' months' : M.program(debt, term).monthly ? 'Chosen: ' + term + ' months' : 'Chosen'); $$('.sgb', seg).forEach((x) => { x.disabled = true; }); go({ term }); } }, step.cta);
   const el = shell(step, ctx, 'prog', h('h3', null, ctx.val(step.title)), h('div', { class: 'fl' }, 'Choose a program length'), seg, top, cmp,
     h('details', { class: 'dtl' }, h('summary', null, 'How we calculate your total'), h('p', null, 'Your estimated total is the enrolled balance of ' + money(debt) + ' reduced by the settlement savings we have typically achieved, plus our fee, which is included. It is paid in equal monthly deposits over the program length. You pay no interest to us, and no fee is collected until a debt is settled and you approve it. Actual results vary.')),
     h('div', { class: 'legal' }, h('p', null, '1. Minimum payments across your accounts today. 2. Time to pay off if you only make minimum payments. 3. Total of all payments, including interest. Program estimates include fees.'), LEGAL.estimate.map((t) => h('p', null, t))),
     btn);
   el.__chg = ctx.change;
+  editUi(el, btn, ctx, () => { lock(el, btn, 'No changes made'); $$('.sgb', seg).forEach((x) => { x.disabled = true; }); go({ ...ctx.prefill }); });
   paint();
   return { el, wait, auto: async (A) => { await A.pause(2800); await A.tap(btn); } };
 }
