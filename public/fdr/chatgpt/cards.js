@@ -3,10 +3,10 @@
      wait   a promise that resolves when the person finishes the card (cards without one do not block the conversation)
      auto   how auto-play completes it, the way a person would. It gets A = { pause, tap, type, slide }.
    ctx = { val (resolve copy that may be a function of state), S (state), pick (choose an offer), pause (a cancellable sleep) } */
-import { h, $, $$, icon, ico, LEAF, reduced, rich } from './kit.js?v=rel1230l';
+import { h, $, $$, icon, ico, LEAF, reduced, rich } from './kit.js?v=rel1230m';
 import { BANKS, BRAND, FOUND, LEGAL, M, money, lenderIcon, totalOf } from './data.js';
-import * as FEES from '../../dex/fees.js?v=rel1230l';
-import { compare, OPTIONS, PARTNER, LOAN_PATH, recommend } from '../../dex/compare.js?v=rel1230l';
+import * as FEES from '../../dex/fees.js?v=rel1230m';
+import { compare, OPTIONS, PARTNER, LOAN_PATH, recommend } from '../../dex/compare.js?v=rel1230m';
 
 const check = (size) => icon('check', size || 14, 2.6);
 
