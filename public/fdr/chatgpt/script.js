@@ -19,7 +19,7 @@
    The flow follows /fdr/ (public/dex): get started, verify you, your debts, your budget, your program, enroll. The same
    disclosures sit where they apply. Everything is sample content for a fictional person, Jordan Rivera. */
 
-import * as FEES from '../../dex/fees.js?v=rel1230g';
+import * as FEES from '../../dex/fees.js?v=rel1230h';
 import { REALITY } from '../../dex/reality.js?v=rel1222f';
 import * as PD from '../../dex/payday.js?v=rel1222f';
 import { PERSON, BRAND, ASSISTANTS, BANKS, FOUND, DEBT_STATED, GOALS, HARDSHIPS, ID_QS, FDR, LEGAL, M, money, totalOf } from './data.js';
