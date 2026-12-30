@@ -161,16 +161,16 @@ nav button.primary{background:#14243c;color:#fff;border-color:#14243c}
 <b id="faceStatus" role="status"></b><small id="facePurpose"></small><button id="faceCancel" type="button">Cancel</button></div></div></main><div id=tools class=dev><button id=play aria-label="Toggle auto-play"></button><button id=menu aria-label="Prototype controls"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5"><path d="M1 5h14M1 11h14"/><circle cx="5" cy="5" r="2" fill="white"/><circle cx="11" cy="11" r="2" fill="white"/></svg>Prototype</button></div>
 <script type=module>
 /* Spanish: ?lang=es translates the chat with the shared enrollment dictionary (dex/es-enroll-dict.js); anything without an entry stays English */
-if(new URLSearchParams(location.search).get('lang')==='es')import('/dex/es-enroll.js?v=rel1230o').then(m=>m.startEs(document.body)).catch(()=>{})
-import * as PD from '/dex/payday.js?v=rel1230o'
-import { init as initAnalytics } from '/dex/analytics.js?v=rel1230o'
-import '/dex/track-tags.js?v=rel1230o'
+if(new URLSearchParams(location.search).get('lang')==='es')import('/dex/es-enroll.js?v=rel1230p').then(m=>m.startEs(document.body)).catch(()=>{})
+import * as PD from '/dex/payday.js?v=rel1230p'
+import { init as initAnalytics } from '/dex/analytics.js?v=rel1230p'
+import '/dex/track-tags.js?v=rel1230p'
 initAnalytics({ brand: new URLSearchParams(location.search).get('brand')==='fdr'?'fdr':'achieve1' })
 const TK=(e,p)=>{try{window.DexAnalytics&&window.DexAnalytics.track(e,p)}catch(_){}}
-import { comparisonMeaning, programMeaning, honestPartMeaning, HUMAN, humanTopics, humanReply, personLabel, STAGES as CORE_STAGES, PARTNER, LOAN_PATH } from '/dex/core/index.js?v=rel1230o'
-import { REALITY } from '/dex/reality.js?v=rel1230o'
-import * as FEES from '/dex/fees.js?v=rel1230o'
-import { money, num, SETTLE_RATE, minPath, loanTotal, recTerm, program, termOptions, ballpark, budget } from '/dex/model.js?v=rel1230o'
+import { comparisonMeaning, programMeaning, honestPartMeaning, HUMAN, humanTopics, humanReply, personLabel, STAGES as CORE_STAGES, PARTNER, LOAN_PATH } from '/dex/core/index.js?v=rel1230p'
+import { REALITY } from '/dex/reality.js?v=rel1230p'
+import * as FEES from '/dex/fees.js?v=rel1230p'
+import { money, num, SETTLE_RATE, minPath, loanTotal, recTerm, program, termOptions, ballpark, budget } from '/dex/model.js?v=rel1230p'
 
 const products={
  home:['Home financing','Mortgage, home equity line or refinance','home',['Purchase mortgage','HELOC','Mortgage refinance']],
@@ -405,7 +405,7 @@ const routes={'Get out of debt':'debt','Open an account':'invest','Get a loan':'
 let linking=false,plStep='',plBank='',plAccount='',plNext,plAuto,plPrev,plDone=false
 const page=$('#plaidPage'),body=$('#plaidBody')
 let bankNames=['Chase','Bank of America','Wells Fargo','US Bank','Capital One','Citi'],mark
-import('/dex/banks.js?v=rel1230o').then(mod=>{bankNames=mod.PL_BANKS;mark=mod.bankMark}).catch(()=>{})
+import('/dex/banks.js?v=rel1230p').then(mod=>{bankNames=mod.PL_BANKS;mark=mod.bankMark}).catch(()=>{})
 function payLink(){
  const a=document.createElement('a')
  a.className='bankLink';a.href='#plaid'
