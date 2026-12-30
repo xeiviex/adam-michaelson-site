@@ -1,4 +1,4 @@
-import { init as initAnalytics } from './analytics.js?v=rel1225w';
+import { init as initAnalytics } from './analytics.js?v=rel1230a';
 initAnalytics();
 
 // A direct visit or reload starts a tour. Internal handoffs continue the current one.
@@ -119,10 +119,10 @@ const face=document.fonts.load('700 16px Figtree').then(f=>f.length>0,()=>false)
 const ready=Promise.race([face,new Promise(resolve=>setTimeout(()=>resolve(false),750))]);
 if(!await ready)document.documentElement.style.setProperty('--font','system-ui, sans-serif');
 try{
-  if(dashboard) (await import('./paths.js?v=rel1225w')).account(saved);
-  else if(account || q.has('stage') || q.has('amount') || q.get('path')==='debt' || (q.has('auto')&&!q.has('path'))) await import('./dex.js?v=rel1225w');
-  else if(achieve && ['borrow','invest'].includes(q.get('path'))) (await import('./paths.js?v=rel1225w')).start(q.get('path'));
-  else await import('./front.js?v=rel1225w');
+  if(dashboard) (await import('./paths.js?v=rel1230a')).account(saved);
+  else if(account || q.has('stage') || q.has('amount') || q.get('path')==='debt' || (q.has('auto')&&!q.has('path'))) await import('./dex.js?v=rel1230a');
+  else if(achieve && ['borrow','invest'].includes(q.get('path'))) (await import('./paths.js?v=rel1230a')).start(q.get('path'));
+  else await import('./front.js?v=rel1230a');
   if(showIntro)await introduce();
 }finally{
   document.documentElement.classList.remove('demo-opening');

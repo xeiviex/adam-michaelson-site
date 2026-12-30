@@ -1,6 +1,6 @@
-import {preview} from './preview.js?v=fdrtest2';
-import { h, icon, sleep, reduced } from './dom.js?v=fdrtest2';
-import { PL_BANKS, bankMark } from './banks.js?v=fdrtest2';
+import {preview} from './preview.js?v=fdrtest3';
+import { h, icon, sleep, reduced } from './dom.js?v=fdrtest3';
+import { PL_BANKS, bankMark } from './banks.js?v=fdrtest3';
 let plRoot = null;
 export function plaidLink(mode = 'add') {
   if (plRoot) return Promise.resolve(null);
