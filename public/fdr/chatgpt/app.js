@@ -8,16 +8,16 @@
 
    URL: ?entry=user|agent  ?stage=shop|servicing  ?auto=0|1  ?embed=1  ?speed=<number>
         ?mock=1 swaps the live agent for canned replies (a test aid, see mockAsk below) */
-import { h, $, $$, icon, reduced, parseRich, GPT_MARK, LEAF } from './kit.js?v=rel1230q';
-import * as CARDS from './cards.js?v=rel1230q';
+import { h, $, $$, icon, reduced, parseRich, GPT_MARK, LEAF } from './kit.js?v=rel1230r';
+import * as CARDS from './cards.js?v=rel1230r';
 const EDS = CARDS.EDS, money = M_money;
-import { getScenes, routeOpener, matchChoice, matchOpener, noteFor, factsFor, holdings, OPENERS, TITLES, HERO, PROTO_NOTE, SERVICING, MODALS, AGENT, NOTES, PERSON_CARD } from './script.js?v=rel1230q';
+import { getScenes, routeOpener, matchChoice, matchOpener, noteFor, factsFor, holdings, OPENERS, TITLES, HERO, PROTO_NOTE, SERVICING, MODALS, AGENT, NOTES, PERSON_CARD } from './script.js?v=rel1230r';
 import { PERSON, BRAND, ASSISTANTS, M as M_ } from './data.js';
-import { money as M_money } from '../../dex/model.js?v=rel1230q';
-import { HUMAN, humanTopics, personLabel } from '../../dex/core/human.js?v=rel1230q';
-import { ask } from './shared/agent.js?v=rel1230q';
-import { away, watchAttention, attentionReset } from './shared/attention.js?v=rel1230q';
-import { fitKeyboard } from './shared/keyboard.js?v=rel1230q';
+import { money as M_money } from '../../dex/model.js?v=rel1230r';
+import { HUMAN, humanTopics, personLabel } from '../../dex/core/human.js?v=rel1230r';
+import { ask } from './shared/agent.js?v=rel1230r';
+import { away, watchAttention, attentionReset } from './shared/attention.js?v=rel1230r';
+import { fitKeyboard } from './shared/keyboard.js?v=rel1230r';
 
 /* ---------- settings ---------- */
 const Q = new URLSearchParams(location.search);
@@ -383,7 +383,7 @@ const takeDraft = (key) => { const d = S.draft && S.draft.key === key ? S.draft.
 const cardCtx = (key) => {
   const my = run, rec = S.rec[key], edit = !!(S.replay && S.replay.edit && S.replay.from === key && rec && rec.forced);
   const la = edit ? laterAsks(key) : null;
-  return { val, get S() { return S; }, pick, pause: (ms) => sleep(ms, my), prefill: (rec && rec.out) || takeDraft(key), change: () => rewind(key), reviewBudget: () => { const k = Object.keys(S.rec).find((x) => { const [n, i] = x.split(':'); const st = (scenes[n] || [])[Number(i)] || {}; return st.t === 'form' && /monthly budget/i.test(String(val(st.title) || '')); }); if (k) rewind(k); }, talk: () => humanSeg('chat', 'your monthly budget'), ask: () => { setInput('How does ' + BRAND.short + ' get paid?'); try { input.focus(); } catch (_) {} }, edit, editInfo: la && { sign: la.sign.length > 0, pay: la.pay.length > 0 } };
+  return { val, get S() { return S; }, pick, pause: (ms) => sleep(ms, my), prefill: (rec && rec.out) || takeDraft(key), change: () => rewind(key), reviewBudget: () => { const k = Object.keys(S.rec).find((x) => { const [n, i] = x.split(':'); const st = (scenes[n] || [])[Number(i)] || {}; return st.t === 'form' && /monthly budget/i.test(String(val(st.title) || '')); }); if (k) rewind(k); }, talk: () => humanSeg('chat', 'your plan', 'the plan step, where the deposit is more than you have left each month'), ask: () => { setInput('How does ' + BRAND.short + ' get paid?'); try { input.focus(); } catch (_) {} }, edit, editInfo: la && { sign: la.sign.length > 0, pay: la.pay.length > 0 } };
 };
 const monthlyNow = () => { const t = S.v.total; if (!t) return null; const term = M_.termOptions(t).includes(S.v.term) ? S.v.term : M_.recTerm(t); return M_.program(t, term).monthly; };
 /* After Save: one quiet notice, with the estimate before and after if it moved and what will be asked again. */
@@ -451,9 +451,9 @@ async function callPerson() {
     }
   } finally { clearInterval(tick); el.remove(); }
 }
-async function humanSeg(channel, resumeAt) {
+async function humanSeg(channel, resumeAt, whereAt) {
   S.handoffDone = true;
-  const where = 'the honest part, on your credit score';
+  const where = whereAt || 'the honest part, on your credit score';
   const topics = [HUMAN.topics[0].label];
   let hdr = null;
   await botSay('Of course, ' + first + '. I am passing this conversation to a person at ' + BRAND.name + (channel === 'call' ? ' by phone' : '') + '. They will see where we are (' + where + ') and what you have told me, so you will not repeat anything. I will be here when you are done.', null, 400);
