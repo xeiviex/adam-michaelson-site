@@ -18,17 +18,27 @@ export function offline(q) {
 
 export async function ask(req) {
   const last = [...(req.messages || [])].reverse().find((m) => m.role === 'user');
-  const fallback = () => ({ ...offline(last && last.content), live: false });
-  try {
-    const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), 20000);
-    const res = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(req), signal: ctl.signal });
-    clearTimeout(timer);
-    if (!res.ok) return fallback();
-    const out = await res.json();
-    if (!out || !out.text) return fallback();
-    return { text: out.text, action: out.action || 'continue', live: true };
-  } catch (e) {
-    return fallback();
+  const fallback = (why) => { try { console.warn('[fdr-assistant] offline fallback:', why); (window.__agentErrors = window.__agentErrors || []).push({ at: new Date().toISOString(), why: String(why) }); } catch { /* ignore */ } return { ...offline(last && last.content), live: false }; };
+  /* one more try on a timeout, a network error or a busy upstream (429, 5xx), then the offline answer */
+  for (let attempt = 0; attempt < 2; attempt++) {
+    let why = '', retry = false;
+    try {
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), 30000);
+      const res = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(req), signal: ctl.signal });
+      clearTimeout(timer);
+      if (res.ok) {
+        const out = await res.json();
+        if (out && out.text) return { text: out.text, action: out.action || 'continue', live: true };
+        why = 'empty reply'; retry = true;
+      } else {
+        let d = {}; try { d = await res.json(); } catch { /* ignore */ }
+        why = 'http ' + res.status + (d.error ? ' ' + d.error : '') + (d.upstream_status ? ' upstream ' + d.upstream_status : '');
+        retry = res.status === 429 || res.status >= 500;
+      }
+    } catch (e) { why = (e && e.name === 'AbortError' ? 'timeout' : 'network') + ' ' + ((e && e.message) || ''); retry = true; }
+    if (!retry || attempt === 1) return fallback(why);
+    await new Promise((r) => setTimeout(r, 900));
   }
+  return fallback('unknown');
 }
