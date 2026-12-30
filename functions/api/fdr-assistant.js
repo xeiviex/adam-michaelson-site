@@ -61,7 +61,7 @@ const clip = (v, n) => String(v == null ? "" : v).replace(/\s+/g, " ").trim().sl
 
 /* The model is asked for one JSON object. It sometimes says the reply in plain words first and then repeats it as
    JSON, or the JSON is cut short, so this reads the object wherever it is, and whatever of it arrived. */
-function parseReply(raw) {
+function parseReply(raw, cut) {
   const s = String(raw || "").trim();
   const at = s.search(/\{\s*"text"\s*:/);
   const act = (v) => (ACTIONS.includes(v) ? v : "continue");
@@ -75,10 +75,12 @@ function parseReply(raw) {
       } catch {}
     }
     /* not valid JSON (usually cut short): take the text string as far as it goes, and the action if it is there */
-    const t = body.match(/"text"\s*:\s*"((?:[^"\\]|\\.)*)/), a = body.match(/"action"\s*:\s*"([a-z]+)"/);
+    /* up to the action key or the end, so a quote the model forgot to escape does not cut the reply short */
+    const t = body.match(/"text"\s*:\s*"([\s\S]*?)"?\s*(?:,\s*"action"|\}\s*$|$)/), a = body.match(/"action"\s*:\s*"([a-z]+)"/);
     let text = "";
     if (t) { try { text = JSON.parse('"' + t[1].replace(/\\$/, "") + '"'); } catch { text = t[1].replace(/\\n/g, " ").replace(/\\(.)/g, "$1"); } }
     text = clip(text, 900) || clip(s.slice(0, at), 900);
+    if (cut) { const m = text.match(/^[\s\S]*[.!?](?=\s|$)/); if (m) text = m[0]; }
     if (text) return { text, action: act(a && a[1]) };
   }
   const text = clip(s, 900);
@@ -133,8 +135,8 @@ export async function onRequestPost({ request, env }) {
 
   try {
     const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
-    const res = await client.messages.create({ model: env.LT_MODEL || "claude-sonnet-5-5", max_tokens: 600, system: BASE + "Shared knowledge base. It may mention Achieve; you speak only for Freedom Debt Relief.\n\n" + KB + "\n\nPrototype facts for this surface:\n" + JSON.stringify({ program_rules: RULES, recommended_program_length_months_for_38800: M.recTerm(38800) }, null, 1) + "\n\nContext for this reply:\n" + context, messages });
-    const out = parseReply(res.content.filter((b) => b.type === "text").map((b) => b.text).join(""));
+    const res = await client.messages.create({ model: env.LT_MODEL || "claude-sonnet-5-5", max_tokens: 1000, system: BASE + "Shared knowledge base. It may mention Achieve; you speak only for Freedom Debt Relief.\n\n" + KB + "\n\nPrototype facts for this surface:\n" + JSON.stringify({ program_rules: RULES, recommended_program_length_months_for_38800: M.recTerm(38800) }, null, 1) + "\n\nContext for this reply:\n" + context, messages });
+    const out = parseReply(res.content.filter((b) => b.type === "text").map((b) => b.text).join(""), res.stop_reason === "max_tokens");
     if (!out) return json({ error: "empty" }, 502);
     return json(out);
   } catch (e) {
