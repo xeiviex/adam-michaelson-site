@@ -114,7 +114,7 @@ async function identify(env, b) {
 }
 
 /* ---------- step 2: paint ---------- */
-const REF_HOST = /^https:\/\/upload\.wikimedia\.org\//;
+const REF_HOST = /^https:\/\/(upload|commons)\.wikimedia\.org\//;
 async function paint(env, b) {
   if (env.MOUNTAIN_GEN_DISABLED) return json({ error: 'disabled' }, 503);
   const f = b.facts || {}, name = clean(f.name, 80); if (!name) return json({ error: 'bad_request' }, 400);
@@ -123,7 +123,8 @@ async function paint(env, b) {
     const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(b.upload); if (!m || b.upload.length > 3.2e6) return json({ error: 'bad_upload' }, 400);
     mime = m[1]; const bin = atob(m[2]); buf = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
   } else {
-    const url = b.ref && b.ref.url; if (typeof url !== 'string' || !REF_HOST.test(url)) return json({ error: 'bad_reference' }, 400);
+    let url = b.ref && (b.ref.url || b.ref.thumburl || b.ref.src); if (typeof url === 'string') url = url.trim().replace(/^\/\//, 'https://').replace(/^http:\/\//, 'https://');
+    if (typeof url !== 'string' || !REF_HOST.test(url)) { try { console.log('bad_reference', typeof url, typeof url === 'string' ? new URL(url, 'https://x.invalid').host : '', Object.keys(b.ref || {}).join(',')); } catch (e) { console.log('bad_reference parse'); } return json({ error: 'bad_reference' }, 400); }
     const img = await fetch(url, { headers: { 'User-Agent': 'dex-prototype/1.0 (mountain picker)' } });
     if (!img.ok || !/^image\/(jpeg|png|webp)/.test(img.headers.get('content-type') || '')) return json({ error: 'reference_unavailable' }, 502);
     buf = await img.arrayBuffer(); if (buf.byteLength > 8e6) return json({ error: 'reference_too_large' }, 413);

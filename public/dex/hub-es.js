@@ -78,6 +78,7 @@ Object.assign(D, {
   'Upcoming': 'Próximo', 'Optional': 'Opcional', 'Checking': 'Cuenta corriente', 'Savings': 'Cuenta de ahorros', 'Good evening': 'Buenas noches', 'Good morning': 'Buenos días', 'Good afternoon': 'Buenas tardes', 'Stages': 'Etapas',
   'Your progress': 'Tu progreso', 'Show your path': 'Mostrar tu camino', 'Your enrollment': 'Tu inscripción', 'Pause auto-play': 'Pausar reproducción automática', 'Play auto-play': 'Reproducir automáticamente', 'Start auto-play': 'Iniciar reproducción automática', 'Download on the App Store': 'Descargar en App Store', 'Get it on Google Play': 'Disponible en Google Play',
   'Achieve home': 'Inicio de Achieve', 'Ask Liv, our AI assistant': 'Pregúntale a Liv, nuestra asistente de IA', 'Ask Liv': 'Pregúntale a Liv', 'Close': 'Cerrar',
+  'Learn a new skill': 'Aprender una nueva habilidad',
   'You made it': 'Lo lograste', 'You are free. What is next?': 'Eres libre. ¿Qué sigue?', 'Pick the next peak and we will help you plan it.': 'Elige la próxima cumbre y te ayudamos a planearla.', 'saved': 'ahorrado', 'You made it. Choose your next peak.': 'Lo lograste. Elige tu próxima cumbre.', 'You’re debt-free!': '¡Estás libre de deudas!',
 });
 const P = [
