@@ -1,6 +1,6 @@
 /* The shared core, one entry point. Built off to the side (2026-12-23): no live surface imports this yet; surfaces switch one at a time after full run-throughs.
    Steps and order, message meaning, and the knowledge base: persona-neutral. Voice, rendering and context live in each surface's own thin layer. */
-export * from './steps.js?v=fdrtest10';
-export * from './meaning.js?v=fdrtest10';
-export * as knowledge from './knowledge.js?v=fdrtest10';
-export * from './human.js?v=fdrtest10';
+export * from './steps.js?v=fdrtest11';
+export * from './meaning.js?v=fdrtest11';
+export * as knowledge from './knowledge.js?v=fdrtest11';
+export * from './human.js?v=fdrtest11';
