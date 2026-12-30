@@ -1,0 +1,35 @@
+/* Review sample • non-voice UI. Host supplies --ind and container geometry. */
+[data-edit="answer"] {
+  box-sizing:border-box; min-inline-size:44px; min-block-size:44px;
+  padding:8px; margin:0; font:inherit; font-size:.9375rem; line-height:1.35;
+  font-weight:600; background:transparent; border:0; border-radius:10px;
+  color:var(--ind); text-decoration:underline; text-underline-offset:.22em;
+  text-decoration-color:color-mix(in srgb,currentColor 40%,transparent);
+  cursor:pointer; overflow-wrap:anywhere;
+}
+[data-edit="answer"]:is(:hover,:active) {
+  text-decoration-color:currentColor;
+  background:color-mix(in srgb,var(--ind) 8%,transparent);
+}
+[data-edit="answer"]:focus-visible, [data-edit="notice"]:focus-visible {
+  outline:3px solid var(--ind); outline-offset:2px;
+}
+[data-edit="notice"], [data-edit="resign"] {
+  box-sizing:border-box; max-inline-size:100%; text-align:start;
+  line-height:1.5; overflow-wrap:anywhere; font-variant-numeric:tabular-nums;
+  padding:16px; border-radius:16px;
+  background:color-mix(in srgb,var(--ind) 6%,transparent);
+}
+[data-edit="resign"] {
+  padding:0 0 0 12px; padding-inline:12px 0; border-radius:0;
+  background:transparent; border-inline-start:3px solid var(--ind); font-size:.9375rem;
+}
+@media (prefers-reduced-motion:reduce) {
+  :is([data-edit="answer"],[data-edit="notice"],[data-edit="resign"]) {
+    animation:none; transition:none; scroll-behavior:auto;
+  }
+}
+@media (forced-colors:active) {
+  [data-edit="answer"] { color:LinkText; text-decoration-color:currentColor }
+  [data-edit="notice"] { border:1px solid CanvasText }
+}
