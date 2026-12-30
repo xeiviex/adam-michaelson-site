@@ -57,7 +57,7 @@ function accept(p, nameTokens, why, placeTokens) {
   const lt = title.toLowerCase(); nameTokens.forEach((t) => { if (lt.includes(t)) score += 3; });
   if (/summit|peak|mount|mountain|north face|south face|from /i.test(title)) score += 1;
   /* the right place: a title naming the mountain's own country or region wins; a named national park or range that is not part of the mountain's name loses */
-  (placeTokens || []).forEach((t) => { if (lt.includes(t)) score += 4; });
+  (placeTokens || []).forEach((t) => { if (lt.includes(t)) score += 8; });
   const np = lt.match(/\b([a-z]+(?: [a-z]+)?) national park\b/); if (np && !nameTokens.some((t) => np[1].includes(t)) && !(placeTokens || []).some((t) => lt.includes(t))) score -= 6;
   return { score, title, url: ii.thumburl || ii.url, page: ii.descriptionurl, author: authorOf(meta), license: l, width: ii.width, height: ii.height };
 }
@@ -117,7 +117,7 @@ async function identify(env, b) {
 }
 
 /* ---------- step 2: paint ---------- */
-const REF_HOST = /^https:\/\/(upload|commons)\.wikimedia\.org\//;
+const REF_HOST = /^https:\/\/(upload|commons|thumb)\.wikimedia\.org\//;
 async function paint(env, b) {
   if (env.MOUNTAIN_GEN_DISABLED) return json({ error: 'disabled' }, 503);
   const f = b.facts || {}, name = clean(f.name, 80); if (!name) return json({ error: 'bad_request' }, 400);
@@ -128,7 +128,8 @@ async function paint(env, b) {
   } else {
     let url = b.ref && (b.ref.url || b.ref.thumburl || b.ref.src); if (typeof url === 'string') url = url.trim().replace(/^\/\//, 'https://').replace(/^http:\/\//, 'https://');
     if (typeof url !== 'string' || !REF_HOST.test(url)) { try { console.log('bad_reference', typeof url, typeof url === 'string' ? new URL(url, 'https://x.invalid').host : '', Object.keys(b.ref || {}).join(',')); } catch (e) { console.log('bad_reference parse'); } return json({ error: 'bad_reference', got: typeof url === 'string' ? url.replace(/^(https?:\/\/[^/]+).*$/, '$1') : typeof url, keys: Object.keys(b.ref || {}), step: b.step }, 400); }
-    const img = await fetch(url, { headers: { 'User-Agent': 'dex-prototype/1.0 (mountain picker)' } });
+    const ac = new AbortController(), to = setTimeout(() => ac.abort(), 20000); let img;
+    try { img = await fetch(url, { headers: { 'User-Agent': 'dex-prototype/1.0 (mountain picker)' }, signal: ac.signal }); } catch (e) { console.log('reference fetch failed', String(e && e.message || e)); return json({ error: 'reference_unavailable', detail: 'fetch_failed' }, 502); } finally { clearTimeout(to); }
     if (!img.ok || !/^image\/(jpeg|png|webp)/.test(img.headers.get('content-type') || '')) return json({ error: 'reference_unavailable' }, 502);
     buf = await img.arrayBuffer(); if (buf.byteLength > 8e6) return json({ error: 'reference_too_large' }, 413);
   }
@@ -136,7 +137,8 @@ async function paint(env, b) {
   fd.append('model', IMAGE_MODEL); fd.append('prompt', paintPrompt({ name, country: clean(f.country, 60), region: clean(f.region, 60) }));
   fd.append('size', '1536x1024'); fd.append('quality', 'medium'); fd.append('n', '1');
   fd.append('image[]', new Blob([buf], { type: mime }), 'reference.' + (mime === 'image/png' ? 'png' : mime === 'image/webp' ? 'webp' : 'jpg'));
-  const r = await fetch('https://api.openai.com/v1/images/edits', { method: 'POST', headers: { Authorization: 'Bearer ' + env.OPENAI_API_KEY }, body: fd });
+  const ac2 = new AbortController(), to2 = setTimeout(() => ac2.abort(), 90000); let r;
+  try { r = await fetch('https://api.openai.com/v1/images/edits', { method: 'POST', headers: { Authorization: 'Bearer ' + env.OPENAI_API_KEY }, body: fd, signal: ac2.signal }); } catch (e) { console.log('images/edits aborted or failed', String(e && e.message || e)); return json({ error: 'upstream', detail: 'image_edit_timeout_or_network' }, 504); } finally { clearTimeout(to2); }
   if (!r.ok) { const t = await r.text().catch(() => ''); let msg = ''; try { msg = (JSON.parse(t).error || {}).message || ''; } catch (e) { msg = t; } console.log('images/edits failed', r.status, msg.slice(0, 300)); return json({ error: 'upstream', status: r.status, detail: 'openai ' + r.status + (msg ? ': ' + clean(msg, 140) : ''), hint: /verif/i.test(msg) ? 'org_verification' : undefined }, 502); }
   const j = await r.json(); const png = j.data && j.data[0] && j.data[0].b64_json;
   if (!png) return json({ error: 'upstream_empty' }, 502);

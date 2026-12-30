@@ -19,8 +19,18 @@ const SPANISH = /[áéíóúñ¿¡]|\b(de|el|la|los|las|tu|tus|con|para|una|un|p
 const norm = (s) => { const nums = []; const k = s.replace(NUM, (m) => { nums.push(m); return '{n}'; }); return { k, nums }; };
 const fill = (t, nums) => { let i = 0; return t.replace(/\{n\}/g, () => (i < nums.length ? nums[i++] : '')); };
 /* money in Spanish copy keeps the $ and the English grouping: this is a US product */
+const GOAL = { 'Buy a home': 'Comprar una casa', 'New car': 'Auto nuevo', 'Celebrate': 'Celebrar', 'Career move': 'Cambio de carrera', 'Retirement': 'Retiro', 'Learn a new skill': 'Aprender una nueva habilidad' };
+const g = (x) => GOAL[x] || x;
+const PAT = [
+  [/^You[’']re (\d+%) of the way through your program\. Your goal: (.+)\.$/, (m) => 'Llevas ' + m[1] + ' del camino en tu programa. Tu meta: ' + g(m[2]) + '.'],
+  [/^(\d+)\. (.+?) · Everest, fixed$/, (m) => m[1] + '. ' + g(m[2]) + ' · Everest, fija'],
+  [/^(\d+)\. (.+?) · up next$/, (m) => m[1] + '. ' + g(m[2]) + ' · sigue'],
+  [/^(\d+)\. (.+)$/, (m) => (GOAL[m[2]] ? m[1] + '. ' + GOAL[m[2]] : null)],
+];
 export function tr(text) {
   if (!esOn() || !text) return text;
+  if (text.includes('\n')) { const parts = text.split('\n'), out = parts.map((l) => tr(l)); return out.join('\n'); }
+  { const c0 = text.trim(); for (const [re, f] of PAT) { const m = c0.match(re); if (m) { const v = f(m); if (v) return text.replace(c0, v); } } }
   const lead = text.match(/^\s*/)[0], tail = text.match(/\s*$/)[0], core = text.trim();
   if (!core) return text;
   if (outs.has(core)) return text;
