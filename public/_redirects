@@ -60,3 +60,5 @@
 /product/backlog-management/ /product/backlog/ 301
 /product/specification-stages /product/spec/ 301
 /product/specification-stages/ /product/spec/ 301
+/product/warranty-period /product/warranty/ 301
+/product/warranty-period/ /product/warranty/ 301
