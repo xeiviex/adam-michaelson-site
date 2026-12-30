@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 import {setPaused,icon} from './dom.js?v=rel1230f';
+=======
+import {setPaused,icon} from './dom.js?v=rel1230b';
+>>>>>>> 8a79b846472bbeb7a6ef9b1d370e46da2e7c17aa
 
 // Pause the existing enrollment clock in place. Timer-driven demos supply
 // their own hold and resume functions so a tab switch cannot submit a step.

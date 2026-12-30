@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import './track-tags.js?v=rel1230f';
 import { cursorTo, cursorRing, cursorMove } from './cursor.js?v=rel1230f';
 import { speedGroup, menuMotion } from './devmenu.js?v=rel1230f';
@@ -17,6 +18,26 @@ import * as M from './model.js?v=rel1230f';
 import * as FEES from './fees.js?v=rel1230f';
 import { BRANDS } from './brands.js';
 import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1230f';
+=======
+import './track-tags.js?v=rel1230b';
+import { cursorTo, cursorRing, cursorMove } from './cursor.js?v=rel1230b';
+import { speedGroup, menuMotion } from './devmenu.js?v=rel1230b';
+import {preview} from './preview.js?v=rel1230b';
+import {mobileHelp} from './mobile.js?v=rel1230b';
+import {playback} from './playback.js?v=rel1230b';
+import { plaidLink, plaidAuto } from './connect.js?v=rel1230b';
+import { bankMark } from './banks.js?v=rel1230b';
+/* Digital enrollment prototype ("DEX"). One engine, two brands: /achieve1 and /fdr set window.DEX and load this file.
+   The flow is a consolidation of the current FDR enrollment (LX intake, then the AI assistant, then enrollment), with its
+   duplicate steps merged and its dead ends fixed. Everything here is sample data and stays in the browser. */
+import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc, setFF, bumpEpoch } from './dom.js?v=rel1230b';
+import * as PD from './payday.js?v=rel1230b';
+import { REALITY } from './reality.js?v=rel1230b';
+import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics, personLabel } from './core/index.js?v=rel1230b';
+import * as M from './model.js?v=rel1230b';
+import { BRANDS } from './brands.js';
+import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1230b';
+>>>>>>> 8a79b846472bbeb7a6ef9b1d370e46da2e7c17aa
 const TK = (e, p) => { try { window.DexAnalytics && window.DexAnalytics.track(e, p); } catch (_) {} };
 
 const B = BRANDS[window.DEX && window.DEX.brand] || BRANDS.achieve1;

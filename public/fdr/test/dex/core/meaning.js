@@ -1,10 +1,17 @@
 /* CORE: message MEANING as structured data, persona-neutral. Facts, figures, emphasis and required wording only; no first-person Liv lines.
    A surface turns these into its own voice (Liv on the web, the host assistant in ChatGPT, plain text on the phone mock).
    Built off to the side; the existing comparison, honest-part and payday modules are re-exported unchanged so there is one source. */
+<<<<<<< HEAD
 import { minPath, program, recTerm, money } from '../model.js?v=fdrtest8';
 import { compare, recommend, OPTIONS, PARTNER, LOAN_PATH } from '../compare.js?v=fdrtest8';
 import { REALITY } from '../reality.js?v=fdrtest8';
 import * as PAYDAY from '../payday.js?v=fdrtest8';
+=======
+import { minPath, program, recTerm, money } from '../model.js?v=fdrtest4';
+import { compare, recommend, OPTIONS, PARTNER, LOAN_PATH } from '../compare.js?v=fdrtest4';
+import { REALITY } from '../reality.js?v=fdrtest4';
+import * as PAYDAY from '../payday.js?v=fdrtest4';
+>>>>>>> 8a79b846472bbeb7a6ef9b1d370e46da2e7c17aa
 
 export { compare, recommend, OPTIONS, PARTNER, LOAN_PATH, REALITY, PAYDAY };
 

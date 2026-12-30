@@ -2,11 +2,19 @@
    Nothing here connects to a bank or signs anything. */
 import { h, sleep, reduced, ico } from './firsttake/shared/dom.js';
 import { chooser, cont } from './qualify-ui.js';
+<<<<<<< HEAD
 import * as E from './enroll.js?v=rel1230f';
 import * as PD from '../dex/payday.js?v=rel1230f';
 import { money } from './firsttake/shared/flow.js';
 import { REALITY } from '../dex/reality.js?v=rel1230f'; // intro and closing are Liv's wording (web layer)
 import { honestPartMeaning } from '../dex/core/index.js?v=rel1230f';
+=======
+import * as E from './enroll.js?v=rel1230b';
+import * as PD from '../dex/payday.js?v=rel1230b';
+import { money } from './firsttake/shared/flow.js';
+import { REALITY } from '../dex/reality.js?v=rel1230b'; // intro and closing are Liv's wording (web layer)
+import { honestPartMeaning } from '../dex/core/index.js?v=rel1230b';
+>>>>>>> 8a79b846472bbeb7a6ef9b1d370e46da2e7c17aa
 
 import { pace } from './speed.js';
 const pause = (ms) => sleep(reduced() ? 0 : pace(ms));

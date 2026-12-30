@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 import {icon} from './dom.js?v=rel1230f';
+=======
+import {icon} from './dom.js?v=rel1230b';
+>>>>>>> 8a79b846472bbeb7a6ef9b1d370e46da2e7c17aa
 const narrow=matchMedia('(max-width:899px)');
 function sheet(title,content){
  const box=document.createElement('dialog');

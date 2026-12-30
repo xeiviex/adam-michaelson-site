@@ -1,5 +1,9 @@
 import { BRANDS } from './brands.js';
+<<<<<<< HEAD
 import { icon } from './dom.js?v=fdrtest8';
+=======
+import { icon } from './dom.js?v=fdrtest4';
+>>>>>>> 8a79b846472bbeb7a6ef9b1d370e46da2e7c17aa
 export const B=BRANDS[window.DEX.brand], fdr=B.id==='fdr', base='/fdr/test/';
 export const ico=(key,size=20)=>'<span class="ico" aria-hidden="true">'+icon(key,size,2)+'</span>';
 export const money=(v)=>Number(v).toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2,minimumFractionDigits:0});

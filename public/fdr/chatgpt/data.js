@@ -1,7 +1,11 @@
 /* Sample data for the Freedom Debt Relief assistant prototype (/fdr/chatgpt/). Everything here is fictional and
    illustrative: the person, the accounts, the balances and the estimate. The numbers are the same ones /fdr/ uses
    (public/dex/model.js), so a $38,800 balance gives about $1,003 a month in minimums against $644 a month for 48 months. */
+<<<<<<< HEAD
 import * as M from '../../dex/model.js?v=rel1230f';
+=======
+import * as M from '../../dex/model.js?v=rel1230b';
+>>>>>>> 8a79b846472bbeb7a6ef9b1d370e46da2e7c17aa
 import { BRANDS } from '../../dex/brands.js?v=rel1222f';
 
 export const FDR = BRANDS.fdr;

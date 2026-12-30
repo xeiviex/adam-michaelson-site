@@ -1,5 +1,9 @@
 /* Shared bits of the Prototype menu (enrollment, account and the two public home pages). */
+<<<<<<< HEAD
 import { speed, setSpeed } from './dom.js?v=rel1230f';
+=======
+import { speed, setSpeed } from './dom.js?v=rel1230b';
+>>>>>>> 8a79b846472bbeb7a6ef9b1d370e46da2e7c17aa
 
 /* Speed: a single-choice group with a visible check, just below Auto-play. Fast = today's pacing. */
 export function speedGroup(rebuild) {

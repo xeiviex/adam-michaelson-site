@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 import {sleep,reduced,isPaused} from './dom.js?v=fdrtest8';
+=======
+import {sleep,reduced,isPaused} from './dom.js?v=fdrtest4';
+>>>>>>> 8a79b846472bbeb7a6ef9b1d370e46da2e7c17aa
 
 // Work in viewport coordinates, but move only the surface owning this action.
 function measure(el){

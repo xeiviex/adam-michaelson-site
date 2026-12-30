@@ -2,7 +2,11 @@
    The agreement is a plain-English sample built from the program-agreement doc: it is not legal text and every
    name, fee and bank below is fictional. The first deposit is celebrated in stage 5, after the debit clears. */
 import { money } from './firsttake/shared/flow.js';
+<<<<<<< HEAD
 import * as PD from '../dex/payday.js?v=rel1230f';
+=======
+import * as PD from '../dex/payday.js?v=rel1230b';
+>>>>>>> 8a79b846472bbeb7a6ef9b1d370e46da2e7c17aa
 
 export const ADMIN = { name: 'Harbor Trust Services', bank: 'Granite Harbor Bank', monthlyFee: 9.95 };
 
