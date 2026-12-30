@@ -119,6 +119,22 @@ async function identify(env, b) {
 
 /* ---------- step 2: paint ---------- */
 const REF_HOST = /^https:\/\/(upload|commons|thumb)\.wikimedia\.org\//;
+/* OpenAI retires image models on a schedule (gpt-image-1 was due Oct 2026; -mini and 1.5 Dec 2026), so ask the key which gpt-image models it can see and try the newest first. */
+let imgModels = { at: 0, list: null };
+async function imageModels(env) {
+  if (imgModels.list && Date.now() - imgModels.at < 600000) return imgModels.list;
+  let list = [];
+  try {
+    const ml = await fetch('https://api.openai.com/v1/models', { headers: { Authorization: 'Bearer ' + env.OPENAI_API_KEY } });
+    if (ml.ok) {
+      const ids = ((await ml.json()).data || []).map((m) => m.id).filter((id) => /^gpt-image/.test(id) && !/\d{4}-\d{2}-\d{2}$/.test(id));
+      const ver = (id) => { const m = id.match(/gpt-image-(\d+(?:\.\d+)?)/); return m ? parseFloat(m[1]) : 0; };
+      list = ids.sort((x, y) => (/mini/.test(x) - /mini/.test(y)) || (ver(y) - ver(x)) || (x < y ? 1 : -1)).slice(0, 4);
+    }
+  } catch (e) { /* fall back below */ }
+  if (!list.length) list = [IMAGE_MODEL, 'gpt-image-1-mini', 'gpt-image-1.5'];
+  imgModels = { at: Date.now(), list }; return list;
+}
 async function paint(env, b) {
   if (env.MOUNTAIN_GEN_DISABLED) return json({ error: 'disabled' }, 503);
   const f = b.facts || {}, name = clean(f.name, 80); if (!name) return json({ error: 'bad_request' }, 400);
@@ -142,7 +158,7 @@ async function paint(env, b) {
     return fd;
   };
   /* The key may not have the first image model (OpenAI says "does not exist" when the org is not verified or the model is not allowed): try the next one, then say which image models the key can see. */
-  const models = env.IMAGE_MODEL ? [env.IMAGE_MODEL] : [IMAGE_MODEL, 'gpt-image-1-mini', 'gpt-image-1.5'];
+  const models = env.IMAGE_MODEL ? [env.IMAGE_MODEL] : await imageModels(env);
   let r, lastMsg = '', tried = [];
   for (const model of models) {
     const ac2 = new AbortController(), to2 = setTimeout(() => ac2.abort(), 90000);
@@ -150,7 +166,7 @@ async function paint(env, b) {
     if (r.ok) break;
     const tx = await r.text().catch(() => ''); let msg = ''; try { msg = (JSON.parse(tx).error || {}).message || ''; } catch (e) { msg = tx; }
     lastMsg = msg; tried.push(model); console.log('images/edits failed', model, r.status, msg.slice(0, 300));
-    if (!(r.status === 400 || r.status === 403 || r.status === 404) || !/does not exist|not have access|verif|not found|unsupported/i.test(msg)) break;
+    if (!(r.status === 400 || r.status === 403 || r.status === 404) || !/does not exist|not have access|verif|not found|unsupported|not supported|unknown parameter|invalid value|deprecated|retired/i.test(msg)) break;
   }
   if (!r.ok) {
     let avail = '';
