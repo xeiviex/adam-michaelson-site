@@ -1,21 +1,21 @@
-import './track-tags.js?v=fdrtest4';
-import { cursorTo, cursorRing, cursorMove } from './cursor.js?v=fdrtest4';
-import { speedGroup, menuMotion } from './devmenu.js?v=fdrtest4';
-import {preview} from './preview.js?v=fdrtest4';
-import {mobileHelp} from './mobile.js?v=fdrtest4';
-import {playback} from './playback.js?v=fdrtest4';
-import { plaidLink, plaidAuto } from './connect.js?v=fdrtest4';
-import { bankMark } from './banks.js?v=fdrtest4';
+import './track-tags.js?v=fdrtest5';
+import { cursorTo, cursorRing, cursorMove } from './cursor.js?v=fdrtest5';
+import { speedGroup, menuMotion } from './devmenu.js?v=fdrtest5';
+import {preview} from './preview.js?v=fdrtest5';
+import {mobileHelp} from './mobile.js?v=fdrtest5';
+import {playback} from './playback.js?v=fdrtest5';
+import { plaidLink, plaidAuto } from './connect.js?v=fdrtest5';
+import { bankMark } from './banks.js?v=fdrtest5';
 /* Digital enrollment prototype ("DEX"). One engine, two brands: /achieve1 and /fdr set window.DEX and load this file.
    The flow is a consolidation of the current FDR enrollment (LX intake, then the AI assistant, then enrollment), with its
    duplicate steps merged and its dead ends fixed. Everything here is sample data and stays in the browser. */
-import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc, setFF, bumpEpoch, isFF } from './dom.js?v=fdrtest4';
-import * as PD from './payday.js?v=fdrtest4';
-import { REALITY } from './reality.js?v=fdrtest4';
-import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics, personLabel } from './core/index.js?v=fdrtest4';
-import * as M from './model.js?v=fdrtest4';
+import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc, setFF, bumpEpoch, isFF } from './dom.js?v=fdrtest5';
+import * as PD from './payday.js?v=fdrtest5';
+import { REALITY } from './reality.js?v=fdrtest5';
+import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics, personLabel } from './core/index.js?v=fdrtest5';
+import * as M from './model.js?v=fdrtest5';
 import { BRANDS } from './brands.js';
-import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen, hubRoute } from './hub.js?v=fdrtest4';
+import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen, hubRoute } from './hub.js?v=fdrtest5';
 const TK = (e, p) => { try { window.DexAnalytics && window.DexAnalytics.track(e, p); } catch (_) {} };
 
 const B = BRANDS[window.DEX && window.DEX.brand] || BRANDS.achieve1;
@@ -184,7 +184,15 @@ function follow(){
    by themselves, stopping only where what the step shows has changed (a new number, a new agreement) so the person decides again. With no change, the replay
    ends exactly where they were. */
 const EDIT = { on: false, locked: false, log: new Map(), marks: new Map(), snaps: new Map(), fi: 0, n: 0, replay: false, target: null, seen: false };
-try { EDIT.on = !window.DEX.product && (!!window.DEX.edit || new URLSearchParams(location.search).has('edit') || sessionStorage.getItem('dexedit') === '1'); } catch (_) {}
+try { const qs = new URLSearchParams(location.search); EDIT.on = !window.DEX.product && qs.get('edit') !== '0' && window.DEX.edit !== false; } catch (_) {}
+if (EDIT.on) { try { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./answer-edit.css', import.meta.url).href + '?v=fdrtest5'; document.head.append(l); } catch (_) {} }
+/* strings: design studio copy.en.json / copy.es.json (Change-an-answer-v1) */
+const EDS = {
+  en: { change: 'Change', changeLabel: (f) => 'Change answer: ' + f, later: 'Later steps will update when you save.', save: 'Save changes', cancel: 'Cancel', saved: 'Answer saved', updatedEstimate: 'Your updated estimate', monthlyDeposit: 'Estimated monthly deposit', delta: (f, a, b) => `${f} changed from ${a} to ${b}.`, beforeSign: 'If your plan changes, you’ll need to sign again.', beforePay: 'If your payment details change, you’ll need to confirm your payments again.', beforeBoth: 'If your plan changes, you’ll need to sign again and confirm your payments.', sign: 'You’ll need to sign again.', pay: 'You’ll need to confirm your payments again.', both: 'You’ll need to sign again and confirm your payments.', noPayment: 'Saving this answer didn’t authorize a payment.', discard: 'Discard changes?', keep: 'Keep editing', discardAction: 'Discard changes' },
+  es: { change: 'Cambiar', changeLabel: (f) => 'Cambiar la respuesta sobre ' + f, later: 'Los pasos siguientes se actualizarán cuando guardes los cambios.', save: 'Guardar cambios', cancel: 'Cancelar', saved: 'Respuesta guardada', updatedEstimate: 'Tu estimación actualizada', monthlyDeposit: 'Depósito mensual estimado', delta: (f, a, b) => `${f} cambió de ${a} a ${b}.`, beforeSign: 'Si cambia tu plan, tendrás que volver a firmar.', beforePay: 'Si cambian los datos de pago, tendrás que volver a confirmar tus pagos.', beforeBoth: 'Si cambia tu plan, tendrás que volver a firmar y confirmar tus pagos.', sign: 'Tendrás que volver a firmar.', pay: 'Tendrás que volver a confirmar tus pagos.', both: 'Tendrás que volver a firmar y confirmar tus pagos.', noPayment: 'Guardar esta respuesta no autorizó ningún pago.', discard: '¿Descartar los cambios?', keep: 'Seguir editando', discardAction: 'Descartar cambios' },
+};
+const ES = () => EDS[document.body && document.body.dataset.lang === 'es' ? 'es' : 'en'];
+const needsSign = (q) => /sign|agree/i.test(q || ''), needsPay = (q) => /bank|deposit|payment|payday|paid/i.test(q || '');
 const sigOf = (spec, built) => [spec.q || '', spec.sub || '', ...[].concat(built.nodes || []).map((n) => (n && n.textContent != null ? n.textContent : String(n == null ? '' : n)))].join('|').replace(/\s+/g, ' ').trim();
 const isOn = (b) => b.classList.contains('on') || b.classList.contains('sel') || b.getAttribute('aria-pressed') === 'true' || b.getAttribute('aria-checked') === 'true';
 const snapCard = (card) => ({
@@ -198,7 +206,9 @@ function restoreSnap(card, s) {
   $$('.opt,.chip', card).forEach((b, i) => { if (s.o[i] && !isOn(b)) b.click(); });
 }
 function editFrom(key) {
-  const rec = EDIT.log.get(key); if (!EDIT.on || EDIT.locked || S.auto || !rec) return false;
+  const rec = EDIT.log.get(key); if (!EDIT.on || EDIT.locked || !rec) return false;
+  if (S.auto) userPause();
+  EDIT.interrupt = null; EDIT.noticed = false; try { const c = S.cur && S.cur.card; if (c && c._key) EDIT.interrupt = { key: c._key, snap: snapCard(c) }; } catch (_) {}
   const fi = Number(key.split(':')[0]), sc = EDIT.snaps.get(fi), mark = EDIT.marks.get(fi);
   try { S.cur && S.cur.card && S.cur.card._cancel && S.cur.card._cancel(); } catch (_) {}
   S.gen++; S.cur = null; bumpEpoch();
@@ -206,12 +216,12 @@ function editFrom(key) {
   let go = !mark;
   for (const el of Array.from(stream.children)) { if (el === tail) continue; if (el === mark) { go = true; continue; } if (go && el.matches('.turn,.msg,.stage-banner,.hand-banner')) el.remove(); }
   if (sc) { S.stage = sc.stage; S.stageDone = sc.done.slice(); S.subDone = sc.subs.slice(); S.liv = sc.liv; renderRoad(); }
-  EDIT.replay = true; EDIT.target = key; EDIT.seen = false; setFF(true); run(fi);
+  EDIT.fi_target = () => fi; EDIT.replay = true; EDIT.target = key; EDIT.seen = false; setFF(true); run(fi);
   return true;
 }
 window.DEX_editFrom = editFrom; window.DEX_EDIT = EDIT;
 window.DEX_editRoute = (route) => { for (const [k, r] of EDIT.log) if (r.route === route) return editFrom(k); return false; };
-const editBtn = (key) => h('button', { class: 'ans-edit', type: 'button', 'data-edit': 'answer', 'aria-label': 'Change this answer', onclick: () => editFrom(key) }, 'Change');
+const editBtn = (key, spec) => h('button', { type: 'button', 'data-edit': 'answer', 'aria-label': ES().changeLabel(String((spec && spec.q) || '').replace(/[?.:]+$/, '').toLowerCase() || '…'), onclick: () => editFrom(key) }, ES().change);
 
 /* ---------- conversation primitives ---------- */
 const turnEl = (cls) => { const t = h('section', { class: 'turn ' + (cls || '') }); stream.insertBefore(t, tail); return t; };
@@ -295,7 +305,41 @@ async function ask(spec) {
   if (built.after) card.append(h('div', { class: 'after' }, built.after));
   if (built.secondary) card.append(built.secondary);
   t.append(card);
+  card._key = key;
   if (rec && (mode === 'edit' || mode === 'stop')) { restoreSnap(card, rec.snap); if (mode === 'stop') t.dataset.changed = '1'; }
+  if (mode === 'live' && EDIT.interrupt && EDIT.interrupt.key === key) { restoreSnap(card, EDIT.interrupt.snap); EDIT.interrupt = null; }
+  if (mode === 'edit') {
+    /* edit in place: the answer opens with its old value, Save changes / Cancel, and a quiet line about what happens next */
+    if (btn && btn.firstChild) btn.firstChild.textContent = ES().save;
+    const later = [...EDIT.log.entries()].filter(([k]) => Number(k.split(':')[0]) > EDIT.fi_target());
+    const sign = later.some(([, r]) => needsSign(r.q)), pay = later.some(([, r]) => needsPay(r.q));
+    if (sign || pay) card.append(h('p', { 'data-edit': 'resign', class: 'edit-resign' }, sign && pay ? ES().beforeBoth : sign ? ES().beforeSign : ES().beforePay));
+    card.append(h('div', { class: 'edit-actions' }, h('button', { class: 'btn line', type: 'button', 'data-edit-cancel': '', onclick: () => card._cancelEdit && card._cancelEdit() }, ES().cancel)), h('p', { class: 'edit-hint' }, ES().later));
+    card.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !card._cancelEdit) return;
+      e.preventDefault();
+      if (JSON.stringify(snapCard(card)) === JSON.stringify(rec.snap)) { card._cancelEdit(); return; }
+      if (card.querySelector('.edit-discard')) return;
+      const d = h('div', { class: 'edit-discard', role: 'alertdialog', 'aria-label': ES().discard }, h('b', null, ES().discard),
+        h('button', { class: 'btn', type: 'button', onclick: () => { d.remove(); card.querySelector('input,select,textarea')?.focus(); } }, ES().keep),
+        h('button', { class: 'btn line', type: 'button', onclick: () => card._cancelEdit() }, ES().discardAction));
+      card.append(d); d.querySelector('button').focus();
+    });
+    setTimeout(() => { const f = card.querySelector('input,select,textarea'); if (f && !reduced()) f.focus({ preventScroll: true }); else if (f) f.focus(); }, 60);
+  }
+  if (mode === 'stop' && !EDIT.noticed) {
+    EDIT.noticed = true;
+    const now = (($('.fig.main .v', card) || {}).textContent || '').trim(), was = (rec.fig || '').trim();
+    const f = ES().monthlyDeposit, changed = now && was && now !== was;
+    const sign = needsSign(spec.q) , pay = needsPay(spec.q);
+    const nt = h('div', { 'data-edit': 'notice', role: 'status', tabindex: '-1', class: 'edit-notice' }, h('b', null, ES().saved),
+      changed ? h('div', { class: 'edit-delta', 'aria-label': ES().delta(f, was, now) }, h('span', { 'aria-hidden': 'true' }, f + ': ' + was + ' → ' + now)) : null,
+      (sign || pay) ? h('p', { 'data-edit': 'resign', class: 'edit-resign' }, (sign && pay ? ES().both : sign ? ES().sign : ES().pay) + ' ' + ES().noPayment) : null);
+    t.insertBefore(nt, card); setTimeout(() => { try { nt.focus({ preventScroll: true }); } catch (_) {} }, 80);
+  } else if (mode === 'stop' && (needsSign(spec.q) || needsPay(spec.q))) {
+    const sign = needsSign(spec.q), pay = needsPay(spec.q);
+    t.insertBefore(h('p', { 'data-edit': 'resign', class: 'edit-resign' }, (sign && pay ? ES().both : sign ? ES().sign : ES().pay) + ' ' + ES().noPayment), card);
+  }
   /* a gated button looks disabled until its requirement is met (it still answers a click with a nudge) */
   if (btn && built.ready) {
     const sync = () => { const ok = !!built.ready(); btn.classList.toggle('is-off', !ok); btn.setAttribute('aria-disabled', String(!ok)); };
@@ -307,14 +351,14 @@ async function ask(spec) {
   const result = mode === 'fast' ? rec.result : await new Promise((resolve) => {
     const go = () => { if(card.inert)return; const v = built.get ? built.get() : {}; if (v === null) { card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); return; } resolve(v); };
     if (btn) btn.addEventListener('click', go);
-    built.submit = go; card._submit = go; card._sample = built.sample; card._cancel = () => resolve(null);
+    built.submit = go; card._submit = go; card._sample = built.sample; card._cancel = () => resolve(null); if (mode === 'edit') card._cancelEdit = () => resolve(rec.result);
     card.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); go(); } });
     S.cur = { card, btn, built, g };
     autoRun(card, btn, built, g);
   });
   if (g !== S.gen || result === null) return stale();
   S.cur=null;if(window.DEX.product)card.inert=true;
-  if (EDIT.on && mode !== 'fast') { EDIT.log.set(key, { sig, result, snap: snapCard(card), route: spec.route }); if (mode === 'edit') { EDIT.seen = true; setFF(true); } }
+  if (EDIT.on && mode !== 'fast') { EDIT.log.set(key, { sig, result, snap: snapCard(card), route: spec.route, q: spec.q || '', fig: (($('.fig.main .v', card) || {}).textContent || '').trim() }); if (mode === 'edit') { EDIT.seen = true; setFF(true); } }
   const text = spec.summary ? spec.summary(result) : '';
   /* the step shows as completed first, then folds into the answer in place (the same element keeps scrolling up, nothing is removed and re-added) */
   if(built.beforeFold)await built.beforeFold();
@@ -323,8 +367,8 @@ async function ask(spec) {
   card.style.maxHeight = card.scrollHeight + 'px'; void card.offsetWidth; card.classList.add('out');
   t.classList.add('answered');
   if (text) {
-    if (S.liv) { t.classList.add('folded'); const um = h('div', { class: 'msg user' }, h('div', { class: 'mb' }, text)); t.append(um); requestAnimationFrame(() => um.classList.add('in')); follow(); if (EDIT.on && !EDIT.locked) um.querySelector('.mb').append(editBtn(key)); }
-    else { const a = h('div', { class: 'ans' }, h('div', { class: 'bubble' }, text)); if (EDIT.on && !EDIT.locked) a.append(editBtn(key)); t.append(a); requestAnimationFrame(() => a.classList.add('in')); }
+    if (S.liv) { t.classList.add('folded'); const um = h('div', { class: 'msg user' }, h('div', { class: 'mb' }, text)); t.append(um); requestAnimationFrame(() => um.classList.add('in')); follow(); if (EDIT.on && !EDIT.locked) um.querySelector('.mb').append(editBtn(key, spec)); }
+    else { const a = h('div', { class: 'ans' }, h('div', { class: 'bubble' }, text)); if (EDIT.on && !EDIT.locked) a.append(editBtn(key, spec)); t.append(a); requestAnimationFrame(() => a.classList.add('in')); }
   } else if (S.liv) { /* silent card */ }
   await sleep(reduced() ? 0 : 520);
   card.remove();

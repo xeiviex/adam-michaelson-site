@@ -730,6 +730,10 @@ body[data-human=on] #humanLink{display:none}
 @keyframes depchk { to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) { .dep-chk path { animation: none; stroke-dashoffset: 0; } }
 
-/* change an earlier answer (temporary plain look until the studio design lands) */
-.ans-edit{display:inline-block;width:auto;min-height:0;height:auto;margin-left:10px;box-shadow:none;background:none;border:0;padding:2px 4px;font:inherit;font-size:13px;color:var(--ind,#25408F);text-decoration:underline;cursor:pointer;opacity:.85}
-.ans-edit:hover,.ans-edit:focus-visible{opacity:1}
+/* change an earlier answer: design studio answer-edit.css carries the data-edit hooks; these are the host layout bits around them */
+.ans [data-edit=answer],.msg.user .mb [data-edit=answer]{display:inline-block;margin-inline-start:6px;vertical-align:baseline}
+.edit-actions{margin-top:10px}.edit-actions .btn{width:100%}
+.edit-hint{margin:14px 0 0;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--ink,#1a2340) 12%,transparent);font-size:.9375rem;color:var(--mut,#5b6479)}
+.edit-resign{margin:14px 0 0}
+.edit-notice{margin:0 0 12px}.edit-notice .edit-delta{margin-top:8px;font-size:1.0625rem}
+.edit-discard{margin-top:12px;display:grid;gap:8px}
