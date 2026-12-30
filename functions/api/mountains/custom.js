@@ -41,7 +41,7 @@ async function chat(env, model, messages, max = 900) {
 
 /* ---------- step 1: identify ---------- */
 /* Wikimedia asks automated clients for a descriptive User-Agent with a way to reach the operator, and throttles anonymous shared IPs (HTTP 429) hard. */
-const UA = { 'User-Agent': 'AdamMichaelsonSitePrototype/1.0 (https://adam-michaelson.com; mountain picker prototype)', 'Api-User-Agent': 'AdamMichaelsonSitePrototype/1.0 (https://adam-michaelson.com)' };
+const UA = { 'User-Agent': 'MountainPickerPrototype/1.0 (mountain picker prototype)', 'Api-User-Agent': 'MountainPickerPrototype/1.0' };
 const LICENSE_OK = /^(cc[ -]?by|cc0|cc[ -]?zero|public domain|pd\b|pdm|attribution|free art|gfdl)/i;
 const BAD_TITLE = /\b(map|maps|diagram|logo|satellite|poster|painting|drawing|chart|flag|coat of arms|icon|stamp|postcard|panorama stitch|temple|church|cathedral|chapel|mosque|monastery|hotel|resort|building|house|museum|statue|monument|bridge|airport|station|stadium|university|campus|skyline|downtown|street|road sign|lake house|cabin|restaurant|interior|sign|signs|plaque|memorial|scouts?|troop|group|portrait|people|crowd|family|selfie|black and white|b&w|bw|vintage|historic)\b|\b(18\d\d|19[0-8]\d)\b/i;
 const lic = (meta) => clean(meta.LicenseShortName && meta.LicenseShortName.value, 40);
