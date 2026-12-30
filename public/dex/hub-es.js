@@ -79,9 +79,11 @@ Object.assign(D, {
   'Your progress': 'Tu progreso', 'Show your path': 'Mostrar tu camino', 'Your enrollment': 'Tu inscripción', 'Pause auto-play': 'Pausar reproducción automática', 'Play auto-play': 'Reproducir automáticamente', 'Start auto-play': 'Iniciar reproducción automática', 'Download on the App Store': 'Descargar en App Store', 'Get it on Google Play': 'Disponible en Google Play',
   'Achieve home': 'Inicio de Achieve', 'Ask Liv, our AI assistant': 'Pregúntale a Liv, nuestra asistente de IA', 'Ask Liv': 'Pregúntale a Liv', 'Close': 'Cerrar',
   'Learn a new skill': 'Aprender una nueva habilidad',
+  'Program': 'Programa', 'Complete': 'Completo', 'Everyday spending': 'Gastos del día a día', 'Auto-paused': 'En pausa automática',
   'You made it': 'Lo lograste', 'You are free. What is next?': 'Eres libre. ¿Qué sigue?', 'Pick the next peak and we will help you plan it.': 'Elige la próxima cumbre y te ayudamos a planearla.', 'saved': 'ahorrado', 'You made it. Choose your next peak.': 'Lo lograste. Elige tu próxima cumbre.', 'You’re debt-free!': '¡Estás libre de deudas!',
 });
 const P = [
+  [/^Goal added: (.+)$/, (m) => 'Meta agregada: ' + (D[m[1]] || m[1])],
   [/^Your next peak: (.+)$/, (m) => 'Tu próxima cumbre: ' + (D[m[1]] || m[1])], [/^(\d+) of (\d+)$/, (m) => m[1] + ' de ' + m[2]],
   [/^Jordan Rivera \(contact us to change a legal name\)$/, () => 'Jordan Rivera (contáctanos para cambiar un nombre legal)'], [/^••(\d+) · deposits come from here$/, (m) => '••' + m[1] + ' · los depósitos salen de aquí'], [/^(\d+) goals?$/, (m) => m[1] + (m[1] === '1' ? ' meta' : ' metas')], [/^(\d+) to go$/, (m) => 'faltan ' + m[1]], [/^(\d+) of (\d+) milestones reached$/, (m) => 'Alcanzaste el hito ' + m[1] + ' de ' + m[2] + '.'],
   [/^· about (\d+) months to go$/, (m) => '· aproximadamente ' + m[1] + (m[1] === '1' ? ' mes' : ' meses') + ' restantes'], [/^(\$[\d,]+) resolved$/, (m) => m[1] + ' resuelto'], [/^(\$[\d,]+) enrolled$/, (m) => m[1] + ' inscrito'],
