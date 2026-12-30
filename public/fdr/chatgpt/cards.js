@@ -5,7 +5,7 @@
    ctx = { val (resolve copy that may be a function of state), S (state), pick (choose an offer), pause (a cancellable sleep) } */
 import { h, $, $$, icon, ico, LEAF, reduced, rich } from './kit.js?v=rel1223f';
 import { BANKS, BRAND, FOUND, LEGAL, M, money, lenderIcon, totalOf } from './data.js';
-import { compare, OPTIONS, PARTNER, LOAN_PATH, recommend } from '../../dex/compare.js?v=rel1230a';
+import { compare, OPTIONS, PARTNER, LOAN_PATH, recommend } from '../../dex/compare.js?v=rel1230b';
 
 const check = (size) => icon('check', size || 14, 2.6);
 
@@ -285,7 +285,7 @@ export function program(step, ctx) {
     const p = M.program(debt, term), fits = p.monthly <= left;
     top.replaceChildren(
       h('div', { class: 'fg-main' }, h('div', { class: 'k' }, 'Estimated monthly deposit'), h('div', { class: 'v' }, money(p.monthly), h('small', null, ' /month'))),
-      h('dl', { class: 'kv' }, [['Estimated program length', p.term + ' months'], ['Estimated total you’ll pay', money(p.total)], ['', money(p.monthly) + ' × ' + p.term + ' months. Fees included, 0% interest.'], ['Estimated savings vs. full balance', money(p.savings)]].map(([k, x]) => h('div', null, h('dt', null, k), h('dd', null, x)))),
+      h('dl', { class: 'kv' }, [['Estimated program length', p.term + ' months'], ['Estimated total you’ll pay', money(p.total)], ['', M.scheduleText(p) + ' Fees included, 0% interest.'], ['Estimated savings vs. full balance', money(p.savings)]].map(([k, x]) => h('div', null, h('dt', null, k), h('dd', null, x)))),
       h('div', { class: 'nt ' + (fits ? 'mint' : 'soft') }, h('span', null, rich(fits ? 'Fits inside the **' + money(left) + '** you have left each month, with **' + money(left - p.monthly) + '** to spare.' : 'This is more than the **' + money(left) + '** left in your budget. A longer program would be easier to keep up.'))));
     cmp.replaceChildren(h('table', { class: 'cmpt' }, h('thead', null, h('tr', null, h('td'), h('th', null, 'Minimum creditor payments'), h('th', null, h('img', { src: LEAF, alt: BRAND.name, width: 22, height: 22 })))),
       h('tbody', null,

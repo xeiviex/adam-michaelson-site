@@ -1,21 +1,21 @@
-import './track-tags.js?v=rel1230a';
-import { cursorTo, cursorRing, cursorMove } from './cursor.js?v=rel1230a';
-import { speedGroup, menuMotion } from './devmenu.js?v=rel1230a';
-import {preview} from './preview.js?v=rel1230a';
-import {mobileHelp} from './mobile.js?v=rel1230a';
-import {playback} from './playback.js?v=rel1230a';
-import { plaidLink, plaidAuto } from './connect.js?v=rel1230a';
-import { bankMark } from './banks.js?v=rel1230a';
+import './track-tags.js?v=rel1230b';
+import { cursorTo, cursorRing, cursorMove } from './cursor.js?v=rel1230b';
+import { speedGroup, menuMotion } from './devmenu.js?v=rel1230b';
+import {preview} from './preview.js?v=rel1230b';
+import {mobileHelp} from './mobile.js?v=rel1230b';
+import {playback} from './playback.js?v=rel1230b';
+import { plaidLink, plaidAuto } from './connect.js?v=rel1230b';
+import { bankMark } from './banks.js?v=rel1230b';
 /* Digital enrollment prototype ("DEX"). One engine, two brands: /achieve1 and /fdr set window.DEX and load this file.
    The flow is a consolidation of the current FDR enrollment (LX intake, then the AI assistant, then enrollment), with its
    duplicate steps merged and its dead ends fixed. Everything here is sample data and stays in the browser. */
-import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc, setFF, bumpEpoch } from './dom.js?v=rel1230a';
-import * as PD from './payday.js?v=rel1230a';
-import { REALITY } from './reality.js?v=rel1230a';
-import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics, personLabel } from './core/index.js?v=rel1230a';
-import * as M from './model.js?v=rel1230a';
+import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc, setFF, bumpEpoch } from './dom.js?v=rel1230b';
+import * as PD from './payday.js?v=rel1230b';
+import { REALITY } from './reality.js?v=rel1230b';
+import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics, personLabel } from './core/index.js?v=rel1230b';
+import * as M from './model.js?v=rel1230b';
 import { BRANDS } from './brands.js';
-import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1230a';
+import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1230b';
 const TK = (e, p) => { try { window.DexAnalytics && window.DexAnalytics.track(e, p); } catch (_) {} };
 
 const B = BRANDS[window.DEX && window.DEX.brand] || BRANDS.achieve1;
@@ -827,7 +827,7 @@ step('program', async () => {
       const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Program length' }, opts.map((t) => h('button', { type: 'button', 'data-t': t, class: t === D().term ? 'on' : '', onclick: () => { D().term = t; $$('.seg button').forEach((x) => x.classList.toggle('on', Number(x.dataset.t) === t)); paint(); } }, t + ' months', h('small', null, t === opts[opts.length - 1] ? 'Lowest payment' : t === opts[0] ? 'Fastest' : ''))));
       const paint = () => { p = mk(); const fits = p.monthly <= b.left;
         top.innerHTML = `<div class="fig main"><div class="k">Estimated monthly deposit</div><div class="v hl">${money(p.monthly)}<small> /month</small></div></div>
-          <div class="figrows" style="margin-top:12px"><div class="frow"><span>Estimated program length</span><b>${p.term} months</b></div><div class="frow"><span>Estimated total you'll pay</span><b>${money(p.total)}</b></div><div class="frow"><span></span><span style="font-size:12.5px;color:var(--mut)">${money(p.monthly)} × ${p.term} months. Fees included, 0% interest.</span></div>
+          <div class="figrows" style="margin-top:12px"><div class="frow"><span>Estimated program length</span><b>${p.term} months</b></div><div class="frow"><span>Estimated total you'll pay</span><b>${money(p.total)}</b></div><div class="frow"><span></span><span style="font-size:12.5px;color:var(--mut)">${M.scheduleText(p)} Fees included, 0% interest.</span></div>
           <div class="frow"><span>Estimated savings vs. full balance</span><b>${money(p.savings)}</b></div></div>
           <div class="${fits ? 'mint' : 'soft'}" style="margin-top:12px">${fits ? `Fits inside the <b>${money(b.left)}</b> you have left each month, with <b>${money(b.left - p.monthly)}</b> to spare.` : `This is more than the <b>${money(b.left)}</b> left in your budget. A longer program would be easier to keep up.`}</div>`;
         cmp.innerHTML = `<table class="cmp"><thead><tr><th></th><th>Minimum creditor payments</th><th><img src="${B.mark}" alt="${esc(B.name)}"></th></tr></thead><tbody>

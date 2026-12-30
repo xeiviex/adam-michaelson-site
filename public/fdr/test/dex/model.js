@@ -29,7 +29,9 @@ export const recTerm =(debt) => clamp(Math.round(debt / 808), 24, 48);
 export function program(debt, term) {
   const t = term || recTerm(debt);
   const total = Math.round(debt * SETTLE_RATE);
-  return { term: t, total, monthly: Math.round(total / t), savings: Math.max(0, debt - total) };
+  const monthly = Math.round(total / t);
+  /* Payments are whole dollars, so the last one absorbs the rounding and the schedule adds up to the total exactly. */
+  return { term: t, total, monthly, last: total - monthly * (t - 1), savings: Math.max(0, debt - total) };
 }
 export function termOptions(debt) {
   const r = recTerm(debt);
@@ -53,4 +55,9 @@ export function savedLine(mp, p) {
   const yrs = Math.floor(mp.years - p.term / 12), usd = Math.round((mp.total - p.total) / 100) * 100;
   if (!(yrs >= 1) || !(usd > 0)) return '';
   return ` That means with debt relief, you would be out of debt about <b>${yrs} ${yrs === 1 ? 'year' : 'years'}</b> sooner and pay about <b>${money(usd)}</b> less, based on estimates.`;
+}
+
+/* The plan's payment schedule in words; the same sentence everywhere the plan is shown. */
+export function scheduleText(p) {
+  return p.last === p.monthly ? `${money(p.monthly)} × ${p.term} months.` : `${p.term - 1} payments of ${money(p.monthly)}, then a final payment of ${money(p.last)}.`;
 }
