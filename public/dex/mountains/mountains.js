@@ -6,7 +6,7 @@ let DATA = null;
 const GEO = {};                       // id -> geometry json (or false when it failed to load)
 const base = new URL('./', import.meta.url).href;
 
-export const ready = Promise.all([fetch(base + 'mountains.json?v=mt3').then((r) => r.json()).catch(() => null), CU.load().catch(() => [])]).then(([d]) => (DATA = d));
+export const ready = Promise.all([fetch(base + 'mountains.json?v=mt4').then((r) => r.json()).catch(() => null), CU.load().catch(() => [])]).then(([d]) => (DATA = d));
 /* The person's own custom peaks come first, then the 20. */
 export const all = () => (DATA ? CU.customs().concat(DATA.mountains) : []);
 export const custom = CU;
@@ -55,13 +55,13 @@ export function find(q) {
 }
 export function list() { return all().map((m) => ({ id: m.id, name: m.name, country: m.country, summitM: m.summitM, route: m.route, difficulty: m.difficulty })); }
 
-export const art = (id, kind) => (CU.isCustom(id) ? CU.imageUrl(id, kind) : base + 'img/' + id + '-' + kind + '.webp?v=mt3');
+export const art = (id, kind) => (CU.isCustom(id) ? CU.imageUrl(id, kind) : base + 'img/' + id + '-' + kind + '.webp?v=mt4');
 export function geometry(id) {
   const m = byId(id);
   if (m && m.custom) return Promise.resolve(m.geometry || null);
   if (!m || !m.assets.geometry || m.assets.builtin) return Promise.resolve(null);
   if (GEO[id] !== undefined) return Promise.resolve(GEO[id] || null);
-  return fetch(base + 'geometry/' + id + '.json?v=mt3').then((r) => (r.ok ? r.json() : false)).catch(() => false).then((g) => { GEO[id] = g; return g || null; });
+  return fetch(base + 'geometry/' + id + '.json?v=mt4').then((r) => (r.ok ? r.json() : false)).catch(() => false).then((g) => { GEO[id] = g; return g || null; });
 }
 export const geoNow = (id) => { const m = CU.isCustom(id) ? byId(id) : null; return m ? m.geometry || null : GEO[id] || null; };
 /* A mountain renders its own art only when both the image and the geometry are available; otherwise the generic ridge. */
