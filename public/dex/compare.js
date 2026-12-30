@@ -2,7 +2,7 @@
    for them, and where another option genuinely wins. Pure data from the person's own numbers; no DOM. Illustrative figures, not offers.
    Each option has an id and a null `cta` so a "go down another path" button (for example a partner) can be added later without a redesign;
    that button is an open question pending validation at Achieve and is deliberately not built. */
-import { minPath, loanTotal, program, recTerm, money } from './model.js?v=rel1225w';
+import { minPath, loanTotal, program, recTerm, money } from './model.js?v=rel1230c';
 
 /* Partner paths (Adam, 2026-12-23: "Dennis says we have partners and it's a thing"). Which partner covers which option is unknown, so the partner is a
    neutral placeholder: no names, terms or rates. The button is secondary to continuing, and people can come straight back to where they were. */
@@ -53,7 +53,7 @@ export function compare(debt) {
         cc: 'You need steady income to repay the full balance',
         bk: 'Income limits and court approval',
         plan: 'You have a real hardship and can set aside a monthly deposit',
-      }, ['min'], 'Nothing to qualify for.'),
+      }, ['min'], 'Good credit is not required. Final approval comes after we confirm your details.'),
       row('cost', 'What it asks of you', {
         min: 'Years of interest on the full balance',
         loan: 'You still owe the full balance, now with a new loan',
@@ -84,7 +84,7 @@ export function recommend(debt, ctx = {}) {
     `You would pay back about ${money(plan.total)}, fees included. The next cheapest option that keeps you out of court is ${bestName} at about ${money(bestTotal)}, so about ${money(bestTotal - plan.total)} more.`,
     `One deposit of about ${money(plan.monthly)} a month, compared with about ${money(min.monthly)} a month in minimums today, and most of those minimums go to interest.`,
     `About ${plan.term} months to be done, instead of ${min.capped ? 'more than ' : 'about '}${min.years} years on minimums.`,
-    h ? `You told me ${h} is what made this hard. That is the situation this plan is built for, and the kind of hardship that can make a loan harder to qualify for.` : `You have a real hardship, which is the situation this plan is built for and can make a loan harder to qualify for.`,
+    h ? `You told me ${h} made this hard. That is the situation this plan is built for, and the kind of hardship that can make a loan harder to qualify for.` : `You have a real hardship, which is the situation this plan is built for and can make a loan harder to qualify for.`,
     'Bankruptcy is a bigger step, with a public record that can stay on your report for up to 10 years. This plan can let you avoid it, if you can keep up with the deposits.',
   ].filter(Boolean);
   return { headline: 'Based on what you told me, a debt relief plan looks like your best option', reasons, tail: 'Where another option comes out ahead below, I have said so, and why this still wins for you.' };

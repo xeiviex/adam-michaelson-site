@@ -1,10 +1,10 @@
-import {preview} from './preview.js?v=fdrtest1';
-import {homeMenu} from './mobile.js?v=fdrtest1';
+import {preview} from './preview.js?v=fdrtest5';
+import {homeMenu} from './mobile.js?v=fdrtest5';
 const external='<svg class="outLink" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16 16 4M5.5 4H16v10.5"/></svg>';
-import {playback} from './playback.js?v=fdrtest1';
-import { B,base,fdr,nav,ico,money } from './common.js?v=fdrtest1';
-import { speedGroup, menuMotion } from './devmenu.js?v=fdrtest1';
-import { speed } from './dom.js?v=fdrtest1';
+import {playback} from './playback.js?v=fdrtest5';
+import { B,base,fdr,nav,ico,money } from './common.js?v=fdrtest5';
+import { speedGroup, menuMotion } from './devmenu.js?v=fdrtest5';
+import { speed } from './dom.js?v=fdrtest5';
 document.title=fdr?'Freedom Debt Relief | Explore your options':'Achieve | Choose your financial path';
 const paths=[
  ['debt&auto=0','debt','Get out of debt','Explore a plan for your unsecured debt.'],

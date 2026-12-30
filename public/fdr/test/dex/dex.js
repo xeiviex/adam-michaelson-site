@@ -1,21 +1,21 @@
-import './track-tags.js?v=fdrtest1';
-import { cursorTo, cursorRing, cursorMove } from './cursor.js?v=fdrtest1';
-import { speedGroup, menuMotion } from './devmenu.js?v=fdrtest1';
-import {preview} from './preview.js?v=fdrtest1';
-import {mobileHelp} from './mobile.js?v=fdrtest1';
-import {playback} from './playback.js?v=fdrtest1';
-import { plaidLink, plaidAuto } from './connect.js?v=fdrtest1';
-import { bankMark } from './banks.js?v=fdrtest1';
+import './track-tags.js?v=fdrtest5';
+import { cursorTo, cursorRing, cursorMove } from './cursor.js?v=fdrtest5';
+import { speedGroup, menuMotion } from './devmenu.js?v=fdrtest5';
+import {preview} from './preview.js?v=fdrtest5';
+import {mobileHelp} from './mobile.js?v=fdrtest5';
+import {playback} from './playback.js?v=fdrtest5';
+import { plaidLink, plaidAuto } from './connect.js?v=fdrtest5';
+import { bankMark } from './banks.js?v=fdrtest5';
 /* Digital enrollment prototype ("DEX"). One engine, two brands: /achieve1 and /fdr set window.DEX and load this file.
    The flow is a consolidation of the current FDR enrollment (LX intake, then the AI assistant, then enrollment), with its
    duplicate steps merged and its dead ends fixed. Everything here is sample data and stays in the browser. */
-import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc } from './dom.js?v=fdrtest1';
-import * as PD from './payday.js?v=fdrtest1';
-import { REALITY } from './reality.js?v=fdrtest1';
-import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics, personLabel } from './core/index.js?v=fdrtest1';
-import * as M from './model.js?v=fdrtest1';
+import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc, setFF, bumpEpoch, isFF } from './dom.js?v=fdrtest5';
+import * as PD from './payday.js?v=fdrtest5';
+import { REALITY } from './reality.js?v=fdrtest5';
+import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics, personLabel } from './core/index.js?v=fdrtest5';
+import * as M from './model.js?v=fdrtest5';
 import { BRANDS } from './brands.js';
-import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen, hubRoute } from './hub.js?v=fdrtest1';
+import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen, hubRoute } from './hub.js?v=fdrtest5';
 const TK = (e, p) => { try { window.DexAnalytics && window.DexAnalytics.track(e, p); } catch (_) {} };
 
 const B = BRANDS[window.DEX && window.DEX.brand] || BRANDS.achieve1;
@@ -63,11 +63,13 @@ const saveTest = () => { if (!T) return; try { const o = {}; T_KEEP.forEach((k) 
 /* One address per enrollment step. The address follows progress, never scrolling. Value: [index in the flow, first sub-step of that flow step]. */
 const ROUTES = { 'debt-amount': [0, 'debt'], state: [1, 'state'], contact: [2, 'contact'], estimate: [3, 'first'], 'about-you': [4, 'about'], identity: [5, 'id'], accounts: [6, 'review'], situation: [7, 'hardship'], bills: [8, 'why'], options: [8, 'why'], motivation: [8, 'why'], 'after-debt': [8, 'why'], budget: [9, 'budget'], 'budget-summary': [9, 'budget'], plan: [10, 'offer'], expectations: [11, 'expect'], commitment: [11, 'expect'], 'confirm-identity': [12, 'ssn'], 'honest-part': [13, 'real'], agreement: [14, 'sign'], 'bank-and-payday': [15, 'bank'], enrolled: [16, 'welcome'] };
 let curRoute = null;
-function setRoute(r) { if (!T) return; saveTest(); curRoute = r; const p = '/fdr/test/' + r + '/'; if (location.pathname !== p) history.pushState({ r }, '', p); }
+function setRoute(r) { if (!T) return; saveTest(); curRoute = r; const p = '/fdr/test/' + r + '/'; if (location.pathname !== p) history[isFF() ? 'replaceState' : 'pushState']({ r }, '', p); }
 const routeOf = () => location.pathname.replace(/^\/fdr\/test\//, '').replace(/\/$/, '');
 const loadTest = () => { try { return JSON.parse(sessionStorage.getItem(TKEY) || 'null'); } catch (_) { return null; } };
 const S = { data: {}, stageDone: [], subDone: [], auto: true, stage: 0, liv: false, gen: 0 };
 const params = new URLSearchParams(location.search);
+/* Notes about what is still a placeholder are for the team: they show only with ?notes=1. */
+const DEV_NOTES = params.has('notes');
 const T = !!window.DEX.test; /* /fdr/test: no prototype controls, no auto-play, no test hooks */
 if (T || params.get('auto') === '0') S.auto = false;
 /* Variant under test: ?deposit=now asks for a small first deposit during enrollment (default $1; ?amt=N, 1 to 100). The default flow is unchanged without it. */
@@ -176,6 +178,51 @@ function follow(){
  followFrame=requestAnimationFrame(step);
 }
 
+/* ---------- change an earlier answer ----------
+   Every answered step is kept in EDIT.log (what it asked, what was answered, the field values). "Change" rewinds the stream to the start of that step and
+   replays forward: earlier asks fill themselves in, the edited step reopens with the old answer in place, and later steps fill themselves in again and move on
+   by themselves, stopping only where what the step shows has changed (a new number, a new agreement) so the person decides again. With no change, the replay
+   ends exactly where they were. */
+const EDIT = { on: false, locked: false, log: new Map(), marks: new Map(), snaps: new Map(), fi: 0, n: 0, replay: false, target: null, seen: false };
+try { const qs = new URLSearchParams(location.search); EDIT.on = !window.DEX.product && qs.get('edit') !== '0' && window.DEX.edit !== false; } catch (_) {}
+if (EDIT.on) { try { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./answer-edit.css', import.meta.url).href + '?v=fdrtest5'; document.head.append(l); } catch (_) {} }
+/* strings: design studio copy.en.json / copy.es.json (Change-an-answer-v1) */
+const EDS = {
+  en: { change: 'Change', changeLabel: (f) => 'Change answer: ' + f, later: 'Later steps will update when you save.', save: 'Save changes', cancel: 'Cancel', saved: 'Answer saved', updatedEstimate: 'Your updated estimate', monthlyDeposit: 'Estimated monthly deposit', delta: (f, a, b) => `${f} changed from ${a} to ${b}.`, beforeSign: 'If your plan changes, you’ll need to sign again.', beforePay: 'If your payment details change, you’ll need to confirm your payments again.', beforeBoth: 'If your plan changes, you’ll need to sign again and confirm your payments.', sign: 'You’ll need to sign again.', pay: 'You’ll need to confirm your payments again.', both: 'You’ll need to sign again and confirm your payments.', noPayment: 'Saving this answer didn’t authorize a payment.', discard: 'Discard changes?', keep: 'Keep editing', discardAction: 'Discard changes' },
+  es: { change: 'Cambiar', changeLabel: (f) => 'Cambiar la respuesta sobre ' + f, later: 'Los pasos siguientes se actualizarán cuando guardes los cambios.', save: 'Guardar cambios', cancel: 'Cancelar', saved: 'Respuesta guardada', updatedEstimate: 'Tu estimación actualizada', monthlyDeposit: 'Depósito mensual estimado', delta: (f, a, b) => `${f} cambió de ${a} a ${b}.`, beforeSign: 'Si cambia tu plan, tendrás que volver a firmar.', beforePay: 'Si cambian los datos de pago, tendrás que volver a confirmar tus pagos.', beforeBoth: 'Si cambia tu plan, tendrás que volver a firmar y confirmar tus pagos.', sign: 'Tendrás que volver a firmar.', pay: 'Tendrás que volver a confirmar tus pagos.', both: 'Tendrás que volver a firmar y confirmar tus pagos.', noPayment: 'Guardar esta respuesta no autorizó ningún pago.', discard: '¿Descartar los cambios?', keep: 'Seguir editando', discardAction: 'Descartar cambios' },
+};
+const ES = () => EDS[document.body && document.body.dataset.lang === 'es' ? 'es' : 'en'];
+const needsSign = (q) => /sign|agree/i.test(q || ''), needsPay = (q) => /bank|deposit|payment|payday|paid/i.test(q || '');
+const sigOf = (spec, built) => [spec.q || '', spec.sub || '', ...[].concat(built.nodes || []).map((n) => (n && n.textContent != null ? n.textContent : String(n == null ? '' : n)))].join('|').replace(/\s+/g, ' ').trim();
+const isOn = (b) => b.classList.contains('on') || b.classList.contains('sel') || b.getAttribute('aria-pressed') === 'true' || b.getAttribute('aria-checked') === 'true';
+const snapCard = (card) => ({
+  f: $$('input,select,textarea', card).map((e) => (e.type === 'checkbox' || e.type === 'radio' ? { c: e.checked } : { v: e.value })),
+  o: $$('.opt,.chip', card).map(isOn),
+});
+function restoreSnap(card, s) {
+  if (!s) return;
+  $$('input,select,textarea', card).forEach((e, i) => { const x = s.f[i]; if (!x || e.type === 'hidden') return;
+    if ('c' in x) { if (e.checked !== x.c) e.click(); } else if (e.value !== x.v) { e.value = x.v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); } });
+  $$('.opt,.chip', card).forEach((b, i) => { if (s.o[i] && !isOn(b)) b.click(); });
+}
+function editFrom(key) {
+  const rec = EDIT.log.get(key); if (!EDIT.on || EDIT.locked || !rec) return false;
+  if (S.auto) userPause();
+  EDIT.interrupt = null; EDIT.noticed = false; try { const c = S.cur && S.cur.card; if (c && c._key) EDIT.interrupt = { key: c._key, snap: snapCard(c) }; } catch (_) {}
+  const fi = Number(key.split(':')[0]), sc = EDIT.snaps.get(fi), mark = EDIT.marks.get(fi);
+  try { S.cur && S.cur.card && S.cur.card._cancel && S.cur.card._cancel(); } catch (_) {}
+  S.gen++; S.cur = null; bumpEpoch();
+  const rv = $('.review-answers', stream); if (rv) { Array.from(rv.children).filter((n) => n.tagName !== 'SUMMARY').forEach((n) => stream.insertBefore(n, rv)); rv.remove(); }
+  let go = !mark;
+  for (const el of Array.from(stream.children)) { if (el === tail) continue; if (el === mark) { go = true; continue; } if (go && el.matches('.turn,.msg,.stage-banner,.hand-banner')) el.remove(); }
+  if (sc) { S.stage = sc.stage; S.stageDone = sc.done.slice(); S.subDone = sc.subs.slice(); S.liv = sc.liv; renderRoad(); }
+  EDIT.fi_target = () => fi; EDIT.replay = true; EDIT.target = key; EDIT.seen = false; setFF(true); run(fi);
+  return true;
+}
+window.DEX_editFrom = editFrom; window.DEX_EDIT = EDIT;
+window.DEX_editRoute = (route) => { for (const [k, r] of EDIT.log) if (r.route === route) return editFrom(k); return false; };
+const editBtn = (key, spec) => h('button', { type: 'button', 'data-edit': 'answer', 'aria-label': ES().changeLabel(String((spec && spec.q) || '').replace(/[?.:]+$/, '').toLowerCase() || '…'), onclick: () => editFrom(key) }, ES().change);
+
 /* ---------- conversation primitives ---------- */
 const turnEl = (cls) => { const t = h('section', { class: 'turn ' + (cls || '') }); stream.insertBefore(t, tail); return t; };
 const LIV = new URL('./liv.webp', import.meta.url).href + '?v=20261219n';
@@ -217,9 +264,19 @@ const banner = (text) => { const b = h('div', { class: 'stage-banner' }, h('span
 
 /* ask(): the assistant's question, a card, wait for it to be submitted, fold it into an answer bubble.
    spec: { q, sub, lead, build(api) -> { nodes, get(), sample(), btn, secondary }, summary(values) } */
+/* a superseded ask never returns, so the step that called it cannot carry on into the next ask */
+const stale = () => (EDIT.on ? new Promise(() => {}) : null);
 async function ask(spec) {
   const g = S.gen;
-  if(window.DEX.intro){await window.DEX.intro;if(g!==S.gen)return null}
+  if(window.DEX.intro){await window.DEX.intro;if (g !== S.gen) return stale()}
+  const key = EDIT.fi + ':' + (EDIT.n++); const rec = EDIT.log.get(key); let mode = 'live';
+  if (EDIT.on && EDIT.replay) {
+    if (!rec) { if (EDIT.seen) EDIT.replay = false; mode = 'live'; }
+    else if (key === EDIT.target) mode = 'edit';
+    else if (!EDIT.seen) mode = 'fast';
+    else { let sig = ''; try { sig = sigOf(spec, spec.build({ turn: h('div') })); } catch (_) {} mode = sig && sig === rec.sig ? 'fast' : 'stop'; }
+    setFF(mode === 'fast');
+  }
   if (T && spec.route) setRoute(spec.route);
   let t = null, qEl = null;
   if (spec.q) {
@@ -227,14 +284,14 @@ async function ask(spec) {
     else {
       t = turnEl(spec.lead ? 'lead' : ''); qEl = h('div', { class: 'q' }, h('span', { class: 'qt' })); t.append(qEl);
       follow(); await typeInto(qEl.firstChild, spec.q, { cancelled: cancelled(g) });
-      if (g !== S.gen) return null;
+      if (g !== S.gen) return stale();
       if (spec.sub) { const s = h('p', { class: 'sub' }, spec.sub); t.append(s); requestAnimationFrame(() => s.classList.add('in')); await sleep(reduced() ? 0 : 250); }
     }
   }
-  if (g !== S.gen) return null;
+  if (g !== S.gen) return stale();
   if (!t) { t = turnEl(''); if(spec.q && S.liv)t.style.marginTop="0"; }
   if (T && spec.route) t.dataset.route = spec.route;
-  const built = spec.build({ turn: t });
+  const built = spec.build({ turn: t }); const sig = EDIT.on ? sigOf(spec, built) : '';
   const card = h('div', { class: 'card' }, built.nodes);
   if(built.playbackFields){
     card.playbackFields=built.playbackFields;
@@ -248,6 +305,41 @@ async function ask(spec) {
   if (built.after) card.append(h('div', { class: 'after' }, built.after));
   if (built.secondary) card.append(built.secondary);
   t.append(card);
+  card._key = key;
+  if (rec && (mode === 'edit' || mode === 'stop')) { restoreSnap(card, rec.snap); if (mode === 'stop') t.dataset.changed = '1'; }
+  if (mode === 'live' && EDIT.interrupt && EDIT.interrupt.key === key) { restoreSnap(card, EDIT.interrupt.snap); EDIT.interrupt = null; }
+  if (mode === 'edit') {
+    /* edit in place: the answer opens with its old value, Save changes / Cancel, and a quiet line about what happens next */
+    if (btn && btn.firstChild) btn.firstChild.textContent = ES().save;
+    const later = [...EDIT.log.entries()].filter(([k]) => Number(k.split(':')[0]) > EDIT.fi_target());
+    const sign = later.some(([, r]) => needsSign(r.q)), pay = later.some(([, r]) => needsPay(r.q));
+    if (sign || pay) card.append(h('p', { 'data-edit': 'resign', class: 'edit-resign' }, sign && pay ? ES().beforeBoth : sign ? ES().beforeSign : ES().beforePay));
+    card.append(h('div', { class: 'edit-actions' }, h('button', { class: 'btn line', type: 'button', 'data-edit-cancel': '', onclick: () => card._cancelEdit && card._cancelEdit() }, ES().cancel)), h('p', { class: 'edit-hint' }, ES().later));
+    card.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !card._cancelEdit) return;
+      e.preventDefault();
+      if (JSON.stringify(snapCard(card)) === JSON.stringify(rec.snap)) { card._cancelEdit(); return; }
+      if (card.querySelector('.edit-discard')) return;
+      const d = h('div', { class: 'edit-discard', role: 'alertdialog', 'aria-label': ES().discard }, h('b', null, ES().discard),
+        h('button', { class: 'btn', type: 'button', onclick: () => { d.remove(); card.querySelector('input,select,textarea')?.focus(); } }, ES().keep),
+        h('button', { class: 'btn line', type: 'button', onclick: () => card._cancelEdit() }, ES().discardAction));
+      card.append(d); d.querySelector('button').focus();
+    });
+    setTimeout(() => { const f = card.querySelector('input,select,textarea'); if (f && !reduced()) f.focus({ preventScroll: true }); else if (f) f.focus(); }, 60);
+  }
+  if (mode === 'stop' && !EDIT.noticed) {
+    EDIT.noticed = true;
+    const now = (($('.fig.main .v', card) || {}).textContent || '').trim(), was = (rec.fig || '').trim();
+    const f = ES().monthlyDeposit, changed = now && was && now !== was;
+    const sign = needsSign(spec.q) , pay = needsPay(spec.q);
+    const nt = h('div', { 'data-edit': 'notice', role: 'status', tabindex: '-1', class: 'edit-notice' }, h('b', null, ES().saved),
+      changed ? h('div', { class: 'edit-delta', 'aria-label': ES().delta(f, was, now) }, h('span', { 'aria-hidden': 'true' }, f + ': ' + was + ' → ' + now)) : null,
+      (sign || pay) ? h('p', { 'data-edit': 'resign', class: 'edit-resign' }, (sign && pay ? ES().both : sign ? ES().sign : ES().pay) + ' ' + ES().noPayment) : null);
+    t.insertBefore(nt, card); setTimeout(() => { try { nt.focus({ preventScroll: true }); } catch (_) {} }, 80);
+  } else if (mode === 'stop' && (needsSign(spec.q) || needsPay(spec.q))) {
+    const sign = needsSign(spec.q), pay = needsPay(spec.q);
+    t.insertBefore(h('p', { 'data-edit': 'resign', class: 'edit-resign' }, (sign && pay ? ES().both : sign ? ES().sign : ES().pay) + ' ' + ES().noPayment), card);
+  }
   /* a gated button looks disabled until its requirement is met (it still answers a click with a nudge) */
   if (btn && built.ready) {
     const sync = () => { const ok = !!built.ready(); btn.classList.toggle('is-off', !ok); btn.setAttribute('aria-disabled', String(!ok)); };
@@ -255,27 +347,28 @@ async function ask(spec) {
   }
   requestAnimationFrame(() => card.classList.add('in'));
   if(!window.DEX.product)await sleep(reduced() ? 0 : 200); if(!spec.q)follow();
-  if(g!==S.gen)return null;
-  const result = await new Promise((resolve) => {
+  if (g !== S.gen) return stale();
+  const result = mode === 'fast' ? rec.result : await new Promise((resolve) => {
     const go = () => { if(card.inert)return; const v = built.get ? built.get() : {}; if (v === null) { card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); return; } resolve(v); };
     if (btn) btn.addEventListener('click', go);
-    built.submit = go; card._submit = go; card._sample = built.sample; card._cancel = () => resolve(null);
+    built.submit = go; card._submit = go; card._sample = built.sample; card._cancel = () => resolve(null); if (mode === 'edit') card._cancelEdit = () => resolve(rec.result);
     card.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); go(); } });
     S.cur = { card, btn, built, g };
     autoRun(card, btn, built, g);
   });
-  if (g !== S.gen || result === null) return null;
+  if (g !== S.gen || result === null) return stale();
   S.cur=null;if(window.DEX.product)card.inert=true;
+  if (EDIT.on && mode !== 'fast') { EDIT.log.set(key, { sig, result, snap: snapCard(card), route: spec.route, q: spec.q || '', fig: (($('.fig.main .v', card) || {}).textContent || '').trim() }); if (mode === 'edit') { EDIT.seen = true; setFF(true); } }
   const text = spec.summary ? spec.summary(result) : '';
   /* the step shows as completed first, then folds into the answer in place (the same element keeps scrolling up, nothing is removed and re-added) */
   if(built.beforeFold)await built.beforeFold();
-  if(g!==S.gen)return null;
-  card.classList.add('done-ok'); await sleep(reduced() ? 0 : 420); if (g !== S.gen) return null;
+  if (g !== S.gen) return stale();
+  card.classList.add('done-ok'); await sleep(reduced() ? 0 : 420); if (g !== S.gen) return stale();
   card.style.maxHeight = card.scrollHeight + 'px'; void card.offsetWidth; card.classList.add('out');
   t.classList.add('answered');
   if (text) {
-    if (S.liv) { t.classList.add('folded'); const um = h('div', { class: 'msg user' }, h('div', { class: 'mb' }, text)); t.append(um); requestAnimationFrame(() => um.classList.add('in')); follow(); }
-    else { const a = h('div', { class: 'ans' }, h('div', { class: 'bubble' }, text)); t.append(a); requestAnimationFrame(() => a.classList.add('in')); }
+    if (S.liv) { t.classList.add('folded'); const um = h('div', { class: 'msg user' }, h('div', { class: 'mb' }, text)); t.append(um); requestAnimationFrame(() => um.classList.add('in')); follow(); if (EDIT.on && !EDIT.locked) um.querySelector('.mb').append(editBtn(key, spec)); }
+    else { const a = h('div', { class: 'ans' }, h('div', { class: 'bubble' }, text)); if (EDIT.on && !EDIT.locked) a.append(editBtn(key, spec)); t.append(a); requestAnimationFrame(() => a.classList.add('in')); }
   } else if (S.liv) { /* silent card */ }
   await sleep(reduced() ? 0 : 520);
   card.remove();
@@ -381,12 +474,14 @@ const FF = {
     [/instant|gratification|wants|lifestyle|upgrade|phone|new things|treat|impulse/i, 'Instant gratification', 'Waiting for what you want is a muscle. You are about to build it.'],
   ],
 };
-const FF_DEFAULT = { hardship: ['Other circumstances', 'Thank you for being open about that. Every situation is different, and yours matters.'], why: ['A change for the better', 'That is a good reason, and now it is on the record.'], after: ['A fresh start', 'A fresh start is a good place to aim.'], commit: ['A personal commitment', 'That is a real commitment, and it counts.'] };
+const FF_MANY = { hardship: 'More than one thing hit at once, and that stacks up fast.', why: 'Those are good reasons, and now they are on the record.', after: 'That is a lot to look forward to.', commit: 'Those are real commitments, and they count.' };
+const FF_DEFAULT = { hardship: ['Other circumstances', 'Every situation is different, and yours matters.'], why: ['A change for the better', 'That is a good reason, and now it is on the record.'], after: ['A fresh start', 'A fresh start is a good place to aim.'], commit: ['A personal commitment', 'That is a real commitment, and it counts.'] };
 function classify(kind, text) {
   const t = String(text || '').trim();
   if (kind === 'hardship' && (/^\s*(nothing|none|no reason|n\/?a|nope|idk|not really|nothing happened|nothing really|nothing at all)\b/i.test(t) || /nothing (really )?(happened|changed)/i.test(t))) return { escape: true };
-  const hit = FF[kind].find(([re]) => re.test(t));
-  const [cat, line] = hit ? [hit[1], hit[2]] : FF_DEFAULT[kind];
+  /* Name a cause only when the words point to one. Several at once are all kept (the specialist sees them) and the reply stays general. */
+  const hits = FF[kind].filter(([re]) => re.test(t));
+  const [cat, line] = hits.length === 1 ? [hits[0][1], hits[0][2]] : hits.length > 1 ? [hits.map((x) => x[1]).join(' and '), FF_MANY[kind]] : FF_DEFAULT[kind];
   return { cat, line, thin: t.length < 25 };
 }
 const quote1 = (t) => { const s = String(t).trim().replace(/\s+/g, ' '), f = s.split(/(?<=[.!?])\s/)[0]; return f.length > 100 ? f.slice(0, 97).replace(/\s+\S*$/, '') + '…' : f; };
@@ -688,7 +783,7 @@ step('debts', async () => {
     if (!r) return;
   }
   D().hardship = { text: hv.text, cat: hv.cat, reason: hv.cat }; subDone('hardship');
-  await livSay([`Thank you for telling me that, ${esc(firstName())}. ${hv.line} <i>"${esc(quote1(hv.text))}"</i> That took some honesty, and it matters.`, `I have noted this as <b>${esc(hv.cat.toLowerCase())}</b>, which is exactly what a debt relief plan is built for. Your specialist will see your story too, so you will not have to repeat it.`]);
+  await livSay([`Thank you for telling me that, ${esc(firstName())}. ${hv.line} <i>"${esc(quote1(hv.text))}"</i>`, `I have noted this as <b>${esc(hv.cat.toLowerCase())}</b>, which is exactly what a debt relief plan is built for. Your specialist will see your story too, so you will not have to repeat it.`]);
 });
 step('debts', async () => {
   S.liv = true;
@@ -720,7 +815,7 @@ step('debts', async () => {
         const partnerPaths = () => {
           const panel = h('div', { class: 'cmp-pp', hidden: true, role: 'region', 'aria-live': 'polite' });
           const btns = OPTIONS(total).filter((o) => o.cta).map((o) => h('button', { type: 'button', class: 'cmp-alt', 'data-opt': o.id, onclick: () => {
-            panel.hidden = false; panel.replaceChildren(h('b', null, o.name), h('p', null, PARTNER.body(o.name)), h('p', { class: 'help' }, PARTNER.note),
+            panel.hidden = false; panel.replaceChildren(h('b', null, o.name), h('p', null, PARTNER.body(o.name)), (DEV_NOTES ? h('p', { class: 'help' }, PARTNER.note) : null),
               h('button', { type: 'button', class: 'cmp-alt back', onclick: () => { panel.hidden = true; } }, PARTNER.back)); } }, o.cta.label));
           return h('div', { class: 'cmp-paths' }, h('div', { class: 'flabel' }, 'Prefer a different path?'), h('div', { class: 'cmp-btns' }, btns), panel);
         };
@@ -732,7 +827,7 @@ step('debts', async () => {
           h('div', { class: 'cmp-cells' }, ...OPTIONS(total).map((o) => h('div', { class: 'cmp-c' + (o.mine ? ' mine' : '') + (r.win.includes(o.id) ? ' win' : ''), 'data-opt': o.id },
             h('b', null, o.name), h('span', null, r.cells[o.id]), r.win.includes(o.id) ? h('em', null, 'Strongest here') : null))),
           r.why ? h('div', { class: 'cmp-w' }, r.why) : null)));
-        return { nodes: [recCard, chart, h('div', { class: 'flabel' }, rec ? 'The tradeoffs, side by side' : 'Your options, side by side'), table, h('div', { class: 'soft cmp-honest' }, h('b', null, 'Where each one fits. '), C.honest), h('div', { class: 'cmp-lp' }, h('b', null, LOAN_PATH.title), h('p', null, LOAN_PATH.body), h('p', { class: 'help' }, LOAN_PATH.placeholder)), partnerPaths(total),
+        return { nodes: [recCard, chart, h('div', { class: 'flabel' }, rec ? 'The tradeoffs, side by side' : 'Your options, side by side'), table, h('div', { class: 'soft cmp-honest' }, h('b', null, 'Where each one fits. '), C.honest), h('div', { class: 'cmp-lp' }, h('b', null, LOAN_PATH.title), h('p', null, LOAN_PATH.body), (DEV_NOTES ? h('p', { class: 'help' }, LOAN_PATH.placeholder) : null)), partnerPaths(total),
         h('div', { class: 'soft' }, 'Every situation is different, so we will look at yours together. Settling debts will likely lower your credit score for a while, and we cannot promise specific results. You will see your real numbers before you decide anything.'), h('p', { class: 'legal' }, C.legal)],
         btn: 'Let’s explore', get: () => ({}), sample: async (wait) => { await wait(reduced() ? 0 : 1200); } }; },
     }); }
@@ -802,7 +897,7 @@ step('program', async () => {
       const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Program length' }, opts.map((t) => h('button', { type: 'button', 'data-t': t, class: t === D().term ? 'on' : '', onclick: () => { D().term = t; $$('.seg button').forEach((x) => x.classList.toggle('on', Number(x.dataset.t) === t)); paint(); } }, t + ' months', h('small', null, t === opts[opts.length - 1] ? 'Lowest payment' : t === opts[0] ? 'Fastest' : ''))));
       const paint = () => { p = mk(); const fits = p.monthly <= b.left;
         top.innerHTML = `<div class="fig main"><div class="k">Estimated monthly deposit</div><div class="v hl">${money(p.monthly)}<small> /month</small></div></div>
-          <div class="figrows" style="margin-top:12px"><div class="frow"><span>Estimated program length</span><b>${p.term} months</b></div><div class="frow"><span>Estimated total you'll pay</span><b>${money(p.total)}</b></div><div class="frow"><span></span><span style="font-size:12.5px;color:var(--mut)">${money(p.monthly)} × ${p.term} months. Fees included, 0% interest.</span></div>
+          <div class="figrows" style="margin-top:12px"><div class="frow"><span>Estimated program length</span><b>${p.term} months</b></div><div class="frow"><span>Estimated total you'll pay</span><b>${money(p.total)}</b></div><div class="frow"><span></span><span style="font-size:12.5px;color:var(--mut)">${M.scheduleText(p)} Fees included, 0% interest.</span></div>
           <div class="frow"><span>Estimated savings vs. full balance</span><b>${money(p.savings)}</b></div></div>
           <div class="${fits ? 'mint' : 'soft'}" style="margin-top:12px">${fits ? `Fits inside the <b>${money(b.left)}</b> you have left each month, with <b>${money(b.left - p.monthly)}</b> to spare.` : `This is more than the <b>${money(b.left)}</b> left in your budget. A longer program would be easier to keep up.`}</div>`;
         cmp.innerHTML = `<table class="cmp"><thead><tr><th></th><th>Minimum creditor payments</th><th><img src="${B.mark}" alt="${esc(B.name)}"></th></tr></thead><tbody>
@@ -1026,7 +1121,7 @@ step('enroll', async () => {
 const BASE = '/fdr/test/', ACCT = BASE + 'account/';
 const onAcct = () => /\/account(\/|$)/.test(location.pathname);
 function dashHandoff() {
-  S.cur=null;
+  S.cur=null; EDIT.locked = true; setFF(false); $$('.ans-edit', stream).forEach((b) => b.remove());
   if(B.id==='achieve1') { try { sessionStorage.removeItem('achieve-demo'); } catch {} }
   saveTest();
   if (!onAcct()) history.pushState({ acct: 1 }, '', ACCT);
@@ -1038,6 +1133,7 @@ async function run(from) {
   const g = ++S.gen;
   for (let i = from; i < flow.length; i++) {
     if (g !== S.gen) return;
+    EDIT.fi = i; EDIT.n = 0; EDIT.marks.set(i, tail.previousElementSibling); EDIT.snaps.set(i, { stage: S.stage, done: S.stageDone.slice(), subs: S.subDone.slice(), liv: S.liv });
     const f = flow[i]; const si = stageIdx(f.stage);
     if (si !== S.stage && si > S.stage) { S.stage = si; }
     renderRoad();
@@ -1066,6 +1162,7 @@ let booting = false;
 function reset(stage, noRun) {
   closeHub();
   if (!booting && onAcct()) history.pushState({}, '', BASE);
+  EDIT.log.clear(); EDIT.replay = false; EDIT.locked = false; EDIT.n = 0; setFF(false);
   S.gen++; S.human = false; S.humanBack = null; S.handoffDone = false; S.hitl = 'chat'; document.body.dataset.human = 'off'; { const hb = $('#hBar'); if (hb) hb.hidden = true; } document.querySelector('.hcall')?.remove(); S.stageDone = []; S.subDone = []; S.stage = 0; S.liv = false; S.data = {}; lastPct = 0;
   $$('.turn, .msg, .stage-banner', stream).forEach((e) => e.remove());
   stream.scrollTop = 0;
@@ -1520,6 +1617,7 @@ function tPop() {
   if (hubOpen()) closeHub();
   const slug = routeOf();
   if (!slug) { location.replace('/fdr/test/'); return; }
+  if (EDIT.on && window.DEX_editRoute && window.DEX_editRoute(slug)) return; /* Back to an earlier step = change that answer */
   const el = document.querySelector('[data-route="' + slug + '"]');
   if (el) { el.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' }); curRoute = slug; }
   else if (curRoute) history.replaceState({ r: curRoute }, '', '/fdr/test/' + curRoute + '/');

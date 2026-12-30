@@ -1,10 +1,10 @@
-import {preview} from './preview.js?v=rel1225w';
-import {homeMenu} from './mobile.js?v=rel1225w';
+import {preview} from './preview.js?v=rel1230c';
+import {homeMenu} from './mobile.js?v=rel1230c';
 const external='<svg class="outLink" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16 16 4M5.5 4H16v10.5"/></svg>';
-import {playback} from './playback.js?v=rel1225w';
-import { B,base,fdr,nav,ico,money } from './common.js?v=rel1225w';
-import { speedGroup, menuMotion } from './devmenu.js?v=rel1225w';
-import { speed } from './dom.js?v=rel1225w';
+import {playback} from './playback.js?v=rel1230c';
+import { B,base,fdr,nav,ico,money } from './common.js?v=rel1230c';
+import { speedGroup, menuMotion } from './devmenu.js?v=rel1230c';
+import { speed } from './dom.js?v=rel1230c';
 document.title=fdr?'Freedom Debt Relief | Explore your options':'Achieve | Choose your financial path';
 const paths=[
  ['debt&auto=0','debt','Get out of debt','Explore a plan for your unsecured debt.'],
@@ -29,8 +29,8 @@ const hero=fdr?`<section id="estimate" class="coast"><div class="bound">
 <form class="estimate" method="get"><div class="eyebrow">Freedom Debt Relief</div>
 <h1>Find your way<br>out of debt.</h1>
 <p>Get a free estimate for credit cards, medical bills and other unsecured debt.</p>
-<label for="amount">How much do you owe?</label><output for="amount">$10,000</output>
-<input type="range" name="amount" id="amount" min="5000" max="100000" step="500" value="10000">
+<label for="amount">How much do you owe?</label><output for="amount">$38,500</output>
+<input type="range" name="amount" id="amount" min="5000" max="100000" step="500" value="38500">
 <div class="scale"><span>$5,000</span><span>$100K+</span></div><input type="hidden" name="auto" value="0">
 <button class="cta">Get my free estimate ${ico('chevR')}</button><small>${ico('shield',16)} Checking your estimate won’t affect your credit.</small>
 </form></div></section>

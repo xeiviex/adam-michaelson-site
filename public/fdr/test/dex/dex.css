@@ -733,3 +733,10 @@ body[data-human=on] #humanLink{display:none}
 /* /fdr/test: the prototype controls do not exist for testers */
 html.dex-test body .dev, html.dex-test body .home-demo, html.dex-test body .play-status, html.dex-test body .dex-cursor, html.dex-test body .demo-curtain { display: none !important; }
 @media (max-width: 700px) { html.dex-test body { padding-top: 0 !important; } html.dex-test body .hb { top: 0 !important; } html.dex-test body.public-site .mast { top: 0; } }
+/* change an earlier answer: design studio answer-edit.css carries the data-edit hooks; these are the host layout bits around them */
+.ans [data-edit=answer],.msg.user .mb [data-edit=answer]{display:inline-block;margin-inline-start:6px;vertical-align:baseline}
+.edit-actions{margin-top:10px}.edit-actions .btn{width:100%}
+.edit-hint{margin:14px 0 0;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--ink,#1a2340) 12%,transparent);font-size:.9375rem;color:var(--mut,#5b6479)}
+.edit-resign{margin:14px 0 0}
+.edit-notice{margin:0 0 12px}.edit-notice .edit-delta{margin-top:8px;font-size:1.0625rem}
+.edit-discard{margin-top:12px;display:grid;gap:8px}
