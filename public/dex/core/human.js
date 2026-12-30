@@ -48,17 +48,17 @@ export const HUMAN = {
   },
   /* Replies for people who actually type while the simulated person is on. Keyword matched; always honest, never a promise. */
   topics: [
-    { id: 'credit', re: /credit|score|fico|report/i, label: 'your credit score and how it recovers',
+    { id: 'credit', re: /credit|score|fico|report|cr[eé]dito|puntaje|puntuaci[oó]n/i, label: 'your credit score and how it recovers',
       reply: 'Your score will drop because payments stop, and for many people it recovers in a year or two once their accounts are resolved. It varies, and I cannot promise a number.' },
-    { id: 'calls', re: /collect|call(s|ed)?\b|harass|letters?|texts?/i, label: 'collector calls',
+    { id: 'calls', re: /collect|call(s|ed)?\b|harass|letters?|texts?|cobrador|cobranza|llamadas?|acoso|cartas?/i, label: 'collector calls',
       reply: 'Expect some calls and letters, and for a while they can get more persistent. Each debt that settles goes quiet. Tell your specialist when it gets to be too much.' },
-    { id: 'sued', re: /sue|lawsuit|legal|court/i, label: 'the chance of a lawsuit',
+    { id: 'sued', re: /sue|lawsuit|legal|court|demanda|demandar|tribunal|corte/i, label: 'the chance of a lawsuit',
       reply: 'It is not the most common outcome, but it can happen. If it does you will not face it alone: legal assistance works with the creditor alongside the team.' },
-    { id: 'cost', re: /fee|cost|price|afford|deposit|monthly|payment|total/i, label: 'cost and the monthly deposit',
+    { id: 'cost', re: /fee|cost|price|afford|deposit|monthly|payment|total|cuota|costo|precio|pagar|dep[oó]sito|mensual|pago/i, label: 'cost and the monthly deposit',
       reply: 'The deposit in your plan already includes fees, and nothing is charged until a settlement is approved by you. If the number feels tight, say so and we can look at the term together.' },
-    { id: 'time', re: /how long|months|years|timeline|when/i, label: 'how long the plan takes',
+    { id: 'time', re: /how long|months|years|timeline|when|cu[aá]nto tiempo|meses|a[nñ]os|cu[aá]ndo|plazo/i, label: 'how long the plan takes',
       reply: 'Plans typically run two to four years, and first settlements often come within the first few months. It depends on your deposits and balances.' },
-    { id: 'loan', re: /loan|consolidat|bankrupt/i, label: 'other options like a loan',
+    { id: 'loan', re: /loan|consolidat|bankrupt|pr[eé]stamo|consolidaci[oó]n|bancarrota|quiebra/i, label: 'other options like a loan',
       reply: 'Happy to talk it through. A loan swaps one debt for another, while this aims to settle for less than you owe. Which fits better depends on your numbers, and it is your call.' },
   ],
   fallback: 'Thanks for telling me that. I hear you. Tell me a bit more, and if you would like to keep going with your enrollment, you can hand back to Liv whenever you are ready. I am one tap away.',
@@ -69,7 +69,7 @@ export const HUMAN = {
     `We are picking up at <b>${c.where}</b>${c.plan ? `, with your plan at ${c.plan}` : ''}. Whenever you are ready.`,
   ],
   /* Matches a typed request for a person. Honoured at once. */
-  ask: /(talk|speak|chat|connect|transfer)\s+(to|with|me to)\s+(a |an |some )?(real |live )?(person|human|agent|someone|representative|consultant|specialist)|real person|live person|human being|\bhuman\b.*\b(please|now)\b|\b(agent|representative)\b/i,
+  ask: /(talk|speak|chat|connect|transfer)\s+(to|with|me to)\s+(a |an |some )?(real |live )?(person|human|agent|someone|representative|consultant|specialist)|real person|live person|human being|\bhuman\b.*\b(please|now)\b|\b(agent|representative)\b|(quiero|necesito|puedo|podr[ií]a|me gustar[ií]a|favor de|por favor)[^.?!]{0,30}(hablar|comunicar|conectar|pasar)[^.?!]{0,20}(persona|humano|agente|alguien|especialista|representante|asesor)|(persona|humano)\s+(real|de verdad)|\b(un|una)\s+(agente|representante|especialista|asesor|asesora)\b|hablar con (una |un )?(persona|humano)/i,
 };
 export const humanTopics = (text) => HUMAN.topics.filter((t) => t.re.test(text));
 export const humanReply = (text) => { const t = humanTopics(text)[0]; return t ? t.reply : HUMAN.fallback; };
