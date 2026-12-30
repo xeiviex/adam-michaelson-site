@@ -682,3 +682,7 @@ html.embed .side { padding-bottom: 10px; }
 .edit-resign{margin:8px 0 0;font-size:13px;color:#444}
 .edit-delta{margin:4px 0 6px;font-weight:600;color:var(--lt-d)}
 [data-edit=notice]:focus-visible,.chg:focus-visible{outline:2px solid var(--lt);outline-offset:2px}
+
+.edit-title{font-weight:700;margin:0 0 8px}
+.edit-discard{margin-top:10px;padding:12px;border-radius:12px;background:#f3f3f3;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.edit-discard b{flex:1 0 100%}
