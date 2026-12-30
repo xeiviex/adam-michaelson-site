@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Specifications | Adam Michaelson</title>
+<meta name="description" content="Specification stages and checklists: what a spec needs to be a legitimate Stage 1, 2 or 3 spec, and the cadence for keeping six months of backlog.">
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Inter:wght@300;400;500;600&family=Montserrat:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/product/product.css?v=16">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site-bar.css?v=2">
+</head>
+<body>
+<header class="sbar"><div class="in">
+  <a class="nm" href="/">Adam Michaelson</a>
+  <nav class="trail" aria-label="Breadcrumb"><a href="/product/">Product</a><a href="/product/#practice-list">Practices</a></nav>
+</div></header>
+<div class="wrap">
+  <article class="page">
+    <span class="eyebrow rv"><a href="/product/#practice-list">Practices</a></span>
+    <h1 class="rv">Specifications</h1>
+    <p class="lede rv">Specification stages and checklists: what a spec needs to be a legitimate Stage 1, Stage 2, or Stage 3 spec.</p>
+    <section class="block" id="goal">
+      <h2>The goal</h2>
+      <p>The goal for every product team is to have six months of backlog, in terms of estimation, at any given time. That consists of two months of Stage 1 specs, two months of Stage 2 specs, and two months of Stage 3 specs. See <a href="/product/backlog/">Backlog</a> for why.</p>
+      <p>A good rule of thumb is to complete one spec transition per week: either a new Stage 1, or a Stage 1 moved to Stage 2, and so on.</p>
+    </section>
+    <section class="block" id="stage-1">
+      <h2>Stage 1: Ready for design</h2>
+      <p><strong>Planned for approximately four to five months out.</strong> The goal is to have about two months of ROM-estimated concepts in this bucket.</p>
+      <p>To have a legitimate Stage 1 specification, you need:</p>
+      <ul>
+        <li>At least cursory research that validates and quantifies the problem.</li>
+        <li>An overview: a brief paragraph that defines and quantifies the problem and the goal or desired outcome.</li>
+        <li>A conceptual solution description, in the form of at least a handful of bullets.</li>
+        <li>Alignment with key stakeholders on all of the above.</li>
+        <li>An epic in Jira referencing this Stage 1 spec.</li>
+        <li>A ROM estimate by the dev manager or director of one month or less. Otherwise, the scope needs to be cut.</li>
+      </ul>
+      <p>Once you have a Stage 1 spec, you can start doing deeper research and working on design (UX and architecture) with your respective designer and dev manager.</p>
+    </section>
+    <section class="block" id="stage-2">
+      <h2>Stage 2: Ready for estimation</h2>
+      <p><strong>Planned for approximately two to three months out.</strong> Specs in this state are ready for dev team review and/or planning and final estimation. The goal is to have about two months of ROM-estimated concepts in this bucket.</p>
+      <p>To have a legitimate Stage 2 specification, you need:</p>
+      <ul>
+        <li>Updated, referenced research.</li>
+        <li>All of the basic sections of a specification completed or refined:
+          <ul>
+            <li>Team(s), roles and assignments, and stakeholders identified</li>
+            <li>Overview: a brief problem definition and desired outcomes</li>
+            <li>Requirements: what needs to be done</li>
+            <li>Use cases: who, what, steps, experience, inputs and outputs</li>
+            <li>Link to Jira</li>
+            <li>Link to designs (UX and architecture)</li>
+            <li>Estimate (ROM, updated)</li>
+            <li>ROI: definition, tracking, targets</li>
+          </ul>
+        </li>
+        <li>Requirements at a point where they answer all known questions, validated with the dev manager and UX designer, and through iterative research with stakeholders, users, and clients.</li>
+        <li>Designs at a state where they answer all known questions and match the requirements and use cases in the spec.</li>
+      </ul>
+      <p>Once you have a Stage 2 spec, you can schedule a session with your dev team to present the spec, get questions, and iterate toward a final Stage 3 spec.</p>
+    </section>
+    <section class="block" id="stage-3">
+      <h2>Stage 3: Ready for dev</h2>
+      <p><strong>Planned for approximately zero to one months out.</strong> The team should be able to pull this off the backlog as is. It&rsquo;s ready to go right now. The goal is to have about two months of ROM-estimated concepts in this bucket.</p>
+      <p>To have a legitimate Stage 3 specification, the spec is completely buffed out, especially:</p>
+      <ul>
+        <li><strong>Requirements:</strong> very precise, well vetted, all questions answered.</li>
+        <li><strong>Use cases:</strong> who, what, steps, experience, inputs and outputs.</li>
+        <li><strong>Designs and content:</strong> links to all designs and content (UX and architecture), including all cases, states, and assets.</li>
+        <li><strong>Test plan:</strong> a doc with all cases defined and assigned for testing (automated, manual, UAT).</li>
+        <li><strong>Release plan:</strong> progression, dates, communication and training, with PMM signed off.</li>
+        <li><strong>ROI:</strong> definition, tracking, targets, duration for warranty and assessment, and a set judgment day.</li>
+      </ul>
+      <p>On top of the spec itself, the epic in Jira is broken down into tasks, with no task longer than three days.</p>
+    </section>
+  </article>
+  <footer>
+    <span>Eagle Mountain, Utah · open to remote</span>
+    <span><a href="mailto:hello@adam-michaelson.com">hello@adam-michaelson.com</a> · <a href="https://www.linkedin.com/in/adammichaelson" target="_blank" rel="noopener">LinkedIn</a></span>
+  </footer>
+</div>
+<script src="/product/product.js?v=1" defer></script>
+</body>
+</html>
