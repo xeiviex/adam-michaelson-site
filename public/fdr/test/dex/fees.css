@@ -1,0 +1,37 @@
+/* Fee step and budget gap (design studio Plan-review-v3). Brand tokens only; the bar is decorative. */
+.fee,.gap{--fee-teal:#007667;font-variant-numeric:tabular-nums}
+.fee-eyebrow{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ind);font-weight:650;white-space:pre}
+.fee-h,.gap-h{margin:10px 0;font-size:25px;line-height:1.15;letter-spacing:-.03em;outline:none}
+.fee-lead{margin:0 0 16px;font-size:15px;color:#405570}
+.fee-reassure{display:block;margin-top:5px;color:#142846}
+.fr{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:1px 10px;font-size:15px;padding:6px 0}
+.fr b{font-size:17px;white-space:nowrap;letter-spacing:-.01em}
+.fr-debt{padding:0 0 12px;border-bottom:1px solid #d8e1ef}
+.fee-bar{display:flex;height:14px;border-radius:5px;overflow:hidden;gap:3px;margin:16px 0 8px}
+.fee-bar i{background:var(--ind);min-width:3px}.fee-bar i.f{background:var(--fee-teal)}.fee-bar i.p{background:#aa5913}
+.fdot{display:inline-block;height:10px;width:10px;border-radius:3px;margin-right:7px;background:var(--ind)}.fdot.f{background:var(--fee-teal)}.fdot.p{background:#aa5913}
+.fee-amt{color:#00695d;font-weight:650}
+.fee small,.gap small{display:block;font-size:13px;color:#486080;line-height:1.4}
+.fee-basis{margin:0 0 7px 17px;font-size:14px!important;font-weight:700;color:#007064!important}
+.fee-detail{margin:0 0 7px 17px;font-size:14px!important}
+.fee-sum{margin-top:14px;padding:12px 14px;border-radius:13px;background:#eff4fc}
+.fee-sum .fr{padding:0 0 3px;align-items:center;font-weight:650}.fee-sum .fr b{font-size:23px;color:var(--ind)}
+.fee-sav{border-top:1px solid #cfdbec;padding:9px 0 0;margin-top:10px;font-size:14px}
+.fee-sav strong{display:block;font-size:21px;color:#007064;margin-bottom:5px}
+.fee-sav.neutral{color:#344b68}
+.fee-note{margin:16px 0 8px;font-size:14px;line-height:1.42}.fee-note b{display:block;font-size:15px;margin-bottom:4px}.fee-note p{margin:0;font-size:14px}.fee-note small{margin-top:10px}
+.fee-actions{display:flex;justify-content:space-around;gap:6px;flex-wrap:wrap;margin-top:4px}
+.fee-actions .lnk,.gap-actions .lnk{min-height:44px;padding:6px 10px}
+.gap{margin-top:12px;padding:2px 0 0}
+.gap-h{font-size:22px;margin-top:6px}
+.gap-body{margin:0 0 8px;font-size:15px;color:#405570}
+.gap .fr{padding:12px 0;border-bottom:1px solid #dfe6f0}
+.gap .gap-sum{margin:0 0 14px;border-radius:0 0 13px 13px;padding:12px 14px}.gap .gap-sum .fr{border:0;padding:0}
+.gap-note{border-left:3px solid var(--fee-teal);padding:0 0 0 13px;margin:0 0 14px;color:#344b68;font-size:15px}
+.gap-actions{display:flex;flex-direction:column;align-items:stretch;gap:2px;margin-top:6px}
+.gap-actions .btn{width:100%;justify-content:center}
+.gap-actions .lnk{width:100%;text-align:center}
+.gap-return{text-align:center;border-top:1px solid #dde5ef;padding:12px 2px 4px;margin-top:6px}
+.fee :focus-visible,.gap :focus-visible,.gap-actions :focus-visible{outline:3px solid #3454bb;outline-offset:2px}
+@media(max-width:360px){.fee-h,.gap-h{font-size:22px}.fee-sum .fr b{font-size:20px}}
+@media(prefers-reduced-motion:no-preference){.fee,.gap{animation:feefade .14s ease-out}@keyframes feefade{from{opacity:0}to{opacity:1}}}

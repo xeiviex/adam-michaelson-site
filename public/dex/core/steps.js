@@ -28,6 +28,7 @@ export const STAGES = [
   ] },
   { id: 'program', label: 'Your program', goal: 'Review your personalized plan', steps: [
     { id: 'offer', label: 'Your plan', releases: ['program','term','monthly_deposit','total_cost','savings_vs_minimums'], collects: ['term'], meaning: 'program', gate: 'deposit-fits-budget (flag when the deposit exceeds what is left each month)' },
+    { id: 'fees', label: 'How Freedom gets paid', releases: ['fee_plan'], collects: [], gate: 'fee-visible (the fee is shown as a number, with the plan total it belongs to, before how it works)' },
     { id: 'expect', label: 'What to expect', collects: [], meaning: 'expect' },
     { id: 'commit', label: 'Your commitment', collects: [] },
   ] },

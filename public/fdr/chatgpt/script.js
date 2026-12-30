@@ -19,6 +19,7 @@
    The flow follows /fdr/ (public/dex): get started, verify you, your debts, your budget, your program, enroll. The same
    disclosures sit where they apply. Everything is sample content for a fictional person, Jordan Rivera. */
 
+import * as FEES from '../../dex/fees.js?v=rel1230j';
 import { REALITY } from '../../dex/reality.js?v=rel1222f';
 import * as PD from '../../dex/payday.js?v=rel1222f';
 import { PERSON, BRAND, ASSISTANTS, BANKS, FOUND, DEBT_STATED, GOALS, HARDSHIPS, ID_QS, FDR, LEGAL, M, money, totalOf } from './data.js';
@@ -293,6 +294,8 @@ function scenes() {
       { t: 'tool', lines: ['Sending your numbers to the ' + BRAND.agent, 'Building your personalized program'], done: 'Program ready' },
       { t: 'bot', text: (S) => { const r = M.program(debtOf(S), M.recTerm(debtOf(S))), m = minOf(S); return 'Here is your personalized program, ' + first + '. With this program, you would make one deposit of about **' + money(r.monthly) + ' a month for about ' + r.term + ' months**, and the estimated total is about **' + money(r.total) + '**, fees included. That ends the interest and ' + (S.v.goal === 'Buy a home' ? 'puts you in a position to buy a home' : 'gets you debt free sooner') + '.\n\nFor comparison, without the program, minimum payments would run about ' + money(m.monthly) + ' a month for roughly ' + m.years + (m.capped ? '+' : '') + ' years, and the total cost climbs to about ' + money(m.total) + '.' + (() => { const y = Math.floor(m.years - r.term / 12), u = Math.round((m.total - r.total) / 100) * 100; return y >= 1 && u > 0 ? '\n\nThat means with debt relief, you would be out of debt about **' + y + (y === 1 ? ' year' : ' years') + '** sooner and pay about **' + money(u) + '** less, based on estimates.' : ''; })(); } },
       { t: 'program', context: 'Your program', title: 'Your personalized program', cta: 'This works for me' },
+      { t: 'bot', text: 'Before I show you how this works, one thing worth knowing: how does ' + BRAND.short + ' get paid?' },
+      { t: 'fees', context: 'How Freedom gets paid', title: 'How does Freedom get paid?', cta: 'I understand how Freedom is paid' },
       { t: 'bot', text: 'Here is how it works, and what I would want to know in your shoes.' },
       { t: 'expect', context: 'What to expect', title: 'Before you decide', cta: 'Enroll in this program' },
       { t: 'bot', text: (S) => 'One more thing, and it is the most important one. I will be honest with you, ' + first + ': this is not going to be easy. It will take about ' + progOf(S).term + ' months, and it will ask something of you.\n\n**What are you willing to give up to make this happen?** Time, money, small comforts, instant gratification.' },
@@ -323,7 +326,7 @@ function scenes() {
       { t: 'contract', context: 'Your agreement', title: 'Your program agreement', sections: (S) => { const p = progOf(S); return [
         { h: 'Enrolled debt', v: money(debtOf(S)), p: S.v.count + ' unsecured accounts. Secured debt and federally backed student loans are not part of the program.' },
         { h: 'Your deposit', v: money(p.monthly) + ' a month', p: 'For about ' + p.term + ' months, into a dedicated, FDIC-insured account in your name. You control it and can see it any time.' },
-        { h: 'Fees', v: 'Only when a debt settles', p: 'Our fee is charged only when a debt is settled and you have approved the settlement. Your estimated total of ' + money(p.total) + ' includes fees. Fees may vary by state.' },
+        { h: 'Fees', v: FEES.usd(FEES.snapshot(debtOf(S), p).fee), p: FEES.feeSummary(FEES.snapshot(debtOf(S), p), { brand: { id: 'fdr' } }).join(' ') + ' Fees may vary by state.' },
         { h: 'How settlements work', v: 'You approve each one', p: 'We negotiate with your creditors and bring you each offer before any payment is made. Timing and amounts depend on your creditors.' },
         { h: 'Risks', v: 'Please read', p: 'This only works if you can make every monthly deposit. Not everyone finishes, and results are not guaranteed. Settling debts will likely lower your credit score for a while, creditors may still contact you or take legal action, and late fees and interest can keep adding to enrolled accounts until they settle.' },
       ]; },

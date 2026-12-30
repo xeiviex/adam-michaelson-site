@@ -160,14 +160,15 @@ nav button.primary{background:#14243c;color:#fff;border-color:#14243c}
 <g id="faceDone"><circle cx="36" cy="36" r="29"/><path d="M21 36l10 10 20-21" stroke-width="4"/></g></svg>
 <b id="faceStatus" role="status"></b><small id="facePurpose"></small><button id="faceCancel" type="button">Cancel</button></div></div></main><div id=tools class=dev><button id=play aria-label="Toggle auto-play"></button><button id=menu aria-label="Prototype controls"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5"><path d="M1 5h14M1 11h14"/><circle cx="5" cy="5" r="2" fill="white"/><circle cx="11" cy="11" r="2" fill="white"/></svg>Prototype</button></div>
 <script type=module>
-import * as PD from '/dex/payday.js?v=rel1230e'
-import { init as initAnalytics } from '/dex/analytics.js?v=rel1230e'
-import '/dex/track-tags.js?v=rel1230e'
+import * as PD from '/dex/payday.js?v=rel1230j'
+import { init as initAnalytics } from '/dex/analytics.js?v=rel1230j'
+import '/dex/track-tags.js?v=rel1230j'
 initAnalytics({ brand: new URLSearchParams(location.search).get('brand')==='fdr'?'fdr':'achieve1' })
 const TK=(e,p)=>{try{window.DexAnalytics&&window.DexAnalytics.track(e,p)}catch(_){}}
-import { comparisonMeaning, programMeaning, honestPartMeaning, HUMAN, humanTopics, humanReply, personLabel, STAGES as CORE_STAGES, PARTNER, LOAN_PATH } from '/dex/core/index.js?v=rel1230e'
-import { REALITY } from '/dex/reality.js?v=rel1230e'
-import { money, num, SETTLE_RATE, minPath, loanTotal, recTerm, program, termOptions, ballpark, budget } from '/dex/model.js?v=rel1230e'
+import { comparisonMeaning, programMeaning, honestPartMeaning, HUMAN, humanTopics, humanReply, personLabel, STAGES as CORE_STAGES, PARTNER, LOAN_PATH } from '/dex/core/index.js?v=rel1230j'
+import { REALITY } from '/dex/reality.js?v=rel1230j'
+import * as FEES from '/dex/fees.js?v=rel1230j'
+import { money, num, SETTLE_RATE, minPath, loanTotal, recTerm, program, termOptions, ballpark, budget } from '/dex/model.js?v=rel1230j'
 
 const products={
  home:['Home financing','Mortgage, home equity line or refinance','home',['Purchase mortgage','HELOC','Mortgage refinance']],
@@ -302,7 +303,7 @@ const typedSteps=new Set(['payday','contact','phone','email','verify','birth','h
 function typed(k){return typedSteps.has(k)||(k==='setup'&&!state.aimDone&&!fdr)||(k==='detail'&&['home','business','card','market'].includes(state.product))}
 function scene(k,s){
  const full=s.full||'Jordan Rivera',first=full.split(' ')[0]
- const b=fdr?'Freedom Debt Relief':'Achieve',p=products[s.product],n=names.indexOf(s.product),loan=n>=0&&n<5,title=s.type||p?.[0],line=n===2||/HELOC|line of credit/.test(title),plan=program(s.total,s.term),m=money,amt=s.amount,quote=loanTotal(amt,.15,s.months||36),left=s.income-s.expenses
+ const b=fdr?'Freedom Debt Relief':'Achieve',p=products[s.product],n=names.indexOf(s.product),loan=n>=0&&n<5,title=s.type||p?.[0],line=n===2||/HELOC|line of credit/.test(title),plan=program(s.total,s.term),m=money,amt=s.amount,quote=loanTotal(amt,.15,s.months||36),left=s.income-s.expenses,fctx={brand:{id:fdr?'fdr':'achieve',short:fdr?'Freedom':'Achieve',name:b}},fz=FEES.fit(left,plan.monthly),snap=FEES.snapshot(s.total,plan,undefined),gapText=()=>{const T=(k,v)=>FEES.t(k,v,fctx),key=fz.state==='near'?'near':fz.state==='negative'?'negative':'far';return T('plan.'+key)+'\n\n'+(fz.state==='near'?T('plan.nearBody',{available:FEES.usd(fz.left),gap:FEES.usd(fz.gap)}):fz.state==='negative'?T('plan.negativeBody',{amount:FEES.usd(Math.abs(fz.left))}):T('plan.farBody',{gap:FEES.usd(fz.gap)}))+'\n\n'+T('budget.available')+' '+FEES.usd(fz.left)+' · '+T('plan.deposit')+' '+FEES.usd(fz.deposit)+' · '+T('plan.gap')+' '+FEES.usd(fz.gap)+'\n\n'+(fz.state==='near'?T('plan.nearHelp'):T('plan.farHelp'))},gapScene=()=>pick(gapText(),['Review my budget','Talk to a specialist'],'budget')
  const nextTour=()=>s.touring?'tour':'manage',ok=(t,next='manage')=>pick(t,['Continue'],next)
  const select=(t,a)=>pick(t,a.map(x=>products[x][0]),'setup',v=>{s.editing=false;s.product=a.find(x=>products[x][0]===v);s.type=null})
  switch(k){
@@ -329,17 +330,19 @@ function scene(k,s){
  case 'income':return pick('How much do you bring home each month, including other income?',['$5,000'],'expenses',v=>s.income=num(v))
  case 'expenses':return pick('How much goes toward essentials and other debt each month?\n\nExample: $2,000 housing, $400 transportation, $350 food and $250 utilities.',['$3,000','Break it down'],v=>v==='Break it down'?'category':'summary',v=>{s.expenses=num(v);s.category=0})
  case 'category':return pick('How much do you spend each month on '+['housing','transportation','food','utilities','other expenses','other debt'][s.category]+'?',[money([2000,400,350,250,0,0][s.category]),'Skip'],()=>s.category===6?'summary':'category',v=>{s.expenses+=num(v);s.category++})
- case 'summary':return pick('That leaves '+m(left)+' each month before program deposits.',left>=program(s.total).monthly?['See my plan','Edit budget']:['Edit budget','Talk to someone'],v=>v==='Edit budget'?'budget':'bills')
+ case 'summary':return pick((left<0?FEES.t('budget.title',{},fctx)+'\n'+FEES.t('budget.under',{amount:FEES.usd(Math.abs(left*100))},fctx):'That leaves '+FEES.usd(left*100)+' each month before program deposits.'),left>=program(s.total).monthly?['See my plan','Edit budget']:['Review my budget','Talk to a specialist'],v=>v==='Edit budget'?'budget':'bills')
  case 'bills':return pick('One quick thing before I show you your options: how are your bills going right now?',['I cannot always pay all of my bills','I am behind on some of them','I am keeping up, but it is a stretch'],'compare',v=>{s.bills=/cannot/.test(v)?'cant':/behind/.test(v)?'behind':'stretch'})
  case 'compare':{const C=comparisonMeaning(s.total,{bills:s.bills}),R=C.recommendation;return pick((R?R.headline+'.\n\n'+R.reasons.map(x=>'• '+x).join('\n')+'\n\n':'Here is how your options compare for '+m(s.total)+'.\n\n')+C.honest+'\n\n'+LOAN_PATH.title+'\n'+LOAN_PATH.body+'\n('+LOAN_PATH.placeholder+')',['See the side-by-side','Continue with the plan','Loan with a partner','Credit counseling with a partner','Bankruptcy with a partner'],v=>/side-by-side/.test(v)?'compare2':/partner/.test(v)?'partner':'program',v=>{s.pathFor=v.split(' with')[0].toLowerCase()})}
  case 'compare2':{const C=comparisonMeaning(s.total);return pick('Your options, side by side, for '+m(s.total)+':\n\n'+C.rows.map(r=>r.label+'\n'+['min','loan','cc','bk','plan'].map(o=>{const n={min:'Minimums',loan:'Loan',cc:'Credit counseling',bk:'Bankruptcy',plan:'Our plan'}[o];return (r.win.includes(o)?'★ ':'• ')+n+': '+r.cells[o]}).join('\n')).join('\n\n')+'\n\n★ strongest in that row.\n\n'+C.legal,['Continue with the plan','Back to my recommendation'],v=>/Back/.test(v)?'compare':'program')}
  case 'partner':return pick(PARTNER.body(s.pathFor||'that option')+'\n\n'+PARTNER.note,[PARTNER.back],'compare')
- case 'program':return pick('For '+m(s.total)+', the estimated total including fees is '+m(plan.total)+'. Without the program, minimum payments would start around '+m(minPath(s.total).monthly)+'/mo. '+(()=>{const v=programMeaning(s.total,plan.term).saving;return v?' That means with debt relief, you would be out of debt about '+v.years+(v.years===1?' year':' years')+' sooner and pay about '+m(v.dollars)+' less, based on estimates.':''})()+' Which program deposit fits?\n\n'+termOptions(s.total).reverse().map(t=>t+' months · '+m(program(s.total,t).monthly)+'/mo').join('\n'),termOptions(s.total).reverse().map(t=>t+' months').concat('Compare options'),'expect',v=>s.term=num(v))
+ case 'program':return pick('For '+m(s.total)+', the estimated total including fees is '+m(plan.total)+'. Without the program, minimum payments would start around '+m(minPath(s.total).monthly)+'/mo. '+(()=>{const v=programMeaning(s.total,plan.term).saving;return v?' That means with debt relief, you would be out of debt about '+v.years+(v.years===1?' year':' years')+' sooner and pay about '+m(v.dollars)+' less, based on estimates.':''})()+' Which program deposit fits?\n\n'+termOptions(s.total).reverse().map(t=>t+' months · '+m(program(s.total,t).monthly)+'/mo').join('\n'),termOptions(s.total).reverse().map(t=>t+' months').concat('Compare options'),v=>FEES.fit(left,program(s.total,num(v)).monthly).state==='fits'?'fees':'gap',v=>s.term=num(v))
+ case 'gap':return gapScene()
+ case 'fees':{const L=FEES.feeSummary(snap,fctx);return pick(FEES.t('fee.title',{},fctx)+'\n\n'+FEES.t('fee.lead',{},fctx)+'\n\n'+L.join('\n\n'),['I understand how '+fctx.brand.short+' is paid','Talk to a specialist'],'expect')}
  case 'expect':return ok('You’d set aside '+m(plan.monthly)+' a month in a dedicated account. We’d negotiate and ask you to approve each settlement. Results vary. Missed payments may hurt credit, and creditors can still call or sue. Forgiven debt may be taxable.','commit')
  case 'commit':return pick('Can you commit to those deposits for '+plan.term+' months?',['Yes','Adjust plan','Edit budget'],v=>v==='Adjust plan'?'program':v==='Edit budget'?'budget':'real1')
  case 'real1':case 'real2':case 'real3':case 'real4':{const i=+k.slice(4)-1,it=honestPartMeaning().items[i],last=i===3;return pick((i===0?REALITY.intro(first)+'\n\n':'')+(i+1)+' of 4 · '+it.title+'\n\nThe reality: '+it.reality+'\n\nWhy it matters: '+it.why+'\n\nWhy it is still better: '+it.better+(last?'\n\n'+REALITY.closing(first):''),[REALITY.cta],last?'enroll':'real'+(i+2))}
- case 'enroll':return pick('Ready to enroll? Please confirm that your name should appear as '+full+' on the agreement.',['Confirm name','No thanks'],'sign')
- case 'sign':return pick('Enrollment agreement\n'+m(s.total)+' enrolled · '+plan.term+' months · '+m(plan.monthly)+'/mo\nEstimated cost with fees: '+m(plan.total)+'. Ready to sign?',['Sign agreement','No thanks'],'bank',()=>s.returnTo='date')
+ case 'enroll':if(fz.state!=='fits')return gapScene();return pick('Ready to enroll? Please confirm that your name should appear as '+full+' on the agreement.',['Confirm name','No thanks'],'sign')
+ case 'sign':if(fz.state!=='fits')return gapScene();return pick('Enrollment agreement\n'+m(s.total)+' enrolled · '+plan.term+' months · '+m(plan.monthly)+'/mo\n'+FEES.feeSummary(snap,fctx).join(' ')+' Fees may vary by state. Ready to sign?',['Sign agreement','No thanks'],'bank',()=>s.returnTo='date')
  case 'bank':return pick('Use this Plaid link to choose your bank and account. I’ll be here when you get back.',['Connect with Plaid'],'bank')
  case 'date':return pick('How often do you get paid, '+first+'? I schedule every '+m(plan.monthly)+' deposit from '+s.bank+' '+s.source+' for the first business day after you get paid, so the money is already there.',PD.FREQS.map(f=>f.label),'payday',v=>{s.payFreq=(PD.FREQS.find(f=>f.label===v)||PD.FREQS[3]).id;s.payErr=''})
  case 'payday':{const cands=nextPaydayChips();return pick((s.payErr?s.payErr+'\n\n':'')+'When is your next payday? Tap a date or type it, like Jan 8 or 1/8.',cands.map(d=>PD.fmtShort(d)),v=>s.payErr?'payday':'welcome',v=>{
@@ -396,11 +399,11 @@ function scene(k,s){
  case 'handoff':return ok(s.channel==='Callback'?'I’ve scheduled your callback for tomorrow morning.':'A specialist has joined the chat and can see our conversation.')
  default:throw Error(k)
  }}
-const routes={'Get out of debt':'debt','Open an account':'invest','Get a loan':'borrow','Manage my account':'manage',Balances:'balances',Activity:'activity','Move money':'move','Deposit a check':'check',Notifications:'notifs',Documents:'docs','My goals':'mygoals',Vault:'vault',Profile:'settings','Talk to someone':'human','Walk me through it':'tour','Link a bank':'bank','Review settlement':'settle',Milestones:'progress',Spending:'spend',Contributions:'cash','Debt free':'finished','Open savings':'setup','Add money':'cash','Make a payment':'cash','Draw funds':'cash','Finish tour':'manage',Cancel:'manage'}
+const routes={'Get out of debt':'debt','Open an account':'invest','Get a loan':'borrow','Manage my account':'manage',Balances:'balances',Activity:'activity','Move money':'move','Deposit a check':'check',Notifications:'notifs',Documents:'docs','My goals':'mygoals',Vault:'vault',Profile:'settings','Talk to someone':'human','Talk to a specialist':'human','Review my budget':'budget','Walk me through it':'tour','Link a bank':'bank','Review settlement':'settle',Milestones:'progress',Spending:'spend',Contributions:'cash','Debt free':'finished','Open savings':'setup','Add money':'cash','Make a payment':'cash','Draw funds':'cash','Finish tour':'manage',Cancel:'manage'}
 let linking=false,plStep='',plBank='',plAccount='',plNext,plAuto,plPrev,plDone=false
 const page=$('#plaidPage'),body=$('#plaidBody')
 let bankNames=['Chase','Bank of America','Wells Fargo','US Bank','Capital One','Citi'],mark
-import('/dex/banks.js?v=rel1230e').then(mod=>{bankNames=mod.PL_BANKS;mark=mod.bankMark}).catch(()=>{})
+import('/dex/banks.js?v=rel1230j').then(mod=>{bankNames=mod.PL_BANKS;mark=mod.bankMark}).catch(()=>{})
 function payLink(){
  const a=document.createElement('a')
  a.className='bankLink';a.href='#plaid'
@@ -789,7 +792,7 @@ async function askLiv(text){
 const EDIT=q.get('edit')!=='0';const ESL=q.get('lang')==='es',CHG=ESL?'Cambiar':'Change',CSAVE=ESL?'Guardar cambios':'Save changes',CCANCEL=ESL?'Cancelar':'Cancel',CLATER=ESL?'Los pasos siguientes se actualizarán cuando guardes los cambios.':'Later steps will update when you save.';let edQueue=[],edArmed=false,edFF=false,edSpeed=1,edLocked=false
 const qSig=a=>([...log.querySelectorAll('.b:not(.me)')].pop()?.textContent||'')+'|'+JSON.stringify(a.options)
 function edStop(){edQueue=[];edArmed=false;if(edFF){speed=edSpeed;edFF=false}}
-function addChange(ub,rec){const b=document.createElement('button');b.type='button';b.textContent=CHG;b.setAttribute('data-edit','answer');b.setAttribute('aria-label',ESL?'Cambiar esta respuesta':'Change this answer');b.style.cssText='display:block;margin:2px 0 0 auto;font-size:13px;text-decoration:underline;opacity:.9;color:inherit;min-height:44px;min-width:44px;padding:8px';b.onclick=e=>{e.stopPropagation();editAt(rec)};ub.append(b)}
+function addChange(ub,rec){const b=document.createElement('button');b.type='button';b.textContent=CHG;b.setAttribute('data-edit','answer');let qs='';try{let r=ub.closest('.msg,.row,.bubble')||ub;for(let n=r.previousElementSibling;n&&!qs;n=n.previousElementSibling){if(n.querySelector&&n.querySelector('[data-edit="answer"]'))continue;qs=(n.textContent||'').trim().replace(/\s+/g,' ').slice(0,80)}}catch(_){}b.setAttribute('aria-label',(ESL?'Cambiar respuesta':'Change answer')+(qs?': '+qs:''));b.style.cssText='display:block;margin:2px 0 0 auto;font-size:13px;text-decoration:underline;opacity:.9;color:inherit;min-height:44px;min-width:44px;padding:8px';b.onclick=e=>{e.stopPropagation();editAt(rec)};ub.append(b)}
 function editAt(rec){const i=history.indexOf(rec);if(i<0||edLocked||human||linking||signing)return;pause();panel.hidden=true;clearTimeout(replyTimer);edStop();document.getElementById('typing')?.remove();busy=false
  edQueue=history.slice(i+1).filter(r=>r.qsig!==undefined);state=structuredClone(rec.s);while(log.children.length>rec.count){if(log.lastChild.className==='pdfCard')URL.revokeObjectURL(log.lastChild.href);log.lastChild.remove()};history.length=i;show(rec.k,'',true);editBar(rec)}
 function editBar(rec){const h=document.createElement('small');h.className='sysl edit-hint';h.textContent=CLATER;log.append(h);const c=document.createElement('button');c.type='button';c.className='aux';c.setAttribute('data-edit-cancel','');c.textContent=CCANCEL;c.style.cssText='min-height:44px;min-width:44px';c.onclick=()=>{h.remove();edArmed=true;respond(rec.in,rec.sel)};choices.append(c);scrollEnd()}
@@ -861,7 +864,7 @@ function respond(input,selected,signed=false){
  if(signed&&k==='review')s.savedDoc=paperwork(k,s)
  if(!next){a.save?.(v);next=typeof a.next==='function'?a.next(v):a.next
  if(k==='goals'&&s.editing&&s.goals.length===3){s.editing=false;next='manage'}
- if(k==='program'&&program(s.total,s.term).monthly>s.income-s.expenses){next='budget';prefix='That deposit would exceed your budget. Let’s revisit it.\n\n'}
+ if(k==='program'&&program(s.total,s.term).monthly>s.income-s.expenses){next='gap'}
  }
  if(prefix&&next===k)pause()
  busy=true;const ub=bubble(signed?(k==='vault'?'Opened the secure Vault page':k==='settle'?'Settlement approved':k==='sign'?'Agreement signed':v==='Sign and apply'?'Application signed':'Account agreement signed'):selected?'Include '+selected.map(c=>c[0]).join(', ')+' · '+money(s.total):raw,true);sync()
