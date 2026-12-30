@@ -378,10 +378,12 @@ const laterAsks = (key) => {
   later.forEach((k) => { const [n, i] = k.split(':'); const st = (scenes[n] || [])[Number(i)] || {}; if (st.t === 'contract') out.sign.push(k); else if (st.t === 'checklist' || /paid/i.test(String(val(st.title) || ''))) out.pay.push(k); });
   return out;
 };
+/* what was typed into the unanswered card at the frontier survives a Change: kept at rewind, handed back when that step shows again */
+const takeDraft = (key) => { const d = S.draft && S.draft.key === key ? S.draft.vals : null; if (d) S.draft = null; return d; };
 const cardCtx = (key) => {
   const my = run, rec = S.rec[key], edit = !!(S.replay && S.replay.edit && S.replay.from === key && rec && rec.forced);
   const la = edit ? laterAsks(key) : null;
-  return { val, get S() { return S; }, pick, pause: (ms) => sleep(ms, my), prefill: rec && rec.out, change: () => rewind(key), reviewBudget: () => { const k = Object.keys(S.rec).find((x) => { const [n, i] = x.split(':'); const st = (scenes[n] || [])[Number(i)] || {}; return st.t === 'form' && /monthly budget/i.test(String(val(st.title) || '')); }); if (k) rewind(k); }, talk: () => humanSeg('chat', 'your monthly budget'), ask: () => { setInput('How does ' + BRAND.short + ' get paid?'); try { input.focus(); } catch (_) {} }, edit, editInfo: la && { sign: la.sign.length > 0, pay: la.pay.length > 0 } };
+  return { val, get S() { return S; }, pick, pause: (ms) => sleep(ms, my), prefill: (rec && rec.out) || takeDraft(key), change: () => rewind(key), reviewBudget: () => { const k = Object.keys(S.rec).find((x) => { const [n, i] = x.split(':'); const st = (scenes[n] || [])[Number(i)] || {}; return st.t === 'form' && /monthly budget/i.test(String(val(st.title) || '')); }); if (k) rewind(k); }, talk: () => humanSeg('chat', 'your monthly budget'), ask: () => { setInput('How does ' + BRAND.short + ' get paid?'); try { input.focus(); } catch (_) {} }, edit, editInfo: la && { sign: la.sign.length > 0, pay: la.pay.length > 0 } };
 };
 const monthlyNow = () => { const t = S.v.total; if (!t) return null; const term = M_.termOptions(t).includes(S.v.term) ? S.v.term : M_.recTerm(t); return M_.program(t, term).monthly; };
 /* After Save: one quiet notice, with the estimate before and after if it moved and what will be asked again. */
@@ -496,7 +498,7 @@ const ALWAYS = new Set(['branch', 'goto']);
 const stale = (rec) => rec.forced || Object.entries(rec.seen).some(([k, j]) => JSON.stringify(S.v[k]) !== j);
 async function runStep(step, key) {
   const reads = new Set();
-  S.cur = { startLen: col.children.length };   /* what this step adds, so a Change can set aside a step that never finished */
+  S.cur = { startLen: col.children.length, key };   /* what this step adds, so a Change can set aside a step that never finished */
   tracking = reads; lastOut = null;
   const p = exec(step);
   tracking = null;
@@ -527,7 +529,11 @@ function rewind(key) {
   const [name, idx] = [key.split(':')[0], Number(key.split(':')[1])];
   if (cfg.auto) { setAuto(false); tip(true); }
   clearRun(); hideModal();
-  if (S.cur) { while (col.children.length > S.cur.startLen) col.lastElementChild.remove(); S.cur = null; }
+  if (S.cur) {
+    const gone = [...col.children].slice(S.cur.startLen), live = gone.map((n) => (n.matches && n.matches('.ltc') ? n : n.querySelector && n.querySelector('.ltc'))).find((n) => n && n.__draft && !n.classList.contains('locked'));
+    if (live && S.cur.key) { const vals = live.__draft(); if (Object.values(vals).some((v) => v !== '' && v != null && v !== false)) S.draft = { key: S.cur.key, vals }; }
+    while (col.children.length > S.cur.startLen) col.lastElementChild.remove(); S.cur = null;
+  }
   suggest.textContent = ''; setInput('');
   rec.forced = true;
   S.replay = { from: key, edit: true, was: monthlyNow() };

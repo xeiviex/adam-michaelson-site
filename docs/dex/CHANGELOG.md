@@ -423,3 +423,4 @@ SPEC.md v1.0 (2026-12-18) folds in everything below. New entries after that date
 - 2026-12-30 /fdr/chatgpt: Change-an-answer matched to the design studio's version (Change hook with data-edit and label, Save changes / Cancel, later-steps line, sign/payment re-ask notice, before/after monthly deposit notice). Assistant's own voice, no Liv.
 - 2026-12-30 /fdr/chatgpt: Change now also has the Edit answer title, Answer updated confirmation, and Discard changes? / Keep editing prompt (Escape or Cancel after edits), focus returns to Change on cancel.
 - 2026-12-30 /fdr/chatgpt: the debts card and its line now say what the person actually entered (was always $25,000). Live agent: replies are no longer cut off by an unescaped quote or the token limit (max_tokens 1000, cut replies end at the last full sentence).
+- 2026-12-30 /fdr/chatgpt: Change keeps what was typed into the unanswered card (draft is remembered at rewind and put back when that step shows again).

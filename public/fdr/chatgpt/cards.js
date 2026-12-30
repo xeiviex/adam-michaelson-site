@@ -154,6 +154,7 @@ export function form(step, ctx) {
   const formEl = h('form', { class: 'fm', autocomplete: 'off', onsubmit: (e) => { e.preventDefault(); if (btn.disabled) return; lock(el, btn, ctx.edit ? 'Saved' : step.doneText || 'Sent to the ' + BRAND.agent); const out = { ...values }; step.fields.forEach((f) => { if (f.secret) delete out[f.k]; }); go(out); } }, fields, liveEl, btn);
   const el = shell(step, ctx, 'formc', h('h3', null, ctx.val(step.title)), formEl);
   if (!step.noChange) el.__chg = ctx.change;
+  el.__draft = () => { const d = { ...values }; step.fields.forEach((f) => { if (f.secret) delete d[f.k]; }); return d; };
   editUi(el, btn, ctx, () => { lock(el, btn, 'No changes made'); go({ ...pf }); });
   refresh();
   return { el, wait, auto: async (A) => { await A.pause(900); for (const a of autos) { await a(A); await A.pause(450); } await A.pause(350); await A.tap(btn); } };
