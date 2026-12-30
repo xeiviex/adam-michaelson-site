@@ -134,13 +134,29 @@ async function paint(env, b) {
     if (!img.ok || !/^image\/(jpeg|png|webp)/.test(img.headers.get('content-type') || '')) return json({ error: 'reference_unavailable', detail: 'ref ' + img.status + ' ' + clean(img.headers.get('content-type') || '', 40) }, 502);
     buf = await img.arrayBuffer(); if (buf.byteLength > 8e6) return json({ error: 'reference_too_large' }, 413);
   }
-  const fd = new FormData();
-  fd.append('model', IMAGE_MODEL); fd.append('prompt', paintPrompt({ name, country: clean(f.country, 60), region: clean(f.region, 60) }));
-  fd.append('size', '1536x1024'); fd.append('quality', 'medium'); fd.append('n', '1');
-  fd.append('image[]', new Blob([buf], { type: mime }), 'reference.' + (mime === 'image/png' ? 'png' : mime === 'image/webp' ? 'webp' : 'jpg'));
-  const ac2 = new AbortController(), to2 = setTimeout(() => ac2.abort(), 90000); let r;
-  try { r = await fetch('https://api.openai.com/v1/images/edits', { method: 'POST', headers: { Authorization: 'Bearer ' + env.OPENAI_API_KEY }, body: fd, signal: ac2.signal }); } catch (e) { console.log('images/edits aborted or failed', String(e && e.message || e)); return json({ error: 'upstream', detail: 'image_edit_timeout_or_network' }, 504); } finally { clearTimeout(to2); }
-  if (!r.ok) { const t = await r.text().catch(() => ''); let msg = ''; try { msg = (JSON.parse(t).error || {}).message || ''; } catch (e) { msg = t; } console.log('images/edits failed', r.status, msg.slice(0, 300)); return json({ error: 'upstream', status: r.status, detail: 'openai ' + r.status + (msg ? ': ' + clean(msg, 140) : ''), hint: /verif/i.test(msg) ? 'org_verification' : undefined }, 502); }
+  const mk = (model) => {
+    const fd = new FormData();
+    fd.append('model', model); fd.append('prompt', paintPrompt({ name, country: clean(f.country, 60), region: clean(f.region, 60) }));
+    fd.append('size', '1536x1024'); fd.append('quality', 'medium'); fd.append('n', '1');
+    fd.append('image[]', new Blob([buf], { type: mime }), 'reference.' + (mime === 'image/png' ? 'png' : mime === 'image/webp' ? 'webp' : 'jpg'));
+    return fd;
+  };
+  /* The key may not have the first image model (OpenAI says "does not exist" when the org is not verified or the model is not allowed): try the next one, then say which image models the key can see. */
+  const models = env.IMAGE_MODEL ? [env.IMAGE_MODEL] : [IMAGE_MODEL, 'gpt-image-1-mini', 'gpt-image-1.5'];
+  let r, lastMsg = '', tried = [];
+  for (const model of models) {
+    const ac2 = new AbortController(), to2 = setTimeout(() => ac2.abort(), 90000);
+    try { r = await fetch('https://api.openai.com/v1/images/edits', { method: 'POST', headers: { Authorization: 'Bearer ' + env.OPENAI_API_KEY }, body: mk(model), signal: ac2.signal }); } catch (e) { console.log('images/edits aborted or failed', model, String(e && e.message || e)); return json({ error: 'upstream', detail: 'image_edit_timeout_or_network' }, 504); } finally { clearTimeout(to2); }
+    if (r.ok) break;
+    const tx = await r.text().catch(() => ''); let msg = ''; try { msg = (JSON.parse(tx).error || {}).message || ''; } catch (e) { msg = tx; }
+    lastMsg = msg; tried.push(model); console.log('images/edits failed', model, r.status, msg.slice(0, 300));
+    if (!(r.status === 400 || r.status === 403 || r.status === 404) || !/does not exist|not have access|verif|not found|unsupported/i.test(msg)) break;
+  }
+  if (!r.ok) {
+    let avail = '';
+    try { const ml = await fetch('https://api.openai.com/v1/models', { headers: { Authorization: 'Bearer ' + env.OPENAI_API_KEY } }); if (ml.ok) { const mj = await ml.json(); avail = (mj.data || []).map((m) => m.id).filter((id) => /image|dall/i.test(id)).slice(0, 8).join(','); } } catch (e) { /* ignore */ }
+    return json({ error: 'upstream', status: r.status, detail: 'openai ' + r.status + (lastMsg ? ': ' + clean(lastMsg, 120) : '') + ' | tried ' + tried.join(',') + ' | key sees image models: ' + (avail || 'none'), hint: /verif/i.test(lastMsg) ? 'org_verification' : undefined }, 502);
+  }
   const j = await r.json(); const png = j.data && j.data[0] && j.data[0].b64_json;
   if (!png) return json({ error: 'upstream_empty' }, 502);
   return json({ ok: true, png });
