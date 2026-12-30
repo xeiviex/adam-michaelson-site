@@ -1,21 +1,21 @@
-import './track-tags.js?v=rel1230c';
-import { cursorTo, cursorRing, cursorMove } from './cursor.js?v=rel1230c';
-import { speedGroup, menuMotion } from './devmenu.js?v=rel1230c';
-import {preview} from './preview.js?v=rel1230c';
-import {mobileHelp} from './mobile.js?v=rel1230c';
-import {playback} from './playback.js?v=rel1230c';
-import { plaidLink, plaidAuto } from './connect.js?v=rel1230c';
-import { bankMark } from './banks.js?v=rel1230c';
+import './track-tags.js?v=rel1230e';
+import { cursorTo, cursorRing, cursorMove } from './cursor.js?v=rel1230e';
+import { speedGroup, menuMotion } from './devmenu.js?v=rel1230e';
+import {preview} from './preview.js?v=rel1230e';
+import {mobileHelp} from './mobile.js?v=rel1230e';
+import {playback} from './playback.js?v=rel1230e';
+import { plaidLink, plaidAuto } from './connect.js?v=rel1230e';
+import { bankMark } from './banks.js?v=rel1230e';
 /* Digital enrollment prototype ("DEX"). One engine, two brands: /achieve1 and /fdr set window.DEX and load this file.
    The flow is a consolidation of the current FDR enrollment (LX intake, then the AI assistant, then enrollment), with its
    duplicate steps merged and its dead ends fixed. Everything here is sample data and stays in the browser. */
-import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc, setFF, bumpEpoch } from './dom.js?v=rel1230c';
-import * as PD from './payday.js?v=rel1230c';
-import { REALITY } from './reality.js?v=rel1230c';
-import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics, personLabel } from './core/index.js?v=rel1230c';
-import * as M from './model.js?v=rel1230c';
+import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc, setFF, bumpEpoch } from './dom.js?v=rel1230e';
+import * as PD from './payday.js?v=rel1230e';
+import { REALITY } from './reality.js?v=rel1230e';
+import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics, personLabel } from './core/index.js?v=rel1230e';
+import * as M from './model.js?v=rel1230e';
 import { BRANDS } from './brands.js';
-import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1230c';
+import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1230e';
 const TK = (e, p) => { try { window.DexAnalytics && window.DexAnalytics.track(e, p); } catch (_) {} };
 
 const B = BRANDS[window.DEX && window.DEX.brand] || BRANDS.achieve1;
@@ -161,7 +161,7 @@ function follow(){
    ends exactly where they were. */
 const EDIT = { on: false, locked: false, log: new Map(), marks: new Map(), snaps: new Map(), fi: 0, n: 0, replay: false, target: null, seen: false };
 try { const qs = new URLSearchParams(location.search); EDIT.on = !window.DEX.product && qs.get('edit') !== '0' && window.DEX.edit !== false; } catch (_) {}
-if (EDIT.on) { try { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./answer-edit.css', import.meta.url).href + '?v=rel1230c'; document.head.append(l); } catch (_) {} }
+if (EDIT.on) { try { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./answer-edit.css', import.meta.url).href + '?v=rel1230e'; document.head.append(l); } catch (_) {} }
 /* strings: design studio copy.en.json / copy.es.json (Change-an-answer-v1) */
 const EDS = {
   en: { change: 'Change', changeLabel: (f) => 'Change answer: ' + f, later: 'Later steps will update when you save.', save: 'Save changes', cancel: 'Cancel', saved: 'Answer saved', updatedEstimate: 'Your updated estimate', monthlyDeposit: 'Estimated monthly deposit', delta: (f, a, b) => `${f} changed from ${a} to ${b}.`, beforeSign: 'If your plan changes, you’ll need to sign again.', beforePay: 'If your payment details change, you’ll need to confirm your payments again.', beforeBoth: 'If your plan changes, you’ll need to sign again and confirm your payments.', sign: 'You’ll need to sign again.', pay: 'You’ll need to confirm your payments again.', both: 'You’ll need to sign again and confirm your payments.', noPayment: 'Saving this answer didn’t authorize a payment.', discard: 'Discard changes?', keep: 'Keep editing', discardAction: 'Discard changes' },
@@ -171,13 +171,15 @@ const ES = () => EDS[document.body && document.body.dataset.lang === 'es' ? 'es'
 const needsSign = (q) => /sign|agree/i.test(q || ''), needsPay = (q) => /bank|deposit|payment|payday|paid/i.test(q || '');
 const sigOf = (spec, built) => [spec.q || '', spec.sub || '', ...[].concat(built.nodes || []).map((n) => (n && n.textContent != null ? n.textContent : String(n == null ? '' : n)))].join('|').replace(/\s+/g, ' ').trim();
 const isOn = (b) => b.classList.contains('on') || b.classList.contains('sel') || b.getAttribute('aria-pressed') === 'true' || b.getAttribute('aria-checked') === 'true';
+/* protected fields (Social Security number, date of birth, bank numbers) are never put back on screen when an answer reopens: the person types them again */
+const isProtected = (e) => e.type === 'password' || /ssn|social|dob|birth|routing|acct|account|card|pin|passw/i.test((e.id || '') + ' ' + (e.name || '') + ' ' + (e.getAttribute('autocomplete') || ''));
 const snapCard = (card) => ({
-  f: $$('input,select,textarea', card).map((e) => (e.type === 'checkbox' || e.type === 'radio' ? { c: e.checked } : { v: e.value })),
+  f: $$('input,select,textarea', card).map((e) => (isProtected(e) ? { p: 1 } : e.type === 'checkbox' || e.type === 'radio' ? { c: e.checked } : { v: e.value })),
   o: $$('.opt,.chip', card).map(isOn),
 });
 function restoreSnap(card, s) {
   if (!s) return;
-  $$('input,select,textarea', card).forEach((e, i) => { const x = s.f[i]; if (!x || e.type === 'hidden') return;
+  $$('input,select,textarea', card).forEach((e, i) => { const x = s.f[i]; if (!x || x.p || e.type === 'hidden') return;
     if ('c' in x) { if (e.checked !== x.c) e.click(); } else if (e.value !== x.v) { e.value = x.v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); } });
   $$('.opt,.chip', card).forEach((b, i) => { if (s.o[i] && !isOn(b)) b.click(); });
 }
@@ -342,7 +344,7 @@ async function ask(spec) {
   t.classList.add('answered');
   if (text) {
     if (S.liv) { t.classList.add('folded'); const um = h('div', { class: 'msg user' }, h('div', { class: 'mb' }, text)); t.append(um); requestAnimationFrame(() => um.classList.add('in')); follow(); if (EDIT.on && !EDIT.locked) um.querySelector('.mb').append(editBtn(key, spec)); }
-    else { const a = h('div', { class: 'ans' }, h('div', { class: 'bubble' }, text)); if (EDIT.on && !EDIT.locked) a.append(editBtn(key, spec)); t.append(a); requestAnimationFrame(() => a.classList.add('in')); }
+    else { const a = h('div', { class: 'ans', 'data-q': String(spec.q || '').replace(/[?.:]+$/, '') }, h('div', { class: 'bubble' }, text)); if (EDIT.on && !EDIT.locked) a.append(editBtn(key, spec)); t.append(a); requestAnimationFrame(() => a.classList.add('in')); }
   } else if (S.liv) { /* silent card */ }
   await sleep(reduced() ? 0 : 520);
   card.remove();

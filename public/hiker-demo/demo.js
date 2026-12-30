@@ -22,7 +22,7 @@ const MOOD = {
 const PTS = [[450, 620], [640, 570], [540, 505], [770, 455], [670, 385], [910, 335], [830, 262], [1040, 222], [990, 165], [1100, 122]];
 const d = 'M' + PTS.map((p) => p.join(' ')).join(' L');
 const map = $('#map');
-map.innerHTML = `<image href="/dex/mountain.jpg" width="2172" height="724"/>
+map.innerHTML = `<image href="/dex/mountain.jpg?v=ev2" width="2172" height="724"/>
 <path id="rt" class="route" d="${d}"/><path id="rd" class="done" d="${d}"/><g id="flags"></g>`;
 const rt = $('#rt'), rdn = $('#rd'), len = rt.getTotalLength();
 const frac = (i) => i / 7; /* flags: 1..6 milestones, 7 summit */

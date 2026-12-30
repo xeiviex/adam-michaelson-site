@@ -1,10 +1,10 @@
-import {preview} from './preview.js?v=fdrtest5';
-import {homeMenu} from './mobile.js?v=fdrtest5';
+import {preview} from './preview.js?v=fdrtest7';
+import {homeMenu} from './mobile.js?v=fdrtest7';
 const external='<svg class="outLink" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16 16 4M5.5 4H16v10.5"/></svg>';
-import {playback} from './playback.js?v=fdrtest5';
-import { B,base,fdr,nav,ico,money } from './common.js?v=fdrtest5';
-import { speedGroup, menuMotion } from './devmenu.js?v=fdrtest5';
-import { speed } from './dom.js?v=fdrtest5';
+import {playback} from './playback.js?v=fdrtest7';
+import { B,base,fdr,nav,ico,money } from './common.js?v=fdrtest7';
+import { speedGroup, menuMotion } from './devmenu.js?v=fdrtest7';
+import { speed } from './dom.js?v=fdrtest7';
 document.title=fdr?'Freedom Debt Relief | Explore your options':'Achieve | Choose your financial path';
 const paths=[
  ['debt&auto=0','debt','Get out of debt','Explore a plan for your unsecured debt.'],
@@ -48,7 +48,7 @@ const steps=fdr?[
 ];
 const host=fdr?'https://www.freedomdebtrelief.com':'https://www.achieve.com';
 document.body.innerHTML=nav()+`<main>${hero}
-<section id="process" class="bound story"><div class="story-art"><img loading="lazy" src="/fdr/test/dex/${fdr?'mountain.jpg':'peaks/home.jpg'}" alt=""></div><div><div class="eyebrow">${fdr?'How it works':'Your account'}</div><h2>${fdr?'A plan for the climb ahead.':'One goal at a time.'}</h2>
+<section id="process" class="bound story"><div class="story-art"><img loading="lazy" src="/fdr/test/dex/${fdr?'mountain.jpg?v=ev2':'peaks/home.jpg'}" alt=""></div><div><div class="eyebrow">${fdr?'How it works':'Your account'}</div><h2>${fdr?'A plan for the climb ahead.':'One goal at a time.'}</h2>
 ${steps.map(([t,p],i)=>`<article><span>0${i+1}</span><div><h3>${t}</h3><p>${p}</p></div></article>`).join('')}
 <a class="textlink" href="${action}">${fdr?'Get my estimate':'Choose my path'} ${ico('chevR',16)}</a></div></section>
 ${fdr?`<section id="eligible"><div class="bound split"><div><div class="eyebrow">Eligibility</div><h2>Which debts count?</h2><p>Start with debt that isn’t backed by a home, car or other collateral.</p></div><div><h3>Often eligible</h3><p>Credit cards, medical bills, many personal loans and some collection accounts.</p><h3>Generally excluded</h3><p>Mortgages, auto loans, home equity lines, tax bills and federal student loans.</p></div></div></section>`:
