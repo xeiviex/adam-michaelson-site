@@ -3,10 +3,10 @@
      wait   a promise that resolves when the person finishes the card (cards without one do not block the conversation)
      auto   how auto-play completes it, the way a person would. It gets A = { pause, tap, type, slide }.
    ctx = { val (resolve copy that may be a function of state), S (state), pick (choose an offer), pause (a cancellable sleep) } */
-import { h, $, $$, icon, ico, LEAF, reduced, rich } from './kit.js?v=rel1230u';
+import { h, $, $$, icon, ico, LEAF, reduced, rich } from './kit.js?v=rel1230v';
 import { BANKS, BRAND, FOUND, LEGAL, M, money, lenderIcon, totalOf } from './data.js';
-import * as FEES from '../../dex/fees.js?v=rel1230u';
-import { compare, OPTIONS, PARTNER, LOAN_PATH, recommend } from '../../dex/compare.js?v=rel1230u';
+import * as FEES from '../../dex/fees.js?v=rel1230v';
+import { compare, OPTIONS, PARTNER, LOAN_PATH, recommend } from '../../dex/compare.js?v=rel1230v';
 
 const check = (size) => icon('check', size || 14, 2.6);
 
@@ -315,10 +315,10 @@ export function program(step, ctx) {
     t + ' months', h('small', null, t === opts[opts.length - 1] ? 'Lowest payment' : t === opts[0] ? 'Fastest' : ' '))));
   const paint = () => {
     const p = M.program(debt, term), fz = FEES.fit(left, p.monthly);
-    top.replaceChildren(
+    top.replaceChildren(...[
       h('div', { class: 'fg-main' }, h('div', { class: 'k' }, 'Estimated monthly deposit'), h('div', { class: 'v' }, money(p.monthly), h('small', null, ' /month'))),
       h('dl', { class: 'kv' }, [['Estimated program length', p.term + ' months'], ['Estimated total you’ll pay', money(p.total)], ['', M.scheduleText(p) + ' Fees included, 0% interest.'], ['Estimated savings vs. full balance', money(p.savings)]].map(([k, x]) => h('div', null, h('dt', null, k), h('dd', null, x)))),
-      fz.state === 'fits' ? h('div', { class: 'nt mint' }, h('span', null, rich(fz.spare === 0 ? 'Matches the **' + money(left) + '** you have left each month.' : 'Fits inside the **' + money(left) + '** you have left each month, with **' + money(left - p.monthly) + '** to spare.'))) : FEES.gapNodes(fz, FCTX), fz.state === 'fits' ? null : FEES.gapActions({ ...FCTX, noReturn: true, onReview: () => ctx.reviewBudget && ctx.reviewBudget(), onSpecialist: () => ctx.talk && ctx.talk() }));
+      fz.state === 'fits' ? h('div', { class: 'nt mint' }, h('span', null, rich(fz.spare === 0 ? 'Matches the **' + money(left) + '** you have left each month.' : 'Fits inside the **' + money(left) + '** you have left each month, with **' + money(left - p.monthly) + '** to spare.'))) : FEES.gapNodes(fz, FCTX), fz.state === 'fits' ? null : FEES.gapActions({ ...FCTX, noReturn: true, onReview: () => ctx.reviewBudget && ctx.reviewBudget(), onSpecialist: () => ctx.talk && ctx.talk() })].filter(Boolean));
     btn.hidden = fz.state !== 'fits'; btn.style.display = fz.state !== 'fits' ? 'none' : ''; btn.disabled = fz.state !== 'fits'; gapOpen = fz.state !== 'fits';
     cmp.replaceChildren(h('table', { class: 'cmpt' }, h('thead', null, h('tr', null, h('td'), h('th', null, 'Minimum creditor payments'), h('th', null, h('img', { src: LEAF, alt: BRAND.name, width: 22, height: 22 })))),
       h('tbody', null,
