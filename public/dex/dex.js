@@ -1,21 +1,22 @@
-import './track-tags.js?v=rel1230e';
-import { cursorTo, cursorRing, cursorMove } from './cursor.js?v=rel1230e';
-import { speedGroup, menuMotion } from './devmenu.js?v=rel1230e';
-import {preview} from './preview.js?v=rel1230e';
-import {mobileHelp} from './mobile.js?v=rel1230e';
-import {playback} from './playback.js?v=rel1230e';
-import { plaidLink, plaidAuto } from './connect.js?v=rel1230e';
-import { bankMark } from './banks.js?v=rel1230e';
+import './track-tags.js?v=rel1230f';
+import { cursorTo, cursorRing, cursorMove } from './cursor.js?v=rel1230f';
+import { speedGroup, menuMotion } from './devmenu.js?v=rel1230f';
+import {preview} from './preview.js?v=rel1230f';
+import {mobileHelp} from './mobile.js?v=rel1230f';
+import {playback} from './playback.js?v=rel1230f';
+import { plaidLink, plaidAuto } from './connect.js?v=rel1230f';
+import { bankMark } from './banks.js?v=rel1230f';
 /* Digital enrollment prototype ("DEX"). One engine, two brands: /achieve1 and /fdr set window.DEX and load this file.
    The flow is a consolidation of the current FDR enrollment (LX intake, then the AI assistant, then enrollment), with its
    duplicate steps merged and its dead ends fixed. Everything here is sample data and stays in the browser. */
-import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc, setFF, bumpEpoch } from './dom.js?v=rel1230e';
-import * as PD from './payday.js?v=rel1230e';
-import { REALITY } from './reality.js?v=rel1230e';
-import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics, personLabel } from './core/index.js?v=rel1230e';
-import * as M from './model.js?v=rel1230e';
+import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc, setFF, bumpEpoch } from './dom.js?v=rel1230f';
+import * as PD from './payday.js?v=rel1230f';
+import { REALITY } from './reality.js?v=rel1230f';
+import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics, personLabel } from './core/index.js?v=rel1230f';
+import * as M from './model.js?v=rel1230f';
+import * as FEES from './fees.js?v=rel1230f';
 import { BRANDS } from './brands.js';
-import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1230e';
+import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1230f';
 const TK = (e, p) => { try { window.DexAnalytics && window.DexAnalytics.track(e, p); } catch (_) {} };
 
 const B = BRANDS[window.DEX && window.DEX.brand] || BRANDS.achieve1;
@@ -161,7 +162,7 @@ function follow(){
    ends exactly where they were. */
 const EDIT = { on: false, locked: false, log: new Map(), marks: new Map(), snaps: new Map(), fi: 0, n: 0, replay: false, target: null, seen: false };
 try { const qs = new URLSearchParams(location.search); EDIT.on = !window.DEX.product && qs.get('edit') !== '0' && window.DEX.edit !== false; } catch (_) {}
-if (EDIT.on) { try { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./answer-edit.css', import.meta.url).href + '?v=rel1230e'; document.head.append(l); } catch (_) {} }
+if (EDIT.on) { try { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./answer-edit.css', import.meta.url).href + '?v=rel1230f'; document.head.append(l); } catch (_) {} }
 /* strings: design studio copy.en.json / copy.es.json (Change-an-answer-v1) */
 const EDS = {
   en: { change: 'Change', changeLabel: (f) => 'Change answer: ' + f, later: 'Later steps will update when you save.', save: 'Save changes', cancel: 'Cancel', saved: 'Answer saved', updatedEstimate: 'Your updated estimate', monthlyDeposit: 'Estimated monthly deposit', delta: (f, a, b) => `${f} changed from ${a} to ${b}.`, beforeSign: 'If your plan changes, you’ll need to sign again.', beforePay: 'If your payment details change, you’ll need to confirm your payments again.', beforeBoth: 'If your plan changes, you’ll need to sign again and confirm your payments.', sign: 'You’ll need to sign again.', pay: 'You’ll need to confirm your payments again.', both: 'You’ll need to sign again and confirm your payments.', noPayment: 'Saving this answer didn’t authorize a payment.', discard: 'Discard changes?', keep: 'Keep editing', discardAction: 'Discard changes' },
@@ -479,6 +480,30 @@ async function freeform(kind, o) {
     if (c.thin && !c.escape && !nudged) { nudged = true; await livSay([`Could you say a little more, ${esc(firstName())}? Even a sentence or two helps me understand.`]); continue; }
     return { text: v.text, ...c };
   }
+}
+
+
+/* ---------- budget fit: the plan never goes on to signing while the deposit is more than what is left each month ---------- */
+const fitCtx = () => ({ brand: B });
+const fitNow = () => { const b = D().b ? M.budget(D().b) : null, off = D().offer; return b && off ? FEES.fit(b.left, off.monthly) : { state: 'pending', gap: 0 }; };
+function reviewBudget() {
+  userPause();
+  const e = [...EDIT.log.entries()].find(([, r]) => /monthly budget/i.test(String(r.q)));
+  if (e && EDIT.on && !EDIT.locked) { editFrom(e[0]); return; }
+  const fi = flow.findIndex((x) => x.stage === 'budget'); if (fi < 0) return;
+  const idx = stageIdx('budget'); S.gen++; S.cur = null; bumpEpoch(); S.stageDone = STAGES.slice(0, idx).map((s) => s.id); S.subDone = [];
+  for (const id of STAGES.flatMap((s) => s.subs.map(([x]) => x))) { if (id === 'budget') break; S.subDone.push(id); }
+  S.stage = idx; S.liv = true; renderRoad(); run(fi);
+}
+const talkAboutBudget = () => { userPause(); startHandoff({ channel: 'chat', about: 'your monthly budget', resume: 'your plan' }); };
+/* A failed, stale or missing check can never unlock signing or setup: this holds on every path (back, resume, autoplay, deep link). */
+async function needFit() {
+  const f = fitNow(); if (f.state === 'fits') return;
+  S.liv = true; userPause();
+  await ask({ 
+    summary: () => '',
+    build: () => ({ nodes: [FEES.gapNodes(f, fitCtx()), FEES.gapActions({ ...fitCtx(), onReview: reviewBudget, onSpecialist: talkAboutBudget })], btn: null, get: () => null }),
+  });
 }
 
 /* ================= STEPS ================= */
@@ -849,10 +874,16 @@ step('budget', async () => {
   });
   if (!v) return; D().b = v; subDone('budget');
   const b = M.budget(v);
-  await livSay([`Your take-home pay is <b>${money(b.income)}</b> and your monthly living expenses come to <b>${money(b.living)}</b>. That leaves about <b>${money(b.left)}</b> each month before any debt payments.`]);
-  const ok = await ask({ build: () => ({ nodes: [h('div', { class: 'fig' }, h('div', { class: 'k' }, 'Your budget summary'), h('div', { class: 'v' }, money(b.left), h('small', null, ' /month left')),
-      h('div', { class: 'figrows', style: { marginTop: '12px' } }, h('div', { class: 'frow' }, h('span', null, 'Monthly income'), h('b', null, money(b.income))), h('div', { class: 'frow' }, h('span', null, 'Monthly living expenses'), h('b', null, '-' + money(b.living))), h('div', { class: 'frow' }, h('span', null, 'Left over'), h('b', { style: { color: 'var(--ok)' } }, money(b.left)))))],
-    btn: 'Looks right, show me my program', get: () => ({}), sample: async (wait) => { await wait(reduced() ? 0 : 700); }, secondary: null }), summary: () => 'Looks right' });
+  await livSay([`Your take-home pay is <b>${money(b.income)}</b> and your monthly living expenses come to <b>${money(b.living)}</b>. That leaves about <b>${FEES.usd(b.left * 100)}</b> each month before any debt payments.`]);
+  const neg = b.left < 0, fc = fitCtx();
+  const ret = { nodes: [h('div', { class: 'fig' }, h('div', { class: 'k' }, neg ? FEES.t('budget.title', {}, fc) : 'Your budget summary'), h('div', { class: 'v', style: neg ? { color: 'var(--bad)' } : null }, FEES.usd(b.left * 100), h('small', null, neg ? ' ' + FEES.t('budget.available', {}, fc).toLowerCase() : ' /month left')),
+      h('div', { class: 'figrows', style: { marginTop: '12px' } }, h('div', { class: 'frow' }, h('span', null, 'Monthly income'), h('b', null, money(b.income))), h('div', { class: 'frow' }, h('span', null, 'Monthly living expenses'), h('b', null, '-' + money(b.living))), h('div', { class: 'frow' }, h('span', null, 'Left over'), h('b', { style: { color: neg ? 'var(--bad)' : 'var(--ok)' } }, FEES.usd(b.left * 100)))))],
+    btn: neg ? null : 'Looks right, show me my program', get: () => ({}), sample: async (wait) => { await wait(reduced() ? 0 : 700); }, secondary: null };
+  if (neg) {
+    ret.nodes.push(h('p', { class: 'gap-body', role: 'status' }, FEES.t('budget.under', { amount: FEES.usd(Math.abs(b.left) * 100) }, fc)));
+    ret.secondary = h('div', { class: 'gap-actions' }, h('button', { type: 'button', class: 'btn', 'data-gap': 'review', onclick: reviewBudget }, FEES.t('budget.review', {}, fc)), h('button', { type: 'button', class: 'lnk', 'data-gap': 'options', onclick: () => ret.submit && ret.submit() }, FEES.t('budget.options', {}, fc)));
+  }
+  const ok = await ask({ build: () => ret, summary: () => (neg ? FEES.t('budget.options', {}, fc) : 'Looks right') });
   if (!ok) return; subDone('bsum');
   S.stageDone.push('budget'); S.stage = 4; renderRoad(); banner('Your budget is set');
 });
@@ -871,22 +902,42 @@ step('program', async () => {
     build: () => {
       const top = h('div'), cmp = h('div'); const opts = M.termOptions(debt);
       const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Program length' }, opts.map((t) => h('button', { type: 'button', 'data-t': t, class: t === D().term ? 'on' : '', onclick: () => { D().term = t; $$('.seg button').forEach((x) => x.classList.toggle('on', Number(x.dataset.t) === t)); paint(); } }, t + ' months', h('small', null, t === opts[opts.length - 1] ? 'Lowest payment' : t === opts[0] ? 'Fastest' : ''))));
-      const paint = () => { p = mk(); const fits = p.monthly <= b.left;
+      let fz = FEES.fit(b.left, mk().monthly); const calcBody = h('div');
+      const acts = FEES.gapActions({ ...fitCtx(), onReview: reviewBudget, onSpecialist: talkAboutBudget });
+      const settle = () => { const slot = top.querySelector('[data-fit]'); if (slot) { if (fz.state === 'fits') { slot.className = 'mint'; slot.style.marginTop = '12px'; slot.textContent = FEES.t(fz.spare === 0 ? 'plan.exact' : 'plan.fits', { left: FEES.usd(fz.left), available: FEES.usd(fz.left), spare: FEES.usd(fz.spare) }, fitCtx()); } else slot.replaceWith(FEES.gapNodes(fz, fitCtx())); }
+        acts.hidden = fz.state === 'fits'; const cd = acts.closest('.card'), mainBtn = cd && cd.querySelector(':scope > .btn'); if (mainBtn) mainBtn.hidden = fz.state !== 'fits'; if (fz.state !== 'fits' && S.auto) userPause(); };
+      const paint = () => { p = mk(); fz = FEES.fit(b.left, p.monthly);
         top.innerHTML = `<div class="fig main"><div class="k">Estimated monthly deposit</div><div class="v hl">${money(p.monthly)}<small> /month</small></div></div>
           <div class="figrows" style="margin-top:12px"><div class="frow"><span>Estimated program length</span><b>${p.term} months</b></div><div class="frow"><span>Estimated total you'll pay</span><b>${money(p.total)}</b></div><div class="frow"><span></span><span style="font-size:12.5px;color:var(--mut)">${M.scheduleText(p)} Fees included, 0% interest.</span></div>
           <div class="frow"><span>Estimated savings vs. full balance</span><b>${money(p.savings)}</b></div></div>
-          <div class="${fits ? 'mint' : 'soft'}" style="margin-top:12px">${fits ? `Fits inside the <b>${money(b.left)}</b> you have left each month, with <b>${money(b.left - p.monthly)}</b> to spare.` : `This is more than the <b>${money(b.left)}</b> left in your budget. A longer program would be easier to keep up.`}</div>`;
+          <div data-fit></div>`;
         cmp.innerHTML = `<table class="cmp"><thead><tr><th></th><th>Minimum creditor payments</th><th><img src="${B.mark}" alt="${esc(B.name)}"></th></tr></thead><tbody>
           <tr><th>Est. monthly payment<sup>1</sup></th><td>${money(mp.monthly)}/mo</td><td>${money(p.monthly)}/mo</td></tr>
           <tr><th>Est. time to pay off debt<sup>2</sup></th><td>${mp.years}${mp.capped ? '+' : ''} yrs</td><td>${Math.round(p.term / 12 * 10) / 10} yrs</td></tr>
-          <tr><th>Est. total cost of debt<sup>3</sup></th><td>${money(mp.total)}</td><td>${money(p.total)}</td></tr></tbody></table>`; };
-      paint();
-      const calc = h('details', { class: 'details' }, h('summary', null, 'How we calculate your total'), h('div', null, `Your estimated total is the enrolled balance of ${money(debt)} reduced by the settlement savings we have typically achieved, plus our fee, which is included. It is paid in equal monthly deposits over the program length. You pay no interest to us, and no fee is collected until a debt is settled and you approve it. Actual results vary.`));
-      return { nodes: [h('div', { class: 'flabel' }, 'Choose a program length'), seg, top, cmp, calc, h('p', { class: 'legal' }, '1. Minimum payments across your accounts today. 2. Time to pay off if you only make minimum payments. 3. Total of all payments, including interest. Program estimates include fees.'), h('div', { class: 'legal' }, L.estimate.map((t) => h('p', null, t)))],
-        btn: 'This works for me', get: () => ({ term: D().term }), sample: async (wait) => { await wait(reduced() ? 0 : 1500); } };
+          <tr><th>Est. total cost of debt<sup>3</sup></th><td>${money(mp.total)}</td><td>${money(p.total)}</td></tr></tbody></table>`;
+        const fsn = FEES.snapshot(debt, p); calcBody.replaceChildren(...(fsn && fsn.ok ? FEES.feeSummary(fsn, fitCtx()).map((x) => h('p', null, x)) : []), h('p', null, 'Actual results vary. Fees may vary by state.')); settle(); };
+      paint(); setTimeout(settle, 0);
+      const calc = h('details', { class: 'details' }, h('summary', null, 'How we calculate your total'), calcBody);
+      return { nodes: [h('div', { class: 'flabel' }, 'Choose a program length'), seg, top, acts, cmp, calc, h('p', { class: 'legal' }, '1. Minimum payments across your accounts today. 2. Time to pay off if you only make minimum payments. 3. Total of all payments, including interest. Program estimates include fees.'), h('div', { class: 'legal' }, L.estimate.map((t) => h('p', null, t)))],
+        btn: 'This works for me', get: () => (fz.state !== 'fits' ? null : { term: D().term }), sample: async (wait) => { await wait(reduced() ? 0 : 1500); } };
     },
   });
   if (!v) return; D().offer = M.program(debt, v.term); subDone('offer');
+});
+step('program', async () => {
+  S.liv = true; await needFit();
+  const debt = debtTotal(), o = D().offer, fc = fitCtx();
+  await livSay([FEES.t('fee.intro', {}, fc)]);
+  const v = await ask({ 
+    summary: () => FEES.t('fee.ok', {}, fc),
+    build: () => {
+      const s = FEES.snapshot(debt, o);
+      const fn = FEES.feeNodes(s, { ...fc, onAsk: () => ask2(FEES.t('fee.question', {}, fc)), onPerson: () => { userPause(); startHandoff({ channel: 'chat', about: 'how ' + B.short + ' gets paid', resume: 'how ' + B.short + ' gets paid' }); } });
+      setTimeout(() => { try { if (fn.title) fn.title.focus({ preventScroll: true }); } catch (_) {} }, 120);
+      return { nodes: fn.nodes, btn: s && s.ok ? FEES.t('fee.ok', {}, fc) : null, get: () => (s && s.ok ? {} : null), sample: async (wait) => { await wait(reduced() ? 0 : 4500); } };
+    },
+  });
+  if (!v) return; D().fees = FEES.snapshot(debt, o); subDone('fees');
 });
 step('program', async () => {
   S.liv = true; const o = D().offer;
@@ -926,7 +977,7 @@ const ex = (ic, t, s) => h('div', null, h('span', { class: 'ico', html: icon(ic,
 
 /* ---- Stage 6: enroll ---- */
 step('enroll', async () => {
-  S.liv = true;
+  S.liv = true; await needFit();
   await livSay([`Last stretch. First I need to confirm your identity so underwriting can open your dedicated account. It takes about 5 minutes in all.`]);
   const v = await ask({
     summary: () => 'Identity confirmed',
@@ -962,7 +1013,7 @@ step('enroll', async () => {
   await livSay([R.closing(fn)]);
 });
 step('enroll', async () => {
-  S.liv = true; const o = D().offer;
+  S.liv = true; await needFit(); const o = D().offer;
   const v = await ask({
     summary: (v) => 'Signed: ' + v.sig,
     build: () => {
@@ -972,7 +1023,7 @@ step('enroll', async () => {
       return { nodes: [h('div', { class: 'sec-title' }, 'Your program agreement'),
         h('div', { class: 'fig' }, h('div', { class: 'frow' }, h('span', null, 'Enrolled debt'), h('b', null, money(debtTotal()))), h('div', { class: 'frow' }, h('span', null, 'Monthly deposit'), h('b', null, money(o.monthly))), h('div', { class: 'frow' }, h('span', null, 'Program length'), h('b', null, o.term + ' months')), h('div', { class: 'frow' }, h('span', null, 'Estimated total, fees included'), h('b', null, money(o.total)))),
         sec('Program terms', `You agree to deposit ${money(o.monthly)} each month into your dedicated account for about ${o.term} months. We negotiate with your enrolled creditors and bring you each settlement offer for approval before any payment is made. Timing and amounts depend on your creditors.`),
-        sec('Fees', 'Our fee is charged only when a debt is settled and you have approved the settlement. The estimated total you saw includes fees. Fees may vary by state.'),
+        sec('Fees', (() => { const fsn = FEES.snapshot(debtTotal(), o); return h('div', null, ...(fsn && fsn.ok ? FEES.feeSummary(fsn, fitCtx()).map((x) => h('p', null, x)) : [h('p', null, FEES.t('fee.pending', {}, fitCtx()))]), h('p', null, 'Fees may vary by state.')); })()),
         sec('Your dedicated account', 'An FDIC-insured account in your name that you control and can monitor at any time. Deposits are drawn from your bank account on the dates you choose.'),
         sec('Risks', h('div', null, ...[
           `This only works if you can make your monthly deposit of ${money(o.monthly)} for the whole program. If deposits get hard to keep up, tell us early so we can help. Not everyone finishes, and that is the most common reason.`,
@@ -991,7 +1042,7 @@ step('enroll', async () => {
   if (!v) return; subDone('sign');
 });
 step('enroll', async () => {
-  S.liv = true; const o = D().offer;
+  S.liv = true; await needFit(); const o = D().offer;
   await livSay(['Nice! Almost there. Now connect the bank account your deposits will come from. Then tell me about your payday. We schedule every deposit for the first business day <b>after</b> you get paid, so the money is already there.']);
   const v = await ask({
     summary: (v) => v.bank + ' · first deposit ' + v.date,
@@ -1155,7 +1206,7 @@ function reset(stage, noRun) {
 /* ---------- the assistant dock ---------- */
 const o = () => D().offer;
 const KB = [
-  [/fee|cost|price|charge|pay for|how much (do|will) (i|you)/i, () => `There are no upfront fees. ${B.name} earns a fee only when a debt is settled and you have approved the settlement. ${o() ? `The total in your offer, ${money(o().total)} over ${o().term} months, already includes fees, with 0% interest.` : 'Any estimate we show you already includes fees.'}`],
+  [/fee|cost|price|charge|pay for|how much (do|will) (i|you)/i, () => `There are no upfront fees. ${B.name} earns a fee only when a debt is settled and you have approved the settlement. ${o() ? `The total in your offer, ${money(o().total)} over ${o().term} months, already includes fees, with 0% interest.${(() => { const k = FEES.snapshot(debtTotal(), o()); return k && k.ok ? ' ' + FEES.feeSummary(k, fitCtx()).filter((x, i) => i === 0 || i === 2).join(' ') : ''; })()}` : 'Any estimate we show you already includes fees.'}`],
   [/how long|how many months|timeline|how soon|when.*(done|finish|free)/i, () => `Most programs run about two to four years. ${o() ? `Yours is estimated at ${o().term} months.` : 'We will estimate yours once we know your debts and budget.'} Some accounts settle earlier. It depends on your creditors and on keeping up your deposits.`],
   [/credit|score|fico/i, () => `Checking your options is a soft check and does not affect your score. Settling debts for less than you owe will likely lower your credit score for a while, and creditors may report late payments, call you or sue while you save. When accounts are settled they are resolved in full. Many people rebuild afterward, but nothing is guaranteed.`],
   [/fail|can.?t keep|miss|stop|quit|cancel|leave|what if/i, () => `Not every client completes the program, often because they cannot keep up deposits. If things change, tell us early and a specialist can talk through options, such as adjusting the plan. Debts that are not settled stay owed, and fees and interest may have grown. Talk to a person for the details of your situation.`],
