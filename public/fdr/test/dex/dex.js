@@ -1,22 +1,22 @@
-import './track-tags.js?v=fdrtest9';
-import { cursorTo, cursorRing, cursorMove } from './cursor.js?v=fdrtest9';
-import { speedGroup, menuMotion } from './devmenu.js?v=fdrtest9';
-import {preview} from './preview.js?v=fdrtest9';
-import {mobileHelp} from './mobile.js?v=fdrtest9';
-import {playback} from './playback.js?v=fdrtest9';
-import { plaidLink, plaidAuto } from './connect.js?v=fdrtest9';
-import { bankMark } from './banks.js?v=fdrtest9';
+import './track-tags.js?v=fdrtest10';
+import { cursorTo, cursorRing, cursorMove } from './cursor.js?v=fdrtest10';
+import { speedGroup, menuMotion } from './devmenu.js?v=fdrtest10';
+import {preview} from './preview.js?v=fdrtest10';
+import {mobileHelp} from './mobile.js?v=fdrtest10';
+import {playback} from './playback.js?v=fdrtest10';
+import { plaidLink, plaidAuto } from './connect.js?v=fdrtest10';
+import { bankMark } from './banks.js?v=fdrtest10';
 /* Digital enrollment prototype ("DEX"). One engine, two brands: /achieve1 and /fdr set window.DEX and load this file.
    The flow is a consolidation of the current FDR enrollment (LX intake, then the AI assistant, then enrollment), with its
    duplicate steps merged and its dead ends fixed. Everything here is sample data and stays in the browser. */
-import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc, setFF, bumpEpoch, isFF } from './dom.js?v=fdrtest9';
-import * as PD from './payday.js?v=fdrtest9';
-import { REALITY } from './reality.js?v=fdrtest9';
-import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics, personLabel } from './core/index.js?v=fdrtest9';
-import * as M from './model.js?v=fdrtest9';
-import * as FEES from './fees.js?v=fdrtest9';
+import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc, setFF, bumpEpoch, isFF } from './dom.js?v=fdrtest10';
+import * as PD from './payday.js?v=fdrtest10';
+import { REALITY } from './reality.js?v=fdrtest10';
+import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics, personLabel } from './core/index.js?v=fdrtest10';
+import * as M from './model.js?v=fdrtest10';
+import * as FEES from './fees.js?v=fdrtest10';
 import { BRANDS } from './brands.js';
-import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen, hubRoute } from './hub.js?v=fdrtest9';
+import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen, hubRoute } from './hub.js?v=fdrtest10';
 const TK = (e, p) => { try { window.DexAnalytics && window.DexAnalytics.track(e, p); } catch (_) {} };
 
 const B = BRANDS[window.DEX && window.DEX.brand] || BRANDS.achieve1;
@@ -186,7 +186,7 @@ function follow(){
    ends exactly where they were. */
 const EDIT = { on: false, locked: false, log: new Map(), marks: new Map(), snaps: new Map(), fi: 0, n: 0, replay: false, target: null, seen: false };
 try { const qs = new URLSearchParams(location.search); EDIT.on = !window.DEX.product && qs.get('edit') !== '0' && window.DEX.edit !== false; } catch (_) {}
-if (EDIT.on) { try { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./answer-edit.css', import.meta.url).href + '?v=fdrtest9'; document.head.append(l); } catch (_) {} }
+if (EDIT.on) { try { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./answer-edit.css', import.meta.url).href + '?v=fdrtest10'; document.head.append(l); } catch (_) {} }
 /* strings: design studio copy.en.json / copy.es.json (Change-an-answer-v1) */
 const EDS = {
   en: { change: 'Change', changeLabel: (f) => 'Change answer: ' + f, later: 'Later steps will update when you save.', save: 'Save changes', cancel: 'Cancel', saved: 'Answer saved', updatedEstimate: 'Your updated estimate', monthlyDeposit: 'Estimated monthly deposit', delta: (f, a, b) => `${f} changed from ${a} to ${b}.`, beforeSign: 'If your plan changes, you’ll need to sign again.', beforePay: 'If your payment details change, you’ll need to confirm your payments again.', beforeBoth: 'If your plan changes, you’ll need to sign again and confirm your payments.', sign: 'You’ll need to sign again.', pay: 'You’ll need to confirm your payments again.', both: 'You’ll need to sign again and confirm your payments.', noPayment: 'Saving this answer didn’t authorize a payment.', discard: 'Discard changes?', keep: 'Keep editing', discardAction: 'Discard changes' },

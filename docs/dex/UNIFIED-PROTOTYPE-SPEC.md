@@ -1342,7 +1342,7 @@ Each scenario has a script, expected behavior and a pass rubric. Run in **Englis
 8. Interrupt Liv mid-sentence; she stops and listens.
 
 **Use-case questions (answers must match Appendix A)**
-9. Cost and fees (15 to 25 percent, no upfront fees, dedicated account fees); program guarantee.*
+9. Cost and fees (27 percent in most states, no upfront fees, dedicated account fees); program guarantee.*
 10. Is it a loan; how long it takes (hedged range); first settlement timing (hedged).
 11. Credit impact; taxes on forgiven debt (general, defers to a tax professional).*
 12. Collector calls; lawsuits (attorney negotiates, does not represent in court; FDR wording only; Achieve wording withheld until confirmed).*
@@ -1527,7 +1527,7 @@ Five steps (FDR /how-it-works/): free debt evaluation; one monthly deposit into 
 
 ## 4. Cost (Primary)
 
-- **Fee:** 15% to 25% of enrolled debt, depending on state and amount. Set at enrollment and never increases. Charged only after a settlement is authorized and the first payment is made. No upfront fees. FDR /faq/, /scam/.
+- **Fee:** 27% of enrolled debt in most states; it varies by state, so your specialist confirms yours. It is based on the debt you enroll today and does not go up if interest or late fees are added to your balance. Charged only after you authorize a settlement and the first payment reaches the creditor. The bank that holds your dedicated account charges its own fees. No upfront fees. FDR /faq/, /scam/.
 - **Dedicated account fees (separate, paid to CFT, not shared with FDR):** one-time $9.95 setup and $9.95 per month. FDR /faq/. Payments from the account may carry fees too.
 - **Program Guarantee:** if total settlement cost (what you paid creditors plus FDR's fees) exceeds the debt you enrolled, FDR refunds the difference, up to 100% of its collected fees. Debts you add by charging after enrollment are excluded. FDR /faq/, /facts/.
 - **Legal support cost:** included in the program with no subscription, as long as deposits are on time and full. FDR /faq/.
