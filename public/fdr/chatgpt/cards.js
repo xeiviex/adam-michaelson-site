@@ -24,19 +24,33 @@ const logo = (o) => (lenderIcon(o.name)
 /* Change-an-answer copy (design studio, Change-an-answer-v1). */
 export const EDS = { change: 'Change', changeLabel: (f) => 'Change answer: ' + f, later: 'Later steps will update when you save.', save: 'Save changes', cancel: 'Cancel',
   beforeSign: 'If your plan changes, you’ll need to sign again.', beforePay: 'If your payment details change, you’ll need to confirm your payments again.', beforeBoth: 'If your plan changes, you’ll need to sign again and confirm your payments.',
-  saved: 'Answer saved', monthly: 'Estimated monthly deposit', delta: (f, a, b) => f + ' changed from ' + a + ' to ' + b + '.', sign: 'You’ll need to sign again.', pay: 'You’ll need to confirm your payments again.', both: 'You’ll need to sign again and confirm your payments.', noPayment: 'Saving this answer didn’t authorize a payment.' };
+  title: 'Edit answer', saved: 'Answer updated', discard: 'Discard changes?', keep: 'Keep editing', discardAction: 'Discard changes', monthly: 'Estimated monthly deposit', delta: (f, a, b) => f + ' changed from ' + a + ' to ' + b + '.', sign: 'You’ll need to sign again.', pay: 'You’ll need to confirm your payments again.', both: 'You’ll need to sign again and confirm your payments.', noPayment: 'Saving this answer didn’t authorize a payment.' };
 /* Opened to change an earlier answer: Save changes and Cancel, what happens to later steps, and whether signing or payments will be asked again. */
 const editUi = (el, btn, ctx, cancel) => {
   if (!ctx.edit) return;
   if (btn) btn.textContent = EDS.save;
   const i = ctx.editInfo || {}, body = $('.ltc-b', el);
+  const snap = () => JSON.stringify([$$('input,select,textarea', el).map((e) => (e.type === 'checkbox' || e.type === 'radio' ? e.checked : e.value)), $$('.chip,.sgb,.opt', el).map((b) => b.classList.contains('on') || b.classList.contains('sel') || b.getAttribute('aria-pressed') === 'true'), $$('.dbt-row, .dbt', el).length]);
+  let base = null;
+  setTimeout(() => { base = snap(); const f = $('input:not([type=hidden]),select,textarea', el); if (f && !f.disabled) { try { f.focus({ preventScroll: true }); } catch { /* ignore */ } } }, 80);
+  const leave = () => { cancel(); const c = $('.chg', el); if (c) { try { c.focus({ preventScroll: true }); } catch { /* ignore */ } } };
+  const ask = () => {
+    if (base === null || snap() === base) return leave();
+    if ($('.edit-discard', el)) return;
+    const d = h('div', { class: 'edit-discard', role: 'alertdialog', 'aria-label': EDS.discard }, h('b', null, EDS.discard),
+      h('button', { type: 'button', class: 'btn sm', onclick: () => { d.remove(); const f = $('input,select,textarea', el); if (f) f.focus(); } }, EDS.keep),
+      h('button', { type: 'button', class: 'btn ghost sm', onclick: () => { d.remove(); leave(); } }, EDS.discardAction));
+    body.append(d); $('button', d).focus();
+  };
+  body.prepend(h('div', { class: 'edit-title' }, EDS.title));
   if (i.sign || i.pay) body.append(h('p', { 'data-edit': 'resign', class: 'edit-resign' }, i.sign && i.pay ? EDS.beforeBoth : i.sign ? EDS.beforeSign : EDS.beforePay));
-  body.append(h('div', { class: 'edit-actions' }, h('button', { type: 'button', class: 'btn ghost sm', 'data-edit-cancel': '', onclick: cancel }, EDS.cancel)), h('p', { class: 'edit-hint' }, EDS.later));
+  body.append(h('div', { class: 'edit-actions' }, h('button', { type: 'button', class: 'btn ghost sm', 'data-edit-cancel': '', onclick: ask }, EDS.cancel)), h('p', { class: 'edit-hint' }, EDS.later));
+  el.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !el.classList.contains('locked')) { e.preventDefault(); ask(); } });
 };
 const doneLine = (text) => h('div', { class: 'done-line' }, h('span', { class: 'dl-ic', html: check(12) }), text);
 function lock(el, btn, text) {
   el.classList.add('locked');
-  $$('.edit-actions, .edit-resign, .edit-hint', el).forEach((n) => n.remove());
+  $$('.edit-actions, .edit-resign, .edit-hint, .edit-title, .edit-discard', el).forEach((n) => n.remove());
   $$('button, input', el).forEach((b) => { b.disabled = true; });
   if (btn) btn.replaceWith(doneLine(text));
   /* A Change control on answered cards: it rewinds to this step and replays forward (app.js, rewind). */
