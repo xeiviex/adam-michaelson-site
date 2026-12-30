@@ -8,16 +8,16 @@
 
    URL: ?entry=user|agent  ?stage=shop|servicing  ?auto=0|1  ?embed=1  ?speed=<number>
         ?mock=1 swaps the live agent for canned replies (a test aid, see mockAsk below) */
-import { h, $, $$, icon, reduced, parseRich, GPT_MARK, LEAF } from './kit.js?v=rel1230h';
-import * as CARDS from './cards.js?v=rel1230h';
+import { h, $, $$, icon, reduced, parseRich, GPT_MARK, LEAF } from './kit.js?v=rel1230i';
+import * as CARDS from './cards.js?v=rel1230i';
 const EDS = CARDS.EDS, money = M_money;
-import { getScenes, routeOpener, matchChoice, matchOpener, noteFor, factsFor, holdings, OPENERS, TITLES, HERO, PROTO_NOTE, SERVICING, MODALS, AGENT, NOTES, PERSON_CARD } from './script.js?v=rel1230h';
+import { getScenes, routeOpener, matchChoice, matchOpener, noteFor, factsFor, holdings, OPENERS, TITLES, HERO, PROTO_NOTE, SERVICING, MODALS, AGENT, NOTES, PERSON_CARD } from './script.js?v=rel1230i';
 import { PERSON, BRAND, ASSISTANTS, M as M_ } from './data.js';
-import { money as M_money } from '../../dex/model.js?v=rel1230h';
-import { HUMAN, humanTopics, personLabel } from '../../dex/core/human.js?v=rel1230h';
-import { ask } from './shared/agent.js?v=rel1230h';
-import { away, watchAttention, attentionReset } from './shared/attention.js?v=rel1230h';
-import { fitKeyboard } from './shared/keyboard.js?v=rel1230h';
+import { money as M_money } from '../../dex/model.js?v=rel1230i';
+import { HUMAN, humanTopics, personLabel } from '../../dex/core/human.js?v=rel1230i';
+import { ask } from './shared/agent.js?v=rel1230i';
+import { away, watchAttention, attentionReset } from './shared/attention.js?v=rel1230i';
+import { fitKeyboard } from './shared/keyboard.js?v=rel1230i';
 
 /* ---------- settings ---------- */
 const Q = new URLSearchParams(location.search);

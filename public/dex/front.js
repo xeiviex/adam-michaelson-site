@@ -1,10 +1,10 @@
-import {preview} from './preview.js?v=rel1230h';
-import {homeMenu} from './mobile.js?v=rel1230h';
+import {preview} from './preview.js?v=rel1230i';
+import {homeMenu} from './mobile.js?v=rel1230i';
 const external='<svg class="outLink" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16 16 4M5.5 4H16v10.5"/></svg>';
-import {playback} from './playback.js?v=rel1230h';
-import { B,base,fdr,nav,ico,money } from './common.js?v=rel1230h';
-import { speedGroup, menuMotion } from './devmenu.js?v=rel1230h';
-import { speed } from './dom.js?v=rel1230h';
+import {playback} from './playback.js?v=rel1230i';
+import { B,base,fdr,nav,ico,money } from './common.js?v=rel1230i';
+import { speedGroup, menuMotion } from './devmenu.js?v=rel1230i';
+import { speed } from './dom.js?v=rel1230i';
 document.title=fdr?'Freedom Debt Relief | Explore your options':'Achieve | Choose your financial path';
 const paths=[
  ['debt&auto=0','debt','Get out of debt','Explore a plan for your unsecured debt.'],
@@ -192,4 +192,14 @@ for(const row of document.querySelectorAll('#answers details')){
    if(offset>0)window.scrollBy({top:offset,behavior:'smooth'});
   }
  });
+}
+
+/* Start from this page and keep the test flags (first deposit, simulated deposit outcomes, tester tag, language, notes, edit) */
+{
+ const keep=['deposit','amt','depositsim','t','lang','notes','edit'],cur=new URLSearchParams(location.search),extra=keep.filter(k=>cur.has(k));
+ if(extra.length){
+  const form=document.querySelector('.estimate');
+  if(form)extra.forEach(k=>{const i=document.createElement('input');i.type='hidden';i.name=k;i.value=cur.get(k);form.append(i)});
+  document.querySelectorAll('a[href^="?"]').forEach(a=>{try{const u=new URL(a.getAttribute('href'),location.href);extra.forEach(k=>u.searchParams.set(k,cur.get(k)));a.setAttribute('href',u.pathname+u.search+u.hash)}catch(_){}});
+ }
 }
