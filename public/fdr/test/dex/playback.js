@@ -1,4 +1,4 @@
-import {setPaused,icon} from './dom.js?v=fdrtest17';
+import {setPaused,icon} from './dom.js?v=fdrtest18';
 
 // Pause the existing enrollment clock in place. Timer-driven demos supply
 // their own hold and resume functions so a tab switch cannot submit a step.

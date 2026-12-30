@@ -42,10 +42,10 @@ async function chat(env, model, messages, max = 900) {
 /* Wikimedia asks automated clients for a descriptive User-Agent with a way to reach the operator, and throttles anonymous shared IPs (HTTP 429) hard. */
 const UA = { 'User-Agent': 'AdamMichaelsonSitePrototype/1.0 (https://adam-michaelson.com; mountain picker prototype)', 'Api-User-Agent': 'AdamMichaelsonSitePrototype/1.0 (https://adam-michaelson.com)' };
 const LICENSE_OK = /^(cc[ -]?by|cc0|cc[ -]?zero|public domain|pd\b|pdm|attribution|free art|gfdl)/i;
-const BAD_TITLE = /\b(map|maps|diagram|logo|satellite|poster|painting|drawing|chart|flag|coat of arms|icon|stamp|postcard|panorama stitch)\b/i;
+const BAD_TITLE = /\b(map|maps|diagram|logo|satellite|poster|painting|drawing|chart|flag|coat of arms|icon|stamp|postcard|panorama stitch|temple|church|cathedral|chapel|mosque|monastery|hotel|resort|building|house|museum|statue|monument|bridge|airport|station|stadium|university|campus|skyline|downtown|street|road sign|lake house|cabin|restaurant|interior)\b/i;
 const lic = (meta) => clean(meta.LicenseShortName && meta.LicenseShortName.value, 40);
 const authorOf = (meta) => clean(String((meta.Artist && meta.Artist.value) || '').replace(/<[^>]*>/g, ''), 80) || 'Unknown';
-function accept(p, nameTokens, why) {
+function accept(p, nameTokens, why, placeTokens) {
   const ii = p.imageinfo && p.imageinfo[0]; if (!ii) { why.noinfo++; return null; }
   if (!/^image\/jpe?g$/.test(ii.mime || '')) { why.mime++; return null; }
   const meta = ii.extmetadata || {}, l = lic(meta), title = String(p.title || '').replace(/^File:/, '').replace(/_/g, ' ');
@@ -56,6 +56,9 @@ function accept(p, nameTokens, why) {
   let score = Math.min(ii.width, 5000) / 1000 + (ratio >= 1.35 && ratio <= 2 ? 2 : 0);
   const lt = title.toLowerCase(); nameTokens.forEach((t) => { if (lt.includes(t)) score += 3; });
   if (/summit|peak|mount|mountain|north face|south face|from /i.test(title)) score += 1;
+  /* the right place: a title naming the mountain's own country or region wins; a named national park or range that is not part of the mountain's name loses */
+  (placeTokens || []).forEach((t) => { if (lt.includes(t)) score += 4; });
+  const np = lt.match(/\b([a-z]+(?: [a-z]+)?) national park\b/); if (np && !nameTokens.some((t) => np[1].includes(t)) && !(placeTokens || []).some((t) => lt.includes(t))) score -= 6;
   return { score, title, url: ii.thumburl || ii.url, page: ii.descriptionurl, author: authorOf(meta), license: l, width: ii.width, height: ii.height };
 }
 const IIPROP = 'prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=1400';
@@ -72,7 +75,7 @@ async function getJson(u, dbg) {
   }
   return null;
 }
-async function commons(facts, nameTokens, dbg) {
+async function commons(facts, nameTokens, dbg, placeTokens) {
   const why = { noinfo: 0, mime: 0, license: 0, size: 0, title: 0 }; dbg.rejected = why; dbg.sources = {};
   const out = [];
   /* 1) the Wikipedia article's lead image: always freely licensed and the editors' own pick of the best photo */
@@ -81,7 +84,7 @@ async function commons(facts, nameTokens, dbg) {
     const pg = w && w.query && Object.values(w.query.pages || {})[0], file = pg && pg.pageimage;
     if (file) {
       const c = await getJson('https://commons.wikimedia.org/w/api.php?action=query&format=json&' + IIPROP + '&titles=' + encodeURIComponent('File:' + file), dbg);
-      const p = c && c.query && Object.values(c.query.pages || {})[0], a = p && accept(p, nameTokens, why);
+      const p = c && c.query && Object.values(c.query.pages || {})[0], a = p && accept(p, nameTokens, why, placeTokens);
       if (a) { a.score += 6; out.push(a); dbg.sources.wikipedia = (dbg.sources.wikipedia || 0) + 1; break; }
     }
   }
@@ -90,7 +93,7 @@ async function commons(facts, nameTokens, dbg) {
   for (const term of terms) {
     const j = await getJson('https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=20&gsrsearch=' + encodeURIComponent(term + ' filetype:bitmap') + '&' + IIPROP, dbg);
     const pages = Object.values((j && j.query && j.query.pages) || {}); dbg.sources['search:' + term] = pages.length;
-    for (const p of pages) { const a = accept(p, nameTokens, why); if (a) out.push(a); }
+    for (const p of pages) { const a = accept(p, nameTokens, why, placeTokens); if (a) out.push(a); }
     if (out.length >= 5) break;
   }
   const seen = new Set(); return out.sort((a, b) => b.score - a.score).filter((c) => !seen.has(c.url) && seen.add(c.url)).slice(0, 5).map(({ score, ...c }) => c);
@@ -106,7 +109,7 @@ async function identify(env, b) {
   if (!facts.found || !facts.name || !Array.isArray(facts.milestones) || facts.milestones.length < 3 || !(facts.summitM > 100)) return json({ ok: false, error: 'not_found', reason: clean(facts.reason, 160) });
   facts.milestones = facts.milestones.slice(0, 8).map((m) => ({ name: clean(m.name, 60), elevM: Math.round(Number(m.elevM) || 0) })).filter((m) => m.name);
   const tokens = String(facts.name).toLowerCase().replace(/^(mount|mt\.?)\s+/, '').split(/\s+/).filter((t) => t.length > 2);
-  const dbg = {}, refs = await commons(facts, tokens, dbg);
+  const dbg = {}, place = [facts.country, facts.region].filter(Boolean).flatMap((x) => String(x).toLowerCase().split(/[\s,]+/)).filter((x) => x.length > 3), refs = await commons(facts, tokens, dbg, place);
   console.log('identify', facts.name, 'refs', refs.length, JSON.stringify(dbg));
   const diff = ['easy', 'moderate', 'hard', 'technical'].includes(facts.difficulty) ? facts.difficulty : 'hard';
   const busy = !refs.length && (dbg.http || []).some((c) => c === 429 || c === 'net' || c >= 500);
@@ -124,7 +127,7 @@ async function paint(env, b) {
     mime = m[1]; const bin = atob(m[2]); buf = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
   } else {
     let url = b.ref && (b.ref.url || b.ref.thumburl || b.ref.src); if (typeof url === 'string') url = url.trim().replace(/^\/\//, 'https://').replace(/^http:\/\//, 'https://');
-    if (typeof url !== 'string' || !REF_HOST.test(url)) { try { console.log('bad_reference', typeof url, typeof url === 'string' ? new URL(url, 'https://x.invalid').host : '', Object.keys(b.ref || {}).join(',')); } catch (e) { console.log('bad_reference parse'); } return json({ error: 'bad_reference' }, 400); }
+    if (typeof url !== 'string' || !REF_HOST.test(url)) { try { console.log('bad_reference', typeof url, typeof url === 'string' ? new URL(url, 'https://x.invalid').host : '', Object.keys(b.ref || {}).join(',')); } catch (e) { console.log('bad_reference parse'); } return json({ error: 'bad_reference', got: typeof url === 'string' ? url.replace(/^(https?:\/\/[^/]+).*$/, '$1') : typeof url, keys: Object.keys(b.ref || {}), step: b.step }, 400); }
     const img = await fetch(url, { headers: { 'User-Agent': 'dex-prototype/1.0 (mountain picker)' } });
     if (!img.ok || !/^image\/(jpeg|png|webp)/.test(img.headers.get('content-type') || '')) return json({ error: 'reference_unavailable' }, 502);
     buf = await img.arrayBuffer(); if (buf.byteLength > 8e6) return json({ error: 'reference_too_large' }, 413);

@@ -82,7 +82,7 @@ Object.assign(D, {
   'You made it': 'Lo lograste', 'You are free. What is next?': 'Eres libre. ¿Qué sigue?', 'Pick the next peak and we will help you plan it.': 'Elige la próxima cumbre y te ayudamos a planearla.', 'saved': 'ahorrado', 'You made it. Choose your next peak.': 'Lo lograste. Elige tu próxima cumbre.', 'You’re debt-free!': '¡Estás libre de deudas!',
 });
 const P = [
-  [/^Your next peak: (.+)$/, (m) => 'Tu próxima cumbre: ' + m[1]], [/^(\d+) of (\d+)$/, (m) => m[1] + ' de ' + m[2]],
+  [/^Your next peak: (.+)$/, (m) => 'Tu próxima cumbre: ' + (D[m[1]] || m[1])], [/^(\d+) of (\d+)$/, (m) => m[1] + ' de ' + m[2]],
   [/^Jordan Rivera \(contact us to change a legal name\)$/, () => 'Jordan Rivera (contáctanos para cambiar un nombre legal)'], [/^••(\d+) · deposits come from here$/, (m) => '••' + m[1] + ' · los depósitos salen de aquí'], [/^(\d+) goals?$/, (m) => m[1] + (m[1] === '1' ? ' meta' : ' metas')], [/^(\d+) to go$/, (m) => 'faltan ' + m[1]], [/^(\d+) of (\d+) milestones reached$/, (m) => 'Alcanzaste el hito ' + m[1] + ' de ' + m[2] + '.'],
   [/^· about (\d+) months to go$/, (m) => '· aproximadamente ' + m[1] + (m[1] === '1' ? ' mes' : ' meses') + ' restantes'], [/^(\$[\d,]+) resolved$/, (m) => m[1] + ' resuelto'], [/^(\$[\d,]+) enrolled$/, (m) => m[1] + ' inscrito'],
   [/^About (\d+) months to go\. Timing depends on your creditors\.$/, (m) => 'Aproximadamente ' + m[1] + (m[1] === '1' ? ' mes' : ' meses') + ' restantes. El tiempo depende de tus acreedores.'], [/^Next: Milestone (\d+), (.+)$/, (m) => 'Próximo hito (' + m[1] + ') · ' + m[2]],
