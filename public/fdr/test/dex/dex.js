@@ -1,22 +1,22 @@
-import './track-tags.js?v=fdrtest11';
-import { cursorTo, cursorRing, cursorMove } from './cursor.js?v=fdrtest11';
-import { speedGroup, menuMotion } from './devmenu.js?v=fdrtest11';
-import {preview} from './preview.js?v=fdrtest11';
-import {mobileHelp} from './mobile.js?v=fdrtest11';
-import {playback} from './playback.js?v=fdrtest11';
-import { plaidLink, plaidAuto } from './connect.js?v=fdrtest11';
-import { bankMark } from './banks.js?v=fdrtest11';
+import './track-tags.js?v=fdrtest12';
+import { cursorTo, cursorRing, cursorMove } from './cursor.js?v=fdrtest12';
+import { speedGroup, menuMotion } from './devmenu.js?v=fdrtest12';
+import {preview} from './preview.js?v=fdrtest12';
+import {mobileHelp} from './mobile.js?v=fdrtest12';
+import {playback} from './playback.js?v=fdrtest12';
+import { plaidLink, plaidAuto } from './connect.js?v=fdrtest12';
+import { bankMark } from './banks.js?v=fdrtest12';
 /* Digital enrollment prototype ("DEX"). One engine, two brands: /achieve1 and /fdr set window.DEX and load this file.
    The flow is a consolidation of the current FDR enrollment (LX intake, then the AI assistant, then enrollment), with its
    duplicate steps merged and its dead ends fixed. Everything here is sample data and stays in the browser. */
-import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc, setFF, bumpEpoch, isFF } from './dom.js?v=fdrtest11';
-import * as PD from './payday.js?v=fdrtest11';
-import { REALITY } from './reality.js?v=fdrtest11';
-import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics, personLabel } from './core/index.js?v=fdrtest11';
-import * as M from './model.js?v=fdrtest11';
-import * as FEES from './fees.js?v=fdrtest11';
+import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc, setFF, bumpEpoch, isFF } from './dom.js?v=fdrtest12';
+import * as PD from './payday.js?v=fdrtest12';
+import { REALITY } from './reality.js?v=fdrtest12';
+import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics, personLabel } from './core/index.js?v=fdrtest12';
+import * as M from './model.js?v=fdrtest12';
+import * as FEES from './fees.js?v=fdrtest12';
 import { BRANDS } from './brands.js';
-import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen, hubRoute } from './hub.js?v=fdrtest11';
+import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen, hubRoute } from './hub.js?v=fdrtest12';
 const TK = (e, p) => { try { window.DexAnalytics && window.DexAnalytics.track(e, p); } catch (_) {} };
 
 const B = BRANDS[window.DEX && window.DEX.brand] || BRANDS.achieve1;
@@ -156,7 +156,7 @@ const subDone = (id) => { if (!S.subDone.includes(id)) S.subDone.push(id); rende
 /* ---------- scrolling ---------- */
 const smooth = () => (reduced() ? 'auto' : 'smooth');
 function scrollToEl(el, frac) {
-  const top = Math.max(0, el.getBoundingClientRect().top - stream.getBoundingClientRect().top + stream.scrollTop - stream.clientHeight * (frac == null ? 0.14 : frac));
+  const top = Math.max(0, el.getBoundingClientRect().top - stream.getBoundingClientRect().top + stream.scrollTop - Math.max(stream.clientHeight * (frac == null ? 0.14 : frac), (() => { const hb = document.getElementById('hBar'); return hb && !hb.hidden ? hb.offsetHeight + 12 : 0; })()));
   stream.scrollTo({ top, behavior: smooth() });
 }
 // Anchor to layout positions, independent of the entry transforms.
@@ -186,7 +186,7 @@ function follow(){
    ends exactly where they were. */
 const EDIT = { on: false, locked: false, log: new Map(), marks: new Map(), snaps: new Map(), fi: 0, n: 0, replay: false, target: null, seen: false };
 try { const qs = new URLSearchParams(location.search); EDIT.on = !window.DEX.product && qs.get('edit') !== '0' && window.DEX.edit !== false; } catch (_) {}
-if (EDIT.on) { try { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./answer-edit.css', import.meta.url).href + '?v=fdrtest11'; document.head.append(l); } catch (_) {} }
+if (EDIT.on) { try { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./answer-edit.css', import.meta.url).href + '?v=fdrtest12'; document.head.append(l); } catch (_) {} }
 /* strings: design studio copy.en.json / copy.es.json (Change-an-answer-v1) */
 const EDS = {
   en: { change: 'Change', changeLabel: (f) => 'Change answer: ' + f, later: 'Later steps will update when you save.', save: 'Save changes', cancel: 'Cancel', saved: 'Answer saved', updatedEstimate: 'Your updated estimate', monthlyDeposit: 'Estimated monthly deposit', delta: (f, a, b) => `${f} changed from ${a} to ${b}.`, beforeSign: 'If your plan changes, you’ll need to sign again.', beforePay: 'If your payment details change, you’ll need to confirm your payments again.', beforeBoth: 'If your plan changes, you’ll need to sign again and confirm your payments.', sign: 'You’ll need to sign again.', pay: 'You’ll need to confirm your payments again.', both: 'You’ll need to sign again and confirm your payments.', noPayment: 'Saving this answer didn’t authorize a payment.', discard: 'Discard changes?', keep: 'Keep editing', discardAction: 'Discard changes' },
