@@ -45,7 +45,12 @@ const UA = { 'User-Agent': 'MountainPickerPrototype/1.0 (mountain picker prototy
 const LICENSE_OK = /^(cc[ -]?by|cc0|cc[ -]?zero|public domain|pd\b|pdm|attribution|free art|gfdl)/i;
 const BAD_TITLE = /\b(map|maps|diagram|logo|satellite|poster|painting|drawing|chart|flag|coat of arms|icon|stamp|postcard|panorama stitch|temple|church|cathedral|chapel|mosque|monastery|hotel|resort|building|house|museum|statue|monument|bridge|airport|station|stadium|university|campus|skyline|downtown|street|road sign|lake house|cabin|restaurant|interior|sign|signs|plaque|memorial|scouts?|troop|group|portrait|people|crowd|family|selfie|black and white|b&w|bw|vintage|historic)\b|\b(18\d\d|19[0-8]\d)\b/i;
 const lic = (meta) => clean(meta.LicenseShortName && meta.LicenseShortName.value, 40);
-const authorOf = (meta) => clean(String((meta.Artist && meta.Artist.value) || '').replace(/<[^>]*>/g, ''), 80) || 'Unknown';
+const authorOf = (meta) => {
+  let a = String((meta.Artist && meta.Artist.value) || '').replace(/<[^>]*>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ');
+  a = a.replace(/no machine[- ]readable author provided\.?/ig, '').replace(/\b(assumed|own work|unknown author|see page for author|author unknown)\b\.?/ig, '').replace(/\(?\s*based on copyright claim[^)]*\)?/ig, '').replace(/\(talk\)/ig, '').replace(/[\s,;:.\-–]+$/g, '').replace(/\s+/g, ' ').trim();
+  a = clean(a, 60);
+  return a.length >= 3 ? a : 'Wikimedia Commons contributors';
+};
 function accept(p, nameTokens, why, placeTokens) {
   const ii = p.imageinfo && p.imageinfo[0]; if (!ii) { why.noinfo++; return null; }
   if (!/^image\/jpe?g$/.test(ii.mime || '')) { why.mime++; return null; }
