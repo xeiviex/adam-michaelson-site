@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Environment Progression | Adam Michaelson</title>
+<meta name="description" content="My vocabulary and process for progressing solutions through environments to go-live: deploy, release, launch, and Sandbox, Dev, Alpha, Beta and GA.">
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Inter:wght@300;400;500;600&family=Montserrat:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/product/product.css?v=16">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site-bar.css?v=2">
+</head>
+<body>
+<header class="sbar"><div class="in">
+  <a class="nm" href="/">Adam Michaelson</a>
+  <nav class="trail" aria-label="Breadcrumb"><a href="/product/">Product</a><a href="/product/#practice-list">Practices</a></nav>
+</div></header>
+<div class="wrap">
+  <article class="page">
+    <span class="eyebrow rv"><a href="/product/#practice-list">Practices</a></span>
+    <h1 class="rv">Environment Progression</h1>
+    <p class="lede rv">Vocabulary and process for progressing solutions through environments to eventual go-live.</p>
+    <section class="block">
+      <h2>Vocabulary</h2>
+      <ul>
+        <li><strong>Deploy.</strong> Move code from a building state to an environment. This can be from any environment to any other environment. It simply means we&rsquo;re moving code to an environment, whether that&rsquo;s dev, staging, production, or another one.</li>
+        <li><strong>Release.</strong> Make a solution available to actual (usually external) users. This usually requires some kind of communication. Depending on the magnitude of the change to the user, the communication may be passive or active, small or large.</li>
+        <li><strong>Launch.</strong> Make a marketing splash as we release a major product or feature. This may be an event, a press release, or any other large-scale communication or announcement.</li>
+      </ul>
+      <p>As such, not every deployment is a release, and not every release is a launch.</p>
+    </section>
+    <section class="block">
+      <h2>Environments</h2>
+      <p>I believe in having Sandbox, Dev, Alpha, Beta, and GA (general availability, or &ldquo;production&rdquo;) environments, at least. Here is how I define them.</p>
+    </section>
+    <section class="block" id="dev">
+      <h2>Dev</h2>
+      <p><strong>Shared, internal only, and the least stable.</strong> This is a shared environment (not a local dev environment) for internal use only. It is the most unstable environment: we deploy to it regularly, things break more often because the work is less proven, and it usually contains portions of larger solutions that will come together eventually. There should be sandbox data available here (see Sandbox below).</p>
+      <p>The purpose is for the engineering team (and the product team as needed) to test and stage components of larger solutions that are scheduled for combined promotion to Alpha or beyond. Deployment to and management of this environment is completely owned by the engineering team.</p>
+    </section>
+    <section class="block" id="alpha">
+      <h2>Alpha</h2>
+      <p><strong>Carefully selected external users, owned by product.</strong> We deploy new features here relatively often (perhaps weekly, whereas fixes may go many times per day). Actual external users operate in this environment. They are carefully selected and qualified, and they have accepted the risks very explicitly, in a way that holds us harmless. This is something they want: early access to new features and a part in the development of new things. Of course, we benefit by getting early feedback.</p>
+      <p>The purpose is for the product team to conduct early market validation, usability tests, and the like. A lot of iteration happens here, with releases at least weekly. It is more stable than Dev and less stable than Beta or GA.</p>
+      <p>The Alpha environment is owned by the product team (PM, design) and is gated by them: we don&rsquo;t deploy to Alpha until or unless product approves. Ideally, there are controls that product owns so they can self-serve deployments to this environment. This also means product is responsible for communicating releases to this environment, internally and externally, working directly with product marketing (or a relevant marketing team) to approve and facilitate that communication.</p>
+    </section>
+    <section class="block" id="beta">
+      <h2>Beta</h2>
+      <p><strong>Public, opted-in users, owned by product marketing, and as pristine as GA.</strong> This is a public environment with users who have opted into the Beta experience, with some degree of acknowledgement and risk acceptance, in exchange for early access. In return, they give us feedback and participate in marketing content and testimonials.</p>
+      <p>The Beta environment is owned by the product marketing team (PMM or another relevant marketing team) and is gated by them: we don&rsquo;t deploy to Beta until or unless marketing approves. Ideally, there are controls that marketing owns so they can self-serve deployments to this environment. That marketing team is also responsible for the release communication, internal and external. We probably release new features to Beta once per month, besides iterative fixes throughout.</p>
+      <p>Lots of people think Beta is buggy, but not in my book. It should be about as pristine as GA, mainly because the purpose of this environment is to get early testimonials, and if it&rsquo;s buggy we&rsquo;ll have problems there. Think of it as a &ldquo;parade of homes&rdquo; or a &ldquo;concept car auto show&rdquo;: we want everyone to be really impressed. If it isn&rsquo;t bulletproof, we&rsquo;ll have reputation problems and fail on our goal to impress and earn promoters.</p>
+    </section>
+    <section class="block" id="ga">
+      <h2>GA</h2>
+      <p><strong>Production, and the most stable.</strong> This is the flagship environment, and it must be the most stable. We shouldn&rsquo;t see bugs here. Of course that&rsquo;s impossible, but consider my note in the Beta description. We release to GA monthly, and we are extremely careful about patches that need to go out more frequently. Stability in this environment is paramount.</p>
+    </section>
+    <section class="block" id="sandbox">
+      <h2>Sandbox</h2>
+      <p><strong>Production-like, for partners.</strong> This is a place that is essentially identical to production, where external, authorized partners can test their API and MCP solutions against a stable environment that behaves just like production.</p>
+      <p>It needs good test data that is (A) similar in depth and breadth to production, and (B) completely devoid of sensitive data: data that looks like sensitive data, but is fake. It should be updated every time production is updated.</p>
+    </section>
+    <section class="block">
+      <h2>Deploying darkly</h2>
+      <p>We can and will deploy darkly (behind flags, etc.) to any of these environments, except maybe Dev, in order to introduce architectural changes carefully, to monitor, and to control release timing.</p>
+    </section>
+    <section class="block">
+      <h2>Demos</h2>
+      <p>I feel strongly that every deployment, release, and launch deserves a demo. Since we deploy often (many times per day), we can batch them up and be selective about what and how we demo, perhaps weekly. I like small teams to demo to each other. For example, one developer demos the culmination of their deployments that week to the rest of a team of five or so.</p>
+      <p>For releases, I like monthly batched-up demos, along with release communications (such as an online or distributed announcement that might even include that month&rsquo;s patches). These are delivered internally as a video or as part of a company or department meeting or report. I also like a short video (maybe three to five minutes) summarizing the most interesting releases of the month, sent to customers along with the release communication.</p>
+    </section>
+  </article>
+  <footer>
+    <span>Eagle Mountain, Utah · open to remote</span>
+    <span><a href="mailto:hello@adam-michaelson.com">hello@adam-michaelson.com</a> · <a href="https://www.linkedin.com/in/adammichaelson" target="_blank" rel="noopener">LinkedIn</a></span>
+  </footer>
+</div>
+<script src="/product/product.js?v=1" defer></script>
+</body>
+</html>
