@@ -3,9 +3,10 @@
      wait   a promise that resolves when the person finishes the card (cards without one do not block the conversation)
      auto   how auto-play completes it, the way a person would. It gets A = { pause, tap, type, slide }.
    ctx = { val (resolve copy that may be a function of state), S (state), pick (choose an offer), pause (a cancellable sleep) } */
-import { h, $, $$, icon, ico, LEAF, reduced, rich } from './kit.js?v=rel1223f';
+import { h, $, $$, icon, ico, LEAF, reduced, rich } from './kit.js?v=rel1230f';
 import { BANKS, BRAND, FOUND, LEGAL, M, money, lenderIcon, totalOf } from './data.js';
-import { compare, OPTIONS, PARTNER, LOAN_PATH, recommend } from '../../dex/compare.js?v=rel1230e';
+import * as FEES from '../../dex/fees.js?v=rel1230f';
+import { compare, OPTIONS, PARTNER, LOAN_PATH, recommend } from '../../dex/compare.js?v=rel1230f';
 
 const check = (size) => icon('check', size || 14, 2.6);
 
@@ -292,31 +293,46 @@ export function program(step, ctx) {
   const v = ctx.S.v, debt = v.total, mp = M.minPath(debt);
   const left = M.budget({ income: v.income, other: v.other, housing: v.housing, misc: v.living, otherdebt: v.otherdebt }).left;
   let term = ctx.prefill && M.termOptions(debt).includes(ctx.prefill.term) ? ctx.prefill.term : M.recTerm(debt);
-  const top = h('div'), cmp = h('div');
+  const top = h('div'), cmp = h('div'), FCTX = { brand: { id: 'fdr' } };
+  let gapOpen = false;
   const opts = M.termOptions(debt);
   const seg = h('div', { class: 'tseg', role: 'group', 'aria-label': 'Program length' }, opts.map((t) => h('button', { type: 'button', class: 'sgb' + (t === term ? ' on' : ''), 'data-t': t, 'aria-pressed': String(t === term), onclick: () => { term = t; $$('.sgb', seg).forEach((x) => { const on = Number(x.dataset.t) === t; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); }); paint(); } },
     t + ' months', h('small', null, t === opts[opts.length - 1] ? 'Lowest payment' : t === opts[0] ? 'Fastest' : ' '))));
   const paint = () => {
-    const p = M.program(debt, term), fits = p.monthly <= left;
+    const p = M.program(debt, term), fz = FEES.fit(left, p.monthly);
     top.replaceChildren(
       h('div', { class: 'fg-main' }, h('div', { class: 'k' }, 'Estimated monthly deposit'), h('div', { class: 'v' }, money(p.monthly), h('small', null, ' /month'))),
       h('dl', { class: 'kv' }, [['Estimated program length', p.term + ' months'], ['Estimated total you’ll pay', money(p.total)], ['', M.scheduleText(p) + ' Fees included, 0% interest.'], ['Estimated savings vs. full balance', money(p.savings)]].map(([k, x]) => h('div', null, h('dt', null, k), h('dd', null, x)))),
-      h('div', { class: 'nt ' + (fits ? 'mint' : 'soft') }, h('span', null, rich(fits ? 'Fits inside the **' + money(left) + '** you have left each month, with **' + money(left - p.monthly) + '** to spare.' : 'This is more than the **' + money(left) + '** left in your budget. A longer program would be easier to keep up.'))));
+      fz.state === 'fits' ? h('div', { class: 'nt mint' }, h('span', null, rich(fz.spare === 0 ? 'Matches the **' + money(left) + '** you have left each month.' : 'Fits inside the **' + money(left) + '** you have left each month, with **' + money(left - p.monthly) + '** to spare.'))) : FEES.gapNodes(fz, FCTX), fz.state === 'fits' ? null : FEES.gapActions({ ...FCTX, onReview: () => ctx.reviewBudget && ctx.reviewBudget(), onSpecialist: () => ctx.talk && ctx.talk() }));
+    btn.hidden = fz.state !== 'fits'; gapOpen = fz.state !== 'fits';
     cmp.replaceChildren(h('table', { class: 'cmpt' }, h('thead', null, h('tr', null, h('td'), h('th', null, 'Minimum creditor payments'), h('th', null, h('img', { src: LEAF, alt: BRAND.name, width: 22, height: 22 })))),
       h('tbody', null,
         h('tr', null, h('th', null, 'Est. monthly payment', h('sup', null, '1')), h('td', null, money(mp.monthly) + '/mo'), h('td', null, money(p.monthly) + '/mo')),
         h('tr', null, h('th', null, 'Est. time to pay off debt', h('sup', null, '2')), h('td', null, mp.years + (mp.capped ? '+' : '') + ' yrs'), h('td', null, Math.round((p.term / 12) * 10) / 10 + ' yrs')),
         h('tr', null, h('th', null, 'Est. total cost of debt', h('sup', null, '3')), h('td', null, money(mp.total)), h('td', null, money(p.total))))));
   };
-  const btn = h('button', { type: 'button', class: 'btn', onclick: () => { lock(el, btn, ctx.edit ? 'Saved: ' + term + ' months' : M.program(debt, term).monthly ? 'Chosen: ' + term + ' months' : 'Chosen'); $$('.sgb', seg).forEach((x) => { x.disabled = true; }); go({ term }); } }, step.cta);
+  const btn = h('button', { type: 'button', class: 'btn', onclick: () => { if (gapOpen) return; lock(el, btn, ctx.edit ? 'Saved: ' + term + ' months' : M.program(debt, term).monthly ? 'Chosen: ' + term + ' months' : 'Chosen'); $$('.sgb', seg).forEach((x) => { x.disabled = true; }); go({ term }); } }, step.cta);
   const el = shell(step, ctx, 'prog', h('h3', null, ctx.val(step.title)), h('div', { class: 'fl' }, 'Choose a program length'), seg, top, cmp,
-    h('details', { class: 'dtl' }, h('summary', null, 'How we calculate your total'), h('p', null, 'Your estimated total is the enrolled balance of ' + money(debt) + ' reduced by the settlement savings we have typically achieved, plus our fee, which is included. It is paid in equal monthly deposits over the program length. You pay no interest to us, and no fee is collected until a debt is settled and you approve it. Actual results vary.')),
+    h('details', { class: 'dtl' }, h('summary', null, 'How we calculate your total'), h('p', null, FEES.feeSummary(FEES.snapshot(debt, M.program(debt, term)), FCTX).join(' ') + ' Actual results vary. Fees may vary by state.')),
     h('div', { class: 'legal' }, h('p', null, '1. Minimum payments across your accounts today. 2. Time to pay off if you only make minimum payments. 3. Total of all payments, including interest. Program estimates include fees.'), LEGAL.estimate.map((t) => h('p', null, t))),
     btn);
   el.__chg = ctx.change;
   editUi(el, btn, ctx, () => { lock(el, btn, 'No changes made'); $$('.sgb', seg).forEach((x) => { x.disabled = true; }); go({ ...ctx.prefill }); });
   paint();
-  return { el, wait, auto: async (A) => { await A.pause(2800); await A.tap(btn); } };
+  return { el, wait, auto: async (A) => { await A.pause(2800); if (!gapOpen) await A.tap(btn); } };
+}
+
+/* ---------- how Freedom gets paid (the fee step) ---------- */
+export function fees(step, ctx) {
+  let go;
+  const wait = new Promise((r) => { go = r; });
+  const v = ctx.S.v, debt = v.total, term = M.termOptions(debt).includes(v.term) ? v.term : M.recTerm(debt);
+  const s = FEES.snapshot(debt, M.program(debt, term)), F = FEES.feeNodes(s, { brand: { id: 'fdr' }, onAsk: () => ctx.ask && ctx.ask(), onPerson: () => ctx.talk && ctx.talk() });
+  const btn = h('button', { type: 'button', class: 'btn', onclick: () => { lock(el, btn, 'Understood'); go({ fees: true }); } }, step.cta);
+  const el = shell(step, ctx, 'fees', F.nodes, btn);
+  el.__chg = ctx.change;
+  editUi(el, btn, ctx, () => { lock(el, btn, 'No changes made'); go({ ...ctx.prefill }); });
+  return { el, wait, auto: async (A) => { await A.pause(4500); await A.tap(btn); } };
 }
 
 /* ---------- what to expect, then the acknowledgement ---------- */
