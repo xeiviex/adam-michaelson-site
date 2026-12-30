@@ -444,7 +444,7 @@ button:active:not(:disabled), .chip:active, .opt:active { transform: scale(.97);
 /* The account landscape first appears after enrollment. */
 .summit-view {
   height: clamp(90px, 15vh, 150px);
-  background: linear-gradient(transparent 68%, white), url('./mountain.jpg') center 23% / cover;
+  background: linear-gradient(transparent 68%, white), url('./mountain.jpg?v=ev2') center 23% / cover;
   border-radius: 12px 12px 0 0;
 }
 @media (prefers-reduced-motion: no-preference) {
