@@ -7,7 +7,8 @@
 import { paintPrompt } from '../../_lib/mountain-style.js';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' };
-const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: JSON_HEADERS });
+/* A 5xx from a Pages Function can be replaced by Cloudflare's own HTML error page, which hid every reason. Our own errors go out as 200 with ok:false and the code in the body. */
+const json = (obj, status = 200) => status >= 500 ? new Response(JSON.stringify({ ok: false, ...obj, httpStatus: status }), { status: 200, headers: JSON_HEADERS }) : new Response(JSON.stringify(obj), { status, headers: JSON_HEADERS });
 const TEXT_MODEL = 'gpt-4.1-mini', VISION_MODEL = 'gpt-4.1', IMAGE_MODEL = 'gpt-image-1';
 
 /* Best-effort limits kept in the isolate's memory (no storage binding in the prototype). The browser also caps itself, and the OpenAI project spend cap is the hard stop.
@@ -42,7 +43,7 @@ async function chat(env, model, messages, max = 900) {
 /* Wikimedia asks automated clients for a descriptive User-Agent with a way to reach the operator, and throttles anonymous shared IPs (HTTP 429) hard. */
 const UA = { 'User-Agent': 'AdamMichaelsonSitePrototype/1.0 (https://adam-michaelson.com; mountain picker prototype)', 'Api-User-Agent': 'AdamMichaelsonSitePrototype/1.0 (https://adam-michaelson.com)' };
 const LICENSE_OK = /^(cc[ -]?by|cc0|cc[ -]?zero|public domain|pd\b|pdm|attribution|free art|gfdl)/i;
-const BAD_TITLE = /\b(map|maps|diagram|logo|satellite|poster|painting|drawing|chart|flag|coat of arms|icon|stamp|postcard|panorama stitch|temple|church|cathedral|chapel|mosque|monastery|hotel|resort|building|house|museum|statue|monument|bridge|airport|station|stadium|university|campus|skyline|downtown|street|road sign|lake house|cabin|restaurant|interior)\b/i;
+const BAD_TITLE = /\b(map|maps|diagram|logo|satellite|poster|painting|drawing|chart|flag|coat of arms|icon|stamp|postcard|panorama stitch|temple|church|cathedral|chapel|mosque|monastery|hotel|resort|building|house|museum|statue|monument|bridge|airport|station|stadium|university|campus|skyline|downtown|street|road sign|lake house|cabin|restaurant|interior|sign|signs|plaque|memorial|scouts?|troop|group|portrait|people|crowd|family|selfie|black and white|b&w|bw|vintage|historic)\b|\b(18\d\d|19[0-8]\d)\b/i;
 const lic = (meta) => clean(meta.LicenseShortName && meta.LicenseShortName.value, 40);
 const authorOf = (meta) => clean(String((meta.Artist && meta.Artist.value) || '').replace(/<[^>]*>/g, ''), 80) || 'Unknown';
 function accept(p, nameTokens, why, placeTokens) {
@@ -61,7 +62,7 @@ function accept(p, nameTokens, why, placeTokens) {
   const np = lt.match(/\b([a-z]+(?: [a-z]+)?) national park\b/); if (np && !nameTokens.some((t) => np[1].includes(t)) && !(placeTokens || []).some((t) => lt.includes(t))) score -= 6;
   return { score, title, url: ii.thumburl || ii.url, page: ii.descriptionurl, author: authorOf(meta), license: l, width: ii.width, height: ii.height };
 }
-const IIPROP = 'prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=1400';
+const IIPROP = 'prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=1280';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function getJson(u, dbg) {
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -129,8 +130,8 @@ async function paint(env, b) {
     let url = b.ref && (b.ref.url || b.ref.thumburl || b.ref.src); if (typeof url === 'string') url = url.trim().replace(/^\/\//, 'https://').replace(/^http:\/\//, 'https://');
     if (typeof url !== 'string' || !REF_HOST.test(url)) { try { console.log('bad_reference', typeof url, typeof url === 'string' ? new URL(url, 'https://x.invalid').host : '', Object.keys(b.ref || {}).join(',')); } catch (e) { console.log('bad_reference parse'); } return json({ error: 'bad_reference', got: typeof url === 'string' ? url.replace(/^(https?:\/\/[^/]+).*$/, '$1') : typeof url, keys: Object.keys(b.ref || {}), step: b.step }, 400); }
     const ac = new AbortController(), to = setTimeout(() => ac.abort(), 20000); let img;
-    try { img = await fetch(url, { headers: { 'User-Agent': 'dex-prototype/1.0 (mountain picker)' }, signal: ac.signal }); } catch (e) { console.log('reference fetch failed', String(e && e.message || e)); return json({ error: 'reference_unavailable', detail: 'fetch_failed' }, 502); } finally { clearTimeout(to); }
-    if (!img.ok || !/^image\/(jpeg|png|webp)/.test(img.headers.get('content-type') || '')) return json({ error: 'reference_unavailable' }, 502);
+    try { img = await fetch(url, { headers: { ...UA, Accept: 'image/jpeg,image/png,image/webp,image/*;q=0.8' }, signal: ac.signal }); } catch (e) { console.log('reference fetch failed', String(e && e.message || e)); return json({ error: 'reference_unavailable', detail: 'fetch_failed' }, 502); } finally { clearTimeout(to); }
+    if (!img.ok || !/^image\/(jpeg|png|webp)/.test(img.headers.get('content-type') || '')) return json({ error: 'reference_unavailable', detail: 'ref ' + img.status + ' ' + clean(img.headers.get('content-type') || '', 40) }, 502);
     buf = await img.arrayBuffer(); if (buf.byteLength > 8e6) return json({ error: 'reference_too_large' }, 413);
   }
   const fd = new FormData();
