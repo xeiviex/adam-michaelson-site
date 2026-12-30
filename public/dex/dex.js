@@ -1,21 +1,21 @@
-import './track-tags.js?v=rel1225w';
-import { cursorTo, cursorRing, cursorMove } from './cursor.js?v=rel1225w';
-import { speedGroup, menuMotion } from './devmenu.js?v=rel1225w';
-import {preview} from './preview.js?v=rel1225w';
-import {mobileHelp} from './mobile.js?v=rel1225w';
-import {playback} from './playback.js?v=rel1225w';
-import { plaidLink, plaidAuto } from './connect.js?v=rel1225w';
-import { bankMark } from './banks.js?v=rel1225w';
+import './track-tags.js?v=rel1230a';
+import { cursorTo, cursorRing, cursorMove } from './cursor.js?v=rel1230a';
+import { speedGroup, menuMotion } from './devmenu.js?v=rel1230a';
+import {preview} from './preview.js?v=rel1230a';
+import {mobileHelp} from './mobile.js?v=rel1230a';
+import {playback} from './playback.js?v=rel1230a';
+import { plaidLink, plaidAuto } from './connect.js?v=rel1230a';
+import { bankMark } from './banks.js?v=rel1230a';
 /* Digital enrollment prototype ("DEX"). One engine, two brands: /achieve1 and /fdr set window.DEX and load this file.
    The flow is a consolidation of the current FDR enrollment (LX intake, then the AI assistant, then enrollment), with its
    duplicate steps merged and its dead ends fixed. Everything here is sample data and stays in the browser. */
-import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc, setFF, bumpEpoch } from './dom.js?v=rel1225w';
-import * as PD from './payday.js?v=rel1225w';
-import { REALITY } from './reality.js?v=rel1225w';
-import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics, personLabel } from './core/index.js?v=rel1225w';
-import * as M from './model.js?v=rel1225w';
+import { h, $, $$, sleep, reduced, typeInto, tween, icon, esc, setFF, bumpEpoch } from './dom.js?v=rel1230a';
+import * as PD from './payday.js?v=rel1230a';
+import { REALITY } from './reality.js?v=rel1230a';
+import { asDexStages, programMeaning, comparisonMeaning, honestPartMeaning, OPTIONS, PARTNER, LOAN_PATH, HUMAN, humanReply, humanTopics, personLabel } from './core/index.js?v=rel1230a';
+import * as M from './model.js?v=rel1230a';
 import { BRANDS } from './brands.js';
-import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1225w';
+import { openHub, closeHub, hubAuto, hubOpen, hubScenes, setScen } from './hub.js?v=rel1230a';
 const TK = (e, p) => { try { window.DexAnalytics && window.DexAnalytics.track(e, p); } catch (_) {} };
 
 const B = BRANDS[window.DEX && window.DEX.brand] || BRANDS.achieve1;
@@ -45,6 +45,8 @@ const FOUND = [
 const KEY = 'dex-' + B.id;
 const S = { data: {}, stageDone: [], subDone: [], auto: true, stage: 0, liv: false, gen: 0 };
 const params = new URLSearchParams(location.search);
+/* Notes about what is still a placeholder are for the team: they show only with ?notes=1. */
+const DEV_NOTES = params.has('notes');
 if (params.get('auto') === '0') S.auto = false;
 /* Variant under test: ?deposit=now asks for a small first deposit during enrollment (default $1; ?amt=N, 1 to 100). The default flow is unchanged without it. */
 const NOW = params.get('deposit') === 'now' ? Math.min(100, Math.max(1, Math.round(Number(params.get('amt')) || 1))) : 0;
@@ -402,12 +404,14 @@ const FF = {
     [/instant|gratification|wants|lifestyle|upgrade|phone|new things|treat|impulse/i, 'Instant gratification', 'Waiting for what you want is a muscle. You are about to build it.'],
   ],
 };
-const FF_DEFAULT = { hardship: ['Other circumstances', 'Thank you for being open about that. Every situation is different, and yours matters.'], why: ['A change for the better', 'That is a good reason, and now it is on the record.'], after: ['A fresh start', 'A fresh start is a good place to aim.'], commit: ['A personal commitment', 'That is a real commitment, and it counts.'] };
+const FF_MANY = { hardship: 'More than one thing hit at once, and that stacks up fast.', why: 'Those are good reasons, and now they are on the record.', after: 'That is a lot to look forward to.', commit: 'Those are real commitments, and they count.' };
+const FF_DEFAULT = { hardship: ['Other circumstances', 'Every situation is different, and yours matters.'], why: ['A change for the better', 'That is a good reason, and now it is on the record.'], after: ['A fresh start', 'A fresh start is a good place to aim.'], commit: ['A personal commitment', 'That is a real commitment, and it counts.'] };
 function classify(kind, text) {
   const t = String(text || '').trim();
   if (kind === 'hardship' && (/^\s*(nothing|none|no reason|n\/?a|nope|idk|not really|nothing happened|nothing really|nothing at all)\b/i.test(t) || /nothing (really )?(happened|changed)/i.test(t))) return { escape: true };
-  const hit = FF[kind].find(([re]) => re.test(t));
-  const [cat, line] = hit ? [hit[1], hit[2]] : FF_DEFAULT[kind];
+  /* Name a cause only when the words point to one. Several at once are all kept (the specialist sees them) and the reply stays general. */
+  const hits = FF[kind].filter(([re]) => re.test(t));
+  const [cat, line] = hits.length === 1 ? [hits[0][1], hits[0][2]] : hits.length > 1 ? [hits.map((x) => x[1]).join(' and '), FF_MANY[kind]] : FF_DEFAULT[kind];
   return { cat, line, thin: t.length < 25 };
 }
 const quote1 = (t) => { const s = String(t).trim().replace(/\s+/g, ' '), f = s.split(/(?<=[.!?])\s/)[0]; return f.length > 100 ? f.slice(0, 97).replace(/\s+\S*$/, '') + '…' : f; };
@@ -709,7 +713,7 @@ step('debts', async () => {
     if (!r) return;
   }
   D().hardship = { text: hv.text, cat: hv.cat, reason: hv.cat }; subDone('hardship');
-  await livSay([`Thank you for telling me that, ${esc(firstName())}. ${hv.line} <i>"${esc(quote1(hv.text))}"</i> That took some honesty, and it matters.`, `I have noted this as <b>${esc(hv.cat.toLowerCase())}</b>, which is exactly what a debt relief plan is built for. Your specialist will see your story too, so you will not have to repeat it.`]);
+  await livSay([`Thank you for telling me that, ${esc(firstName())}. ${hv.line} <i>"${esc(quote1(hv.text))}"</i>`, `I have noted this as <b>${esc(hv.cat.toLowerCase())}</b>, which is exactly what a debt relief plan is built for. Your specialist will see your story too, so you will not have to repeat it.`]);
 });
 step('debts', async () => {
   S.liv = true;
@@ -741,7 +745,7 @@ step('debts', async () => {
         const partnerPaths = () => {
           const panel = h('div', { class: 'cmp-pp', hidden: true, role: 'region', 'aria-live': 'polite' });
           const btns = OPTIONS(total).filter((o) => o.cta).map((o) => h('button', { type: 'button', class: 'cmp-alt', 'data-opt': o.id, onclick: () => {
-            panel.hidden = false; panel.replaceChildren(h('b', null, o.name), h('p', null, PARTNER.body(o.name)), h('p', { class: 'help' }, PARTNER.note),
+            panel.hidden = false; panel.replaceChildren(h('b', null, o.name), h('p', null, PARTNER.body(o.name)), (DEV_NOTES ? h('p', { class: 'help' }, PARTNER.note) : null),
               h('button', { type: 'button', class: 'cmp-alt back', onclick: () => { panel.hidden = true; } }, PARTNER.back)); } }, o.cta.label));
           return h('div', { class: 'cmp-paths' }, h('div', { class: 'flabel' }, 'Prefer a different path?'), h('div', { class: 'cmp-btns' }, btns), panel);
         };
@@ -753,7 +757,7 @@ step('debts', async () => {
           h('div', { class: 'cmp-cells' }, ...OPTIONS(total).map((o) => h('div', { class: 'cmp-c' + (o.mine ? ' mine' : '') + (r.win.includes(o.id) ? ' win' : ''), 'data-opt': o.id },
             h('b', null, o.name), h('span', null, r.cells[o.id]), r.win.includes(o.id) ? h('em', null, 'Strongest here') : null))),
           r.why ? h('div', { class: 'cmp-w' }, r.why) : null)));
-        return { nodes: [recCard, chart, h('div', { class: 'flabel' }, rec ? 'The tradeoffs, side by side' : 'Your options, side by side'), table, h('div', { class: 'soft cmp-honest' }, h('b', null, 'Where each one fits. '), C.honest), h('div', { class: 'cmp-lp' }, h('b', null, LOAN_PATH.title), h('p', null, LOAN_PATH.body), h('p', { class: 'help' }, LOAN_PATH.placeholder)), partnerPaths(total),
+        return { nodes: [recCard, chart, h('div', { class: 'flabel' }, rec ? 'The tradeoffs, side by side' : 'Your options, side by side'), table, h('div', { class: 'soft cmp-honest' }, h('b', null, 'Where each one fits. '), C.honest), h('div', { class: 'cmp-lp' }, h('b', null, LOAN_PATH.title), h('p', null, LOAN_PATH.body), (DEV_NOTES ? h('p', { class: 'help' }, LOAN_PATH.placeholder) : null)), partnerPaths(total),
         h('div', { class: 'soft' }, 'Every situation is different, so we will look at yours together. Settling debts will likely lower your credit score for a while, and we cannot promise specific results. You will see your real numbers before you decide anything.'), h('p', { class: 'legal' }, C.legal)],
         btn: 'Let’s explore', get: () => ({}), sample: async (wait) => { await wait(reduced() ? 0 : 1200); } }; },
     }); }
