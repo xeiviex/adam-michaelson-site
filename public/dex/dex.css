@@ -737,3 +737,11 @@ body[data-human=on] #humanLink{display:none}
 .edit-resign{margin:14px 0 0}
 .edit-notice{margin:0 0 12px}.edit-notice .edit-delta{margin-top:8px;font-size:1.0625rem}
 .edit-discard{margin-top:12px;display:grid;gap:8px}
+
+/* Review your answers: each answer is a row (what was asked, the answer, Change) */
+.review-answers .ans{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px;margin:8px 0;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--ind) 5%,#fff)}
+.review-answers .ans::before{content:attr(data-q);grid-column:1/-1;font-size:.8125rem;color:var(--mut,#5b6479);text-transform:none}
+.review-answers .ans .bubble{grid-column:1;background:none;padding:0;box-shadow:none;font-weight:700}
+.review-answers .ans [data-edit=answer]{grid-column:2;grid-row:2;margin:0}
+.review-answers .turn .q{display:none}
+.review-answers .ans .bubble{color:#14213d}

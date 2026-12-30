@@ -1,4 +1,4 @@
-import {sleep,reduced,isPaused} from './dom.js?v=fdrtest6';
+import {sleep,reduced,isPaused} from './dom.js?v=fdrtest7';
 
 // Work in viewport coordinates, but move only the surface owning this action.
 function measure(el){
