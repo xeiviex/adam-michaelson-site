@@ -1,5 +1,5 @@
 import { BRANDS } from './brands.js';
-import { icon } from './dom.js?v=fdrtest15';
+import { icon } from './dom.js?v=fdrtest17';
 export const B=BRANDS[window.DEX.brand], fdr=B.id==='fdr', base='/fdr/test/';
 export const ico=(key,size=20)=>'<span class="ico" aria-hidden="true">'+icon(key,size,2)+'</span>';
 export const money=(v)=>Number(v).toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2,minimumFractionDigits:0});
