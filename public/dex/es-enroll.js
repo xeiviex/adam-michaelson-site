@@ -2,11 +2,11 @@
    How it works: typed lines go through tr() inside typeInto; everything else is translated in place by a MutationObserver walker.
    Numbers and dollar amounts are lifted out as {n} so one entry covers every amount ("About {n} months" matches "About 48 months").
    Anything with no entry stays English (never blank). Add ?esdebug=1 to list the missing strings in the console. */
-import RAW from './es-enroll-dict.js?v=rel1230o';
+import RAW from './es-enroll-dict.js?v=rel1230p';
 const ap = (s) => s.replace(/[’‘]/g, "'");
 const DICT = {}; for (const k in RAW) DICT[ap(k)] = RAW[k];
 
-const q = new URLSearchParams(location.search);
+const q = new URLSearchParams(typeof location !== 'undefined' ? location.search : '');
 let stored = null; try { stored = sessionStorage.getItem('dex.lang'); } catch (_) {}
 const asked = q.get('lang');
 if (asked === 'es' || asked === 'en') { try { sessionStorage.setItem('dex.lang', asked); } catch (_) {} stored = asked; }
