@@ -1,3 +1,4 @@
+import { tr } from './es-enroll.js?v=rel1230p';
 /* Tiny DOM helpers and icons shared by the three Achieve contexts. */
 
 export function h(tag, attrs, ...kids) {
@@ -120,6 +121,7 @@ export function avatarImg(cls) {
 /* Type text into an element. Resolves when done. `token` lets a newer action cancel an older one. */
 export async function typeInto(el, text, o) {
   const opt = o || {};
+  text = tr(text);
   if (reduced() || opt.instant || FF) { el.textContent = text; return true; }
   el.textContent = '';
   el.classList.add('typing');

@@ -745,3 +745,6 @@ body[data-human=on] #humanLink{display:none}
 .review-answers .ans [data-edit=answer]{grid-column:2;grid-row:2;margin:0}
 .review-answers .turn .q{display:none}
 .review-answers .ans .bubble{color:#14213d}
+
+/* language switch (placeholder style; ChatGPT owns the final design) */
+.lang-sw{appearance:none;border:0;background:none;color:inherit;font:inherit;font-size:13px;font-weight:700;text-decoration:underline;cursor:pointer;min-height:44px;min-width:44px;padding:0 10px}

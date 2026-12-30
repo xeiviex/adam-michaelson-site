@@ -1,7 +1,7 @@
 /* Fees and budget fit (design studio Plan-review-v3: Fees v3, Budget fit v2). Pure plan math in cents, EN/ES copy, and the two views.
    Everything that is a plan fact lives in FEE_CONFIG or comes from the plan: the rate, the basis, the account costs and the provider are
    data, never layout. Change a number here and the fee step, the plan footnote and the agreement all change together. */
-import { h } from './dom.js?v=rel1230j';
+import { h } from './dom.js?v=rel1230p';
 
 /* Placeholder until FDR confirms the real rate for the person's state and amount (public FAQ range: 15% to 28% of enrolled debt; 27% in most states, 28% in some; confirm with Dennis). */
 export const FEE_CONFIG = { ratePct: 27, basis: 'enrolled', setupCents: 995, monthlyCents: 995 };
@@ -132,6 +132,7 @@ export function t(key, vars = {}, ctx = {}) {
   let s = (COPY[lang] && COPY[lang][key]) || COPY.en[key] || key;
   const all = { brand: brand.short, provider: brand.provider[lang], ...vars };
   s = s.replace(/\{(\w+)\}/g, (m, k) => (all[k] != null ? all[k] : m));
+  if (key === 'fee.other') s = s.charAt(0).toUpperCase() + s.slice(1);
   return brand.short === 'Freedom' ? s : s.replaceAll('Freedom', brand.short);
 }
 
@@ -166,7 +167,7 @@ export function fit(left, deposit) {
 }
 
 let cssDone = false;
-function css() { if (cssDone || typeof document === 'undefined') return; cssDone = true; try { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./fees.css', import.meta.url).href + '?v=rel1230j'; document.head.append(l); } catch (_) {} }
+function css() { if (cssDone || typeof document === 'undefined') return; cssDone = true; try { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./fees.css', import.meta.url).href + '?v=rel1230p'; document.head.append(l); } catch (_) {} }
 
 const row = (label, amount, cls, dot) => h('div', { class: 'fr ' + (cls || '') }, h('span', null, dot ? h('i', { class: 'fdot ' + dot }) : null, label), h('b', null, amount));
 
@@ -207,5 +208,5 @@ export function gapNodes(f, o = {}) {
 export function gapActions(o = {}) {
   const ctx = o; const T = (k) => t(k, {}, ctx);
   return h('div', { class: 'gap-actions', 'data-gap': 'actions' }, h('button', { type: 'button', class: 'btn', 'data-gap': 'review', onclick: () => o.onReview && o.onReview() }, T('budget.review')),
-    h('button', { type: 'button', class: 'lnk', 'data-gap': 'specialist', onclick: () => o.onSpecialist && o.onSpecialist() }, T('plan.help')), h('small', { class: 'gap-return' }, T('plan.return')));
+    h('button', { type: 'button', class: 'lnk', 'data-gap': 'specialist', onclick: () => o.onSpecialist && o.onSpecialist() }, T('plan.help')), o.noReturn ? null : h('small', { class: 'gap-return' }, T('plan.return')));
 }
